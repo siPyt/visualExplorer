@@ -1,13 +1,11 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-11-24 (Edition v6.0 — Complete Engineering Textbook [115 pp]: Chapter 0
-                          Starter Kit + Blank-Canvas Build Walkthrough + 5-Skid Decision
-                          Guide + 12s DC1 Stroke Trace + ST Programming & Bug Clinic +
-                          SFC Branch/Timer Mechanics + ISA-88 Phase Trace + 3 Live-Call
-                          Investigations + PID P/I/D Math & BKCAL Windup Proof + Cascade
-                          & Tracking Numerical Traces + 6-Step PCSD Cold-Read + 7-Point
-                          SPLTR1 V-Curve + Download Pre-Flight + 36 Worked Mastery Drill
-                          Problems across Ch. 1–12 + 7-page reference.pdf + PD Rule 6)
+Last Updated: 2026-11-28 (Edition v6.3 — Complete 41-Photo PW_Neutralization Deep-Dive:
+                          Visual Explorer expanded to 9 Modules / 29 Views [4 Tabs on
+                          3WT-0001-NEUT w/ all 6 Multi-Branch SFCs, 19 Clickable DEV1–19,
+                          5-Way MONITOR/OAR/TMR1 Drill-Down & Mask=47 + 3 Tabs on
+                          3WT-0001-AIC002 w/ AI02AVG + AI02RMP -> RCAS], Expression Forge
+                          expanded to 30 Drills, and Study Guide Ch. 8–12 & Workshops upgraded!)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Prime Rule:   Governed by 'pd' (Prime Directive) — Control Studio EM/CM/EPH logic
               focus, DeltaV Live HMI standard, native DeltaV only, Official vs.
@@ -24,19 +22,39 @@ sharpest engineer in the room — with zero made-up syntax and zero guessing.
 HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 ----------------------------------------------------
 1. Visual Explorer (index.html — launch anytime by typing 'run' in terminal):
-   Interactive visual Control Studio trainer with 8 selectable modules (24 views):
-   - EM_TANK_CHARGE (Command-Driven EM — 5 tabs incl. Full Control Studio Combo)
-   - EM_XFER_HDR (State-Driven EM — 4 tabs incl. Items x States & Combo)
+   Interactive visual Control Studio trainer with 9 selectable modules (29 views):
+   - EM_TANK_CHARGE (Command-Driven EM — 5 tabs incl. Full Control Studio Combo,
+     #1->#3->#2 1-scan delay overshoot toggle, CALC .ST omission trap, Stop &
+     RESTART_LOGIC Re-Tare +200 kg overfill lab, and DC1 LO mid-charge trip)
+   - EM_XFER_HDR (State-Driven EM — 4 tabs incl. Items x States & Combo, plus
+     mode-readback A_PV = Idle gate when physical valves match in AUTO)
    - EM_2STAGE_VLV (State-Driven 2-Stage Valve, 7016 — 3 tabs, '(not written)' cells)
-   - FIC_101 (Analog PID + BKCAL & Tracking — 3 tabs: Main PID, BKCAL X-Ray,
-     and Tab 3: Unwired Boxes X-Ray [Raw Studio vs. Reveal Hidden Tunnels!])
-   - CASCADE_201 (Master-Slave Cascade + CTLSL Low-Select Override — 2 tabs)
-   - 3WT-0001-NEUT (Real Plant PCSD EM _EM_CMD32_140 — 3 tabs: P&ID & SFC,
-     Zero-Wire Main FBD w/ Hide Stubs & 4-Pattern Lens, MONITOR & TMR1 Watchdogs)
-   - 3WT-0001-AIC002 (Split-Range pH CM — 2 tabs: AI02AVG->PID1->SPLTR1->2xAO +
-     Live V-Curve Deadband [49-51%] & Tab 2: 50% vs 0% Track & Slope-Aware BKCAL)
+   - FIC_101 (Analog PID + BKCAL, Tracking, ISEL & Composites — 4 tabs:
+     Tab 1 Main PID w/ 4-20 mA L_TYPE=Indirect, Action Reverse/Direct, IO_IN trap,
+     and Track-in-Manual override; Tab 2 BKCAL X-Ray w/ 60s windup math; Tab 3
+     Unwired Boxes X-Ray; Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
+   - CASCADE_201 (Master-Slave Cascade w/ -20% Steam Header Sag disturbance +
+     Tab 2 CTLSL Low-Select Override w/ BKCAL_SEL1..2 & FBR p. 187 Bad-input shed)
+   - 3WT-0001-NEUT (Real Plant PCSD EM _EM_CMD32_140 — 4 tabs: Tab 1 Complete
+     IMG_1154 HMI P&ID + All 6 Multi-Branch SFCs [HOLD 12-branch w/ H3000R, IDLE
+     S0100->S0200, TREAT parallel S0100|S0100R, OFF 23.001s post-mortem]; Tab 2
+     Main FBD w/ All 19 Individually Clickable Bound Devices DEV1–19, TP001–8
+     quirks, 6-option Live Expression Tree & Stubs Hider; Tab 3 5-Way MONITOR,
+     SENTINEL_MONITOR, HOLD_MONITOR, OAR w/ wired CND1/TIME_DURATION & TMR1
+     00:01:30:00 Drill-Down; Tab 4 Operating Params, OPR_CMD_MASK=47 Binary
+     Decoder & 16 PCSD Module Configuration Rules)
+   - 3WT-0001-AIC002 (Split-Range pH CM — 3 tabs: Tab 1 AI02AVG->PID1->SPLTR1->2xAO
+     + Live V-Curve Deadband [49-51%] + IN_ARRAY [49,0..] OOS ConfigErr; Tab 2
+     50% vs 0% Track & Slope-Aware BKCAL; Tab 3 3-Module Ecosystem DEV18 AI02AVG +
+     DEV19 AI02RMP -> DEV17 AIC002 RCAS w/ _ENABLE_AVG=0 7.84 pH hold & _SP_HI_LIM=10
+     BKCAL_OUT=10 clamp!)
    - CM_PMP_101 (DC Safety Lab — 2 tabs: Live SP Track x Reset Required Auto-
-     Restart Trap + All 4 Safety Pins/RESET_D & Tab 2: Polarity & DC_STATE Flow)
+     Restart Trap + All 4 Safety Pins/RESET_D + STATE_MASKS & BFI notes & Tab 2:
+     Polarity & DC_STATE Flow)
+   - LIVE_SAFETY_12 (Control Studio Live Safety Lab — 2 tabs: Tab 1 DeltaV Live
+     GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
+     Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
+     Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
    - Gray dotted/dashed (#475569) = REAL DeltaV feedback wires (next-scan delay)
@@ -44,25 +62,23 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 27 self-tested drills across 4 modes:
-   - Mode 1: Decode Cold (9 drills — DC modes, tare, .ST, named sets, A_PV,
-     PCSD HOLD_REQ mode-lock, CND3 pH window, split-range TRK_VAL=50%, Int Ref MODE)
-   - Mode 2: Forge Builder (11 drills — local/external paths, >= GOOD, CALC .ST,
-     OS keyword, CAS push, HOLD_REQ lock, LI001>=TP001, split-range TRK_VAL:=50.0)
-   - Mode 3: Fix the Bug (7 drills — = vs :=, TARGET vs ACTUAL, quotes, PV vs SP,
-     split-range 0% acid dump, A_COMMAND=Undefined vs A_PV, State-Driven Int Ref)
+   trainer with 30 self-tested drills across 4 modes:
+   - Mode 1: Decode Cold (10 drills — incl. FAL001/_DISC_ENAB:=0 alarm suppression)
+   - Mode 2: Forge Builder (12 drills — incl. AIC002/_REQ_MODE.CV := RCAS;)
+   - Mode 3: Fix the Bug (8 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1; frozen avg)
    - Mode 4: On-Line Tree (6 live presets + 9 live sliders/selectors incl. 3WT-0001)
 
-3. Textbook & Lab Manual (DeltaV_Study_Guide.html -> DeltaV_Study_Guide.pdf, v6.0):
-   Full 115-page zero-fluff engineering textbook: Chapter 0 Starter Kit (Figure 0.1
+3. Textbook & Lab Manual (DeltaV_Study_Guide.html -> DeltaV_Study_Guide.pdf, v6.3):
+   Full zero-fluff engineering textbook: Chapter 0 Starter Kit (Figure 0.1
    4-Pane Control Studio screen + 6 Building Blocks) + Chapters 1–12 built under
    Prime Directive Rule 6 (blank-canvas build walkthrough, 12s DC1 stroke trace,
    Structured Text programming & 6-bug clinic, SFC branch/timer mechanics, ISA-88
    Phase trace, 3 full live-call triage walkthroughs, State-Driven scan engine,
    AI1 scaling + PID P/I/D math + 60s BKCAL windup proof, Cascade & Output Tracking
    numerical traces, 6-step PCSD cold-read, 7-point SPLTR1 V-curve, Live Download
-   pre-flight checklist, 36 worked Mastery Drill problems across Ch. 1–12, 14 Visual
-   Explorer Workshops, Field Guide, 25-Question Mastery Exam & Appendix C).
+   pre-flight checklist, 36 worked Mastery Drill problems across Ch. 1–12, 15 Deep
+   Correlated Visual Explorer Engineering Workshops across Ch. 1–12, Field Guide,
+   25-Question Mastery Exam & Appendix C).
    Rebuild anytime via: .\build-pdf.ps1
    Companion Quick-Recall Sheet: reference.html -> reference.pdf (7-page
    Chapter-by-Chapter Memorization Reference, linked directly from Visual Explorer
@@ -195,15 +211,46 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          Reset Required combinations + PERMISSIVE_D start-only + Tab 2 state
          machine) and updated Section 3.2 in Study Guide PDF (14 total labs).
 
+[DONE] v6.0–v6.1 — Full Engineering Textbook Rigor + 15 Deep Correlated Workshops
+       - Expanded Chapters 0–12 into a full zero-fluff engineering textbook (36
+         worked Mastery Drill problems, numerical scan-by-scan math, 3 live-call
+         walkthroughs, 7-page reference.pdf).
+       - Upgraded all 14 existing Study Guide workshops AND added brand-new
+         Workshop 14 (Chapter 12 Live Safety) for 15 deep multi-lab engineering
+         workshops (10–12 min each), correlated 1-to-1 with Visual Explorer v6.1
+         (expanded to 9 Modules / 27 Views, adding FIC_101 Tab 4 ISEL & Composites,
+         Module 9 LIVE_SAFETY_12, and live fault toggles for #1->#3->#2 feedback
+         delay, CALC .ST omission, Stop vs. Hold, Re-Tare +200 kg overfill, DC1 LO
+         mid-charge trip, State-Driven mode-readback A_PV gate, PID Direct Action /
+         IO_IN override / Track-in-Manual, Cascade -20% Steam Sag, and SPLTR1
+         non-monotonic IN_ARRAY OOS ConfigErr).
+
+[DONE] v6.2–v6.3 — Workstation Param View + Complete 41-Photo PW_Neutralization Mastery
+       - Added 6-column Official Control Studio Parameter View dock & 15-Workshop
+         auto-verified Lab Runner to Visual Explorer.
+       - Direct 41-photo verbatim audit of PW_Neutralization (Section 13 of
+         DELTAV_VERIFIED_FACTS.md) woven across Ch. 8–12, Workshops 9–14, Visual
+         Explorer (expanded to 9 Modules / 29 Views: pw1–pw4 & sp1–sp3), Expression
+         Forge (30 drills: d10, b12, x8), and reference.pdf:
+         * All 19 bound devices DEV1–DEV19 (incl. FAL001/002 _DISC_ENAB=0 nuisance
+           suppression, cross-unit 3CIP-3200-XV025, 3-way XV01/XV05 Confirmed Closed
+           in RECIRC, AI02AVG _ENABLE_AVG=0 7.84 pH hold, AI02RMP -> RCAS, and
+           AIC002 LO @ 50% clamping PV=11.1 at _SP_HI_LIM=10 / BKCAL_OUT=10)
+         * Binary OPR_CMD_MASK = 47 proof (Bit 4 = 16 DISCHARGE masked off!),
+           all 6 multi-branch SFC topologies (HOLD 12-branch w/ H3000R, IDLE 2-step,
+           TREAT parallel S0100|S0100R, OFF 23.001s sum), TP001–8 quirks, and 5-way
+           MONITOR/OAR (wired CND1/TIME_DURATION) / TMR1 (00:01:30:00) drill-down.
+
 ================================================================================
 2. WHERE WE ARE RIGHT NOW
 ================================================================================
 - Prime Directive file (pd) is active and governs all future work (Control Studio
   EM/CM/EPH logic focus, DeltaV Live standard, native DeltaV only, Official vs.
   Mental Model labeling, exact click paths; ask before adding extras).
-- Edition v6.0 is built, cross-synced across all 4 files (index.html, ex.html,
-  DeltaV_Study_Guide.html/.pdf, reference.html/.pdf), self-tested (check_ve.js &
-  audit_sync.js 100%, 0 stray backticks/markdown, 0 bridge fluff), and visually QA-verified.
+- Edition v6.3 is built, cross-synced across Visual Explorer (index.html, 9
+  modules / 29 views), Expression Forge (ex.html, 30 drills), Study Guide
+  (DeltaV_Study_Guide.html/.pdf, 15 deep correlated workshops), and Quick-Recall
+  Reference (reference.html/.pdf).
 - Local uncommitted changes since commit '2b3185a after Prime Directive': pd,
   index.html, ex.html, DeltaV_Study_Guide.html, DeltaV_Study_Guide.pdf,
   reference.html, reference.pdf, WHERE_WE_ARE.txt.

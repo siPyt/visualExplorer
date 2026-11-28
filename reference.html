@@ -186,9 +186,9 @@
 <body>
 
 <div class="doc-header">
-  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v5.0</div>
+  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v6.3</div>
   <h1>Chapter-by-Chapter Memorization Reference</h1>
-  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, and Control Studio click path you need to commit to memory across Chapters 1–12.</p>
+  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 1–12.</p>
 </div>
 
 <div class="legend-bar">
@@ -593,19 +593,24 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>PCSD Template Clutter Rule (<code>_EM_CMD32_140</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Mentally ignore unbound <code>&lt;Ignored&gt;</code> device stubs (<code>DEV20–32</code> showing <code>3.40282E+38</code> &amp; <code>FAILURE=True</code> are masked off by <code>SM_18..32=False</code>!), disabled commands, blank timers, and unused <code>OP/TP</code>s. Every Run SFC follows <code>S0000–S0020</code> (boilerplate acquire) → <strong><code>S0100</code> (real work! + <code>S0100R</code> Restart branch)</strong> → <code>S9900</code> (release).</td>
-        <td>In completed <code>OFF</code>, <code>A_COMMAND = Undefined</code> is normal—read <code>A_TARGET</code> / <code>A_PV</code>!</td>
+        <td><strong>PCSD Template Clutter &amp; 6 SFCs (<code>_EM_CMD32_140</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Ignore unbound <code>&lt;Ignored&gt;</code> stubs (<code>DEV20–32</code> showing <code>3.40282E+38</code> &amp; <code>FAILURE=True</code> masked by <code>SM_20..32=False</code>; <code>DEV18–19</code> software helpers also set <code>SM_18..19=False</code>!). Run SFCs: <code>S0000–S0020</code> (`A010` SM, `A020` Acq) → <strong><code>S0100</code></strong> (<code>IDLE</code> adds `S0200`; `TREAT` forks `S0100 | S0100R`; `HOLD` fans across 12 branches incl. `H3000R` &amp; `T_H9900A`) → <code>S9900</code> (`A010` Rel). In `OFF`, step timers sum `1.005+1.996+5.999+1+13.001 = 23.001s = A_TIME`!</td>
+        <td>In completed <code>OFF</code>, <code>A_COMMAND = Undefined</code> is normal—read <code>A_TARGET</code> / <code>A_PV = OFF</code>!</td>
       </tr>
       <tr>
-        <td><strong><code>MONITOR</code>: Sentinel vs. Hold + <code>AT</code> Trick</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong><code>SENTINEL_MONITOR</code></strong> (<code>SM_AT1/2</code>) catches subordinate <strong>device</strong> failures; <strong><code>HOLD_MONITOR</code></strong> (<code>HM_AT1/2</code>) catches <strong>process</strong> failures (e.g., <code>TMR1</code> 90-min timeout) and trips <code>COMMAND_00000 (HOLD)</code>. <strong><code>AT</code> Counting Trick:</strong> count outputs showing <code>0</code> (configured) vs. <code>???</code> (unused)!</td>
-        <td><code>HOLD_REQ = True</code> releases device mode locks in <code>OFF</code>; <code>OPR_CMD_MASK</code> is a decimal bitmask of clickable HMI commands.</td>
+        <td><strong><code>OPR_CMD_MASK = 47</code> &amp; <code>_DISC_ENAB = 0</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>• <strong><code>OPR_CMD_MASK = 47</code> (`1+2+4+8+0+32`):</strong> <span class="trap">Bit 4 (`16 = DISCHARGE`) = `0`</span>—locks operators out of manually dumping untreated waste from the HMI faceplate!<br/>• <strong><code>_DISC_ENAB = 0</code> on `FAL001`/`FAL002`:</strong> Suppresses nuisance low-flow alarms while `P01`/`P02` are stopped (`PV_D = 1` `"No Flow"`), while `LAHH001/002` &amp; `LAL001/002` stay `_DISC_ENAB = 1`.<br/>• <strong>Cross-unit Shared CM:</strong> `DEV16 = 3CIP-3200-XV025`; 3-way `XV01`/`XV05` show `PV_STATE = Confirmed Closed` in `RECIRC`.</td>
+        <td><code>HOLD_REQ = True</code> (`'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE` lock) = *"Equipment Placed in Manual Operation"*.</td>
       </tr>
       <tr>
-        <td><strong><code>SPLTR</code> (Splitter) Block &amp; 50% Safe Track</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Splits 1 <code>PID</code> output (<code>CAS_IN</code>) across 2 outputs (<code>OUT_1</code>, <code>OUT_2</code>) with 2 back-calc inputs (<code>BKCAL_IN_1/2</code>) → <code>BKCAL_OUT</code>. Modes: <strong><code>OOS</code>, <code>IMan</code>, <code>Auto</code>, <code>Cas</code> ONLY (NO <code>MAN</code>!)</strong>. With <code>IN_ARRAY = [0, 49, 51, 100]</code> &amp; <code>OUT_ARRAY = [100, 0, 0, 100]</code>:<br/>• <code>0–49%</code> = Acid (<code>0%</code> = <strong>100% Acid!</strong>); <code>49–51%</code> = <strong>Deadband (both 0%)</strong>; <code>51–100%</code> = Base.<br/>• <span class="trap">CRITICAL:</span> <strong><code>TRK_VAL</code> MUST be <code>50%</code></strong> (never <code>0%</code>, which dumps 100% Acid!).</td>
-        <td><strong>Slope-Aware BKCAL:</strong> 1 AO in <code>MAN</code> lets the other side keep running while sending <code>LimHigh</code>/<code>LimLow</code>; BOTH AOs out of <code>CAS</code> → <code>IMan</code>!</td>
+        <td><strong><code>MONITOR (#1–#9)</code>, <code>OAR</code> &amp; <code>TMR1</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>SENTINEL_MONITOR</code></strong> (`SM_AT1` 16 + `SM_AT2` 3 = 19 `0`s) catches <strong>device</strong> faults (`SM_01..17=True`); <strong><code>HOLD_MONITOR</code></strong> (`HM_AT1` 2 `0`s) catches <strong>process</strong> faults (`TMR1` 90m `RET #1 → TM_CALC #2` `00:01:30:00`) → `COMMAND_00000 (HOLD)`. `#7 FAIL_EXPRESSION` maps `^ACTION_TIMER (0.01665)` → HMI `"Wait Time: 0.02 min"`. Inside `#9 OAR`, `TIME (0)` wires into **`CND1 (#1)`'s exposed `TIME_DURATION` pin**!</td>
+        <td><strong><code>AT</code> Trick:</strong> count `T_OUT_Dx` showing `0` (configured) vs. `???` (unused)! `TP001`/`TP006` share duplicate `DESC`; `TP008=2%` has `MIN=0/MAX=0`.</td>
+      </tr>
+      <tr>
+        <td><strong><code>SPLTR</code> + <code>AI02AVG</code> + <code>AI02RMP</code> Trio</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>SPLTR1</code> modes: <strong><code>OOS, IMan, Auto, Cas</code> ONLY (NO <code>MAN</code>!)</strong>. `IN_ARRAY=[0,49,51,100]`, `OUT_ARRAY=[100,0,0,100]`: <span class="trap"><code>TRK_VAL</code> MUST be `50%`</span> (`0%` = 100% Acid dump!). In `OFF`: `DEV18 AI02AVG` has `_ENABLE_AVG = 0` (holds `7.84 pH`), while `DEV17 AIC002` in purple `LO (50%)` PV-tracks `11.1 pH` up to **`_SP_HI_LIM = 10`** (`SP = 10.0`, **`BKCAL_OUT = 10`** to `DEV19 AI02RMP`!). In `TREAT`: `_ENABLE_AVG := 1` &amp; `AIC002 := RCAS` ramping `10.0 → 8.0 pH`!</td>
+        <td><strong>Slope-Aware BKCAL:</strong> 1 AO in `MAN` sends `LimHigh`/`LimLow`; BOTH out of `CAS` → `IMan`!</td>
       </tr>
     </tbody>
   </table>
@@ -713,8 +718,8 @@
 </div>
 
 <div class="footer-note">
-  <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017 &amp; Live Training</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v4.0) &amp; Visual Explorer</span>
+  <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.3) &amp; Visual Explorer (9 Modules / 29 Views + 30-Drill Expression Forge)</span>
 </div>
 
 </body>

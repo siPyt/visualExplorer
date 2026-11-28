@@ -779,6 +779,25 @@ const DECODE_DRILLS = [
       { text: "Because DeltaV automatically wires any box placed on the left edge.", ok: false }
     ],
     takeaway: "No wire != unused! Internal Reference boxes (MODE → DC1/MODE or PID1/MODE) punch invisible tunnels straight into block parameters that have no wireable pin (7017 pp. 243–244)!"
+  },
+  {
+    id: "d10",
+    level: "Decode 10 • Real Plant Flow Switch Alarm Suppress",
+    title: "3WT-0001-FAL001 _DISC_ENAB Nuisance-Alarm Suppression",
+    context: "Found on DEV7 (3WT-0001-FAL001) & DEV10 (3WT-0001-FAL002) in 3WT-0001-NEUT (IMG_1119 & IMG_1154)",
+    tokens: [
+      { t: "'//3WT-0001-FAL001/_DISC_ENAB.CV'", cls: "tok-path", tip: "Discrete alarm enable input on the P01 discharge low-flow switch Control Module (DEV7 #8)." },
+      { t: ":=", cls: "tok-op", tip: "Assignment operator inside the OFF / STOP step action." },
+      { t: "0", cls: "tok-num", tip: "0 (False) disables the discrete low-flow alarm while Pump P01 is STOPPED so PV_D = 1 ('No Flow' on HMI IMG_1154) never creates a standing nuisance alarm!" }
+    ],
+    question: "In IMG_1119 & IMG_1154, both FAL001 and FAL002 read PV_D = 1 ('No Flow') during OFF, yet zero alarms are active. Why?",
+    options: [
+      { text: "Because the EM writes _DISC_ENAB := 0 while P01/P02 are stopped, and only enables _DISC_ENAB := 1 when a pump is commanded to run!", ok: true },
+      { text: "Because PV_D = 1 means maximum flow rate on FAL001.", ok: false },
+      { text: "Because SENTINEL_MONITOR sets SM_07 and SM_10 to False.", ok: false },
+      { text: "Because Read-Only mode disables all controller alarms.", ok: false }
+    ],
+    takeaway: "Dynamic alarm suppression (_DISC_ENAB := 0 when stopped, := 1 when running) keeps operator alarm banners clean of standing 'No Flow' chattering!"
   }
 ];
 
@@ -904,6 +923,17 @@ const BUILD_DRILLS = [
     chips: ["'//3WT-0001-AIC002/_TRK_VAL.CV'", ":=", "=", "50.0", "0.0", "100.0"],
     canon: "'//3WT-0001-AIC002/_TRK_VAL.CV' := 50.0;",
     validate: (norm) => norm === "'//3wt-0001-aic002/_trk_val.cv':=50.0" || norm === "'//3wt-0001-aic002/_trk_val.cv':=50" || norm === "'3wt-0001-aic002/_trk_val.cv':=50.0" || norm === "'3wt-0001-aic002/_trk_val.cv':=50"
+  },
+  {
+    id: "b12",
+    level: "Forge 12 • Real Plant RCAS pH Mode Request",
+    kind: "assign",
+    title: "Place 3WT-0001-AIC002 Into Remote Cascade (RCAS) for AI02RMP",
+    prompt: "During TREAT (IMG_1121 & IMG_1154), 3WT-0001-AI02RMP ramps AIC002's setpoint via Remote Cascade. Write the action setting '//3WT-0001-AIC002/_REQ_MODE.CV' to unquoted RCAS.",
+    hint: "Use := and unquoted mode keyword RCAS: '//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;",
+    chips: ["'//3WT-0001-AIC002/_REQ_MODE.CV'", ":=", "=", "RCAS", "CAS", "AUTO", "LO"],
+    canon: "'//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;",
+    validate: (norm) => norm === "'//3wt-0001-aic002/_req_mode.cv':=rcas" || norm === "'3wt-0001-aic002/_req_mode.cv':=rcas"
   }
 ];
 
@@ -992,6 +1022,18 @@ const DEBUG_DRILLS = [
     chips: ["'//CM_FEED_XV/MODE.TARGET'", "'//CM_FEED_XV/DC1/MODE.TARGET'", ":=", "CAS", "AUTO"],
     canon: "'//CM_FEED_XV/MODE.TARGET' := CAS;",
     validate: (norm) => norm === "'//cm_feed_xv/mode.target':=cas" || norm === "'^/cm_feed_xv/mode.target':=cas"
+  },
+  {
+    id: "x8",
+    level: "Bug Hunt 8 • Frozen AI02AVG pH Averager!",
+    kind: "assign",
+    title: "AI02AVG Stayed Frozen at 7.84 pH During TREAT!",
+    symptom: "Look at IMG_1118 & IMG_1154: in OFF, 3WT-0001-AI02AVG has _ENABLE_AVG = 0 (frozen at 7.84 pH while tank pH is 11.1!). Someone accidentally wrote 0 instead of 1 in TREAT Step S0100!",
+    buggy: "'//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 0",
+    whyBug: "Setting _ENABLE_AVG.CV := 0 freezes the 2-probe pH averager at its last reading! TREAT Step S0100 must write '//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 1; so live redundant averaging runs!",
+    chips: ["'//3WT-0001-AI02AVG/_ENABLE_AVG.CV'", ":=", "1", "0"],
+    canon: "'//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 1;",
+    validate: (norm) => norm === "'//3wt-0001-ai02avg/_enable_avg.cv':=1" || norm === "'3wt-0001-ai02avg/_enable_avg.cv':=1"
   }
 ];
 
