@@ -60,7 +60,8 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 30 self-tested drills across 4 modes:
+   trainer with 30 self-tested drills across 4 modes + live Section Progress
+   Strip & '🧩 Complete Section' step-by-step piece helper:
    - Mode 1: Decode Cold (10 drills — incl. FAL001/_DISC_ENAB:=0 alarm suppression)
    - Mode 2: Forge Builder (12 drills — incl. AIC002/_REQ_MODE.CV := RCAS;)
    - Mode 3: Fix the Bug (8 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1; frozen avg)

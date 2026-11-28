@@ -289,6 +289,64 @@
   .mc-btn:hover { border-color: var(--accent); background: #223352; }
   .mc-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #bbf7d0; }
   .mc-btn.wrong   { background: var(--bad-bg); border-color: var(--bad); color: #fecaca; }
+  .mc-btn.eliminated { opacity: 0.36; text-decoration: line-through; pointer-events: none; }
+
+  /* Live Expression Section Progress Strip */
+  .section-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    background: var(--panel-3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 11.5px;
+  }
+  .sec-strip-lbl {
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 10.5px;
+    margin-right: 2px;
+  }
+  .sec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: #131e32;
+    color: var(--muted);
+  }
+  .sec-pill.done {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: var(--ok);
+    color: #86efac;
+  }
+  .sec-pill.current {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    color: #e0f2fe;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28);
+  }
+  .sec-arrow {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .btn-assist {
+    background: rgba(168, 85, 247, 0.2);
+    color: #e9d5ff;
+    border: 1px solid #9333ea;
+  }
+  .btn-assist:hover {
+    background: rgba(168, 85, 247, 0.32);
+  }
 
   /* Expression Assistant Editor & Tap Keypad (Modes 2, 3, 4) */
   .editor-label {
@@ -1052,6 +1110,95 @@ function normalizeExpr(str) {
     .toLowerCase();
 }
 
+function tokenizeSections(raw) {
+  const s = cleanQuotes(raw).trim();
+  if (!s) return [];
+  const rawToks = s.match(/'[^']*'?|:=|<=|>=|!=|<>|~=|=(?!=)|<|>|\(|\)|[^\s():=<>!~;]+;*|;+/g) || [];
+  const out = [];
+  for (const tk of rawToks) {
+    if (/^;+$/.test(tk) && out.length > 0) {
+      out[out.length - 1] += ";";
+    } else {
+      out.push(tk);
+    }
+  }
+  return out;
+}
+
+function normSingleSection(tok) {
+  if (!tok) return "";
+  let s = cleanQuotes(tok).replace(/;+$/, "").trim().toLowerCase();
+  if (s === "<>" || s === "~=") s = "!=";
+  if (/^-?\d+(\.\d+)?$/.test(s)) return String(parseFloat(s));
+  return s;
+}
+
+function getSectionRoleLabel(tok, idx, kind) {
+  const clean = tok.replace(/;+$/, "");
+  if (/^(:=|<=|>=|!=|<>|~=|=(?!=)|<|>|AND|OR|NOT)$/i.test(clean)) return "Operator";
+  if (clean === "(" || clean === ")") return "Group";
+  if (idx === 0) return kind === "assign" ? "Target Path" : "Left Path";
+  if (clean.startsWith("'") && clean.includes(":")) return "Named Set";
+  if (clean.startsWith("'")) return "Right Path";
+  if (/^(CAS|AUTO|MAN|LO|RCAS|IMAN|OS|GOOD|BAD|UNC|TRUE|FALSE)$/i.test(clean)) return "Keyword";
+  return "Value";
+}
+
+function computeSectionStates(rawDraft, drill) {
+  const cToks = tokenizeSections(drill.canon);
+  const uToks = tokenizeSections(rawDraft);
+  let firstPending = -1;
+  const items = cToks.map((cTok, idx) => {
+    const matched = idx < uToks.length && normSingleSection(uToks[idx]) === normSingleSection(cTok);
+    if (!matched && firstPending === -1) firstPending = idx;
+    return {
+      idx,
+      cTok,
+      role: getSectionRoleLabel(cTok, idx, drill.kind),
+      matched
+    };
+  });
+  return { cToks, uToks, items, firstPending };
+}
+
+function applyCompleteNextSection(rawDraft, drill) {
+  const { cToks, uToks, items, firstPending } = computeSectionStates(rawDraft, drill);
+  if (firstPending === -1) {
+    // All canonical sections already match — ensure clean canonical formatting (e.g. trailing ';')
+    const trimmed = uToks.slice(0, cToks.length);
+    if (cToks.length > 0 && cToks[cToks.length - 1].endsWith(";") && !trimmed[trimmed.length - 1].endsWith(";")) {
+      trimmed[trimmed.length - 1] += ";";
+    }
+    return { doneAll: true, completedIdx: cToks.length - 1, total: cToks.length, filledTok: null, role: null, nextText: trimmed.join(" ") };
+  }
+
+  const k = firstPending;
+  const nextToks = uToks.slice();
+  if (k < nextToks.length && k + 1 < cToks.length && normSingleSection(nextToks[k]) === normSingleSection(cToks[k + 1]) && nextToks.length < cToks.length) {
+    nextToks.splice(k, 0, cToks[k]);
+  } else if (k < nextToks.length) {
+    nextToks[k] = cToks[k];
+  } else {
+    nextToks.push(cToks[k]);
+  }
+  // If every canonical section now matches and last canon token ends with ';', preserve ';'
+  const allMatchNow = cToks.every((ct, i) => i < nextToks.length && normSingleSection(nextToks[i]) === normSingleSection(ct));
+  if (allMatchNow) {
+    nextToks.length = cToks.length;
+    if (cToks[cToks.length - 1].endsWith(";") && !nextToks[cToks.length - 1].endsWith(";")) {
+      nextToks[cToks.length - 1] += ";";
+    }
+  }
+  return {
+    doneAll: allMatchNow,
+    completedIdx: k,
+    total: cToks.length,
+    filledTok: cToks[k],
+    role: items[k].role,
+    nextText: nextToks.join(" ")
+  };
+}
+
 function diagnoseDeltaVSyntax(raw, expectedKind) {
   const s = cleanQuotes(raw).replace(/;+\s*$/, "");
   if (!s) return { ok: false, msg: "Expression is empty — tap chips below or type an expression first." };
@@ -1128,6 +1275,7 @@ const app = {
   mode: "decode",     // decode | build | debug | sandbox
   idx: { decode: 0, build: 0, debug: 0 },
   selectedTok: 0,
+  decodeAssistStep: 0,
   draft: "",
   // Mode 4 Live Sandbox Plant Tags
   tags: {
@@ -1195,6 +1343,7 @@ function renderDecodeMode(stage) {
       </div>
       <div class="parser-box" id="decodeFeedback"></div>
       <div class="action-row">
+        <button class="btn btn-assist" id="btnDecodeAssist">🧩 Complete Section</button>
         <button class="btn btn-next" id="btnNextDrill">Next Expression ▶</button>
       </div>
     </div>
@@ -1205,6 +1354,34 @@ function renderDecodeMode(stage) {
       app.selectedTok = parseInt(el.dataset.tok, 10);
       renderStage();
     });
+  });
+
+  document.getElementById("btnDecodeAssist").addEventListener("click", () => {
+    const fb = document.getElementById("decodeFeedback");
+    const mcBtns = Array.from(stage.querySelectorAll(".mc-btn"));
+    if (app.decodeAssistStep === 0) {
+      app.decodeAssistStep = 1;
+      let removed = 0;
+      drill.options.forEach((opt, idx) => {
+        if (!opt.ok && removed < 2 && mcBtns[idx]) {
+          mcBtns[idx].classList.add("eliminated");
+          removed++;
+        }
+      });
+      fb.className = "parser-box show hint";
+      fb.innerHTML = `<div class="parser-title">🧩 Step 1 Narrowed Down (2 Wrong Choices Eliminated)</div>Pick from the 2 remaining choices above — or click <strong>🧩 Complete Section</strong> once more to complete the answer!`;
+    } else {
+      app.decodeAssistStep = 2;
+      saved.streak = 0;
+      saveProgress();
+      drill.options.forEach((opt, idx) => {
+        if (!mcBtns[idx]) return;
+        mcBtns[idx].classList.remove("wrong", "eliminated");
+        if (opt.ok) mcBtns[idx].classList.add("correct");
+      });
+      fb.className = "parser-box show ok";
+      fb.innerHTML = `<div class="parser-title">🧩 Completed Answer</div>${drill.takeaway}`;
+    }
   });
 
   stage.querySelectorAll("[data-mc]").forEach(btn => {
@@ -1232,6 +1409,16 @@ function renderDecodeMode(stage) {
   bindJumpAndNext(stage, DECODE_DRILLS, "decode");
 }
 
+function renderSectionStripHtml(rawDraft, drill) {
+  const { items, firstPending } = computeSectionStates(rawDraft, drill);
+  const pills = items.map((it, i) => {
+    const cls = it.matched ? "done" : (i === firstPending ? "current" : "");
+    const sym = it.matched ? "✓" : (i === firstPending ? "●" : "○");
+    return `${i > 0 ? '<span class="sec-arrow">→</span>' : ""}<span class="sec-pill ${cls}">${sym} ${i + 1}. ${it.role}</span>`;
+  }).join("");
+  return `<span class="sec-strip-lbl">Sections:</span>${pills}`;
+}
+
 function renderBuildOrDebugMode(stage, isDebug) {
   const list = isDebug ? DEBUG_DRILLS : BUILD_DRILLS;
   const key = isDebug ? "debug" : "build";
@@ -1249,15 +1436,17 @@ function renderBuildOrDebugMode(stage, isDebug) {
       <div class="prompt-title">${drill.title}</div>
       ${isDebug
         ? `<div class="context-strip" style="color:#fca5a5;">🚨 2:00 AM Plant Symptom: ${drill.symptom}</div>
-           <p class="prompt-desc"><strong>Fix the broken expression below</strong> (tap tokens or edit directly, then hit <strong>Parse &amp; Check</strong>):</p>`
+           <p class="prompt-desc"><strong>Fix the broken expression below</strong> (tap tokens, use <strong>🧩 Complete Section</strong> for the next piece, then hit <strong>Parse &amp; Check</strong>):</p>`
         : `<p class="prompt-desc">${drill.prompt}</p>`
       }
+
+      <div class="section-strip" id="sectionStrip">${renderSectionStripHtml(app.draft, drill)}</div>
 
       <div class="editor-label">
         <span>Control Studio Expression Assistant (${drill.kind === "assign" ? "Action Assignment ':='" : "Condition / Transition"})</span>
         <span style="color:#38bdf8;">Phone &amp; Keyboard Ready</span>
       </div>
-      <textarea id="exprInput" class="expr-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Tap tokens below or type DeltaV expression here...">${app.draft}</textarea>
+      <textarea id="exprInput" class="expr-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Tap tokens below, type directly, or click 'Complete Section' for the next piece...">${app.draft}</textarea>
 
       <div class="assistant-deck">
         <div class="deck-row-label">Quick-Tap Parameters &amp; Keywords (No Tiny Quotes Needed on Mobile!)</div>
@@ -1277,8 +1466,9 @@ function renderBuildOrDebugMode(stage, isDebug) {
 
       <div class="action-row">
         <button class="btn btn-primary" id="btnParseCheck">⚡ Parse &amp; Check</button>
+        <button class="btn btn-assist" id="btnCompleteSection" title="Fills only the next missing or broken piece of the expression so you can try finishing the rest yourself!">🧩 Complete Section</button>
         <button class="btn btn-warn" id="btnHint">💡 Hint</button>
-        <button class="btn btn-secondary" id="btnClear">Clear</button>
+        <button class="btn btn-secondary" id="btnClear">${isDebug ? "↺ Reset Bug" : "Clear"}</button>
         <button class="btn btn-next" id="btnNextDrill">Next Challenge ▶</button>
       </div>
 
@@ -1287,7 +1477,14 @@ function renderBuildOrDebugMode(stage, isDebug) {
   `;
 
   const input = document.getElementById("exprInput");
-  input.addEventListener("input", () => { app.draft = input.value; });
+  const secStrip = document.getElementById("sectionStrip");
+  const refreshStrip = () => {
+    if (secStrip) secStrip.innerHTML = renderSectionStripHtml(input.value, drill);
+  };
+  input.addEventListener("input", () => {
+    app.draft = input.value;
+    refreshStrip();
+  });
 
   stage.querySelectorAll("[data-ins]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1301,13 +1498,36 @@ function renderBuildOrDebugMode(stage, isDebug) {
         input.value += spacer + val;
       }
       app.draft = input.value;
+      refreshStrip();
       input.focus();
     });
+  });
+
+  document.getElementById("btnCompleteSection").addEventListener("click", () => {
+    const stepRes = applyCompleteNextSection(input.value, drill);
+    input.value = stepRes.nextText;
+    app.draft = input.value;
+    refreshStrip();
+    const res = document.getElementById("parseResult");
+    if (!stepRes.filledTok) {
+      res.className = "parser-box show ok";
+      res.innerHTML = `<div class="parser-title">✓ All ${stepRes.total} Sections Complete</div>Hit <strong>⚡ Parse &amp; Check</strong> to validate and advance!`;
+    } else {
+      saved.streak = 0;
+      saveProgress();
+      res.className = "parser-box show hint";
+      const nextCue = stepRes.doneAll
+        ? `All ${stepRes.total} sections filled — review the expression and hit <strong>⚡ Parse &amp; Check</strong>!`
+        : `Now try completing Section ${stepRes.completedIdx + 2} of ${stepRes.total} yourself (or click <strong>🧩 Complete Section</strong> again)!`;
+      res.innerHTML = `<div class="parser-title">🧩 Completed Section ${stepRes.completedIdx + 1} of ${stepRes.total} (${stepRes.role}): <code>${stepRes.filledTok}</code></div>${nextCue}`;
+    }
+    input.focus();
   });
 
   document.getElementById("btnClear").addEventListener("click", () => {
     input.value = isDebug ? drill.buggy : "";
     app.draft = input.value;
+    refreshStrip();
     document.getElementById("parseResult").className = "parser-box";
   });
 
@@ -1615,6 +1835,7 @@ function bindJumpAndNext(stage, list, key, resetDraft = false) {
     b.addEventListener("click", () => {
       app.idx[key] = parseInt(b.dataset.jump, 10);
       app.selectedTok = 0;
+      app.decodeAssistStep = 0;
       if (resetDraft) app.draft = "";
       renderStage();
     });
@@ -1624,6 +1845,7 @@ function bindJumpAndNext(stage, list, key, resetDraft = false) {
     nextBtn.addEventListener("click", () => {
       app.idx[key] = (app.idx[key] + 1) % list.length;
       app.selectedTok = 0;
+      app.decodeAssistStep = 0;
       if (resetDraft) app.draft = "";
       renderStage();
     });
@@ -1643,6 +1865,7 @@ document.querySelectorAll("#modeNav .mode-btn").forEach(btn => {
     document.querySelectorAll("#modeNav .mode-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     app.mode = btn.dataset.mode;
+    app.decodeAssistStep = 0;
     app.draft = "";
     renderStage();
   });
