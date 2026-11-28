@@ -69,15 +69,14 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 3. Textbook & Lab Manual (DeltaV_Study_Guide.html -> DeltaV_Study_Guide.pdf, v6.3):
    Full zero-fluff engineering textbook: Chapter 0 Starter Kit (Figure 0.1
-   4-Pane Control Studio screen + 6 Building Blocks) + Chapters 1–12 built under
-   Prime Directive Rule 6 (blank-canvas build walkthrough, 12s DC1 stroke trace,
-   Structured Text programming & 6-bug clinic, SFC branch/timer mechanics, ISA-88
-   Phase trace, 3 full live-call triage walkthroughs, State-Driven scan engine,
-   AI1 scaling + PID P/I/D math + 60s BKCAL windup proof, Cascade & Output Tracking
-   numerical traces, 6-step PCSD cold-read, 7-point SPLTR1 V-curve, Live Download
-   pre-flight checklist, 36 worked Mastery Drill problems across Ch. 1–12, 15 Deep
-   Correlated Visual Explorer Engineering Workshops across Ch. 1–12, Field Guide,
-   25-Question Mastery Exam & Appendix C).
+   4-Pane Control Studio screen, 6-Symbol Quick-Decoder Table & Slow-Motion
+   Breakdown) + Chapters 1–12 with 100% 5-Box Pedagogy (Why It Exists, Scan-by-
+   Scan Story, Slow-Motion Breakdown, Control Studio Clicks & Chapter Check) and
+   20 Vector SVGs across Ch. 0–12 + Field Guide (incl. Figure 5.1 Two-Tier Unit
+   Phase <-> EM Architecture, Figure 6.1 4-Click Triage Decision Tree, Figure
+   10.1 ISEL 2oo3 + Composite BFI1 Drill-Down, and Figure 12.1 GEM Priority
+   Stack + Download/NVM Flow), 36 worked Mastery Drills, 15 Deep Correlated
+   Visual Explorer Engineering Workshops, 25-Question Mastery Exam & Appendix C.
    Rebuild anytime via: .\build-pdf.ps1
    Companion Quick-Recall Sheet: reference.html -> reference.pdf (7-page
    Chapter-by-Chapter Memorization Reference, linked directly from Visual Explorer
