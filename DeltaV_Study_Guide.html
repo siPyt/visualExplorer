@@ -261,6 +261,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     page-break-after: avoid;
     break-after: avoid;
   }
@@ -272,10 +273,35 @@
     background: rgba(255,255,255,0.2);
     padding: 2px 7px;
     border-radius: 4px;
+    white-space: nowrap;
   }
   .workshop-head .ws-title {
     font-size: 10.5pt;
     font-weight: 800;
+    flex: 1;
+  }
+  .ws-launch-btn {
+    display: none;
+  }
+  @media screen {
+    .ws-launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #4f46e5;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid #a5b4fc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      white-space: nowrap;
+    }
+    .ws-launch-btn:hover {
+      background: #4338ca;
+    }
   }
   .workshop-body {
     padding: 11px 14px;
@@ -465,7 +491,7 @@
   <div class="meta-strip" style="gap:5px;">
     <span class="meta-pill">Edition: v6.3 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 15 Deep Lab Worksheets)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
-    <span class="meta-pill">9 Modules / 29 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
+    <span class="meta-pill">9 Lab EMs &amp; CMs / 29 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
     <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (30-Drill Expression Forge)</span>
   </div>
 </div>
@@ -518,7 +544,7 @@
 <p><strong>Read this quick Starter Kit BEFORE Chapter 1.</strong> Most engineers feel lost in DeltaV not because the logic is hard, but because manuals start throwing full paths like <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> at you on Page 2 before explaining what a single symbol means. Let's learn the <strong>6 simple building blocks</strong> in plain English right now so every single page after this reads smoothly like English!</p>
 
 <h3>0.1 What Opens on Your Screen When You Launch Control Studio</h3>
-<p>When you double-click any module in <strong>DeltaV Explorer</strong>, it opens in <strong>Control Studio</strong>. No matter which plant you work in, Control Studio always organizes the screen into <strong>four cooperating panes</strong>:</p>
+<p>When you double-click any <strong>Equipment Module (<code>EM</code>)</strong>, <strong>Control Module (<code>CM</code>)</strong>, or <strong>Unit Phase (<code>EPH</code>)</strong> in <strong>DeltaV Explorer</strong>, it opens in <strong>Control Studio</strong>. No matter which plant you work in, Control Studio always organizes the screen into <strong>four cooperating panes</strong>:</p>
 
 <div class="diagram-box">
   <svg viewBox="0 0 690 218" width="100%" height="208" xmlns="http://www.w3.org/2000/svg">
@@ -536,7 +562,7 @@
     <text x="22" y="100" font-size="7.2" fill="#1e3a8a" font-family="Consolas, monospace">├ COMMAND_00001 (SFC)</text>
     <text x="22" y="114" font-size="7.2" fill="#1e3a8a" font-family="Consolas, monospace">└ (or State Table)</text>
     <text x="16" y="133" font-size="6.9" font-style="italic" fill="#334155">Folder tree of everything</text>
-    <text x="16" y="144" font-size="6.9" font-style="italic" fill="#334155">inside this module.</text>
+    <text x="16" y="144" font-size="6.9" font-style="italic" fill="#334155">inside this EM or CM.</text>
 
     <!-- Center: Diagram View -->
     <rect x="164" y="38" width="330" height="114" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
@@ -563,7 +589,7 @@
     <rect x="8" y="158" width="674" height="52" rx="3" fill="#fefce8" stroke="#ca8a04" stroke-width="1.4"/>
     <rect x="9" y="159" width="672" height="17" rx="2" fill="#a16207"/>
     <text x="345" y="170.5" text-anchor="middle" fill="#ffffff" font-size="8.1" font-weight="800">4. PARAMETER VIEW (Bottom Table — Turn On via View → ☑ Parameter View)</text>
-    <text x="18" y="190" font-size="7.3" fill="#0f172a">Lists EVERY parameter of whatever module or block you clicked above: <tspan font-weight="800">Parameter | On-line value | Default | Linked | Connection type | Parameter type</tspan>.</text>
+    <text x="18" y="190" font-size="7.3" fill="#0f172a">Lists EVERY parameter of whatever EM, CM, or block you clicked above: <tspan font-weight="800">Parameter | On-line value | Default | Linked | Connection type | Parameter type</tspan>.</text>
     <text x="18" y="203" font-size="7.2" fill="#713f12">This is where you inspect <tspan font-family="Consolas, monospace" font-weight="700">MODE</tspan>, <tspan font-family="Consolas, monospace" font-weight="700">DEVICE_OPTS</tspan>, <tspan font-family="Consolas, monospace" font-weight="700">CONTROL_OPTS</tspan>, <tspan font-family="Consolas, monospace" font-weight="700">TIME_DURATION</tspan>, and unwired <tspan font-weight="700">Internal References</tspan>!</text>
   </svg>
   <div class="diagram-caption">Figure 0.1: The 4 Panes of Real Emerson DeltaV Control Studio — Every chapter in this book tells you which exact pane to click.</div>
@@ -571,11 +597,11 @@
 
 <h3>0.2 The 6 Plain-English Building Blocks (Learn These Once, Use Them Forever)</h3>
 <ol>
-  <li><strong>Module → Block → Parameter (The "Building → Room → Switch" Hierarchy):</strong>
+  <li><strong><code>EM</code> / <code>CM</code> → Block → Parameter (The "Building → Room → Switch" Hierarchy):</strong>
     <ul>
-      <li>A <strong>Module</strong> is a whole equipment file (like <code>CM_FEED_XV</code> for the Feed Valve, or <code>CM_TANK_WT</code> for the Tank Scale).</li>
-      <li>Inside a Module live <strong>Function Blocks</strong> (small pre-built DeltaV engines: <code>DC1</code> drives an on/off valve or motor; <code>AI1</code> reads an analog sensor like a scale; <code>PID1</code> controls a throttling valve; <code>CND1</code> checks a Yes/No condition; <code>ACT1</code> writes commands; <code>CALC1</code> does math).</li>
-      <li>Inside each Module or Block live <strong>Parameters</strong> (the actual named settings, live numbers, and commands—like <code>CAS_SP</code>, <code>PV</code>, <code>MODE</code>, <code>OUT</code>, or <code>START_WT</code>).</li>
+      <li>Every strategy file is specifically an <strong>Equipment Module (<code>EM</code>)</strong> (team coordinator like <code>EM_TANK_CHARGE</code>) or a <strong>Control Module (<code>CM</code>)</strong> (single device/loop like <code>CM_FEED_XV</code> for the Feed Valve or <code>CM_TANK_WT</code> for the Tank Scale)—never an untyped "module" by itself!</li>
+      <li>Inside an <code>EM</code> or <code>CM</code> live <strong>Function Blocks</strong> (small pre-built DeltaV engines: <code>DC1</code> drives an on/off valve or motor; <code>AI1</code> reads an analog sensor like a scale; <code>PID1</code> controls a throttling valve; <code>CND1</code> checks a Yes/No condition; <code>ACT1</code> writes commands; <code>CALC1</code> does math).</li>
+      <li>Inside each <code>EM</code>, <code>CM</code>, or Block live <strong>Parameters</strong> (the actual named settings, live numbers, and commands—like <code>CAS_SP</code>, <code>PV</code>, <code>MODE</code>, <code>OUT</code>, or <code>START_WT</code>).</li>
     </ul>
   </li>
   <li><strong>Every Signal Has TWO Halves: Value (<code>.CV</code>) + Health Status (<code>.ST</code>):</strong>
@@ -594,17 +620,17 @@
       <li><strong>Is <code>vlvnc-sp</code> ALWAYS used? NO!</strong> Plants frequently create their own custom Named Sets in <strong><code>DeltaV Explorer → Setup → Named Sets → Right-click → New Named Set</code></strong> for 3-state valves, Normally Open valves, site standards, and every EM's own <code>A_COMMAND</code> set (mandatory <code>255 = Idle</code>):<br/>
         • <em>Custom EM command example:</em> <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code><br/>
         • <em>Custom 2-stage valve example:</em> <code>'//EM_2STAGE_VLV/A_COMMAND.CV' := 'EM-vlvnc-2stage:Bulk';</code></li>
-      <li><strong>How to Check Which Exact Named Set Any Plant Module Uses (Zero Guessing!):</strong> In Control Studio, open the module → turn on <code>View → ☑ Parameter View</code> → right-click <code>CAS_SP</code> (or click <code>DC1</code> and right-click <code>SP_D</code>) → <strong><code>Properties</code></strong> → read the exact <strong>Named Set</strong> name! <strong>Two traps (<em>FBR</em> pp. 78–79):</strong> (1) Named Sets are strictly <strong>case-sensitive</strong> (<code>'vlvnc-sp:OPEN'</code> ≠ <code>'VLVNC-SP:open'</code>); (2) never name custom states with reserved system words (<code>NO</code>, <code>YES</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>RCas</code>, <code>ROut</code>, <code>OOS</code>, <code>IMan</code>, <code>LO</code>).</li>
+      <li><strong>How to Check Which Exact Named Set Any Plant <code>CM</code> or <code>EM</code> Uses (Zero Guessing!):</strong> In Control Studio, open the <code>CM</code> or <code>EM</code> → turn on <code>View → ☑ Parameter View</code> → right-click <code>CAS_SP</code> (or click <code>DC1</code> and right-click <code>SP_D</code>) → <strong><code>Properties</code></strong> → read the exact <strong>Named Set</strong> name! <strong>Two traps (<em>FBR</em> pp. 78–79):</strong> (1) Named Sets are strictly <strong>case-sensitive</strong> (<code>'vlvnc-sp:OPEN'</code> ≠ <code>'VLVNC-SP:open'</code>); (2) never name custom states with reserved system words (<code>NO</code>, <code>YES</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>RCas</code>, <code>ROut</code>, <code>OOS</code>, <code>IMan</code>, <code>LO</code>).</li>
     </ul>
   </li>
   <li><strong>How to Read ANY DeltaV Parameter Path Left-to-Right:</strong>
     In DeltaV Structured Text, every parameter address is wrapped in <strong>single quotes <code>'...'</code></strong> and starts with a tiny prefix telling DeltaV <em>where to look</em>:
     <ul>
-      <li><strong><code>'//</code> = Leave THIS module and jump to ANY other standalone module in the Plant Area (works for ALL tiers — Unit Phase → <code>EM</code>, <code>EM</code> → <code>CM</code>, AND <code>CM</code> → <code>CM</code>!):</strong><br/>
+      <li><strong><code>'//</code> = Leave THIS <code>EM</code>/<code>CM</code> and jump to ANY other standalone <code>EM</code> or <code>CM</code> in the Plant Area (works for ALL tiers — Unit Phase → <code>EM</code>, <code>EM</code> → <code>CM</code>, AND <code>CM</code> → <code>CM</code>!):</strong><br/>
         • <em>Unit Phase → EM:</em> <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code><br/>
         • <em>EM → Standalone CM:</em> <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> or <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code><br/>
         • <em>CM → Another CM:</em> <code>'//PT_101/HI_HI_ACT.CV' = 1</code></li>
-      <li><strong><code>'^/</code> = Stay INSIDE this same module</strong> (go up 1 level to this module's own parameter, or to a Subordinate CM nested physically inside this EM): <code>'^/START_WT.CV'</code> or <code>'^/CM_MTR_403/CAS_SP.CV'</code>.</li>
+      <li><strong><code>'^/</code> = Stay INSIDE this same <code>EM</code> or <code>CM</code></strong> (go up 1 level to this <code>EM</code>/<code>CM</code>'s own parameter, or to a Subordinate <code>CM</code> nested physically inside this <code>EM</code>): <code>'^/START_WT.CV'</code> or <code>'^/CM_MTR_403/CAS_SP.CV'</code>.</li>
     </ul>
   </li>
   <li><strong>Asking a Question (<code>=</code>) vs. Giving a Write Command (<code>:=</code>):</strong>
@@ -630,8 +656,8 @@
   <strong>Line B:</strong> <code>('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED')</code>
   <div class="worked-ans">
     <strong>Worked Answer:</strong><br/>
-    • <strong>Line A (Write Command):</strong> <em>"Leave this EM (<code>//</code>), go to separate module <code>CM_FEED_XV</code>, and write (<code>:=</code>) the Named Set command <code>'vlvnc-sp:CLOSE'</code> into its <code>CAS_SP.CV</code> parameter."</em><br/>
-    • <strong>Line B (Yes/No Question):</strong> <em>"Is external module <code>CM_TANK_WT</code>'s <code>AI1</code> block output status healthy (<code>.ST &gt;= GOOD</code>) <strong>AND</strong> is external module <code>CM_FEED_XV</code>'s physical limit-switch readback (<code>PV.CV</code>) equal to <code>'vlvnc-pv:CLOSED'</code>?"</em><br/>
+    • <strong>Line A (Write Command):</strong> <em>"Leave this EM (<code>//</code>), go to separate Control Module <code>CM_FEED_XV</code>, and write (<code>:=</code>) the Named Set command <code>'vlvnc-sp:CLOSE'</code> into its <code>CAS_SP.CV</code> parameter."</em><br/>
+    • <strong>Line B (Yes/No Question):</strong> <em>"Is external Control Module <code>CM_TANK_WT</code>'s <code>AI1</code> block output status healthy (<code>.ST &gt;= GOOD</code>) <strong>AND</strong> is external Control Module <code>CM_FEED_XV</code>'s physical limit-switch readback (<code>PV.CV</code>) equal to <code>'vlvnc-pv:CLOSED'</code>?"</em><br/>
     <strong>If both of those sentences just made total sense to you, you are 100% ready for Chapter 1!</strong>
   </div>
 </div>
@@ -639,7 +665,7 @@
 <!-- =====================================================================
      CHAPTER 1: THE THREE EQUIPMENT TIERS & SCAN HEARTBEAT
      ===================================================================== -->
-<h2 class="page-break">Chapter 1: The Three Equipment Tiers &amp; The Module Scan Heartbeat</h2>
+<h2 class="page-break">Chapter 1: The Three Equipment Tiers &amp; The EM/CM Scan Heartbeat</h2>
 
 <h3>1.1 Why DeltaV Splits Control Into Three Layers (Unit Phase → EM → CM)</h3>
 <div class="why-box">
@@ -650,7 +676,7 @@
     <li><strong>"How do we safely coordinate the tank's equipment to add 500 kg?"</strong> (Check the scale is healthy, record the starting tank weight, open the feed valve, close it 15 kg early so in-flight liquid doesn't overfill the tank, confirm the limit switch says closed, then start the agitator.)</li>
     <li><strong>"How does ONE single physical valve open and prove it opened?"</strong> (Energize the solenoid coil, watch the open/close limit switches, and raise an alarm if the valve sticks.)</li>
   </ol>
-  If an engineer stuffed all three jobs onto one Control Studio drawing, changing a valve's limit-switch timer would mean opening the batch recipe, and reusing that same valve in a cleaning cycle would be a nightmare. <strong>Official DeltaV</strong> solves this cleanly by giving each job its own module tier: <strong>Unit Phase</strong> (recipe job), <strong>Equipment Module (<code>EM</code>)</strong> (team coordinator), and <strong>Control Module (<code>CM</code>)</strong> (single physical device). <em>(AI Mental Model: think "Recipe Boss → Team Coordinator → Single-Device Worker.")</em>
+  If an engineer stuffed all three jobs onto one Control Studio drawing, changing a valve's limit-switch timer would mean opening the batch recipe, and reusing that same valve in a cleaning cycle would be a nightmare. <strong>Official DeltaV</strong> solves this cleanly by giving each job its own strategy tier: <strong>Unit Phase</strong> (recipe job), <strong>Equipment Module (<code>EM</code>)</strong> (team coordinator), and <strong>Control Module (<code>CM</code>)</strong> (single physical device). <em>(AI Mental Model: think "Recipe Boss → Team Coordinator → Single-Device Worker.")</em>
 </div>
 <p>Here is how those three official DeltaV tiers map onto our running plant example—a Solvent Mix Tank:</p>
 
@@ -671,13 +697,13 @@
     <tr>
       <td><strong><code>EM</code></strong><br/>Equipment Module</td>
       <td><strong>The Team Coordinator</strong></td>
-      <td>Groups related valves, scales, pumps, and motors into one coordinated process task—such as <code>EM_TANK_CHARGE</code> (tank addition) or <code>EM_XFER_HDR</code> (manifold routing). Driven by standard module-level parameters <strong><code>^/A_COMMAND.CV</code></strong> (Named Set with mandatory <code>255 = Idle</code>), <strong><code>^/A_TARGET.CV</code></strong> (currently executing), and <strong><code>^/A_PV.CV</code></strong> (completed without error). An EM almost <em>never</em> wires directly to physical I/O cards.</td>
+      <td>Groups related valves, scales, pumps, and motors into one coordinated process task—such as <code>EM_TANK_CHARGE</code> (tank addition) or <code>EM_XFER_HDR</code> (manifold routing). Driven by standard EM-level parameters <strong><code>^/A_COMMAND.CV</code></strong> (Named Set with mandatory <code>255 = Idle</code>), <strong><code>^/A_TARGET.CV</code></strong> (currently executing), and <strong><code>^/A_PV.CV</code></strong> (completed without error). An EM almost <em>never</em> wires directly to physical I/O cards.</td>
     </tr>
     <tr>
       <td><strong><code>CM</code></strong><br/>Control Module</td>
       <td><strong>Single-Device Controller</strong></td>
       <td>Owns <strong>one</strong> physical field instrument or actuator:<br/>
-        • <code>CM_FEED_XV</code> (supply block valve + limit switches): EM writes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> (inside <code>CM_FEED_XV</code>, a real FBD wire connects module box <code>CAS_SP</code> into block pin <code>DC1/CAS_IN_D</code>) and reads <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code> (inside <code>CM_FEED_XV</code>, a real FBD wire connects block pin <code>DC1/PV_D</code> out to module box <code>PV</code>).<br/>
+        • <code>CM_FEED_XV</code> (supply block valve + limit switches): EM writes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> (inside <code>CM_FEED_XV</code>, a real FBD wire connects CM-level box <code>CAS_SP</code> into block pin <code>DC1/CAS_IN_D</code>) and reads <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code> (inside <code>CM_FEED_XV</code>, a real FBD wire connects block pin <code>DC1/PV_D</code> out to CM-level box <code>PV</code>).<br/>
         • <code>CM_TANK_WT</code> (vessel load-cell scale <code>AI1</code>): EM reads gross weight <code>'//CM_TANK_WT/AI1/OUT.CV'</code> and sensor health <code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code>.<br/>
         • <code>CM_AGIT_MTR</code> (agitator motor starter <code>DC1</code>): EM writes <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> and reads <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code>.</td>
     </tr>
@@ -745,7 +771,7 @@
   <div class="diagram-caption">Figure 1.1: The Top Boundary (Unit Phase ↔ EM via A_COMMAND / A_PV) and Bottom Boundary (EM ↔ CMs via CAS_SP &amp; PV).</div>
 </div>
 
-<h4>1.1.1 Deep-Dive: Tracing ONE Command End-to-End Across All Three Tiers (Every Module, Block, Parameter &amp; Expression Together)</h4>
+<h4>1.1.1 Deep-Dive: Tracing ONE Command End-to-End Across All Three Tiers (Every Phase, EM, CM, Block &amp; Expression Together)</h4>
 <p>To make the three tiers click permanently, never study the Unit Phase, the EM, and the CM on separate pages—watch <strong>one single batch instruction ("Add 500.0 kg of solvent")</strong> travel all the way from the batch recipe down to the physical valve coil and all the way back up to the Unit Phase:</p>
 
 <table>
@@ -766,7 +792,7 @@
     </tr>
     <tr>
       <td><strong>2</strong></td>
-      <td><strong>Equipment Module</strong><br/><code>EM_TANK_CHARGE</code><br/>(Module Shell)</td>
+      <td><strong>Equipment Module</strong><br/><code>EM_TANK_CHARGE</code><br/>(EM Shell)</td>
       <td><code>'^/A_COMMAND.CV'</code> = <code>'em_charge:CHARGE'</code><br/><code>'^/A_TARGET.CV'</code> becomes <code>'em_charge:CHARGE'</code><br/><code>'^/A_PV.CV'</code> stays <code>'em_charge:Idle'</code> (<code>255</code>)</td>
       <td>DeltaV's built-in Command-Driven EM engine launches SFC <code>COMMAND_00001</code>. While the SFC is still running, <code>A_TARGET</code> shows <code>CHARGE</code>, while <code>A_PV</code> stays <code>Idle</code> until the SFC hits Termination without error!</td>
     </tr>
@@ -785,13 +811,13 @@
     <tr>
       <td><strong>5</strong></td>
       <td><strong>Child CM</strong><br/><code>CM_FEED_XV</code><br/>(<code>DC1</code> Block)</td>
-      <td><strong>1. Real FBD wire inside <code>CM_FEED_XV</code>:</strong> Module input box <code>CAS_SP</code> is wired directly into block input pin <code>DC1/CAS_IN_D</code>, delivering <code>'vlvnc-sp:OPEN'</code> into <code>DC1</code>.<br/><strong>2. Internal copy inside <code>DC1</code>:</strong> Because <code>MODE.ACTUAL = CAS</code> (and no safety pin is forcing <code>LO</code>), <code>DC1</code> copies <code>CAS_IN_D</code> into its active setpoint <code>DC1/SP_D</code>, and then copies <code>DC1/SP_D</code> to its output pin <code>DC1/OUT_D</code>.<br/><strong>3. Out to field hardware:</strong> <code>DC1/OUT_D</code> drives the physical Discrete Output (DO) I/O card channel.</td>
+      <td><strong>1. Real FBD wire inside <code>CM_FEED_XV</code>:</strong> CM input box <code>CAS_SP</code> is wired directly into block input pin <code>DC1/CAS_IN_D</code>, delivering <code>'vlvnc-sp:OPEN'</code> into <code>DC1</code>.<br/><strong>2. Internal copy inside <code>DC1</code>:</strong> Because <code>MODE.ACTUAL = CAS</code> (and no safety pin is forcing <code>LO</code>), <code>DC1</code> copies <code>CAS_IN_D</code> into its active setpoint <code>DC1/SP_D</code>, and then copies <code>DC1/SP_D</code> to its output pin <code>DC1/OUT_D</code>.<br/><strong>3. Out to field hardware:</strong> <code>DC1/OUT_D</code> drives the physical Discrete Output (DO) I/O card channel.</td>
       <td>Energizing the DO I/O card powers the valve's physical solenoid coil. Instrument air flows to the actuator and the valve strokes physically open!</td>
     </tr>
     <tr>
       <td><strong>6</strong></td>
       <td><strong>Field Back to Child CM</strong><br/><code>CM_FEED_XV</code><br/>(Limit Switch Proof)</td>
-      <td><strong>1. Field switch into I/O card:</strong> Reaching the open stop closes the valve's physical open limit switch, sending a signal into the Discrete Input (DI) I/O card channel.<br/><strong>2. Inside <code>DC1</code>:</strong> <code>DC1</code> reads that DI channel into <code>DC1/FV_D</code> (Field Value) and publishes confirmed position on <code>DC1/PV_D</code> (<code>'vlvnc-pv:OPEN'</code>).<br/><strong>3. Real FBD wire to module output:</strong> A real wire connects <code>DC1/PV_D</code> out to the module-level output box <code>CM_FEED_XV/PV</code>.</td>
+      <td><strong>1. Field switch into I/O card:</strong> Reaching the open stop closes the valve's physical open limit switch, sending a signal into the Discrete Input (DI) I/O card channel.<br/><strong>2. Inside <code>DC1</code>:</strong> <code>DC1</code> reads that DI channel into <code>DC1/FV_D</code> (Field Value) and publishes confirmed position on <code>DC1/PV_D</code> (<code>'vlvnc-pv:OPEN'</code>).<br/><strong>3. Real FBD wire to CM output:</strong> A real wire connects <code>DC1/PV_D</code> out to the CM-level output box <code>CM_FEED_XV/PV</code>.</td>
       <td><code>EM_TANK_CHARGE</code> reads that physical proof back with <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code> (and after closing in <code>S20_TRIM_CLOSE</code>, verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>).</td>
     </tr>
     <tr>
@@ -848,8 +874,8 @@
   </tbody>
 </table>
 
-<h3>1.2 Module Scan Rate, #1 → #2 → #3 Execution Order &amp; Dashed Feedback Wires</h3>
-<p>Every DeltaV module is assigned a <strong>Scan Rate</strong> (for Equipment Modules, typically <strong>500 ms</strong> or <strong>1 second</strong>). Once every heartbeat, the controller wakes up the module, reads incoming parameter references, executes its function blocks, and publishes outgoing writes.</p>
+<h3>1.2 EM &amp; CM Scan Rate, #1 → #2 → #3 Execution Order &amp; Dashed Feedback Wires</h3>
+<p>Every DeltaV <code>EM</code> and <code>CM</code> is assigned a <strong>Scan Rate</strong> (for Equipment Modules, typically <strong>500 ms</strong> or <strong>1 second</strong>). Once every heartbeat, the controller wakes up that <code>EM</code> or <code>CM</code>, reads incoming parameter references, executes its function blocks, and publishes outgoing writes.</p>
 
 <div class="story-box">
   <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> Tracing One 1-Second Heartbeat Inside <code>EM_TANK_CHARGE</code> (Full Paths &amp; Expressions)</div>
@@ -868,7 +894,7 @@
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> How to Check Scan Rate, Execution Order &amp; On-Line Mode in Real DeltaV</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Check a Module's Scan Rate:</strong> Open the module in Control Studio → click <strong><code>Main → Module → Properties</code></strong> → read the <strong>Scan Rate</strong> field (e.g., <code>1 sec</code> or <code>500 msec</code>).</li>
+    <li><strong>Check an <code>EM</code> or <code>CM</code>'s Scan Rate:</strong> Open the <code>EM</code> or <code>CM</code> in Control Studio → click <strong><code>Main → Module → Properties</code></strong> → read the <strong>Scan Rate</strong> field (e.g., <code>1 sec</code> or <code>500 msec</code>).</li>
     <li><strong>See &amp; Change Block Execution Order:</strong> Look at the small <code>#1</code>, <code>#2</code>, <code>#3</code> badge at the bottom-right corner of every function block in <strong>Diagram View</strong>. To change order (Off-Line), click <strong><code>Edit → Execution Order</code></strong> (or right-click the diagram background → <strong><code>Execution Order</code></strong>) and click blocks in the exact order you want them to solve.</li>
     <li><strong>Switch Between Blueprint &amp; Live Values:</strong> Click the <strong><code>On-Line</code></strong> toolbar icon (or <strong><code>View → On-Line</code></strong>) to watch live white value boxes and bold non-zero wires update every scan.</li>
   </ol>
@@ -932,8 +958,8 @@
 <h4>1.2.2 Build-From-Scratch Walkthrough: Wiring &amp; Testing <code>XFR1 → CALC1 → CND3</code> on a Blank Control Studio Canvas</h4>
 <p>Reading a finished drawing is half the skill; knowing <em>exactly how an engineer builds that sheet from zero</em> locks in why every wire, parameter box, and badge exists. Follow these six concrete steps as if you just opened a brand-new Equipment Module in <strong>DeltaV Control Studio</strong>:</p>
 <ol>
-  <li><strong>Step 1 — Set the Module Heartbeat First:</strong> Click <code>Main → Module → Properties</code> → set <strong>Scan Rate</strong> to <code>1 sec</code> (or <code>500 msec</code> for fast filling skids). Every FBD block you drop onto the canvas will execute once per this heartbeat.</li>
-  <li><strong>Step 2 — Create Your Module-Level Parameters (The Front-Door Boxes):</strong> Turn on <code>View → ☑ Parameter View</code> at the bottom, right-click the white diagram background → <code>Add Parameter</code>, and create floating-point parameters <code>LOCAL_WT</code> (Default <code>250.0</code>), <code>RECIPE_WT</code> (Default <code>500.0</code>), <code>START_WT</code> (Default <code>0.0</code>), <code>PRECLOSE_LEAD</code> (Default <code>15.0</code>), <code>TARGET_WT</code>, <code>REMAINING_WT</code>, plus Boolean parameters <code>USE_RECIPE</code> (Default <code>TRUE</code>) and <code>CUTOFF_REACHED</code>. Notice that parameters you drag onto the canvas appear as <strong>rectangular boxes with hollow square pins (<code>□</code>)</strong>.</li>
+  <li><strong>Step 1 — Set the EM Heartbeat First:</strong> Click <code>Main → Module → Properties</code> → set <strong>Scan Rate</strong> to <code>1 sec</code> (or <code>500 msec</code> for fast filling skids). Every FBD block you drop onto the canvas will execute once per this heartbeat.</li>
+  <li><strong>Step 2 — Create Your EM-Level Parameters (The Front-Door Boxes):</strong> Turn on <code>View → ☑ Parameter View</code> at the bottom, right-click the white diagram background → <code>Add Parameter</code>, and create floating-point parameters <code>LOCAL_WT</code> (Default <code>250.0</code>), <code>RECIPE_WT</code> (Default <code>500.0</code>), <code>START_WT</code> (Default <code>0.0</code>), <code>PRECLOSE_LEAD</code> (Default <code>15.0</code>), <code>TARGET_WT</code>, <code>REMAINING_WT</code>, plus Boolean parameters <code>USE_RECIPE</code> (Default <code>TRUE</code>) and <code>CUTOFF_REACHED</code>. Notice that parameters you drag onto the canvas appear as <strong>rectangular boxes with hollow square pins (<code>□</code>)</strong>.</li>
   <li><strong>Step 3 — Drop the Three Function Blocks Left-to-Right:</strong> From the Palette, drag out <code>XFR</code> (rename <code>XFR1</code>), <code>CALC</code> (rename <code>CALC1</code>), and <code>CND</code> (rename <code>CND3</code>). Remember: right-click <code>CALC1</code> → <code>Extensible Parameters</code> to add a 3rd input pin <code>IN3</code> (default <code>CALC</code> only has <code>IN1</code> and <code>IN2</code>!).</li>
   <li><strong>Step 4 — Wire the Real Signal Path &amp; Type the Expressions:</strong>
     <ul>
@@ -972,6 +998,7 @@
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 1: 3-Tier Command Handshake, Same-Scan <code>#1 → #2 → #3</code> Math, Reversed <code>#3 → #2</code> Feedback Delay &amp; Case 1B Missing Run Contact</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws1" target="_blank" title="Open Workshop 1 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -984,7 +1011,7 @@
       <li><strong>Lab 1A — Off-Line vs. On-Line Wire Rules &amp; 3-Tier Standard Handshake (<code>A_COMMAND</code> / <code>A_TARGET</code> / <code>A_PV</code>):</strong>
         <ul>
           <li>Toggle <strong>Off-Line ↔ On-Line</strong> in the top-right header while watching both the diagram and the bottom <strong><code>📋 Param View</code></strong> dock. Confirm the strict boundary between <strong>Official DeltaV</strong> (white On-Line value boxes, bold black wires when non-zero per <em>CONFIG</em> p. 368, and gray dotted/dashed wires strictly for next-scan feedback) vs. <strong>Study-Aid Overlays</strong> (green/amber/red tints and purple dashed expression pointers).</li>
-          <li>On Tab <strong><code>1. Step Flow [SFC]</code></strong>, click <strong><code>TOP BOUNDARY — OWNING PHASE ↔ EM_TANK_CHARGE</code></strong> and verify in <code>📋 Param View</code> (`Module Level Only`): <code>'^/A_COMMAND.CV' = 'em_charge:Idle'</code> (mandatory Named Set entry <code>255</code>), <code>'^/A_TARGET.CV' = 'em_charge:Idle'</code>, and <code>'^/A_PV.CV' = 'em_charge:Idle'</code>. Trace the exact owning Unit Phase sequence: write <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;</code> → write <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code> → wait on transition <code>'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'</code> (with <code>A_ABT_ON_NEW_CMD = TRUE</code>).</li>
+          <li>On Tab <strong><code>1. Step Flow [SFC]</code></strong>, click <strong><code>TOP BOUNDARY — OWNING PHASE ↔ EM_TANK_CHARGE</code></strong> and verify in <code>📋 Param View</code> (`EM/CM Level Only`): <code>'^/A_COMMAND.CV' = 'em_charge:Idle'</code> (mandatory Named Set entry <code>255</code>), <code>'^/A_TARGET.CV' = 'em_charge:Idle'</code>, and <code>'^/A_PV.CV' = 'em_charge:Idle'</code>. Trace the exact owning Unit Phase sequence: write <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;</code> → write <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code> → wait on transition <code>'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'</code> (with <code>A_ABT_ON_NEW_CMD = TRUE</code>).</li>
         </ul>
       </li>
       <li><strong>Lab 1B — Same-Scan <code>#1 → #2 → #3</code> Arithmetic Across <code>XFR1</code>, <code>CALC1</code> &amp; <code>CND3</code>:</strong>
@@ -1108,7 +1135,7 @@
 
 
 <h4>2.1.1 The Big Picture: How All 4 Patterns Hand Signals to Each Other Inside One Equipment Module</h4>
-<p>Before diving into each pattern individually, study <strong>Figure 2.0</strong> below. Every box represents one of the four jobs running inside <code>EM_TANK_CHARGE</code>, and every labeled connector shows the <strong>exact DeltaV module parameter</strong> that one pattern writes so another pattern can react to it:</p>
+<p>Before diving into each pattern individually, study <strong>Figure 2.0</strong> below. Every box represents one of the four jobs running inside <code>EM_TANK_CHARGE</code>, and every labeled connector shows the <strong>exact DeltaV EM parameter</strong> that one pattern writes so another pattern can react to it:</p>
 
 <div class="diagram-box">
   <svg viewBox="0 0 690 334" width="100%" height="316" xmlns="http://www.w3.org/2000/svg">
@@ -1236,7 +1263,7 @@
   <ul style="margin:3px 0 0;">
     <li><strong>Plain-English Job:</strong> Protects the equipment in two distinct ways: (A) refusing to let a task <em>start</em> if conditions are unsafe ("Bouncer"), and (B) immediately slamming equipment safe <em>mid-task</em> if something breaks ("Emergency Brake").</li>
     <li><strong>Does It Step?</strong> <strong>NO — Always On!</strong> Runs continuously on every single controller scan (e.g., once per second), completely independent of which SFC step Pattern 1 is currently sitting in.</li>
-    <li><strong>Where You Click in Control Studio:</strong> Click the module's <strong>Main FBD Sheet</strong> in <strong>Hierarchy View</strong> to view <code>CND1</code>, <code>CND2</code>, and <code>ACT1</code> (or right-click <code>MONITOR → Drill Down</code> on a PCSD EM). Double-click any <code>CND</code> On-Line to inspect its live green <code>✓</code> / red <code>✗</code> expression tree.</li>
+    <li><strong>Where You Click in Control Studio:</strong> Click the EM's <strong>Main FBD Sheet</strong> in <strong>Hierarchy View</strong> to view <code>CND1</code>, <code>CND2</code>, and <code>ACT1</code> (or right-click <code>MONITOR → Drill Down</code> on a PCSD EM). Double-click any <code>CND</code> On-Line to inspect its live green <code>✓</code> / red <code>✗</code> expression tree.</li>
     <li><strong>Exact Full Expressions Inside <code>EM_TANK_CHARGE</code> (Notice the TWO Separate Strips!):</strong><br/>
       • <strong>Job 2A — Pre-Start Permissive (<code>CND1 #1</code>):</strong> Evaluates <code>('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code>. Wired pin <code>CND1/OUT_D</code> drives <code>'^/PERM_READY.CV'</code>, which gates Pattern 1's Transition <code>T10_START_OK</code>.<br/>
       • <strong>Job 2B — Active Interlock Trip (<code>CND2 #2</code> wired into <code>ACT1 #3</code>):</strong> <code>CND2</code> evaluates <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code> every scan. The millisecond either turns True, wired pin <code>CND2/OUT_D</code> turns on <code>ACT1/IN_D</code>, and <code>ACT1</code> immediately executes:<br/>
@@ -1410,7 +1437,7 @@
     <tr>
       <td><strong>2. State-Driven</strong><br/><em>(EM_XFER_HDR)</em></td>
       <td>Multi-valve headers, manifolds, &amp; routing alignments.</td>
-      <td><strong>Configured as an <code>Items × States</code> Table (NO SFCs!):</strong> Per <em>7016</em> p. 140, Control Studio opens an <strong><code>Items | States</code> grid</strong>. Each Item row defines a module-level <strong>Write parameter path</strong> (e.g., <code>CM_HDR_XV102/CAS_SP.CV</code>) and <strong>Readback parameter path</strong> (<code>CM_HDR_XV102/PV.CV</code>). Also driven by <code>A_COMMAND</code> (<code>255 = Idle</code>); <code>A_PV</code> confirms the state once all readbacks match!</td>
+      <td><strong>Configured as an <code>Items × States</code> Table (NO SFCs!):</strong> Per <em>7016</em> p. 140, Control Studio opens an <strong><code>Items | States</code> grid</strong>. Each Item row defines a CM-level <strong>Write parameter path</strong> (e.g., <code>CM_HDR_XV102/CAS_SP.CV</code>) and <strong>Readback parameter path</strong> (<code>CM_HDR_XV102/PV.CV</code>). Also driven by <code>A_COMMAND</code> (<code>255 = Idle</code>); <code>A_PV</code> confirms the state once all readbacks match!</td>
     </tr>
     <tr>
       <td><strong>3. Function Block Diagram (FBD)</strong></td>
@@ -1420,7 +1447,7 @@
     <tr>
       <td><strong>4. Sequential Function Chart (SFC)</strong></td>
       <td>Simple standalone single-sequence helpers.</td>
-      <td>One standalone step-by-step SFC sequence for the whole module instead of separate per-command sub-charts.</td>
+      <td>One standalone step-by-step SFC sequence for the whole EM instead of separate per-command sub-charts.</td>
     </tr>
   </tbody>
 </table>
@@ -1449,7 +1476,7 @@
     <tr>
       <td><strong>2. State-Driven</strong></td>
       <td><strong>NO SFCs!</strong> Opens <strong><code>Items | States</code> Table</strong> + Main FBD Sheet.</td>
-      <td>Item Row 1: Write <code>CM_XV101/CAS_SP.CV</code> → Readback <code>CM_XV101/PV.CV</code>, Column <code>ROUTE_A</code> cell = <code>= OPEN</code>.<br/>Item Row 2: Write <code>CM_XV101/MODE.TARGET</code> → Readback <code>CM_XV101/MODE.ACTUAL</code>, cell = <code>= Cascade/</code>.<br/><em>Notice:</em> Bare module-level paths (NO single quotes, NO <code>//</code>, NO <code>/DC1/</code>)!</td>
+      <td>Item Row 1: Write <code>CM_XV101/CAS_SP.CV</code> → Readback <code>CM_XV101/PV.CV</code>, Column <code>ROUTE_A</code> cell = <code>= OPEN</code>.<br/>Item Row 2: Write <code>CM_XV101/MODE.TARGET</code> → Readback <code>CM_XV101/MODE.ACTUAL</code>, cell = <code>= Cascade/</code>.<br/><em>Notice:</em> Bare CM-level paths (NO single quotes, NO <code>//</code>, NO <code>/DC1/</code>)!</td>
     </tr>
     <tr>
       <td><strong>3. FBD Only</strong></td>
@@ -1458,7 +1485,7 @@
     </tr>
     <tr>
       <td><strong>4. SFC Only</strong></td>
-      <td>One standalone SFC chart for the whole module (not keyed to <code>A_COMMAND</code> sub-charts).</td>
+      <td>One standalone SFC chart for the whole EM (not keyed to <code>A_COMMAND</code> sub-charts).</td>
       <td>Same Step/Transition Structured Text as Command-Driven, but controlled directly via SFC commands (<code>Start</code> / <code>Stop</code> / <code>Reset Sequence</code>) rather than <code>A_COMMAND</code> Named Set selection.</td>
     </tr>
   </tbody>
@@ -1493,7 +1520,7 @@
     </tr>
     <tr>
       <td><strong>Pattern 4: CM Command &amp; Feedback</strong></td>
-      <td><strong>Always used</strong> — Writes module-level <code>CAS_SP.CV</code> (→ <code>DC1/CAS_IN_D</code>) and waits on <code>PV.CV</code> (<code>DC1/PV_D</code>) feedback before advancing steps.</td>
+      <td><strong>Always used</strong> — Writes CM-level <code>CAS_SP.CV</code> (→ <code>DC1/CAS_IN_D</code>) and waits on <code>PV.CV</code> (<code>DC1/PV_D</code>) feedback before advancing steps.</td>
       <td><strong>Always used (built into table!)</strong> — Each row pairs a Write path (<code>CAS_SP.CV</code>) with a Readback path (<code>PV.CV</code>) to confirm <code>A_PV</code> automatically.</td>
     </tr>
   </tbody>
@@ -1550,11 +1577,11 @@
 
 <div class="callout">
   <div class="callout-title">Real-Plant Heads-Up: What Happens When a Command-Driven EM Uses Emerson's PCSD Template?</div>
-  On many live plant sites, Command-Driven EMs are built from Emerson's reusable <strong>PCSD 32-device template (<code>_EM_CMD32_140</code>)</strong>—like your Process Waste Neutralization module (<code>3WT-0001-NEUT</code>, covered in depth in <strong>Chapter 11</strong>). Those sheets still use the exact same <strong>4 Patterns</strong>, but with two visual twists: (1) <strong>zero wires on the Main FBD Diagram</strong> (all bound devices, <code>TP</code> tuning parameters, <code>ACQ_REL</code>, and <code>CND</code>s sit unwired and talk through SFC expressions and the <code>MONITOR</code> composite); and (2) unused template slots (<code>&lt;Ignored&gt;</code> devices, disabled commands, blank timers) stay parked on the sheet as harmless clutter!
+  On many live plant sites, Command-Driven EMs are built from Emerson's reusable <strong>PCSD 32-device template (<code>_EM_CMD32_140</code>)</strong>—like your Process Waste Neutralization Equipment Module (<code>3WT-0001-NEUT</code>, covered in depth in <strong>Chapter 11</strong>). Those sheets still use the exact same <strong>4 Patterns</strong>, but with two visual twists: (1) <strong>zero wires on the Main FBD Diagram</strong> (all bound devices, <code>TP</code> tuning parameters, <code>ACQ_REL</code>, and <code>CND</code>s sit unwired and talk through SFC expressions and the <code>MONITOR</code> composite); and (2) unused template slots (<code>&lt;Ignored&gt;</code> devices, disabled commands, blank timers) stay parked on the sheet as harmless clutter!
 </div>
 
 <h4>2.3.1 Engineering Decision Guide: Picking the Right EM Algorithm for 5 Real Plant Skids</h4>
-<p>Before you write a single line of logic—or when you open an existing module and wonder <em>"Why did the original engineer build it this way?"</em>—run the equipment through this exact 4-question engineering filter:</p>
+<p>Before you write a single line of logic—or when you open an existing EM and wonder <em>"Why did the original engineer build it this way?"</em>—run the equipment through this exact 4-question engineering filter:</p>
 <table>
   <thead>
     <tr>
@@ -1602,10 +1629,10 @@
       <li><strong><code>CALC</code> (Calculation/Logic):</strong> Pins <code>IN1..IN16</code> and <code>OUT1..OUT16</code> (no underscores).</li>
     </ul>
   </li>
-  <li><strong>Rectangular Parameter Reference Boxes — Left-In / Right-Out Flow (<em>PDS</em> p. 1):</strong> Control Studio draws external and module-level parameters on the <strong>Main Diagram</strong> (also called the <strong>Diagram View</strong> or <strong>FBD Sheet</strong>—your working "canvas") as rectangular boxes with a tiny hollow square pin (<code>□</code>).
+  <li><strong>Rectangular Parameter Reference Boxes — Left-In / Right-Out Flow (<em>PDS</em> p. 1):</strong> Control Studio draws external and EM/CM-level parameters on the <strong>Main Diagram</strong> (also called the <strong>Diagram View</strong> or <strong>FBD Sheet</strong>—your working "canvas") as rectangular boxes with a tiny hollow square pin (<code>□</code>).
     <ul>
-      <li><strong>Left Side = Inputs Coming INTO the Diagram:</strong> The hollow square pin sits on the <strong>right edge</strong> (<code>[ Parameter □ ] ───►</code>), feeding live values from other modules (<code>CM_TANK_WT/AI1/OUT</code>) or module parameters (<code>^/RECIPE_WT.CV</code>) <em>into</em> the function blocks.</li>
-      <li><strong>Right Side = Outputs LEAVING the Diagram:</strong> The hollow square pin sits on the <strong>left edge</strong> (<code>───► [ □ Parameter ]</code>), sending calculated results <em>out</em> of the function blocks to module parameters read by the SFC (<code>^/PERM_READY.CV</code>, <code>^/VALVE_SHUT_OK.CV</code>) or out to child Control Modules (<code>CM_FEED_XV/DC1/MODE.TARGET</code>).</li>
+      <li><strong>Left Side = Inputs Coming INTO the Diagram:</strong> The hollow square pin sits on the <strong>right edge</strong> (<code>[ Parameter □ ] ───►</code>), feeding live values from other CMs/EMs (<code>CM_TANK_WT/AI1/OUT</code>) or local EM/CM parameters (<code>^/RECIPE_WT.CV</code>) <em>into</em> the function blocks.</li>
+      <li><strong>Right Side = Outputs LEAVING the Diagram:</strong> The hollow square pin sits on the <strong>left edge</strong> (<code>───► [ □ Parameter ]</code>), sending calculated results <em>out</em> of the function blocks to EM parameters read by the SFC (<code>^/PERM_READY.CV</code>, <code>^/VALVE_SHUT_OK.CV</code>) or out to child Control Modules (<code>CM_FEED_XV/DC1/MODE.TARGET</code>).</li>
       <li><strong>Purple Dashed Lines vs. Solid Green / Black Arrows:</strong> Both connect to the <em>exact same</em> Parameter Reference boxes! <strong>Solid arrows</strong> are real hardwired FBD connections to actual block pins (such as <code>XFR1/IN_2</code>, <code>CALC1/IN2</code>, <code>ACT2/IN_D</code>, or <code>CND1/OUT_D</code>): in real Control Studio On-Line, non-zero wires appear <strong>bold black</strong> and zero/False wires appear <strong>thin black</strong> (Visual Explorer tints active bold wires <strong>green</strong> and tripped wires <strong>red</strong> as a study aid). <strong>Purple dashed lines</strong> (no arrowhead) into <code>CND</code> or out of <code>ACT</code> are <strong>Visual Explorer learning-only pointers</strong>—real Control Studio draws no wire there because <code>CND</code> has zero input pins and <code>ACT</code> has zero output pins, while neutral <strong>gray dotted/dashed lines</strong> remain reserved strictly for real DeltaV feedback wires!</li>
     </ul>
   </li>
@@ -1658,14 +1685,14 @@
   <p style="margin:0 0 4px;"><strong>2. Reading <code>CM_FEED_XV/DC1/MODE.TARGET</code> Left-to-Right:</strong></p>
   <ul style="margin:0 0 6px;">
     <li><code>CM_FEED_XV</code> = The Control Module for the Tank Feed On/Off Valve (<code>CM</code> = Control Module, <code>XV</code> = On/Off Valve).</li>
-    <li><code>/DC1</code> = The <strong>Device Control (<code>DC</code>)</strong> function block inside that valve module that opens/closes it and checks limit switches.</li>
+    <li><code>/DC1</code> = The <strong>Device Control (<code>DC</code>)</strong> function block inside that valve CM that opens/closes it and checks limit switches.</li>
     <li><code>/MODE.TARGET</code> = The <strong>requested operating mode</strong> of <code>DC1</code> (remember: <code>DC</code> only allows <code>CAS</code> = obey the EM's <code>CAS_IN_D</code> command, or <code>AUTO</code> = hand control back to the operator's DeltaV Live faceplate; <code>.ACTUAL</code> shows the mode it is <em>currently</em> in). <strong>Exact character-for-character syntax depends on WHERE you type it (never type bare <code>CM_FEED_XV/MODE.TARGET := CAS</code> in Structured Text!):</strong>
       <table style="margin:5px 0 3px; font-size:8.4pt;">
         <thead>
           <tr>
             <th style="width:28%;">Where You Type It in Control Studio</th>
             <th style="width:36%;">Direct Block Path (Works on Any Valve CM)</th>
-            <th style="width:36%;">Short Module-Level Path (Needs <code>MODE</code> Internal Ref)</th>
+            <th style="width:36%;">Short CM-Level Path (Needs <code>MODE</code> Internal Ref)</th>
           </tr>
         </thead>
         <tbody>
@@ -1720,7 +1747,7 @@
     <text x="117" y="26.5" text-anchor="middle" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">EM_TANK_CHARGE (Upstream EM)</text>
 
     <rect x="18" y="40" width="198" height="32" rx="3" fill="#eff6ff" stroke="#0284c7"/>
-    <text x="24" y="52.5" font-size="7.1" font-weight="800" fill="#0369a1">Path A — Short Module-Level Path:</text>
+    <text x="24" y="52.5" font-size="7.1" font-weight="800" fill="#0369a1">Path A — Short CM-Level Path:</text>
     <text x="24" y="65" font-size="7.2" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">'//CM_FEED_XV/MODE.TARGET' := CAS;</text>
 
     <rect x="18" y="78" width="198" height="32" rx="3" fill="#faf5ff" stroke="#9333ea"/>
@@ -1745,9 +1772,9 @@
     <rect x="263" y="13" width="416" height="22" rx="4" fill="#0f766e"/>
     <text x="471" y="27.5" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="800" font-family="Consolas, monospace">CM_FEED_XV (Child Control Module — Tank Feed On/Off Valve)</text>
 
-    <!-- Module Level Front Door Strip -->
+    <!-- CM Level Front Door Strip -->
     <rect x="270" y="42" width="124" height="212" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3,2"/>
-    <text x="332" y="55" text-anchor="middle" font-size="7.2" font-weight="800" fill="#475569">MODULE LEVEL (Front Door)</text>
+    <text x="332" y="55" text-anchor="middle" font-size="7.2" font-weight="800" fill="#475569">CM LEVEL (Front Door)</text>
 
     <!-- Unwired MODE Internal Ref Box -->
     <rect x="277" y="63" width="110" height="44" rx="3" fill="#eff6ff" stroke="#0284c7" stroke-width="1.4"/>
@@ -1825,13 +1852,13 @@
     <!-- Bottom Key Strip -->
     <text x="345" y="280" text-anchor="middle" font-size="6.6" font-weight="700" fill="#334155">Both Path A (CM_FEED_XV/MODE.TARGET) and Path B (CM_FEED_XV/DC1/MODE.TARGET) hit the EXACT same DC1/MODE.TARGET! Solid = real FBD wire; dashed = expression / Internal Ref tunnel.</text>
   </svg>
-  <div class="diagram-caption">Figure 2.1b: All Pieces Together on One Picture — How the Upstream EM, DeltaV Live Faceplate, Unwired Module-Level MODE Internal Reference, DC1/MODE.TARGET vs. .ACTUAL, and Real Wired CAS_SP → DC1/CAS_IN_D Connect Inside CM_FEED_XV.</div>
+  <div class="diagram-caption">Figure 2.1b: All Pieces Together on One Picture — How the Upstream EM, DeltaV Live Faceplate, Unwired CM-Level MODE Internal Reference, DC1/MODE.TARGET vs. .ACTUAL, and Real Wired CAS_SP → DC1/CAS_IN_D Connect Inside CM_FEED_XV.</div>
 </div>
 
 <h3 class="page-break">2.5 Deep-Dive: Why Real Plant Diagrams Have Unwired Parameter Boxes on the Left (and Right!)</h3>
 <p>One of the biggest shocks when opening a live plant Control Studio diagram for the first time is seeing <strong>rectangular Parameter Reference boxes parked neatly along the left edge (or right edge) with ZERO wires coming off them</strong>—and <code>CND</code> blocks sitting in the middle of the sheet with nothing wired into their left side. Your instinct says, <em>"Those boxes aren't connected—must be unused!"</em> <strong>In DeltaV, that instinct is almost always wrong!</strong></p>
 
-<p>A Control Studio diagram is <em>not</em> just a wiring schematic—it is also the module's live public interface. Inside DeltaV, live data travels through <strong>three completely separate channels</strong>, and <strong>two of those three draw zero wires on the diagram</strong>:</p>
+<p>A Control Studio diagram is <em>not</em> just a wiring schematic—it is also that <code>EM</code> or <code>CM</code>'s live public interface. Inside DeltaV, live data travels through <strong>three completely separate channels</strong>, and <strong>two of those three draw zero wires on the diagram</strong>:</p>
 <ol>
   <li><strong>Hardwired FBD Connections (Visible Wires):</strong> Solid/bold/dotted lines physically linking hollow square pins (<code>□</code>) between blocks (e.g., <code>AI1/OUT → PID1/IN</code>, <code>CAS_SP → DC1/CAS_IN_D</code>).</li>
   <li><strong>Built-In Reference Pointers (Zero Wires Drawn!):</strong> <code>Internal Reference</code>, <code>External Reference</code>, <code>Dynamic Reference</code>, and <code>Parameter Shortcut</code> boxes—the connection lives invisibly inside the box's <em>Properties</em> (<em>7017</em> pp. 243–244; <em>CONFIG</em> pp. 57, 70, 468).</li>
@@ -1944,56 +1971,56 @@
       <td><strong>1. Internal Reference</strong><br/><em>(7017 pp. 243–244)</em></td>
       <td><code>Internal Reference</code></td>
       <td><code>MODE → PID1/MODE</code><br/><code>MODE → DC1/MODE</code></td>
-      <td><code>MODE</code> has <strong>no wireable pin</strong> on <code>DC</code> or <code>PID</code>. Dropping an unwired left-side box set to <code>Internal Reference</code> creates a module-level front-door pointer straight to <code>PID1/MODE</code> (see deep dive below!).</td>
+      <td><code>MODE</code> has <strong>no wireable pin</strong> on <code>DC</code> or <code>PID</code>. Dropping an unwired left-side box set to <code>Internal Reference</code> creates a CM-level front-door pointer straight to <code>PID1/MODE</code> (see deep dive below!).</td>
     </tr>
     <tr>
       <td><strong>2. External / Dynamic Reference</strong><br/><em>(CONFIG p. 70)</em></td>
       <td><code>External Reference</code> or <code>Dynamic Reference</code></td>
       <td><code>EXT_TANK_LVL → //LT_101/AI1/OUT</code></td>
-      <td>Creates one clean local alias for a remote module path so multiple local expressions or HMI graphics don't repeat long <code>'//...'</code> strings. A <strong>Dynamic Reference</strong> lets its <code>$REF</code> path string switch at <em>run-time</em> (e.g., Tank A vs. Tank B)!</td>
+      <td>Creates one clean local alias for a remote CM/EM path so multiple local expressions or HMI graphics don't repeat long <code>'//...'</code> strings. A <strong>Dynamic Reference</strong> lets its <code>$REF</code> path string switch at <em>run-time</em> (e.g., Tank A vs. Tank B)!</td>
     </tr>
     <tr>
-      <td><strong>3. Module Variables &amp; Tuning Setpoints</strong><br/><em>(IMG_1117, 1122)</em></td>
+      <td><strong>3. EM/CM Variables &amp; Tuning Setpoints</strong><br/><em>(IMG_1117, 1122)</em></td>
       <td><code>Floating Point</code>, <code>Boolean</code>, <code>Named Set</code></td>
       <td><code>RECIPE_WT</code>, <code>START_WT</code>,<br/><code>TP001–TP008</code>, <code>HOLD_REQ</code></td>
-      <td><code>CND</code> has zero input pins, <code>ACT</code> has zero output pins, and SFCs sit in separate tabs. Engineers drop module variables onto the Main Diagram so they: (1) appear on the module interface for operators/HMIs, and (2) display <strong>live On-Line white value boxes</strong> right on the sheet!</td>
+      <td><code>CND</code> has zero input pins, <code>ACT</code> has zero output pins, and SFCs sit in separate tabs. Engineers drop EM/CM variables onto the Main Diagram so they: (1) appear on the EM/CM interface for operators/HMIs, and (2) display <strong>live On-Line white value boxes</strong> right on the sheet!</td>
     </tr>
     <tr>
       <td><strong>4. Parameter Shortcut (<code>$</code>)</strong><br/><em>(CONFIG pp. 57, 468; IMG_1115)</em></td>
       <td><code>Parameter Shortcut</code></td>
       <td><code>PID1$GAIN</code>, <code>AI1$IO_IN.REF</code>,<br/><code>ACQ_REL</code> / <code>MONITOR</code></td>
-      <td>Created automatically on class-based modules when <em>"Allow instance value to be configured"</em> is enabled—exposing a child block's internal setting at the <strong>module level</strong> without breaking class inheritance (see deep dive below!).</td>
+      <td>Created automatically on class-based EMs/CMs when <em>"Allow instance value to be configured"</em> is enabled—exposing a child block's internal setting at the <strong>EM/CM front-door level</strong> without breaking class inheritance (see deep dive below!).</td>
     </tr>
     <tr>
       <td><strong>5. Higher-Level Status Outputs</strong><br/><em>(IMG_1117)</em></td>
       <td><code>Boolean</code> / <code>String</code><br/><em>(Pin <code>□</code> on LEFT!)</em></td>
       <td><code>[ □ FAILED ]</code>, <code>[ □ HORN ]</code>,<br/><code>[ □ PROMPTING ]</code></td>
-      <td>Written directly by internal logic/composites (like <code>MONITOR</code>) and broadcast outward to higher-level HMIs or parent modules—zero wire required!</td>
+      <td>Written directly by internal logic/composites (like <code>MONITOR</code>) and broadcast outward to higher-level HMIs or parent Unit Phases/EMs—zero wire required!</td>
     </tr>
   </tbody>
 </table>
 
-<h4>2.5.1 What Does "At the Module Level" Mean—And Why Build an <code>Internal Reference</code> Tunnel If Expressions Can Reach <code>PID1/MODE</code> Directly?</h4>
-<p>First, let's be 100% clear: <strong>yes, an SFC or <code>CND</code>/<code>ACT</code> expression <em>can</em> reach <code>'//FIC_101/PID1/MODE.ACTUAL'</code> directly without any <code>Internal Reference</code> box!</strong> So why do DeltaV engineers bother dropping an unwired <code>MODE</code> box on the left side of a module? Because DeltaV draws a hard wall between <strong>Module Level</strong> and <strong>Block Level</strong>:</p>
+<h4>2.5.1 What Does "At the CM/EM Front-Door Level" Mean—And Why Build an <code>Internal Reference</code> Tunnel If Expressions Can Reach <code>PID1/MODE</code> Directly?</h4>
+<p>First, let's be 100% clear: <strong>yes, an SFC or <code>CND</code>/<code>ACT</code> expression <em>can</em> reach <code>'//FIC_101/PID1/MODE.ACTUAL'</code> directly without any <code>Internal Reference</code> box!</strong> So why do DeltaV engineers bother dropping an unwired <code>MODE</code> box on the left side of a Control Module (or Equipment Module)? Because DeltaV draws a hard wall between <strong>CM/EM Front-Door Level</strong> (Official DeltaV: <em>Module Level</em>) and <strong>Block Level</strong>:</p>
 
 <ul>
-  <li><strong>Module Level (The "Front Door" — 1 Slash: <code>//FIC_101/MODE</code>):</strong> Parameters that sit on the outside wall of the module itself (<code>MODE</code>, <code>PV</code>, <code>CAS_SP</code>, <code>PID1$GAIN</code>). They are immediately visible to DeltaV Explorer, State-Driven EM tables, Excel Bulk Edit, and generic HMI faceplates—nobody has to know what function blocks live inside!</li>
+  <li><strong>CM/EM Front-Door Level (Official DeltaV <em>Module Level</em> — 1 Slash: <code>//FIC_101/MODE</code>):</strong> Parameters that sit on the outside wall of the <code>CM</code> or <code>EM</code> itself (<code>MODE</code>, <code>PV</code>, <code>CAS_SP</code>, <code>PID1$GAIN</code>). They are immediately visible to DeltaV Explorer, State-Driven EM tables, Excel Bulk Edit, and generic HMI faceplates—nobody has to know what function blocks live inside!</li>
   <li><strong>Block Level (Deep Inside a Room — 2 Slashes: <code>//FIC_101/PID1/MODE</code>):</strong> Parameters buried inside a specific function block (<code>PID1</code>, <code>DC1</code>, <code>AI1</code>). Only custom expressions that hard-code that exact block name can reach them.</li>
 </ul>
 
 <p><strong>How the "Tunnel" Actually Works &amp; Its 4 Huge Real-Plant Advantages:</strong> When you drop an Input Parameter named <code>MODE</code> onto <code>FIC_101</code> and set <code>Parameter Type = Internal Reference</code> pointing to <code>PID1/MODE</code>, there is no magic—DeltaV simply creates a live <strong>front-door pointer (alias)</strong> at <code>FIC_101/MODE</code> wired in memory to <code>PID1/MODE</code> (since <code>PID1</code> has no physical <code>□</code> pin for <code>MODE</code>, zero wire is drawn). That single unwired box unlocks four things deep block paths cannot do:</p>
 <ol>
-  <li><strong>State-Driven EM Tables FORBID Deep Block Paths (<em>7016</em> p. 140):</strong> Unlike SFC expressions, DeltaV's State-Driven <code>Items × States</code> table <strong>only allows module-level paths</strong> (<code>CM_FEED_XV/MODE.TARGET</code>). Without that unwired <code>MODE</code> Internal Reference box, a State-Driven EM literally cannot switch a valve to <code>Cascade</code> or <code>Auto</code>!</li>
-  <li><strong>One Standard Faceplate &amp; EM Template for Hundreds of Modules:</strong> In one CM the valve block might be called <code>DC1</code>, in another <code>VLV_DC</code>, in a flow loop <code>PID_FLOW</code>. By giving <em>every</em> CM a standard module-level front door (<code>MODE</code>, <code>PV</code>, <code>CAS_SP</code>), one reusable <strong>DeltaV Live GEM</strong> (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>) or Contextual Display faceplate (<code>DLSYS[Dsp.Tag + "/PV.CV"]</code>) and one PCSD EM template can talk to <code>&lt;ANY_CM&gt;/MODE</code> without caring what the hidden block inside is named! <em>(Similarly, dragging an Output parameter from the Special Items palette "promotes" <code>LI-101/AI1/OUT</code> to the cleaner module-level path <code>LI-101/PV</code> — Getting Started 2022 pp. 60, 63.)</em></li>
-  <li><strong>Survives Controller Restart (<em>CONFIG</em> p. 214):</strong> Exposing an internal block parameter through an <code>Internal Reference</code> enables DeltaV's module-level <strong>Restore Parameter Values</strong> feature on Cold Restart (see Ch. 12.2 for the two-checkbox rule!).</li>
-  <li><strong>Preserving Class Inheritance via Parameter Shortcuts (<code>$</code> — <em>CONFIG</em> pp. 57, 463, 468):</strong> Plants don't build 300 flow loops by hand—they build <strong>one Master Module Class</strong> (e.g., <code>STD_FLOW_PID</code>) in the Library and stamp out 300 linked instances (<code>FIC_101</code>…<code>FIC_400</code>). If you dive into <code>FIC_101</code> and edit <code>PID1</code> directly, you risk <em>breaking the class link</em> so future library updates won't reach it. Instead, checking <em>"Allow instance value to be configured"</em> inside the Class creates a module-level <strong>Parameter Shortcut</strong> (e.g., <code>PID1$GAIN</code> or <code>AI1$IO_IN.REF</code>) right on the front door—letting each instance hold its own gain or I/O channel in Bulk Edit while staying 100% linked to the master Class! <strong>Real-Plant Rename Trap (<em>Users Exchange Tips</em> pp. 21–24):</strong> If you ever rename a parameter inside a Module Class, its Parameter Shortcut keeps showing the <em>old</em> name in DeltaV Explorer until you open Module Configuration → <strong>Parameters</strong> tab at the class level, select the parameter, and click <strong><code>Default Name</code></strong>!</li>
+  <li><strong>State-Driven EM Tables FORBID Deep Block Paths (<em>7016</em> p. 140):</strong> Unlike SFC expressions, DeltaV's State-Driven <code>Items × States</code> table <strong>only allows CM-level front-door paths</strong> (<code>CM_FEED_XV/MODE.TARGET</code>). Without that unwired <code>MODE</code> Internal Reference box, a State-Driven EM literally cannot switch a valve CM to <code>Cascade</code> or <code>Auto</code>!</li>
+  <li><strong>One Standard Faceplate &amp; EM Template for Hundreds of CMs:</strong> In one CM the valve block might be called <code>DC1</code>, in another <code>VLV_DC</code>, in a flow loop <code>PID_FLOW</code>. By giving <em>every</em> CM a standard CM-level front door (<code>MODE</code>, <code>PV</code>, <code>CAS_SP</code>), one reusable <strong>DeltaV Live GEM</strong> (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>) or Contextual Display faceplate (<code>DLSYS[Dsp.Tag + "/PV.CV"]</code>) and one PCSD EM template can talk to <code>&lt;ANY_CM&gt;/MODE</code> without caring what the hidden block inside is named! <em>(Similarly, dragging an Output parameter from the Special Items palette "promotes" <code>LI-101/AI1/OUT</code> to the cleaner CM-level path <code>LI-101/PV</code> — Getting Started 2022 pp. 60, 63.)</em></li>
+  <li><strong>Survives Controller Restart (<em>CONFIG</em> p. 214):</strong> Exposing an internal block parameter through an <code>Internal Reference</code> enables DeltaV's EM/CM-level <strong>Restore Parameter Values</strong> feature on Cold Restart (see Ch. 12.2 for the two-checkbox rule!).</li>
+  <li><strong>Preserving Class Inheritance via Parameter Shortcuts (<code>$</code> — <em>CONFIG</em> pp. 57, 463, 468):</strong> Plants don't build 300 flow loops by hand—they build <strong>one Master CM/EM Module Class</strong> (e.g., <code>STD_FLOW_PID</code>) in the Library and stamp out 300 linked CM instances (<code>FIC_101</code>…<code>FIC_400</code>). If you dive into <code>FIC_101</code> and edit <code>PID1</code> directly, you risk <em>breaking the class link</em> so future library updates won't reach it. Instead, checking <em>"Allow instance value to be configured"</em> inside the Class creates a CM-level <strong>Parameter Shortcut</strong> (e.g., <code>PID1$GAIN</code> or <code>AI1$IO_IN.REF</code>) right on the front door—letting each instance hold its own gain or I/O channel in Bulk Edit while staying 100% linked to the master Class! <strong>Real-Plant Rename Trap (<em>Users Exchange Tips</em> pp. 21–24):</strong> If you ever rename a parameter inside a CM/EM Module Class, its Parameter Shortcut keeps showing the <em>old</em> name in DeltaV Explorer until you open the CM/EM Module Configuration → <strong>Parameters</strong> tab, select the parameter, and click <strong><code>Default Name</code></strong>!</li>
 </ol>
 
 <h4>2.5.2 Why Does the Side of the Tiny Hollow Square Pin (<code>□</code>) Matter When There Is NO Wire?</h4>
 <p>When you stare at a zero-wire PCSD diagram like your real <code>3WT-0001-NEUT</code> (<code>IMG_1117</code>) with 15 floating parameter boxes, you might wonder: <em>"If nothing is wired to it, why should I care whether the tiny <code>□</code> square is on the left edge or right edge?"</em> Because <strong>on an unwired sheet, the side of the <code>□</code> pin is your instant 1-second compass separating CAUSES from SYMPTOMS!</strong></p>
 <ul>
-  <li><strong><code>□</code> on the RIGHT Edge (<code>[ HOLD_REQ □ ]</code>, <code>[ OPR_CMD_MASK □ ]</code>) = Input / Setting Coming INTO This Module:</strong> The pin faces <em>inward</em> toward the logic. Someone outside (operator faceplate, HMI button, or upstream module) writes this parameter <em>into</em> the sheet to drive how the module behaves.</li>
-  <li><strong><code>□</code> on the LEFT Edge (<code>[ □ FAILED ]</code>, <code>[ □ HORN ]</code>, <code>[ □ PROMPTING ]</code>) = Output / Result Leaving OUT of This Module:</strong> The pin faces away from the center toward higher-level displays. <em>This module's own logic</em> (like <code>MONITOR</code>) writes this value and broadcasts it outward to HMIs or parent coordinators.</li>
+  <li><strong><code>□</code> on the RIGHT Edge (<code>[ HOLD_REQ □ ]</code>, <code>[ OPR_CMD_MASK □ ]</code>) = Input / Setting Coming INTO This EM or CM:</strong> The pin faces <em>inward</em> toward the logic. Someone outside (operator faceplate, HMI button, or upstream Unit Phase/EM) writes this parameter <em>into</em> the sheet to drive how this EM or CM behaves.</li>
+  <li><strong><code>□</code> on the LEFT Edge (<code>[ □ FAILED ]</code>, <code>[ □ HORN ]</code>, <code>[ □ PROMPTING ]</code>) = Output / Result Leaving OUT of This EM or CM:</strong> The pin faces away from the center toward higher-level displays. <em>This EM/CM's own logic</em> (like <code>MONITOR</code>) writes this value and broadcasts it outward to HMIs or parent coordinators.</li>
   <li><strong>2:00 AM Payoff:</strong> Looking at the <code>□</code> side prevents two classic rookie mistakes: wasting 10 minutes looking for internal logic that "wrote" an input setting (<code>□</code> on right), or trying to manually overwrite an output flag (<code>□</code> on left) that internal expressions immediately overwrite on the very next scan!</li>
 </ul>
 
@@ -2020,7 +2047,7 @@
       <td><code>True</code></td>
       <td><code>Internal</code></td>
       <td><strong><code>Internal Reference</code></strong></td>
-      <td>Front-door tunnel to a block inside <em>this</em> module (<code>PID1/MODE</code> or <code>DC1/MODE</code>).</td>
+      <td>Front-door tunnel to a block inside <em>this</em> CM (<code>PID1/MODE</code> or <code>DC1/MODE</code>).</td>
     </tr>
     <tr>
       <td><code>EXT_TANK_LVL</code></td>
@@ -2029,7 +2056,7 @@
       <td><code>True</code></td>
       <td><code>External</code></td>
       <td><strong><code>External Reference</code></strong></td>
-      <td>Alias tunnel pointing out to <em>another</em> module (<code>//LT_101/AI1/OUT</code>).</td>
+      <td>Alias tunnel pointing out to <em>another</em> CM (<code>//LT_101/AI1/OUT</code>).</td>
     </tr>
     <tr>
       <td><code>HOLD_REQ</code></td>
@@ -2047,7 +2074,7 @@
       <td><code>False</code></td>
       <td><code>Internal</code></td>
       <td><strong><code>Floating Point</code></strong></td>
-      <td>Module variable stored right here—read/written by expressions, SFCs, or HMI!</td>
+      <td>EM/CM variable stored right here—read/written by expressions, SFCs, or HMI!</td>
     </tr>
   </tbody>
 </table>
@@ -2056,7 +2083,7 @@
   <div class="callout-title">Exact Click-by-Click Steps to Test This Live in Visual Explorer Right Now</div>
   <ol style="margin:2px 0 0;">
     <li><strong>Launch Visual Explorer:</strong> Type <code>run</code> in PowerShell (or double-click <code>index.html</code>) so it opens in your browser.</li>
-    <li><strong>Switch Modules (Top-Left Dropdown):</strong> Click the dark blue dropdown box at the very top-left next to the <em>Visual Explorer</em> badge (currently showing <code>EM_TANK_CHARGE</code>) and select <strong><code>FIC_101 (Analog PID + BKCAL &amp; Track — Ch. 8 &amp; 10)</code></strong>.</li>
+    <li><strong>Switch EMs/CMs (Top-Left Dropdown):</strong> Click the dark blue dropdown box at the very top-left next to the <em>Visual Explorer</em> badge (currently showing <code>EM_TANK_CHARGE</code>) and select <strong><code>FIC_101 (Analog PID + BKCAL &amp; Track — Ch. 8 &amp; 10)</code></strong>.</li>
     <li><strong>Open Tab 3 (Second Row of Tabs):</strong> Right below the dropdown, click the 3rd tab: <strong><code>3. Unwired Boxes X-Ray [CH 2.5]</code></strong>.</li>
     <li><strong>Toggle the X-Ray Tunnels ON:</strong> Click the purple/blue <strong><code>🔍 X-Ray Tunnels: OFF</code></strong> button in the Simulation Bar (or the matching <strong><code>🔍 X-Ray: OFF</code></strong> button at the top-right corner of the white diagram box) so it switches to <strong><code>ON</code></strong>—watching all 4 hidden controller tunnels appear!</li>
     <li><strong>Click Any Box or Bottom Parameter View Row:</strong> Click <code>MODE</code>, <code>EXT_TANK_LVL</code>, <code>HI_FLOW_LIM</code>, or <code>PID1$GAIN</code> (either on the diagram OR in the Bottom Parameter View table) to read its exact properties in the right-hand Inspector—then drag the <strong>Flow PV</strong> slider in the top bar past <code>95 gpm</code> to watch unwired <code>HI_FLOW_LIM</code> trip <code>CND_HI_FLOW</code> live!</li>
@@ -2095,7 +2122,7 @@
     </tr>
     <tr>
       <td><strong><code>PID1$GAIN</code></strong><br/>(<code>Parameter Shortcut</code> → <code>PID1/GAIN</code>)</td>
-      <td>Internal shortcut exposes <code>PID1/GAIN</code> at module front door while keeping Class link intact!</td>
+      <td>Internal shortcut exposes <code>PID1/GAIN</code> at the CM front door while keeping Class link intact!</td>
       <td>Adaptive gain write:<br/><code>'//FIC_101/PID1$GAIN.CV' := 1.25;</code></td>
       <td><code>DLSYS[Dsp.Tag + "/PID1$GAIN.CV"]</code> (or Excel Bulk Edit!)</td>
     </tr>
@@ -2111,8 +2138,8 @@
   </div>
   <div class="card">
     <h4>Case 2B: "State-Driven Table Rejects <code>CM_FEED_XV/DC1/MODE.TARGET</code> + Renamed Class Parameter Shows Old Name!"</h4>
-    <p><strong>Symptom:</strong> (1) While building a State-Driven EM, Control Studio refuses <code>CM_FEED_XV/DC1/MODE.TARGET</code> in the Write Path box. (2) After renaming a tuning parameter inside a Module Class, DeltaV Explorer still displays the old Parameter Shortcut name.</p>
-    <p><strong>Verified Fixes:</strong> (1) Per <em>Course 7016</em> p. 140, State-Driven tables allow <strong>module-level paths ONLY</strong>—open <code>CM_FEED_XV</code>, drop an Input Parameter named <code>MODE</code> with <code>Parameter type = Internal Reference</code> pointing to <code>DC1/MODE</code>, then type bare <code>CM_FEED_XV/MODE.TARGET</code> in the State Table! (2) Per <em>Users Exchange Tips</em> pp. 21–24, open the Module Class Configuration → <strong>Parameters</strong> tab → select the renamed parameter → click <strong><code>Default Name</code></strong>!</p>
+    <p><strong>Symptom:</strong> (1) While building a State-Driven EM, Control Studio refuses <code>CM_FEED_XV/DC1/MODE.TARGET</code> in the Write Path box. (2) After renaming a tuning parameter inside a CM/EM Module Class, DeltaV Explorer still displays the old Parameter Shortcut name.</p>
+    <p><strong>Verified Fixes:</strong> (1) Per <em>Course 7016</em> p. 140, State-Driven tables allow <strong>CM-level front-door paths ONLY</strong>—open <code>CM_FEED_XV</code>, drop an Input Parameter named <code>MODE</code> with <code>Parameter type = Internal Reference</code> pointing to <code>DC1/MODE</code>, then type bare <code>CM_FEED_XV/MODE.TARGET</code> in the State Table! (2) Per <em>Users Exchange Tips</em> pp. 21–24, open the Class's Module Configuration → <strong>Parameters</strong> tab → select the renamed parameter → click <strong><code>Default Name</code></strong>!</p>
   </div>
 </div>
 
@@ -2120,6 +2147,7 @@
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 2: 4-Pattern Collaboration Timeline, Pin-Side Compass (<code>□</code>), 6-Column <code>Parameter View</code> &amp; All 5 Unwired Box Types</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws2" target="_blank" title="Open Workshop 2 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -2137,13 +2165,13 @@
       </li>
       <li><strong>Lab 2B — Subordinate (`'^/'`) vs. Standalone (`'//'`) Paths &amp; State-Driven Bare Syntax:</strong>
         <ul>
-          <li>Compare `EM_TANK_CHARGE` (`'//CM_FEED_XV/CAS_SP.CV'` — standalone Plant Area CM) against `EM_2STAGE_VLV` (`'^/CM_BULK_XV/PV.ST'` — Subordinate CM nested inside the EM tree!) and `EM_XFER_HDR` Tab 1 (`CM_HDR_XV102/MODE.TARGET` — bare module-level State Table path!).</li>
+          <li>Compare `EM_TANK_CHARGE` (`'//CM_FEED_XV/CAS_SP.CV'` — standalone Plant Area CM) against `EM_2STAGE_VLV` (`'^/CM_BULK_XV/PV.ST'` — Subordinate CM nested inside the EM tree!) and `EM_XFER_HDR` Tab 1 (`CM_HDR_XV102/MODE.TARGET` — bare CM-level State Table path!).</li>
         </ul>
       </li>
       <li><strong>Lab 2C — Unwired Parameter Boxes X-Ray &amp; Live 6-Column <code>Parameter View</code> Audit (`FIC_101` Tab 3):</strong>
         <ul>
-          <li>Switch module dropdown to <strong><code>FIC_101</code></strong>, open Tab <strong><code>3. Unwired Boxes X-Ray [CH 2.5]</code></strong>, and compare **`🔍 X-Ray Tunnels: OFF`** (Raw Control Studio: zero visible wires on `MODE`, `EXT_TANK_LVL`, `HI_FLOW_LIM`, `PID1$GAIN`, `HMI_MODE_TXT`) against **`🔍 X-Ray Tunnels: ON`**!</li>
-          <li>Inspect both the canvas table and bottom <strong><code>📋 Param View</code></strong> (`Module Level Only` vs. `All`), then drag **`Flow PV`** to **`105 gpm`** (`> 95.0 gpm`) to watch `CND_HI_FLOW (#1)` read unwired `'^/HI_FLOW_LIM.CV'` and fire `HI_FLOW_ALM = ALARM!`.</li>
+          <li>Switch the EM/CM dropdown to <strong><code>FIC_101</code></strong>, open Tab <strong><code>3. Unwired Boxes X-Ray [CH 2.5]</code></strong>, and compare **`🔍 X-Ray Tunnels: OFF`** (Raw Control Studio: zero visible wires on `MODE`, `EXT_TANK_LVL`, `HI_FLOW_LIM`, `PID1$GAIN`, `HMI_MODE_TXT`) against **`🔍 X-Ray Tunnels: ON`**!</li>
+          <li>Inspect both the canvas table and bottom <strong><code>📋 Param View</code></strong> (`EM/CM Level Only` vs. `All`), then drag **`Flow PV`** to **`105 gpm`** (`> 95.0 gpm`) to watch `CND_HI_FLOW (#1)` read unwired `'^/HI_FLOW_LIM.CV'` and fire `HI_FLOW_ALM = ALARM!`.</li>
         </ul>
       </li>
     </ol>
@@ -2186,8 +2214,8 @@
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Class &amp; Path Fix-It:</strong> Someone renamed a tuning parameter inside a Module Class (breaking DeltaV Explorer display names) and tried entering `CM_FEED_XV/DC1/MODE.TARGET` in a State Table.<br/>
-      <strong>Verified Fix:</strong> (1) Open Module Class Configuration → `Parameters` tab → select renamed parameter → click **`Default Name`** (*Tips* p. 21)! (2) Add an unwired `MODE` `Internal Reference` (`→ DC1/MODE`) in `CM_FEED_XV` and enter bare `CM_FEED_XV/MODE.TARGET` in the State Table!
+      <strong>🔧 Hands-On Class &amp; Path Fix-It:</strong> Someone renamed a tuning parameter inside a CM/EM Module Class (breaking DeltaV Explorer display names) and tried entering `CM_FEED_XV/DC1/MODE.TARGET` in a State Table.<br/>
+      <strong>Verified Fix:</strong> (1) Open the CM/EM Module Configuration → `Parameters` tab → select renamed parameter → click **`Default Name`** (*Tips* p. 21)! (2) Add an unwired `MODE` `Internal Reference` (`→ DC1/MODE`) in `CM_FEED_XV` and enter bare `CM_FEED_XV/MODE.TARGET` in the State Table!
     </div>
 
     <div class="workshop-takeaway">
@@ -2197,9 +2225,9 @@
 </div>
 
 <div class="click-box">
-  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> How to Identify Any Module's Algorithm &amp; Unwired Boxes in 15 Seconds</div>
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> How to Identify Any EM or CM's Algorithm &amp; Unwired Boxes in 15 Seconds</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Check the Outer Algorithm:</strong> In Control Studio's left-hand <strong>Hierarchy View</strong>, look under the module name: do you see <code>COMMAND_00001</code> SFC charts (Command-Driven), a <strong>State Table</strong> / <code>Items × States</code> grid (State-Driven), or only FBD blocks (FBD)? You can also confirm in <strong><code>Main → Module → Properties</code></strong>.</li>
+    <li><strong>Check the Outer Algorithm:</strong> In Control Studio's left-hand <strong>Hierarchy View</strong>, look under the <code>EM</code> or <code>CM</code> name: do you see <code>COMMAND_00001</code> SFC charts (Command-Driven EM), a <strong>State Table</strong> / <code>Items × States</code> grid (State-Driven EM), or only FBD blocks (FBD EM/CM)? You can also confirm in <strong><code>Main → Module → Properties</code></strong>.</li>
     <li><strong>Decode Any Unwired Box:</strong> Ensure the bottom pane is visible via <strong><code>View → ☑ Parameter View</code></strong> → click the unwired box on the <strong>Diagram View</strong> → read its <strong><code>Parameter type</code></strong> (<code>Internal Reference</code>, <code>External Reference</code>, <code>Parameter Shortcut</code>, or data type) and check which side the tiny hollow <code>□</code> sits on (Right edge = Input coming IN; Left edge = Output going OUT).</li>
   </ol>
 </div>
@@ -2213,8 +2241,8 @@
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> It is an <strong><code>Internal Reference</code></strong> tunneling invisibly to <code>DC1/MODE</code>. Deleting it destroys module-level path <code>CM_FEED_XV/MODE</code>, breaking <strong>State-Driven EM tables</strong> (which reject deep <code>/DC1/</code> paths, <em>7016</em> p. 140), generic <strong>DeltaV Live GEM faceplates</strong> (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>), and Cold Restart restoration.<br/>
-    • <strong>2:</strong> (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> &nbsp; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code> &nbsp; (c) State Table Write path = <code>CM_FEED_XV/MODE.TARGET</code>, Readback path = <code>CM_FEED_XV/MODE.ACTUAL</code>, Cell = <code>= Cascade/</code> (bare module-level path—no quotes, no <code>//</code>, no <code>/DC1/</code>!).<br/>
+    • <strong>1:</strong> It is an <strong><code>Internal Reference</code></strong> tunneling invisibly to <code>DC1/MODE</code>. Deleting it destroys CM-level path <code>CM_FEED_XV/MODE</code>, breaking <strong>State-Driven EM tables</strong> (which reject deep <code>/DC1/</code> paths, <em>7016</em> p. 140), generic <strong>DeltaV Live GEM faceplates</strong> (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>), and Cold Restart restoration.<br/>
+    • <strong>2:</strong> (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> &nbsp; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code> &nbsp; (c) State Table Write path = <code>CM_FEED_XV/MODE.TARGET</code>, Readback path = <code>CM_FEED_XV/MODE.ACTUAL</code>, Cell = <code>= Cascade/</code> (bare CM-level path—no quotes, no <code>//</code>, no <code>/DC1/</code>!).<br/>
     • <strong>3:</strong> <strong>No!</strong> Pattern 2 runs continuously on every scan independently of the SFC: <code>CND2 (#2)</code> detects <code>'^/HI_HI_LVL.CV' = 1</code> → drives wired pin <code>CND2/OUT_D</code> into <code>ACT1/IN_D (#3)</code> on the <em>exact same scan</em> → <code>ACT1</code> immediately executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code>!
   </div>
 </div>
@@ -2241,7 +2269,7 @@
   <div class="callout-title">Critical Plant Discovery (<em>FBR</em> pp. 419, 427 &amp; <em>7016</em> p. 40): Discrete <code>DC</code> Blocks Do NOT Have <code>MAN</code> Mode!</div>
   While analog/output blocks like <code>PID</code>, <code>AO</code>, and <code>DO</code> use <code>MAN</code> for operator control, a discrete <strong><code>DC</code> (Device Control)</strong> block inside a valve or motor CM (<code>CM_FEED_XV/DC1</code>, <code>CM_AGIT_MTR/DC1</code>) supports <strong>ONLY <code>Auto</code> and <code>Cas</code> as selectable target modes</strong>:
   <ul style="margin:4px 0 0 0;">
-    <li><strong><code>CAS</code> (Cascade — Automated EM Control):</strong> <code>DC1</code> copies the upstream EM's command on <code>CAS_IN_D</code> (wired from module parameter <code>CAS_SP</code>) straight into <code>SP_D</code>.</li>
+    <li><strong><code>CAS</code> (Cascade — Automated EM Control):</strong> <code>DC1</code> copies the upstream EM's command on <code>CAS_IN_D</code> (wired from CM parameter <code>CAS_SP</code>) straight into <code>SP_D</code>.</li>
     <li><strong><code>AUTO</code> (Operator Control on a <code>DC</code> Block!):</strong> Returning a <code>DC</code> block to <code>AUTO</code> gives control of <code>SP_D</code> (<code>OPEN</code> / <code>CLOSE</code>) directly to the human operator on the faceplate—and <strong>completely ignores <code>CAS_IN_D</code> from the EM!</strong></li>
     <li><strong><code>LO</code> (Local Override) &amp; <code>OOS</code> (Out of Service):</strong> If <code>SHUTDOWN_D=1</code>, <code>INTERLOCK_D=0</code>, <code>TRK_IN_D=1</code>, or <code>PERMISSIVE_D=0</code> in Passive, <code>DC1/MODE.ACTUAL</code> automatically drops to <strong><code>LO</code></strong>. Placing a block in <code>OOS</code> locks it out and marks outputs <code>Bad: Out of Service</code> (Red <code>✕</code>).</li>
   </ul>
@@ -2457,7 +2485,7 @@
     <li>If <strong>both <code>SP Track</code> and <code>Reset Required</code> are UNCHECKED</strong>, <code>SP_D</code> stayed at <code>START</code>—so the instant <code>INTERLOCK_D</code> turns back to <code>1</code>, <strong>the pump restarts automatically with zero delay!</strong></li>
     <li>Checking <strong><code>SP Track</code></strong> copies <code>OUT_D</code> (<code>Passive</code>) into <code>SP_D</code> whenever <code>MODE.ACTUAL = LO</code> (<em>FBR</em> p. 419), so clearing the interlock leaves the pump safely stopped until commanded again.</li>
     <li>Checking <strong><code>Reset Required</code></strong> additionally latches <code>DC_STATE = Locked</code> (staying in <code>LO</code>) until an operator explicitly pulses <code>RESET_D</code>—<em>note (FBR p. 421): if <code>Reset Required</code> is checked WITHOUT <code>SP Track</code>, pulsing <code>RESET_D</code> immediately resumes the pump because <code>SP_D</code> stayed <code>START</code>! Check BOTH for gold-standard motor safety.</em></li>
-    <li><strong>Try It Live Now:</strong> In <strong>Visual Explorer</strong>, click the top-left module dropdown and select <strong><code>CM_PMP_101 (DC Safety: LO, SP Track &amp; Reset — Ch. 3.2)</code></strong> to test all 4 checkbox combinations + all 4 safety pins live!</li>
+    <li><strong>Try It Live Now:</strong> In <strong>Visual Explorer</strong>, click the top-left EM/CM dropdown and select <strong><code>CM_PMP_101 (DC Safety: LO, SP Track &amp; Reset — Ch. 3.2)</code></strong> to test all 4 checkbox combinations + all 4 safety pins live!</li>
   </ul>
 </div>
 
@@ -2595,7 +2623,7 @@
 
 <h3>3.4 Decoding Any DeltaV Parameter Path &amp; Structured Text Syntax in 5 Seconds</h3>
 <div class="path-anatomy">
-  <div class="path-part"><div class="token">'//CM_FEED_XV</div><div class="desc">External Module<br/>(// = Other Module)</div></div>
+  <div class="path-part"><div class="token">'//CM_FEED_XV</div><div class="desc">External CM / EM<br/>(// = Other CM/EM)</div></div>
   <div class="path-sep">/</div>
   <div class="path-part"><div class="token">DC1</div><div class="desc">Block Tag<br/>(Device Control)</div></div>
   <div class="path-sep">/</div>
@@ -2626,9 +2654,9 @@
   <ul style="margin:4px 0 0;">
     <li><strong>Single quotes <code>'...'</code> around paths &amp; Named Sets:</strong> Mandatory in Structured Text! Example write: <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> (quotes wrap BOTH the parameter path and the <code>'SetName:State'</code> constant!).</li>
     <li><strong>Path prefixes (<code>//</code> vs. <code>^/</code> vs. <code>/</code> vs. <code>/+/</code>):</strong><br/>
-      • <strong><code>//</code> = External standalone module in the Plant Area — applies to ALL tiers (Unit Phase → <code>EM</code>, <code>EM</code> → <code>CM</code>, and <code>CM</code> → <code>CM</code>!):</strong> e.g. <code>'//EM_TANK_CHARGE/A_COMMAND.CV'</code> (Phase → EM), <code>'//CM_FEED_XV/CAS_SP.CV'</code> (EM → CM), and <code>'//PT_101/HI_HI_ACT.CV'</code> (CM → CM).<br/>
-      • <code>'^/TARGET_WT.CV'</code> or <code>'^/CM_MTR_403/CAS_SP.CV'</code> = Stay inside THIS module (go up 1 level to this module's own parameter or a subordinate CM nested physically inside it).<br/>
-      • <code>'/TARGET_WT.CV'</code> = Relative to this module's root (<code>/</code>). &nbsp;• <code>'/+/WDOG_STATE.CV'</code> = Phase-relative parameter (<code>/+/</code>).</li>
+      • <strong><code>//</code> = External standalone <code>EM</code> or <code>CM</code> in the Plant Area — applies to ALL tiers (Unit Phase → <code>EM</code>, <code>EM</code> → <code>CM</code>, and <code>CM</code> → <code>CM</code>!):</strong> e.g. <code>'//EM_TANK_CHARGE/A_COMMAND.CV'</code> (Phase → EM), <code>'//CM_FEED_XV/CAS_SP.CV'</code> (EM → CM), and <code>'//PT_101/HI_HI_ACT.CV'</code> (CM → CM).<br/>
+      • <code>'^/TARGET_WT.CV'</code> or <code>'^/CM_MTR_403/CAS_SP.CV'</code> = Stay inside THIS <code>EM</code> or <code>CM</code> (go up 1 level to this <code>EM</code>/<code>CM</code>'s own parameter or a subordinate <code>CM</code> nested physically inside it).<br/>
+      • <code>'/TARGET_WT.CV'</code> = Relative to this <code>EM</code>/<code>CM</code>'s root (<code>/</code>). &nbsp;• <code>'/+/WDOG_STATE.CV'</code> = Phase-relative parameter (<code>/+/</code>).</li>
     <li><strong>Field extensions (<code>.CV</code>, <code>.ST</code>, <code>.TARGET</code>, <code>.ACTUAL</code>):</strong><br/>
       • Value check: <code>'//CM_TANK_WT/AI1/OUT.CV' &gt; 100.0</code> &nbsp;• Health check: <code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code> (<code>0..63 = BAD</code>, <code>64..127 = UNC</code>, <code>128..191 = GOOD</code>, <code>192..255 = GoodCascade</code>).<br/>
       • Mode request (write): <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> &nbsp;• Mode readback (check): <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> (never <code>.ACT</code>!).</li>
@@ -2645,7 +2673,7 @@
   </ol>
 </div>
 <div class="code-box"><span class="cmt">(* Verified DeltaV Structured Text Rules — CONFIG pp. 61–83 &amp; 7016 pp. 37–39 *)</span>
-<span class="cmt">(* 1. Path prefixes: '//MOD/...' external, '/PARAM' module-rel, '^/PARAM' up 1 level, '/+/PARAM' phase-rel *)</span>
+<span class="cmt">(* 1. Path prefixes: '//EM_OR_CM/...' external, '/PARAM' EM/CM-rel, '^/PARAM' up 1 level, '/+/PARAM' phase-rel *)</span>
 <span class="cmt">(* 2. Named-set constants are SINGLE-QUOTED 'SetName:State', e.g. 'vlvnc-sp:OPEN' *)</span>
 <span class="cmt">(* 3. Mode/status keywords (OS, MAN, AUTO, CAS, LO, GOOD, BAD, UNC) are UNQUOTED *)</span>
 
@@ -2670,12 +2698,12 @@
     <tr>
       <td><strong>SFC Action / <code>ACT</code></strong><br/>(Mode request, standalone CM)</td>
       <td><code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code></td>
-      <td>Requests Cascade mode directly on <code>DC1</code> inside external module <code>CM_FEED_XV</code>.</td>
+      <td>Requests Cascade mode directly on <code>DC1</code> inside external Control Module <code>CM_FEED_XV</code>.</td>
     </tr>
     <tr>
       <td><strong>SFC Action / <code>ACT</code></strong><br/>(Mode request, short path)</td>
       <td><code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code></td>
-      <td>Same effect via module-level <code>MODE</code> Internal Reference on <code>CM_FEED_XV</code>.</td>
+      <td>Same effect via CM-level <code>MODE</code> Internal Reference on <code>CM_FEED_XV</code>.</td>
     </tr>
     <tr>
       <td><strong>SFC Action / <code>ACT</code></strong><br/>(Subordinate nested CM)</td>
@@ -2721,7 +2749,7 @@
 </table>
 
 <h4>3.4.2 Structured Text Programming Clinic: Writing Real <code>CALC</code>, <code>CND</code> &amp; <code>ACT</code> Code Without Bugs (<em>CONFIG</em> pp. 61–83)</h4>
-<p>Reading single expressions is step one. To write or modify DeltaV expressions cleanly without breaking a live module, master these <strong>four core Structured Text mechanics</strong> and study the <strong>6 Side-by-Side Bug Clinics</strong> below:</p>
+<p>Reading single expressions is step one. To write or modify DeltaV expressions cleanly without breaking a live <code>EM</code> or <code>CM</code>, master these <strong>four core Structured Text mechanics</strong> and study the <strong>6 Side-by-Side Bug Clinics</strong> below:</p>
 <ol>
   <li><strong>Local Temporary Variables Inside <code>CALC</code> (No Single Quotes!):</strong> Inside a <code>CALC</code> block, you can invent temporary helper names like <code>NET_WT</code> or <code>RAW_ERR</code> to keep math readable (<em>CONFIG</em> p. 65). Notice the visual rule: <strong>DeltaV parameter paths ALWAYS take single quotes</strong> (<code>'IN2.CV'</code>, <code>'^/START_WT.CV'</code>), whereas <strong>local temporary variables NEVER take quotes</strong> (<code>NET_WT</code>):
     <div class="code-box"><span class="cmt">(* Inside CALC1: Local variable NET_WT has NO quotes; wired pins &amp; params HAVE quotes! *)</span>
@@ -2735,7 +2763,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
   <li><strong>Parentheses &amp; Boolean Precedence (Never Leave <code>AND</code> + <code>OR</code> Unwrapped!):</strong> In DeltaV expressions, <code>AND</code> binds tighter than <code>OR</code>. If you write <code>A OR B AND C</code>, DeltaV reads <code>A OR (B AND C)</code>—which can accidentally trip or bypass an interlock! <strong>Rule:</strong> ALWAYS wrap every comparison and every grouped clause in explicit parentheses:<br/>
     <code>(('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)) AND ('^/CHARGE_ACTIVE.CV' = TRUE)</code></li>
   <li><strong><code>IF ... THEN ... ELSE ... END_IF;</code> Works in <code>CALC</code>, <code>ACT</code> &amp; SFC Actions (NEVER in <code>CND</code> or Transitions!):</strong> Remember the split: <code>CND</code> blocks and SFC Transitions must evaluate to ONE single Boolean result (<code>TRUE</code> or <code>FALSE</code>) with zero <code>:=</code> assignments and zero <code>;</code> semicolons. Every assignment statement inside <code>CALC</code>, <code>ACT</code>, or an SFC Action ends with a semicolon <code>;</code>, and <code>END_IF;</code> (or <code>ENDIF;</code>) also ends with a semicolon.</li>
-  <li><strong>Three Valid Not-Equal Operators (<em>CONFIG</em> p. 76):</strong> When reading older vs. newer plant modules, do not get tripped up—DeltaV accepts <strong><code>!=</code></strong>, <strong><code>&lt;&gt;</code></strong>, and <strong><code>~=</code></strong> interchangeably (e.g., <code>'//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED'</code> is identical to <code>'//CM_FEED_XV/PV.CV' &lt;&gt; 'vlvnc-pv:CLOSED'</code>).</li>
+  <li><strong>Three Valid Not-Equal Operators (<em>CONFIG</em> p. 76):</strong> When reading older vs. newer plant EMs and CMs, do not get tripped up—DeltaV accepts <strong><code>!=</code></strong>, <strong><code>&lt;&gt;</code></strong>, and <strong><code>~=</code></strong> interchangeably (e.g., <code>'//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED'</code> is identical to <code>'//CM_FEED_XV/PV.CV' &lt;&gt; 'vlvnc-pv:CLOSED'</code>).</li>
 </ol>
 
 <table>
@@ -2798,6 +2826,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
 <div class="workshop" style="margin-top:8px;">
   <div class="workshop-head" style="padding:6px 12px;">
     <span class="ws-title">Workshop 3: <code>DC1</code> Modes (<code>CAS</code> / <code>AUTO</code> / <code>LO</code>), <code>GoodCascade</code> (<code>&gt;= GOOD</code>) &amp; Proving the Missing <code>CALC1</code> <code>.ST</code> Copy Trap</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws3" target="_blank" title="Open Workshop 3 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body" style="padding:9px 13px; font-size:9.1pt; line-height:1.35;">
@@ -2874,6 +2903,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
 <div class="workshop page-break" style="margin-top:0;">
   <div class="workshop-head" style="padding:7px 12px;">
     <span class="ws-title">Workshop 3B: Complete 4-Row Auto-Restart Audit, 12s Confirm Timer Trace (<code>CRACK_TIME</code> / <code>CFM_ACT1_TIME</code>), <code>STATE_MASKS</code> &amp; <code>BFI</code> in <code>CM_PMP_101</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws3b" target="_blank" title="Open Workshop 3B directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body" style="padding:9px 13px; font-size:8.95pt; line-height:1.33;">
@@ -3265,7 +3295,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
   <ol style="margin:3px 0 0;">
     <li><strong>Open the SFC Command Chart:</strong> In Control Studio's left-hand <strong>Hierarchy View</strong>, expand the EM → click <strong><code>COMMAND_00001</code></strong> to view its SFC in <strong>Diagram View</strong>.</li>
     <li><strong>Read a Step's Actions &amp; Qualifiers:</strong> Click any step (e.g., <code>S10_CHARGE_OPEN</code>) to see its <code>[P]</code> and <code>[N]</code> actions in the right-hand <strong>Action View</strong> (or double-click an action to edit/inspect its Structured Text).</li>
-    <li><strong>Inspect <code>CALC1</code> Expressions:</strong> Click the module's main FBD sheet in <strong>Hierarchy View</strong> → double-click <strong><code>CALC1</code></strong> (or right-click → <strong><code>Edit Expression</code></strong>) to confirm whether <code>'OUT1.ST' := 'IN2.ST';</code> is present!</li>
+    <li><strong>Inspect <code>CALC1</code> Expressions:</strong> Click the EM's main FBD sheet in <strong>Hierarchy View</strong> → double-click <strong><code>CALC1</code></strong> (or right-click → <strong><code>Edit Expression</code></strong>) to confirm whether <code>'OUT1.ST' := 'IN2.ST';</code> is present!</li>
   </ol>
 </div>
 
@@ -3331,6 +3361,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 4: <code>[P]</code> vs. <code>[N]</code> Runaway-Tare Bug, <code>S20_TRIM_CLOSE/TIME.CV &gt;= 5</code> Settle Hold vs. <code>[D]</code> Trap &amp; 9-Block Cold Audit</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws4" target="_blank" title="Open Workshop 4 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -3354,7 +3385,7 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
       </li>
       <li><strong>Lab 4C — Full 9-Block Workstation Cold-Read on Tab 5 (`Raw Studio` vs. `4-Pattern Lens`):</strong>
         <ul>
-          <li>Open Tab <strong><code>5. Full Control Studio [COMBO]</code></strong> with `4-Pattern Lens: OFF`. Trace all 9 FBD blocks in exact controller scan order (`#1 CND1 → #2 CND2 → #3 ACT1 → #4 XFR1 → #5 CALC1 → #6 CND3 → #7 ACT2 → #8 CND4 → #9 CND5`) and verify why `DC1` is absent on Tab 5 (it lives inside separate child module `CM_FEED_XV`, shown on Tab 4!).</li>
+          <li>Open Tab <strong><code>5. Full Control Studio [COMBO]</code></strong> with `4-Pattern Lens: OFF`. Trace all 9 FBD blocks in exact controller scan order (`#1 CND1 → #2 CND2 → #3 ACT1 → #4 XFR1 → #5 CALC1 → #6 CND3 → #7 ACT2 → #8 CND4 → #9 CND5`) and verify why `DC1` is absent on Tab 5 (it lives inside separate child Control Module `CM_FEED_XV`, shown on Tab 4!).</li>
         </ul>
       </li>
     </ol>
@@ -3621,6 +3652,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 5: <code>FAIL_MONITOR</code> Mid-Charge Trip, <code>620 kg</code> Safe Restart vs. <code>820 kg</code> (<code>+200 kg</code>!) Re-Tare Overfill &amp; <code>HOLD</code> vs. <code>STOP</code> vs. <code>ABORT</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws5" target="_blank" title="Open Workshop 5 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -3800,7 +3832,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> The Exact 4-Click Triage Sequence in Live Control Studio</div>
   <strong>Click 1:</strong> Open the stuck EM and click the <strong><code>On-Line</code></strong> toolbar icon. &nbsp;
   <strong>Click 2:</strong> In <strong>Hierarchy View</strong>, click the active SFC (e.g., <code>COMMAND_00001</code>) and double-click the <code>False</code> transition directly below the green-bordered step to see its green <code>✓</code> / red <code>✗</code> tree. &nbsp;
-  <strong>Click 3:</strong> Click the module's FBD sheet in <strong>Hierarchy View</strong> to check <code>CND</code>/<code>ACT</code> blocks and <code>.ST</code> Red <code>✕</code> icons. &nbsp;
+  <strong>Click 3:</strong> Click the EM's FBD sheet in <strong>Hierarchy View</strong> to check <code>CND</code>/<code>ACT</code> blocks and <code>.ST</code> Red <code>✕</code> icons. &nbsp;
   <strong>Click 4:</strong> Open the blamed child CM (<code>CM_FEED_XV</code>) in Control Studio On-Line → click <code>DC1</code> → inspect <code>MODE.ACTUAL</code>, <code>CAS_IN_D</code>, <code>PV_D</code>, and <code>FAIL_ACTIVE</code> in <strong>Parameter View</strong>!
 </div>
 
@@ -3848,6 +3880,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 6: Four Live 2:00 AM Control Room Triage Dispatches Using the 4-Click Workstation Sequence</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws6" target="_blank" title="Open Workshop 6 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Triage Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -3874,7 +3907,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       </li>
       <li><strong>Dispatch #4 — "All 3 Header Valves Match on the P&amp;ID, So Why Won't the Transfer Pump Start?" (Live Call #3):</strong>
         <ul>
-          <li>Switch module dropdown to <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, click **`Reset Header`**, set `CM_HDR_XV102 = MODE: AUTO`, and click **`ROUTE_TANK_A`**. On Tab **`1`**, verify all 3 physical valve PVs are GREEN (`OPEN / CLOSED / CLOSED`), **yet Row 2 (`XV102_MODE`) is RED (`✗ AUTO != Cascade/`), holding `'^/A_PV.CV' = 'em_hdr:Idle'`**! Return `XV102` to `CAS` → `A_PV = ROUTE_TANK_A`!</li>
+          <li>Switch the EM/CM dropdown to <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, click **`Reset Header`**, set `CM_HDR_XV102 = MODE: AUTO`, and click **`ROUTE_TANK_A`**. On Tab **`1`**, verify all 3 physical valve PVs are GREEN (`OPEN / CLOSED / CLOSED`), **yet Row 2 (`XV102_MODE`) is RED (`✗ AUTO != Cascade/`), holding `'^/A_PV.CV' = 'em_hdr:Idle'`**! Return `XV102` to `CAS` → `A_PV = ROUTE_TANK_A`!</li>
         </ul>
       </li>
     </ol>
@@ -3944,7 +3977,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 
 <div class="callout warn">
   <div class="callout-title">Critical Myth-Buster: ZERO Graphical SFC Steps or Transitions in a State-Driven EM!</div>
-  Older lecture slides (including Emerson Course <em>7016</em> p. 125) loosely describe State-Driven EMs as <em>"single step or value"</em> logic, which misleads many engineers into picturing a 1-step graphical SFC chart per state. <strong>In actual Control Studio (<em>7016</em> pp. 139–140), when you open a State-Driven EM there are NO graphical SFC charts, NO Step boxes, and NO Transition crossbars at all.</strong> Control Studio replaces SFCs completely with a spreadsheet-style <strong>Items Area + State Values Table</strong> alongside the module's continuous <code>FBD</code> wire sheet!
+  Older lecture slides (including Emerson Course <em>7016</em> p. 125) loosely describe State-Driven EMs as <em>"single step or value"</em> logic, which misleads many engineers into picturing a 1-step graphical SFC chart per state. <strong>In actual Control Studio (<em>7016</em> pp. 139–140), when you open a State-Driven EM there are NO graphical SFC charts, NO Step boxes, and NO Transition crossbars at all.</strong> Control Studio replaces SFCs completely with a spreadsheet-style <strong>Items Area + State Values Table</strong> alongside the EM's continuous <code>FBD</code> wire sheet!
 </div>
 
 <h3>7.1 How a Real State-Driven EM Is Configured in Control Studio (Items × States Table)</h3>
@@ -3954,13 +3987,13 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <br/>If you built that with SFCs, you would write 4 separate SFC charts plus dozens of readback <code>CND</code> blocks. <strong>Official DeltaV's State-Driven EM</strong> turns the entire job into <strong>one spreadsheet (<code>Items × States</code>)</strong>: pick a column via <code>A_COMMAND</code>, DeltaV automatically writes every checked row in that column, checks every row's Readback path for you, and flips <code>A_PV</code> from <code>Idle</code> to that state name the instant every device confirms!
 </div>
 <p>Consider a solvent transfer header (<code>EM_XFER_HDR</code>) sitting upstream of Tank A and Tank B with four child Control Modules: <code>CM_HDR_XV101</code> (Tank A inlet valve), <code>CM_HDR_XV102</code> (Tank B inlet valve), <code>CM_HDR_XV103</code> (CIP drain valve), and <code>CM_XFER_PMP</code> (transfer pump), plus line pressure transmitter <code>CM_HDR_PT</code>.</p>
-<p>Verified directly from Emerson Course <em>7016</em> (p. 140) and <em>7009</em> (pp. 437, 462): <strong>both Command-Driven and State-Driven EMs are driven by <code>A_COMMAND</code></strong> (a Named Set with a mandatory <code>255 = Idle</code> entry), <strong><code>A_TARGET</code></strong>, and <strong><code>A_PV</code></strong>. When you open a State-Driven EM in Control Studio, there are <strong>no SFC charts</strong>—instead, you configure an <strong><code>Items | States</code> table</strong> using module-level Write and Readback paths:</p>
+<p>Verified directly from Emerson Course <em>7016</em> (p. 140) and <em>7009</em> (pp. 437, 462): <strong>both Command-Driven and State-Driven EMs are driven by <code>A_COMMAND</code></strong> (a Named Set with a mandatory <code>255 = Idle</code> entry), <strong><code>A_TARGET</code></strong>, and <strong><code>A_PV</code></strong>. When you open a State-Driven EM in Control Studio, there are <strong>no SFC charts</strong>—instead, you configure an <strong><code>Items | States</code> table</strong> using CM-level Write and Readback paths:</p>
 
 <table>
   <thead>
     <tr>
       <th>Item Name</th>
-      <th>Write / Readback Path (Module-Level)</th>
+      <th>Write / Readback Path (CM-Level)</th>
       <th>1: HEADER_CLOSED</th>
       <th>2: ROUTE_TANK_A</th>
       <th>3: ROUTE_TANK_B</th>
@@ -4041,7 +4074,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </div>
 
 <h4>7.2.1 Deep-Dive: Exact Full Expressions on <code>EM_XFER_HDR</code>'s FBD Safety Sheet (vs. State Table Bare Paths)</h4>
-<p>Notice the sharp syntax boundary inside a State-Driven EM: the <strong><code>Items | States</code> Table</strong> uses bare module-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>, cell <code>= OPEN</code>, NO single quotes, NO <code>//</code>), whereas the <strong>custom FBD blocks</strong> (<code>CND</code>/<code>ACT</code>) on the exact same module use full DeltaV Structured Text with single quotes, <code>//</code> or <code>^/</code> prefixes, and <code>:=</code> / <code>=</code>!</p>
+<p>Notice the sharp syntax boundary inside a State-Driven EM: the <strong><code>Items | States</code> Table</strong> uses bare CM-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>, cell <code>= OPEN</code>, NO single quotes, NO <code>//</code>), whereas the <strong>custom FBD blocks</strong> (<code>CND</code>/<code>ACT</code>) on the exact same EM use full DeltaV Structured Text with single quotes, <code>//</code> or <code>^/</code> prefixes, and <code>:=</code> / <code>=</code>!</p>
 <div class="code-box"><span class="cmt">(* 1. CND_PATH_OK (#1) — Anti-Cross-Mix Valve Alignment Gate (OUT_D only; := illegal!) *)</span>
 ((<span class="str">'^/A_COMMAND.CV'</span> = <span class="str">'em_hdr:ROUTE_TANK_A'</span>)
   <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV101/PV.CV'</span> = <span class="str">'vlvnc-pv:OPEN'</span>)
@@ -4060,13 +4093,14 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Navigating a State-Driven EM in Real Control Studio (<em>Course 7016</em> p. 140)</div>
-  Open the State-Driven EM in <strong>Control Studio</strong> → look in <strong>Hierarchy View</strong>: instead of <code>COMMAND_00001</code> SFC charts, you see the <strong>State Table</strong> (clicking it opens the <strong>Items Area</strong> on the left listing Write/Readback module-level paths, and the <strong>State Values Table</strong> on the right listing each Named Set column) plus the module's normal <strong>Diagram View (FBD sheet)</strong> where custom Pattern 2 watchdogs and interlocks live.
+  Open the State-Driven EM in <strong>Control Studio</strong> → look in <strong>Hierarchy View</strong>: instead of <code>COMMAND_00001</code> SFC charts, you see the <strong>State Table</strong> (clicking it opens the <strong>Items Area</strong> on the left listing Write/Readback CM-level paths, and the <strong>State Values Table</strong> on the right listing each Named Set column) plus the EM's normal <strong>Diagram View (FBD sheet)</strong> where custom Pattern 2 watchdogs and interlocks live.
 </div>
 
 <!-- WORKSHOP 7 -->
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 7: Two-Phase State Table Scan Engine, Bare-vs.-Quoted Syntax, Anti-Cross-Mix Gate, <code>8.0 s</code> Timeout &amp; Bad-PT Safe Close in <code>EM_XFER_HDR</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws7" target="_blank" title="Open Workshop 7 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -4079,7 +4113,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <li><strong>Lab 7A — Two-Phase Scan Engine &amp; Bare-Table vs. Quoted-FBD Syntax Audit:</strong>
         <ul>
           <li>On Tab <strong><code>1. Items × States Table</code></strong>, click <strong><code>ROUTE_TANK_A</code></strong>. Verify Phase A (writes all 8 checked cells at once) and Phase B (8-row readback AND-gate confirming <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code>).</li>
-          <li>Compare Tab **`1`**'s **Bare Module-Level Table Paths** (`CM_HDR_XV101/CAS_SP.CV` → `CM_HDR_XV101/PV.CV`, cell `= OPEN`, `= Cascade/` — NO quotes, NO `//`, NO `/DC1/`) against Tab **`2`**'s **Full Quoted FBD Syntax** inside `CND_PATH_OK (#1)` and `ACT_PMP_GATE (#2)`.</li>
+          <li>Compare Tab **`1`**'s **Bare CM-Level Table Paths** (`CM_HDR_XV101/CAS_SP.CV` → `CM_HDR_XV101/PV.CV`, cell `= OPEN`, `= Cascade/` — NO quotes, NO `//`, NO `/DC1/`) against Tab **`2`**'s **Full Quoted FBD Syntax** inside `CND_PATH_OK (#1)` and `ACT_PMP_GATE (#2)`.</li>
         </ul>
       </li>
       <li><strong>Lab 7B — Cross-Contamination Jam &amp; Stepping <code>CND_ALIGN_ALM</code>'s <code>TIME_DURATION = 8.0 s</code> Timer (`PRE_OUT_D` vs. `OUT_D`):</strong>
@@ -4131,7 +4165,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 
     <div class="worked-ans" style="margin-top:5px;">
       <strong>🔧 Hands-On Syntax Fix-It:</strong> Someone typed <code>'//CM_HDR_XV101/DC1/MODE.TARGET'</code> inside the State Table's Write Path box and wrote <code>'^/A_PV.CV' := '^/A_COMMAND.CV'</code> inside `CND_ALIGN_ALM`.<br/>
-      <strong>Verified Fix:</strong> (1) State Tables require bare **module-level** paths (`CM_HDR_XV101/MODE.TARGET`, using an unwired `Internal Reference` inside `CM_HDR_XV101`). (2) `CND` blocks forbid `:=`—use `('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')`.
+      <strong>Verified Fix:</strong> (1) State Tables require bare **CM-level** paths (`CM_HDR_XV101/MODE.TARGET`, using an unwired `Internal Reference` inside `CM_HDR_XV101`). (2) `CND` blocks forbid `:=`—use `('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')`.
     </div>
 
     <div class="workshop-takeaway">
@@ -4194,7 +4228,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <h3>7.4 Course 7016 Case Study: 2-Stage Valve State-Driven EM (<code>EM_2STAGE_VLV</code>) &amp; <code>(not written)</code> Cells</h3>
 <p>Consider a 2-stage fill valve assembly (<code>CM_BULK_XV</code> + <code>CM_DRIB_XV</code>) modeled as a State-Driven EM with a Named Set of <code>Close = 1</code>, <code>Dribble = 2</code>, <code>Bulk = 3</code>, <code>Auto Mode = 4</code>, and mandatory <code>Idle = 255</code>. Look closely at two critical Control Studio rules demonstrated in this table (<em>7016</em> pp. 140, 166):</p>
 <ol>
-  <li><strong>Module-Level Paths Only:</strong> Every row's Write and Readback path must point to a <em>module-level</em> CM parameter (<code>CM_BULK_XV/CAS_SP.CV</code> → <code>CM_BULK_XV/PV.CV</code>, never deep internal pins directly). Inside the CM, <code>CAS_SP</code> wires to <code>DC1/CAS_IN_D</code> and <code>DC1/PV_D</code> wires out to <code>PV</code>.</li>
+  <li><strong>CM-Level Paths Only:</strong> Every row's Write and Readback path must point to a <em>CM-level front-door</em> parameter (<code>CM_BULK_XV/CAS_SP.CV</code> → <code>CM_BULK_XV/PV.CV</code>, never deep internal pins directly). Inside the CM, <code>CAS_SP</code> wires to <code>DC1/CAS_IN_D</code> and <code>DC1/PV_D</code> wires out to <code>PV</code>.</li>
   <li><strong>Skipped / <code>(not written)</code> Cells:</strong> Unchecked cells in a state column are left untouched! In <strong><code>Auto Mode (4)</code></strong>, the EM writes <code>= Auto/</code> to both <code>MODE.TARGET</code> rows while leaving <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> as <strong><code>(not written)</code></strong>—cleanly returning both valves to the operator faceplate without slamming them shut! Meanwhile, <strong><code>Idle (255)</code></strong> leaves every cell <code>(not written)</code>.</li>
 </ol>
 
@@ -4202,7 +4236,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <thead>
     <tr>
       <th>Item Name</th>
-      <th>Write Path → Readback Path (Module-Level)</th>
+      <th>Write Path → Readback Path (CM-Level)</th>
       <th>1: Close</th>
       <th>2: Dribble</th>
       <th>3: Bulk</th>
@@ -4293,6 +4327,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 8: 3-in-1 Pattern Folding, <code>(not written)</code> Operator Handback &amp; Manual Valve Stroke in <code>Auto Mode (4)</code> on <code>EM_2STAGE_VLV</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws8" target="_blank" title="Open Workshop 8 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 16 Min</span>
   </div>
   <div class="workshop-body">
@@ -4372,14 +4407,14 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
     • <strong>1:</strong> Unchecked cells (<code>(not written)</code>) tell DeltaV <strong>neither to write a new setpoint nor to require a readback match on that row</strong>—handing both valves back to operator <code>AUTO</code> control without slamming an open dribble valve shut while still confirming <code>A_PV = Auto Mode</code>!<br/>
-    • <strong>2:</strong> State-Driven EM tables ONLY accept <strong>module-level parameter paths</strong> (<code>CM_BULK_XV/MODE.TARGET</code> — never deep block paths containing <code>/DC1/</code>, <em>7016</em> p. 140). Inside <code>CM_BULK_XV</code>, an unwired module-level <code>MODE</code> <strong>Internal Reference</strong> box must exist tunneling to <code>DC1/MODE</code>!<br/>
+    • <strong>2:</strong> State-Driven EM tables ONLY accept <strong>CM-level front-door parameter paths</strong> (<code>CM_BULK_XV/MODE.TARGET</code> — never deep block paths containing <code>/DC1/</code>, <em>7016</em> p. 140). Inside <code>CM_BULK_XV</code>, an unwired CM-level <code>MODE</code> <strong>Internal Reference</strong> box must exist tunneling to <code>DC1/MODE</code>!<br/>
     • <strong>3:</strong> <strong><code>Idle (255)</code>!</strong> Even though both valves are physically <code>OPEN</code>, Row 4 checks <code>CM_DRIB_XV/MODE.ACTUAL = CAS</code>—because <code>DRIB_XV</code> is in <code>AUTO</code>, the AND-gate across all 4 checked rows fails and holds <code>A_PV</code> at <code>Idle (255)</code>!
   </div>
 </div>
 
 <div class="callout">
   <div class="callout-title">7.5 Honesty Note: What the Emerson Manuals Verify vs. Plant-Observed PCSD Internals</div>
-  Every core DeltaV rule taught above is verified in our 12 official Emerson PDFs (see <code>DELTAV_VERIFIED_FACTS.md</code>). For total transparency, four minor details are <em>not</em> specified in those generic manuals: (1) the generic Course 7009 docs list an optional <code>MONITOR</code> item inside a Command-Driven EM without detailing its internals—however, on live PCSD plant modules like <code>3WT-0001-NEUT</code> (see <strong>Chapter 11</strong>), we verified directly that <code>MONITOR</code> houses <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>FAIL_EXPRESSION</code>, <code>CANCEL_WAIT</code>, and <code>OAR</code>; (2) exact On-Line watch string formatting for <code>MODE</code> (the state table displays <code>= Cascade/</code>); (3) the undocumented rule governing when the tiny calculator icon appears next to an active SFC transition; and (4) minor color/font differences across DeltaV versions.
+  Every core DeltaV rule taught above is verified in our 12 official Emerson PDFs (see <code>DELTAV_VERIFIED_FACTS.md</code>). For total transparency, four minor details are <em>not</em> specified in those generic manuals: (1) the generic Course 7009 docs list an optional <code>MONITOR</code> item inside a Command-Driven EM without detailing its internals—however, on live PCSD plant Equipment Modules like <code>3WT-0001-NEUT</code> (see <strong>Chapter 11</strong>), we verified directly that <code>MONITOR</code> houses <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>FAIL_EXPRESSION</code>, <code>CANCEL_WAIT</code>, and <code>OAR</code>; (2) exact On-Line watch string formatting for <code>MODE</code> (the state table displays <code>= Cascade/</code>); (3) the undocumented rule governing when the tiny calculator icon appears next to an active SFC transition; and (4) minor color/font differences across DeltaV versions.
 </div>
 
 <!-- =====================================================================
@@ -4592,7 +4627,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </div>
 
 <h4>8.2.1 Real-Plant <code>PW_Neutralization</code> Analog Preview: Selective Alarm Masks (<code>DEV1–DEV4</code>) &amp; <code>_SP_HI_LIM = 10</code> Clamping on <code>3WT-0001-AIC002</code></h4>
-<p><strong>Plain-English Job:</strong> On a real plant sheet, engineers almost never turn on all four analog alarms (<code>HI_HI</code>, <code>HI</code>, <code>LO</code>, <code>LO_LO</code>) blindly on every transmitter—doing so floods the operator alarm banner during normal batch draining and filling! Compare the four live analog input CMs (`DEV1–DEV4`) and split-range pH PID (`DEV17 = 3WT-0001-AIC002`) inside your plant's <strong><code>3WT-0001-NEUT</code></strong> Process Waste Neutralization module:</p>
+<p><strong>Plain-English Job:</strong> On a real plant sheet, engineers almost never turn on all four analog alarms (<code>HI_HI</code>, <code>HI</code>, <code>LO</code>, <code>LO_LO</code>) blindly on every transmitter—doing so floods the operator alarm banner during normal batch draining and filling! Compare the four live analog input CMs (`DEV1–DEV4`) and split-range pH PID (`DEV17 = 3WT-0001-AIC002`) inside your plant's <strong><code>3WT-0001-NEUT</code></strong> Process Waste Neutralization Equipment Module (`EM`):</p>
 <table>
   <thead>
     <tr>
@@ -4745,6 +4780,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 9: <code>AI1</code> <code>L_TYPE</code> Scaling, <code>PID1</code> Direct/Reverse Math, <code>IO_IN</code> Override, Fisher DVC <code>ConfigErr</code>, <code>Target→Man</code> &amp; <code>BKCAL</code> in <code>FIC_101</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws9" target="_blank" title="Open Workshop 9 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 20 Min</span>
   </div>
   <div class="workshop-body">
@@ -4771,7 +4807,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <li><strong>Lab 9C — `AO1 = MAN` Bumpless `IMan` Tracking, 60s `Limited High` Anti-Windup Proof &amp; Real-Plant `_SP_HI_LIM = 10` Cross-Check:</strong>
         <ul>
           <li>Set **`AO1 Target = MAN`** (`42% | NotInvited` → `PID1 = IMan @ 42%`), then return `AO1` to **`CAS`** (zero bump!). Next click <strong><code>Valve: HI-LIM 100%!</code></strong> and open Tab **`2. BKCAL & Windup X-Ray`**: confirm `LimHigh` freezes `PID1` at `100.0%` (preventing `+400%` windup and 45s flooding!). Click **`Reset Loop`**.</li>
-          <li><strong>Real-Plant PW Neutralization Cross-Check:</strong> Switch the Module selector to **`3WT-0001-AIC002`** → Tab **`3. AI02AVG + AI02RMP → RCAS`** and click **`AVG/RMP: TREAT ✓ → OFF Snapshot`** to see `AIC002` in purple `LO (50%)` clamping PV-tracked `11.1 pH` at `_SP_HI_LIM = 10.0` (`BKCAL_OUT = 10`)!</li>
+          <li><strong>Real-Plant PW Neutralization Cross-Check:</strong> Switch the EM/CM selector to **`3WT-0001-AIC002`** → Tab **`3. AI02AVG + AI02RMP → RCAS`** and click **`AVG/RMP: TREAT ✓ → OFF Snapshot`** to see `AIC002` in purple `LO (50%)` clamping PV-tracked `11.1 pH` at `_SP_HI_LIM = 10.0` (`BKCAL_OUT = 10`)!</li>
         </ul>
       </li>
     </ol>
@@ -5088,6 +5124,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 10: <code>-20%</code> Steam Sag Rejection, <code>Dynamic Reset Limit</code>, Double-<code>BKCAL</code> Ripple &amp; <code>CTLSL1</code> vs. Broken <code>CALC MIN</code> Override in <code>CASCADE_201</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws10" target="_blank" title="Open Workshop 10 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -5324,16 +5361,16 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <ol>
   <li><strong>Embedded vs. Linked Composite (Check This FIRST!):</strong>
     <ul>
-      <li><strong>Embedded Composite:</strong> Lives <em>only</em> inside that single module—editing it affects only that module.</li>
-      <li><strong>Linked Composite:</strong> Stored in the DeltaV <strong>Library</strong> and referenced across dozens of modules—editing the library template updates <em>every</em> module that uses it! For example, inside `3WT-0001-NEUT/MONITOR`, blocks `#3 SENTINEL_MONITOR` (<strong>`C_SNTL_32MON_V01`</strong>), `#6 HOLD_MONITOR` (<strong>`C_H_32MON_V01`</strong>), `#8 CANCEL_WAIT` (<strong>`C_CNL_WT_EM_V01`</strong>), and `#9 OAR` (<strong>`C_OAR_ENG_EM_V01`</strong>) are all Linked Library Composites shared across every PCSD EM in the plant!</li>
+      <li><strong>Embedded Composite:</strong> Lives <em>only</em> inside that single <code>CM</code> or <code>EM</code>—editing it affects only that single <code>CM</code> or <code>EM</code>.</li>
+      <li><strong>Linked Composite:</strong> Stored in the DeltaV <strong>Library</strong> and referenced across dozens of <code>CM</code>s or <code>EM</code>s—editing the library template updates <em>every</em> <code>CM</code> or <code>EM</code> that uses it! For example, inside `3WT-0001-NEUT/MONITOR`, blocks `#3 SENTINEL_MONITOR` (<strong>`C_SNTL_32MON_V01`</strong>), `#6 HOLD_MONITOR` (<strong>`C_H_32MON_V01`</strong>), `#8 CANCEL_WAIT` (<strong>`C_CNL_WT_EM_V01`</strong>), and `#9 OAR` (<strong>`C_OAR_ENG_EM_V01`</strong>) are all Linked Library Composites shared across every PCSD EM in the plant!</li>
     </ul>
   </li>
   <li><strong>How Composite Pins &amp; Exposed Block Parameters Work (Including `OAR/CND1/TIME_DURATION`!):</strong> Inside a Composite block's diagram, engineers drop Input Parameters and Output Parameters from the <strong>Special Items</strong> palette; those automatically become the visible hollow square pins (<code>□</code>) on the outside of the Composite block in the parent FBD diagram! Even inside a Composite, an engineer can expose an optional parameter pin on a standard block: inside **`MONITOR/OAR` (`C_OAR_ENG_EM_V01`)**, `CND1 (#1)` has its **`TIME_DURATION`** parameter exposed as a wired left-hand input pin fed directly by `TIME (0)` for operator Horn delay timing!</li>
   <li><strong>Step-by-Step Live Inspection Workflow:</strong>
     <ul>
       <li>Put Control Studio <strong>On-Line</strong> → right-click the Composite block → click <strong><code>Drill Down</code></strong> (or click the <code>+</code> next to it in left <strong>Hierarchy View</strong>) to watch its inner FBD blocks and SFCs running live.</li>
-      <li>To return to the parent sheet, click the <strong><code>Push Up</code></strong> toolbar arrow (or click the parent module name in <strong>Hierarchy View</strong>).</li>
-      <li>Remember: an Embedded or Linked Composite's internal blocks execute inside the parent module's scan slot at the Composite's own Execution Order badge (e.g., <code>#5</code>)!</li>
+      <li>To return to the parent sheet, click the <strong><code>Push Up</code></strong> toolbar arrow (or click the parent <code>CM</code>/<code>EM</code> name in <strong>Hierarchy View</strong>).</li>
+      <li>Remember: an Embedded or Linked Composite's internal blocks execute inside the parent <code>CM</code>/<code>EM</code>'s scan slot at the Composite's own Execution Order badge (e.g., <code>#5</code>)!</li>
     </ul>
   </li>
 </ol>
@@ -5346,7 +5383,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   </div>
   <div class="card">
     <h4>Case 10B: "I Edited One Composite Block Inside <code>CM_PMP_101</code> and Accidentally Changed 45 Other Pumps!"</h4>
-    <p><strong>Control Studio Triage:</strong> Per <em>CONFIG</em> pp. 377–381, before editing ANY Composite block, check whether it is <strong>Embedded</strong> (local copy inside one module) or <strong>Linked</strong> (shared Library template!). Editing a <strong>Linked Composite</strong> propagates to every module in the plant referencing that library composite!</p>
+    <p><strong>Control Studio Triage:</strong> Per <em>CONFIG</em> pp. 377–381, before editing ANY Composite block, check whether it is <strong>Embedded</strong> (local copy inside one <code>CM</code> or <code>EM</code>) or <strong>Linked</strong> (shared Library template!). Editing a <strong>Linked Composite</strong> propagates to every <code>CM</code> or <code>EM</code> in the plant referencing that library composite!</p>
   </div>
 </div>
 
@@ -5354,6 +5391,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 11: <code>Track in Manual</code> Safety Override Audit, 4-Case <code>ISEL1</code> 2oo3 Voting &amp; Linked vs. Embedded Composite <code>Drill Down</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws11" target="_blank" title="Open Workshop 11 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -5438,12 +5476,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
      CHAPTER 11: REAL-PLANT PCSD CASE STUDY (3WT-0001-NEUT)
      ===================================================================== -->
 <h2 class="page-break">Chapter 11: Real-Plant Case Study — Decoding a PCSD 32-Device EM (<code>3WT-0001-NEUT</code>)</h2>
-<p>When you walk up to a real plant workstation and open <strong><code>N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT</code></strong> (Process Waste Neutralization, controller <code>3N1-CTR-03</code>), it can look overwhelming at first glance: 56 objects, 32 device blocks, 40 tuning parameters, 11 commands, and <strong>zero wires on the Main FBD Diagram!</strong> Once you learn the two secrets of Emerson's standard <strong>PCSD 32-Device Command-Driven EM template (<code>_EM_CMD32_140</code>)</strong>, the entire module snaps into crisp focus in under 30 seconds.</p>
+<p>When you walk up to a real plant workstation and open <strong><code>N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT</code></strong> (Process Waste Neutralization, controller <code>3N1-CTR-03</code>), it can look overwhelming at first glance: 56 objects, 32 device blocks, 40 tuning parameters, 11 commands, and <strong>zero wires on the Main FBD Diagram!</strong> Once you learn the two secrets of Emerson's standard <strong>PCSD 32-Device Command-Driven EM template (<code>_EM_CMD32_140</code>)</strong>, the entire Equipment Module snaps into crisp focus in under 30 seconds.</p>
 
 <h3>11.1 Secret #1: Mentally Delete the Unused PCSD Template Clutter!</h3>
 <div class="why-box">
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Real Plants Stamp Out 32-Device Templates Instead of Building From Scratch</div>
-  When you open a real PCSD module like <code>3WT-0001-NEUT</code>, it feels overwhelming because 32 device blocks, 11 commands, 8 timers, and 60 parameters appear on day one—even when the process only uses 19 devices and 1 timer! Plants do this so <strong>every single EM across the entire site shares one identical skeleton</strong> (same <code>ACQ_REL</code> arbitration, same <code>MONITOR</code> fail-handling, same <code>S0000→S0020→S0100→S9900</code> SFC structure). Once you know how to ignore the unbound <code>&lt;Ignored&gt;</code> stubs, you can read <em>any</em> PCSD module in the plant in seconds!
+  When you open a real PCSD Equipment Module like <code>3WT-0001-NEUT</code>, it feels overwhelming because 32 device blocks, 11 commands, 8 timers, and 60 parameters appear on day one—even when the process only uses 19 devices and 1 timer! Plants do this so <strong>every single EM across the entire site shares one identical skeleton</strong> (same <code>ACQ_REL</code> arbitration, same <code>MONITOR</code> fail-handling, same <code>S0000→S0020→S0100→S9900</code> SFC structure). Once you know how to ignore the unbound <code>&lt;Ignored&gt;</code> stubs, you can read <em>any</em> PCSD EM in the plant in seconds!
 </div>
 <p>Real plants rarely build EMs from scratch—they instantiate a reusable 32-device library shell (<code>_EM_CMD32_140</code>) and simply leave the extra slots blank or <code>&lt;Ignored&gt;</code>. Look how small <code>3WT-0001-NEUT</code> actually becomes once you separate <strong>Active Plant Logic</strong> from <strong>Empty Template Stubs</strong>:</p>
 
@@ -5489,8 +5527,8 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   Do <strong>not</strong> panic when you scroll down a PCSD FBD sheet (`N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT`, class `_EM_CMD32_140` `VERSION = 2` on controller `3N1-CTR-03`, workstation `3N1-ENG-1087`) and see 13 greyed-out device blocks showing <code>3.40282E+38</code>, <code>_REQ_MODE = ???</code>, <code>_HOLD_REQ = True</code>, <code>_MODELOCK_OVR = True</code>, and <code>FAILURE = True</code>! Those are simply unbound <code>&lt;Ignored&gt;</code> template slots. Because <code>SM_18</code> through <code>SM_32</code> are set to <strong><code>False</code></strong> inside <code>MONITOR</code>, <code>SENTINEL_MONITOR</code> ignores them completely!
 </div>
 
-<h4>11.1.1 The 6-Step "Cold-Read Any 56-Object PCSD Module" Protocol (Applied Live to <code>3WT-0001-NEUT</code>)</h4>
-<p>Next time you sit down at a production workstation and open an unfamiliar PCSD module, do <em>not</em> scroll aimlessly through 56 boxes. Run these exact 6 clicks in order and you will map the entire module in under 2 minutes:</p>
+<h4>11.1.1 The 6-Step "Cold-Read Any 56-Object PCSD EM" Protocol (Applied Live to <code>3WT-0001-NEUT</code>)</h4>
+<p>Next time you sit down at a production workstation and open an unfamiliar PCSD Equipment Module, do <em>not</em> scroll aimlessly through 56 boxes. Run these exact 6 clicks in order and you will map the entire EM in under 2 minutes:</p>
 <ol>
   <li><strong>Click 1 — Separate Active Devices From Stubs (<code>MONITOR → Drill Down → SENTINEL_MONITOR</code>):</strong> Look at the <code>AT</code> blocks (<code>SM_AT1</code>, <code>SM_AT2</code>). Any row showing <code>'0'</code> (or bound device name) is an active device; rows showing <code>'???'</code> are unbound stubs. Check <code>SM_01..SM_32</code> to see which bound devices actually have Sentinel monitoring enabled (<code>SM_01..17 = True</code> physical devices vs. <code>SM_18..19 = False</code> software helpers).</li>
   <li><strong>Click 2 — List Only the Enabled Commands (<code>Hierarchy View → COMMAND_00000..10</code>):</strong> Skip every command whose <code>Enabled = False</code> (<code>CMD6–CMD10</code>). Write down the active Named Set commands (<code>HOLD</code>, <code>IDLE</code>, <code>TRANSFER</code>, <code>TREAT</code>, <code>DISCHARGE</code>, <code>OFF</code>).</li>
@@ -5513,7 +5551,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   </thead>
   <tbody>
     <tr><td><strong><code>A_COMMAND</code> / <code>A_TARGET</code> / <code>A_PV</code></strong></td><td><code>Undefined</code> / <code>OFF</code> / <code>OFF</code></td><td><code>OFF</code> / <code>Undefined</code> / <code>Undefined</code></td><td><code>A_COMMAND</code> clears to <code>Undefined</code> once accepted; <code>A_TARGET</code> &amp; <code>A_PV</code> prove <code>OFF</code> finished cleanly!</td></tr>
-    <tr><td><strong><code>A_STATE</code> / <code>STATE</code> / <code>MSTATE</code></strong></td><td><code>Complete</code> / <code>Sequence Active</code> / <code>In Service</code></td><td><code>Idle</code> / — / —</td><td>Confirms module is executing on <code>3N1-CTR-03</code> (`Maximum Time = 0` on all 11 commands; `A_MAX_TIME_ERR = False`).</td></tr>
+    <tr><td><strong><code>A_STATE</code> / <code>STATE</code> / <code>MSTATE</code></strong></td><td><code>Complete</code> / <code>Sequence Active</code> / <code>In Service</code></td><td><code>Idle</code> / — / —</td><td>Confirms the EM is executing on <code>3N1-CTR-03</code> (`Maximum Time = 0` on all 11 commands; `A_MAX_TIME_ERR = False`).</td></tr>
     <tr><td><strong><code>A_TIME</code> vs. <code>TIME</code></strong></td><td><code>23.001 s</code> vs. <code>1.61997e+06 s</code></td><td><code>0</code></td><td><code>A_TIME = 23.001 s</code> = exact duration of last `OFF` SFC run; `TIME` = `18.75 days` sitting in `OFF`!</td></tr>
     <tr><td><strong><code>OWNER_ID</code> / <code>PREV_OWNER</code> / <code>OWNED</code></strong></td><td><code>Operator</code> / <code>(None)</code> / <code>True</code></td><td><code>Internal read only</code></td><td>`OPER_OWNED = True`; `OVR_ENAB = False`, `OPER_REL_ENAB = False`, `RESTART_CMD_ENAB = False`.</td></tr>
     <tr><td><strong><code>HOLD_REQ</code> &amp; <code>A_ABT_ON_FAIL</code></strong></td><td><code>True</code> / <code>True</code></td><td><code>True</code></td><td>`HOLD_REQ = True` in `OFF` unlocks manual operator device control; `A_ABT_ON_FAIL = True` aborts active run into `HOLD` on unmasked failure.</td></tr>
@@ -5581,7 +5619,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr>
       <td><strong>Pattern 4:<br/>CM Command &amp; Feedback</strong></td>
       <td>19 Bound Shared Devices (<code>DEV1–DEV19</code>, <code>#2–#20</code>)</td>
-      <td>Unwired module blocks parked on the Main FBD sheet. SFC steps write <code>_REQ_MODE</code> (<code>Cascade/</code> or <code>Remote cascade/</code>) and <code>_REQ_SP</code> (<code>START/STOP</code>, <code>OPEN/CLOSE</code>, <code>RECIRC/DRAIN</code>, <code>8 pH</code>), and confirm <code>PV_D</code>, <code>PV_STATE</code> (<code>Confirmed Closed</code>/<code>Stopped</code>), <code>PV</code>, and <code>FAILURE</code>!</td>
+      <td>Unwired Shared CM blocks parked on the Main FBD sheet. SFC steps write <code>_REQ_MODE</code> (<code>Cascade/</code> or <code>Remote cascade/</code>) and <code>_REQ_SP</code> (<code>START/STOP</code>, <code>OPEN/CLOSE</code>, <code>RECIRC/DRAIN</code>, <code>8 pH</code>), and confirm <code>PV_D</code>, <code>PV_STATE</code> (<code>Confirmed Closed</code>/<code>Stopped</code>), <code>PV</code>, and <code>FAILURE</code>!</td>
     </tr>
   </tbody>
 </table>
@@ -5772,13 +5810,13 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <div class="diagram-caption">Figure 11.2: Complete 11-Command SFC Topology of 3WT-0001-NEUT — Comparing single-step Run SFCs (OFF = 23.001 s), 2-step IDLE, parallel S0100/S0100R TREAT, and the 12-branch HOLD fan-out (including H3000R).</div>
 </div>
 
-<p>Looking closely at every screen inside <code>3WT-0001-NEUT</code> (including the 16-item on-sheet <em>PCSD Module Configuration</em> guide) locks in the exact engineering mechanics:</p>
+<p>Looking closely at every screen inside <code>3WT-0001-NEUT</code> (including the 16-item on-sheet <em>PCSD EM Module Configuration</em> guide) locks in the exact engineering mechanics:</p>
 
 <ol>
   <li><strong>Post-Mortem Timing (`23.001 s`) &amp; Why `A_COMMAND = Undefined` After Completion:</strong>
     In Command-Driven EMs, `A_COMMAND` clears to `Undefined` once accepted while `A_TARGET` and `A_PV` retain `OFF` (`A_STATE = Complete`). Adding the five step timers printed on `COMMAND_00005 (OFF)` On-Line yields:
     <code>S0000 (1.005 s) + S0010 (1.996 s) + S0020 (5.999 s) + S0100 (1 s) + S9900 (13.001 s) = 23.001 s = A_TIME</code>!</li>
-  <li><strong>All Three PCSD Subordinate Device Ownership Patterns (<em>Module Configuration Items 6–8</em>):</strong>
+  <li><strong>All Three PCSD Subordinate Device Ownership Patterns (<em>PCSD EM Module Configuration Items 6–8</em>):</strong>
     How does `3WT-0001-NEUT` lock and acquire child devices in `S0020/A020` and release them in `S9900/A010`? PCSD supports three distinct patterns depending on how the child CM was built:
     <ul>
       <li><strong>Queued Shared Device (`C_QUE_MOD_EM130`):</strong> Supports multi-EM request queuing so a second EM waits cleanly in line until `S9900/A010` releases ownership.</li>
@@ -5786,7 +5824,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <li><strong>Non-Shared Child Device (`MODELOCK/CND/T_EXPRESSION`):</strong> Tests <code>'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE</code> directly—so when `HOLD_REQ = True` in `OFF` (*"Equipment Placed in Manual Operation"*), the mode lock drops and operators can manipulate valves/pumps manually!</li>
     </ul>
   </li>
-  <li><strong>Boilerplate Step Actions &amp; Failure-to-Hold Rules (<em>Module Configuration Items 4, 12–16</em>):</strong>
+  <li><strong>Boilerplate Step Actions &amp; Failure-to-Hold Rules (<em>PCSD EM Module Configuration Items 4, 12–16</em>):</strong>
     <ul>
       <li><strong>Run SFCs (`CMD1–CMD5`):</strong> `S0020/A010` enables Sentinel bits (`SM_xx`) + confirms; `S0020/A020` acquires Shared CMs + confirms (`T0020A` bypasses if already acquired); `S0100` (and `S0100R` / `S0200`) executes process control; `S9900/A010` releases Shared CMs (`T9900A` bypasses if kept).</li>
       <li><strong>Hold SFC (`CMD0`):</strong> `H0010/A010` sets Sentinel bits, `H0010/A020` confirms, `H0010/A030` acquires Shared CMs, then the 12-way selection rail picks the exact safe-park step (`H1000..H5000` or `H3000R` if interrupted inside `TREAT/S0100R`!) before `H9900/A010` releases.</li>
@@ -5806,7 +5844,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 (<span class="str">'//3WT-0001-AI001/AI1/OUT.CV'</span> &lt; 6.0) <span class="kw">OR</span> (<span class="str">'//3WT-0001-AI001/AI1/OUT.CV'</span> &gt; 10.0) <span class="kw">OR</span> (<span class="str">'//3WT-0001-AI001/AI1/OUT.ST'</span> &lt;= <span class="kw">BAD</span>)
 
 <span class="cmt">(* 4. Split-Range Safe Center Tracking on 3WT-0001-AIC002 (50% = BOTH Base OUT1 &amp; Acid OUT2 OFF!) *)</span>
-<span class="str">'//3WT-0001-AIC002/_TRK_VAL.CV'</span> <span class="kw">:=</span> 50.0;       <span class="cmt">(* PCSD module-level interface → PID1/TRK_VAL.CV = 50.0 (NEVER 0.0!) *)</span>
+<span class="str">'//3WT-0001-AIC002/_TRK_VAL.CV'</span> <span class="kw">:=</span> 50.0;       <span class="cmt">(* PCSD CM-level interface → PID1/TRK_VAL.CV = 50.0 (NEVER 0.0!) *)</span>
 
 <span class="cmt">(* 5. Nuisance-Alarm Suppression on FAL001 (DEV7) &amp; FAL002 (DEV10) While Pumps P01/P02 Are Stopped in OFF *)</span>
 <span class="str">'//3WT-0001-FAL001/_DISC_ENAB.CV'</span> <span class="kw">:=</span> 0;       <span class="cmt">(* Suppresses low-flow alarm while PV_D = 1 'No Flow' in OFF; set := 1 when P01 runs! *)</span>
@@ -5878,7 +5916,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <ul>
   <li><strong><code>MONITOR</code> (<code>EQUIPMENT MODULE FAIL MONITOR</code>, execution <code>#1 → #9</code>):</strong>
     <ul>
-      <li><strong>The <code>AT</code> Block <code>0</code> vs. <code>???</code> Counting Trick:</strong> You can count exactly how many conditions are configured inside <code>SM_AT1/2</code> and <code>HM_AT1/2</code> without even opening them! On <code>SM_AT1 (#1)</code>, <code>T_OUT_D1..16 = 0</code> (16 devices); on <code>SM_AT2 (#2)</code>, <code>T_OUT_D1..3 = 0</code> and <code>T_OUT_D4..16 = ???</code> (3 more devices) → <strong><code>16 + 3 = 19</code> configured devices (<code>DEV1–DEV19</code>)!</strong> Notice <code>SM_01..SM_17 = True</code> (all 17 physical field devices trip Sentinel), whereas <code>SM_18 = False</code> (<code>AI02AVG</code>) and <code>SM_19 = False</code> (<code>AI02RMP</code>) mask out the two software helper modules! Similarly, <code>HM_AT1 (#4)</code> shows <code>T_OUT_D1 = 0</code> and <code>T_OUT_D2 = 0</code> (<code>T_OUT_D3..16 = ???</code>), proving <strong>2 process failure conditions</strong> are configured (<code>HM_01 = True</code> active; <code>HM_02 = False</code> masked off; <code>HM_AT2</code> all <code>???</code>).</li>
+      <li><strong>The <code>AT</code> Block <code>0</code> vs. <code>???</code> Counting Trick:</strong> You can count exactly how many conditions are configured inside <code>SM_AT1/2</code> and <code>HM_AT1/2</code> without even opening them! On <code>SM_AT1 (#1)</code>, <code>T_OUT_D1..16 = 0</code> (16 devices); on <code>SM_AT2 (#2)</code>, <code>T_OUT_D1..3 = 0</code> and <code>T_OUT_D4..16 = ???</code> (3 more devices) → <strong><code>16 + 3 = 19</code> configured devices (<code>DEV1–DEV19</code>)!</strong> Notice <code>SM_01..SM_17 = True</code> (all 17 physical field devices trip Sentinel), whereas <code>SM_18 = False</code> (<code>AI02AVG</code>) and <code>SM_19 = False</code> (<code>AI02RMP</code>) mask out the two software helper CMs! Similarly, <code>HM_AT1 (#4)</code> shows <code>T_OUT_D1 = 0</code> and <code>T_OUT_D2 = 0</code> (<code>T_OUT_D3..16 = ???</code>), proving <strong>2 process failure conditions</strong> are configured (<code>HM_01 = True</code> active; <code>HM_02 = False</code> masked off; <code>HM_AT2</code> all <code>???</code>).</li>
       <li><strong><code>SENTINEL_MONITOR (#3, C_SNTL_32MON_V01)</code> &amp; <code>HOLD_MONITOR (#6, C_H_32MON_V01)</code>:</strong> Unwired linked composites containing <code>CALC SM_1_32 (#1)</code> and <code>CALC HM1 (#1)</code>. Each reads its <code>AT</code> blocks by expression, builds the failure description from <code>T_DESCx</code>, sets <code>FAILURE</code> / <code>FAILURE_SAVE</code>, and exposes a single master bypass flag (<strong><code>SM_BYPASS</code></strong> / <strong><code>HM_BYPASS = False</code></strong>).</li>
       <li><strong><code>FAIL_EXPRESSION (#7, CALC)</code>:</strong> Wires <code>IN1</code> from <code>ACTION_TIMER</code> (Parameter Shortcut to <code>^ACTION_TIMER = 0.01665</code>) and <code>IN2</code> from <code>HH_MM_SS_ENAB = False</code> to format <code>SECONDS / MINUTES / HOURS / DAYS / HH_MM_SS</code> (<code>OUT1 = 22.002</code>).</li>
       <li><strong><code>CANCEL_WAIT (#8, CALC)</code> &amp; <code>OAR (#9, C_OAR_ENG_EM_V01)</code>:</strong> <code>CANCEL_WAIT</code> lets a Supervisor bypass an active wait. Inside <code>OAR</code>, <code>TYPE</code>, <code>ACTION (Ask Again)</code>, <code>DATA_IN (-999)</code>, <code>DEFAULT (-999)</code>, <code>HI_LIMIT</code>, <code>LO_LIMIT</code>, <code>VERIFY</code> wire into <code>CALC1 (#2)</code> → <code>OAR_STATUS / INPUT / S_INPUT / ALARM / HORN / TIMED_OUT</code>, while <code>TIME (0)</code> wires directly into <strong><code>CND1 (#1)</code>'s exposed <code>TIME_DURATION</code> input pin</strong> for Horn timing!</li>
@@ -5896,6 +5934,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 12: All 4 Tabs of <code>3WT-0001-NEUT</code> — 19 Bound <code>DEV</code>s, 6 Multi-Branch SFCs, 5-Way <code>MONITOR</code>/<code>OAR</code>/<code>TMR1</code> Drill-Down &amp; <code>OPR_CMD_MASK = 47</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws12" target="_blank" title="Open Workshop 12 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Real-Plant Lab • 25 Min</span>
   </div>
   <div class="workshop-body">
@@ -6075,12 +6114,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   </div>
 </div>
 
-<h4>11.6.2 Solving the Live 3-Module Neutralization Puzzle (<code>DEV18 AI02AVG</code> + <code>DEV19 AI02RMP</code> → <code>DEV17 AIC002</code>)</h4>
+<h4>11.6.2 Solving the Live 3-CM Neutralization Puzzle (<code>DEV18 AI02AVG</code> + <code>DEV19 AI02RMP</code> → <code>DEV17 AIC002</code>)</h4>
 <p>When an engineer looks at the live `Process Waste Neutralization` DeltaV Live screen while `3WT-0001-NEUT` sits in `OFF`, three numbers on the Neutralization Tank appear to contradict each other at first glance: the tank pH tag (`AI02AVG`) says <strong>`7.8 pH`</strong>, `AIC002` right above it says <strong>`PV = 11.1 pH`</strong> and <strong>`SP = 10.0`</strong> in purple **`LO`**, and `AIC002` outputs **`50.0%`** (`0%` Base, `0%` Acid). Tracing `DEV17`, `DEV18`, and `DEV19` together explains every single digit:</p>
 <table>
   <thead>
     <tr>
-      <th style="width:22%;">Module (`DEV17–19`)</th>
+      <th style="width:22%;">Shared CM (`DEV17–19`)</th>
       <th style="width:39%;">State While `3WT-0001-NEUT` Is `OFF` (Live Plant Snapshot)</th>
       <th style="width:39%;">State When `COMMAND_00003 (TREAT)` Starts (`S0100`)</th>
     </tr>
@@ -6108,6 +6147,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 13: All 3 Tabs of <code>3WT-0001-AIC002</code> — 7-Point <code>SPLTR1</code> V-Curve, <code>50%</code> vs. <code>0%</code> Track, Dual <code>BKCAL</code> &amp; <code>AI02AVG + AI02RMP → RCAS</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws13" target="_blank" title="Open Workshop 13 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 22 Min</span>
   </div>
   <div class="workshop-body">
@@ -6129,7 +6169,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
           <li>On Tab **`2. 50% Track & BKCAL X-Ray`**, test `AO_BASE = MAN` (`Acid @ 0%` sends **`GoodCas(LimHigh)`**!), `AO_ACID = MAN` (`Base @ 0%` sends **`GoodCas(LimLow)`**!), **BOTH out of `CAS`** (`SPLTR1` &amp; `PID1` → **`IMan`**), and click **`IN_ARRAY: [49,0..] ERR!`** (`OOS Bad:ConfigErr`!). Click **`Reset Loop`**.</li>
         </ul>
       </li>
-      <li><strong>Lab 13C — 3-Module Ecosystem (`DEV18 AI02AVG` + `DEV19 AI02RMP` → `DEV17 AIC002` `RCAS` — Tab `3`):</strong>
+      <li><strong>Lab 13C — 3-CM Ecosystem (`DEV18 AI02AVG` + `DEV19 AI02RMP` → `DEV17 AIC002` `RCAS` — Tab `3`):</strong>
         <ul>
           <li>Open Tab <strong><code>3. AI02AVG + AI02RMP → RCAS</code></strong> and toggle <strong><code>AVG/RMP: TREAT ✓ ↔ AVG/RMP: OFF Snapshot</code></strong> while watching **`📋 Param View`**: verify how `_ENABLE_AVG = 0` freezes `AI02AVG = 7.84 pH` while `AIC002` in purple `LO (50%)` reads `11.1 pH`, clamps `SP = 10.0` at `_SP_HI_LIM = 10`, and sends gray dotted **`BKCAL_OUT = 10`** back to `AI02RMP`—then switch back to **`TREAT ✓`** (`PID1 = RCAS`) to watch `AI02RMP` ramp `10.0 → 8.0 pH`! Finish with Drills **`b12`** &amp; **`x8`** in **Expression Forge** (`run ex`).</li>
         </ul>
@@ -6197,10 +6237,10 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </div>
 
 <!-- =====================================================================
-     CHAPTER 12: CONTROL STUDIO LIVE SAFETY — HMI-TO-LOGIC TRIAGE & MODULE TRAPS
+     CHAPTER 12: CONTROL STUDIO LIVE SAFETY — HMI-TO-LOGIC TRIAGE & EM/CM TRAPS
      ===================================================================== -->
-<h2 class="page-break">Chapter 12: Control Studio Live Safety — HMI-to-Logic Triage, Partial Downloads &amp; Module Traps</h2>
-<p style="margin-bottom:6px;">Our focus stays 100% on <strong>reading, editing, and troubleshooting Control Studio logic</strong>. Two practical blind spots sit right on the boundary of every live Control Studio sheet: (1) translating an operator's <strong>DeltaV Live</strong> status icon straight to the exact Control Studio parameter causing it, and (2) avoiding silent logic/setpoint traps when downloading or executing modules online.</p>
+<h2 class="page-break">Chapter 12: Control Studio Live Safety — HMI-to-Logic Triage, Partial Downloads &amp; EM/CM Traps</h2>
+<p style="margin-bottom:6px;">Our focus stays 100% on <strong>reading, editing, and troubleshooting Control Studio logic</strong>. Two practical blind spots sit right on the boundary of every live Control Studio sheet: (1) translating an operator's <strong>DeltaV Live</strong> status icon straight to the exact Control Studio parameter causing it, and (2) avoiding silent logic/setpoint traps when downloading or executing live <code>EM</code>s and <code>CM</code>s online.</p>
 
 <h3 style="margin-top:8px;">12.1 Translating DeltaV Live GEM Icons Straight to Control Studio Parameters (<em>Live Training</em> pp. 46, 51, 63)</h3>
 <div class="why-box">
@@ -6225,7 +6265,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr>
       <td><strong>Not Running</strong></td>
       <td><code>MSTATUS</code> = <code>Out of Service</code>, <code>Breakpoint Set</code>, or <code>Not Running</code></td>
-      <td><strong>Top mask:</strong> hides both <em>Bad IO</em> and <em>Simulate Active</em>! Check module execution state first.</td>
+      <td><strong>Top mask:</strong> hides both <em>Bad IO</em> and <em>Simulate Active</em>! Check the <code>CM</code>/<code>EM</code> execution state first.</td>
     </tr>
     <tr>
       <td><strong>Bad IO</strong></td>
@@ -6258,11 +6298,11 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <h4>12.1.1 DeltaV Live Data Paths (<code>DLSYS[...]</code>) &amp; Exact 4-Tier Alarm Priority Tie-Breaker (<em>LIVE</em> pp. 16, 22, 51, 63; <em>COURSE</em> pp. 277–291)</h4>
 <p>When tracing an operator screen back to Control Studio, recognize all three native DeltaV Live data-source syntax patterns—and never forget that <strong>Graphics Studio's Quick Online View is LIVE, NOT simulated</strong> (clicking a button writes straight to the real controller! — <em>LIVE</em> p. 22):</p>
 <ul>
-  <li><strong>Static Path:</strong> <code>DLSYS["MTR-102/DC1/SP_D.CV"]</code> (hard-coded to one exact module).</li>
-  <li><strong>Inside a Reusable GEM:</strong> <code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code> (automatically resolves to whichever CM tag is bound to that GEM instance!).</li>
-  <li><strong>Inside a Contextual Display (Faceplate):</strong> <code>DLSYS[Dsp.Tag + "/PID1/SP.CV"]</code> (resolves to whichever module the operator clicked!).</li>
-  <li><strong>Exact 4-Tier Alarm Ranking Tie-Breaker (<em>COURSE</em> p. 279):</strong> When multiple alarms are active on one module, DeltaV picks which alarm appears in <code>ALARMS[1]</code> in strict order: <strong>(1) Unacknowledged &gt; Acknowledged</strong> → <strong>(2) Active &gt; Inactive</strong> → <strong>(3) Higher numeric priority (<code>15..4</code>)</strong> → <strong>(4) Newer controller timestamp</strong>!</li>
-  <li><strong>Exact Module Alarm Control Expressions:</strong> Acknowledge all alarms on a module via <code>'//CM_FEED_XV/ALARMS.F_MACK' := 1;</code> (auto-resets to <code>0</code>); check current active highest alarm via <code>'//CM_FEED_XV/ALARMS[1].CUALM'</code>; disable all module alarms via <code>'//CM_FEED_XV/ALARMS.F_ENAB' := 0;</code>!</li>
+  <li><strong>Static Path:</strong> <code>DLSYS["MTR-102/DC1/SP_D.CV"]</code> (hard-coded to one exact <code>CM</code> or <code>EM</code>).</li>
+  <li><strong>Inside a Reusable GEM:</strong> <code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code> (automatically resolves to whichever <code>CM</code> tag is bound to that GEM instance!).</li>
+  <li><strong>Inside a Contextual Display (Faceplate):</strong> <code>DLSYS[Dsp.Tag + "/PID1/SP.CV"]</code> (resolves to whichever <code>CM</code> or <code>EM</code> the operator clicked!).</li>
+  <li><strong>Exact 4-Tier Alarm Ranking Tie-Breaker (<em>COURSE</em> p. 279):</strong> When multiple alarms are active on one <code>CM</code> or <code>EM</code>, DeltaV picks which alarm appears in <code>ALARMS[1]</code> in strict order: <strong>(1) Unacknowledged &gt; Acknowledged</strong> → <strong>(2) Active &gt; Inactive</strong> → <strong>(3) Higher numeric priority (<code>15..4</code>)</strong> → <strong>(4) Newer controller timestamp</strong>!</li>
+  <li><strong>Exact CM/EM Alarm Control Expressions:</strong> Acknowledge all alarms on a <code>CM</code> or <code>EM</code> via <code>'//CM_FEED_XV/ALARMS.F_MACK' := 1;</code> (auto-resets to <code>0</code>); check current active highest alarm via <code>'//CM_FEED_XV/ALARMS[1].CUALM'</code>; disable all alarms on that <code>CM</code>/<code>EM</code> via <code>'//CM_FEED_XV/ALARMS.F_ENAB' := 0;</code>!</li>
 </ul>
 
 <h4>12.1.2 Real-Plant DeltaV Live HMI-to-Logic Decoder: Every Callout on <code>Process Waste Neutralization</code></h4>
@@ -6315,12 +6355,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </table>
 
 <h3 style="margin-top:8px;">12.2 Control Studio Live-Editing &amp; Execution Traps (<em>Course</em> pp. 272–273, 285–290, 317–319 • <em>Tips</em> p. 40)</h3>
-<p style="margin-bottom:6px;">Before clicking <strong>Download</strong> on a live module—or writing dynamic references and alarm checks in ST—know these five Control Studio runtime behaviors:</p>
+<p style="margin-bottom:6px;">Before clicking <strong>Download</strong> on a live <code>EM</code> or <code>CM</code>—or writing dynamic references and alarm checks in ST—know these five Control Studio runtime behaviors:</p>
 
 <table style="margin:6px 0 8px;">
   <thead>
     <tr>
-      <th style="width:32%;">Partial Download Behavior Setting<br/><em>(Module Properties)</em></th>
+      <th style="width:32%;">Partial Download Behavior Setting<br/><em>(EM/CM Module Properties)</em></th>
       <th style="width:20%;">DB: CAS / 500<br/>Live: AUTO / 555</th>
       <th>Result After Partial Download</th>
     </tr>
@@ -6346,17 +6386,17 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 
 <ul style="margin-top:4px;margin-bottom:0;">
   <li><strong>Upload-Before-Download "Select None" Trap:</strong> Clicking <strong>OK</strong> on the Download Upload prompt uploads <strong>zero parameters by default</strong> (internal housekeeping only)—explicitly check parameters if you want online tuning/SP edits saved back to the database!</li>
-  <li><strong>Cold Restart NVM Persistence Requires TWO Checkboxes:</strong> To keep an operating setpoint across a controller Cold Restart (instead of resetting to Default), check <strong>BOTH</strong> the parameter-level <em>Restore parameter value after restart</em> <strong>AND</strong> the module-level <em>Restore parameter values after restart</em>!</li>
+  <li><strong>Cold Restart NVM Persistence Requires TWO Checkboxes:</strong> To keep an operating setpoint across a controller Cold Restart (instead of resetting to Default), check <strong>BOTH</strong> the parameter-level <em>Restore parameter value after restart</em> <strong>AND</strong> the EM/CM-level <em>Restore parameter values after restart</em> (in <code>Main → Module → Properties</code>)!</li>
   <li><strong>Dynamic Reference CPU-Killer Rule (<em>Tips</em> p. 40):</strong> Never build more than <strong>3 simultaneous Dynamic References</strong> in a single SFC step/action—resolving paths can tank Controller Free Time to ~0% (stagger larger sets in groups of 3!), and beware cross-controller dynamic refs if a remote controller drops comms.</li>
-  <li><strong>Reading Module Alarms in Control Studio Logic (<code>ALARMS[1]</code>):</strong> Every module exposes <code>ALARMS[1]</code> as its highest-priority active alarm (numeric priority <code>4..15</code>, defaults <code>CRITICAL=15</code>, <code>WARNING=11</code>, <code>ADVISORY=7</code>, <code>LOG=3</code>). In expressions or On-Line watches: <code>CUALM</code> = current alarm, <code>LAALM</code> = latched alarm (same as <code>CV</code>), <code>NALM</code> = unacknowledged, <code>OPSUP</code> = suppressed, and writing <code>1</code> to <code>ALARMS.F_MACK</code> acknowledges all alarms on the module (auto-resets to <code>0</code>).</li>
+  <li><strong>Reading CM/EM Alarms in Control Studio Logic (<code>ALARMS[1]</code>):</strong> Every <code>CM</code> and <code>EM</code> exposes <code>ALARMS[1]</code> as its highest-priority active alarm (numeric priority <code>4..15</code>, defaults <code>CRITICAL=15</code>, <code>WARNING=11</code>, <code>ADVISORY=7</code>, <code>LOG=3</code>). In expressions or On-Line watches: <code>CUALM</code> = current alarm, <code>LAALM</code> = latched alarm (same as <code>CV</code>), <code>NALM</code> = unacknowledged, <code>OPSUP</code> = suppressed, and writing <code>1</code> to <code>ALARMS.F_MACK</code> acknowledges all alarms on that <code>CM</code> or <code>EM</code> (auto-resets to <code>0</code>).</li>
 </ul>
 
 <div class="story-box">
   <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> The Live Download That Silently Wiped an Operator's Setpoint</div>
-  Suppose an operator switched a running tank module to <strong><code>AUTO</code></strong> and bumped its live target setpoint from the database default <code>500 kg</code> to <strong><code>555 kg</code></strong>. You fix a tiny alarm-text typo in Control Studio and click <strong>Download</strong>:
+  Suppose an operator switched a running tank <code>EM</code> or <code>CM</code> to <strong><code>AUTO</code></strong> and bumped its live target setpoint from the database default <code>500 kg</code> to <strong><code>555 kg</code></strong>. You fix a tiny alarm-text typo in Control Studio and click <strong>Download</strong>:
   <ul style="margin:3px 0 0;">
     <li><strong>Step 1 (Upload Prompt):</strong> You click <strong>OK</strong> without checking any parameters — remember the <strong>Select None</strong> default! Zero operator values were uploaded to the database.</li>
-    <li><strong>Step 2 (Partial Download Behavior):</strong> If Module Properties is set to <em><code>Preserve critical block values</code></em> (instead of <em><code>Preserve user-defined and critical block values</code></em>), the controller keeps <code>AUTO</code> mode—<strong>but silently snaps live <code>SP</code> from <code>555 kg</code> back down to <code>500 kg</code>!</strong></li>
+    <li><strong>Step 2 (Partial Download Behavior):</strong> If <code>Main → Module → Properties</code> is set to <em><code>Preserve critical block values</code></em> (instead of <em><code>Preserve user-defined and critical block values</code></em>), the controller keeps <code>AUTO</code> mode—<strong>but silently snaps live <code>SP</code> from <code>555 kg</code> back down to <code>500 kg</code>!</strong></li>
     <li><strong>Safe Habit:</strong> Before any live download, verify <strong><code>Main → Module → Properties</code></strong> → Partial Download Behavior = <strong><code>Preserve user-defined and critical block values</code></strong>, and deliberately upload any online tuning changes you want saved!</li>
   </ul>
 </div>
@@ -6364,13 +6404,13 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <h4>12.2.1 Pre-Flight Checklist Before Clicking <code>Download</code> or Testing a Controller Cold Restart (<em>COURSE</em> pp. 272–273, 317–319)</h4>
 <p>Before touching <strong><code>File → Download</code></strong> on a live running plant controller, walk through these exact 5 engineering checks so you never cause a surprise mode bump or setpoint reset:</p>
 <ol>
-  <li><strong>Check 1 — Verify Module Partial Download Behavior:</strong> Open <code>Main → Module → Properties</code> → confirm <strong>Partial Download Behavior</strong> is set to <code>Preserve user-defined and critical block values</code> (keeps live <code>MODE</code> AND live operator <code>SP</code> / tuning!).</li>
+  <li><strong>Check 1 — Verify EM/CM Partial Download Behavior:</strong> Open <code>Main → Module → Properties</code> → confirm <strong>Partial Download Behavior</strong> is set to <code>Preserve user-defined and critical block values</code> (keeps live <code>MODE</code> AND live operator <code>SP</code> / tuning!).</li>
   <li><strong>Check 2 — Do NOT Blindly Click OK on the Upload Prompt:</strong> Remember the <strong><code>Select None</code></strong> default! If operations tuned <code>GAIN</code>, <code>RESET</code>, or <code>SP</code> live in the controller, explicitly check those parameters in the Upload dialog so the offline database matches the plant before downloading.</li>
   <li><strong>Check 3 — Verify BOTH Checkboxes for Cold Restart NVM Persistence:</strong> Suppose a power outage forces a controller Cold Restart. Check what happens to a critical parameter like <code>TARGET_WT</code> (DB default <code>500.0</code>, live operating value <code>555.0</code>):
     <ul>
       <li><strong>0 boxes checked:</strong> Resets to <code>500.0</code> on Cold Restart.</li>
-      <li><strong>Parameter box ONLY checked (Module box UNCHECKED):</strong> STILL resets to <code>500.0</code>!</li>
-      <li><strong>BOTH Parameter-level AND Module-level boxes checked:</strong> Controller saves <code>555.0</code> into Non-Volatile Memory (NVM) and restores <strong><code>555.0</code></strong> cleanly on Cold Restart!</li>
+      <li><strong>Parameter box ONLY checked (EM/CM Properties box UNCHECKED):</strong> STILL resets to <code>500.0</code>!</li>
+      <li><strong>BOTH Parameter-level AND EM/CM Properties boxes checked:</strong> Controller saves <code>555.0</code> into Non-Volatile Memory (NVM) and restores <strong><code>555.0</code></strong> cleanly on Cold Restart!</li>
     </ul>
   </li>
   <li><strong>Check 4 — Audit New Expressions &amp; Dynamic References:</strong> Count any Dynamic References inside a single SFC step—keep them at <strong>&lt;= 3 simultaneous dynamic refs per step</strong> (<em>Tips</em> p. 40) so Controller Free Time stays healthy.</li>
@@ -6393,6 +6433,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 <div class="workshop">
   <div class="workshop-head">
     <span class="ws-title">Workshop 14: GEM Icon Masking Stack, 4-Tier <code>ALARMS[1]</code> Tie-Breaker, Partial Download <code>SP</code>-Wipe, 2-Checkbox Cold Restart NVM &amp; Dynamic Ref CPU Lab</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws14" target="_blank" title="Open Workshop 14 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Online Safety Lab • 18 Min</span>
   </div>
   <div class="workshop-body">
@@ -6415,7 +6456,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <li><strong>Lab 14C — Partial Download `SP`-Wipe Trap (`555 → 500 kg`), Upload `Select None`, 2-Checkbox NVM &amp; `<= 3` Dynamic Refs (Tab 2):</strong>
         <ul>
           <li>Open Tab **`2`**. With `Upload: Select None` and `Preserve Critical Only`, click **`⬇ Partial Download`**: `MODE = AUTO` survives, while **`TARGET_WT` is wiped `555.0 → 500.0 kg ⚠️`**! Click **`Set Live = AUTO / 555 kg`**, select **`Preserve User + Critical (SAFE)`**, and download again—**both `AUTO` and `555.0 kg` survive!**</li>
-          <li>With only Checkbox 1 (`Parameter Restore`) checked, click **`⚡ Cold Restart`** (`555 → 500 kg` wiped!). Reset to `555 kg`, check **Checkbox 2 (`Module Restore`)** so **BOTH** are checked, and click **`⚡ Cold Restart`** → **`555.0 kg` restored from NVM ✓**! Finally click **`+ Add Dyn Ref`** past `3` (`4..8`) to watch Controller Free Time crash to **`2%` (`CPU STARVED!`)**.</li>
+          <li>With only Checkbox 1 (`Parameter Restore`) checked, click **`⚡ Cold Restart`** (`555 → 500 kg` wiped!). Reset to `555 kg`, check **Checkbox 2 (`EM/CM Restore`)** so **BOTH** are checked, and click **`⚡ Cold Restart`** → **`555.0 kg` restored from NVM ✓**! Finally click **`+ Add Dyn Ref`** past `3` (`4..8`) to watch Controller Free Time crash to **`2%` (`CPU STARVED!`)**.</li>
         </ul>
       </li>
     </ol>
@@ -6438,9 +6479,9 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
         </tr>
         <tr>
           <td><strong>Cold Restart NVM</strong></td>
-          <td>Param box ☑, Module box ☐</td>
+          <td>Param box ☑, EM/CM box ☐</td>
           <td>**Resets `555 → 500 kg` on power loss!**</td>
-          <td>Check **BOTH** Parameter &amp; Module Restore boxes!</td>
+          <td>Check **BOTH** Parameter &amp; EM/CM Restore boxes!</td>
         </tr>
         <tr>
           <td><strong>Dynamic Refs / Step</strong></td>
@@ -6461,12 +6502,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <div class="box-head"><span class="box-tag tag-check">Chapter 12 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
     <li><strong>Problem 1 (Cold Restart NVM Trap):</strong> An engineer checked <em>"Restore parameter value after restart"</em> on <code>TARGET_WT</code>, downloaded, and tested a Cold Restart—yet <code>TARGET_WT</code> STILL snapped back to default! What second checkbox did they miss?</li>
-    <li><strong>Problem 2 (Predict Partial Download Result):</strong> A module has DB defaults <code>MODE = CAS</code> and user-defined <code>SP = 500</code>. Live in the plant, an operator has it in <code>MODE = AUTO</code> and <code>SP = 555</code>. You click Download (leaving Upload on its default <code>Select None</code>) while Module Properties is set to <strong><code>Preserve critical block values</code></strong>. What exact live <code>MODE</code> and <code>SP</code> exist 1 second after Download?</li>
-    <li><strong>Problem 3 (GEM Icon Masking &amp; Alarm Tie-Breaker):</strong> (A) On DeltaV Live, a pump shows a <code>Bad IO</code> icon—after a tech fixes the I/O card, a <code>Simulate Active</code> icon suddenly appears even though nobody turned simulation on! Why? (B) On one module, Alarm X is <em>Unacknowledged / Inactive / Priority 7</em> and Alarm Y is <em>Acknowledged / Active / Priority 15 (Critical)</em>. Which alarm appears in <code>ALARMS[1]</code>?</li>
+    <li><strong>Problem 2 (Predict Partial Download Result):</strong> A <code>CM</code> (or <code>EM</code>) has DB defaults <code>MODE = CAS</code> and user-defined <code>SP = 500</code>. Live in the plant, an operator has it in <code>MODE = AUTO</code> and <code>SP = 555</code>. You click Download (leaving Upload on its default <code>Select None</code>) while <code>Main → Module → Properties</code> is set to <strong><code>Preserve critical block values</code></strong>. What exact live <code>MODE</code> and <code>SP</code> exist 1 second after Download?</li>
+    <li><strong>Problem 3 (GEM Icon Masking &amp; Alarm Tie-Breaker):</strong> (A) On DeltaV Live, a pump CM shows a <code>Bad IO</code> icon—after a tech fixes the I/O card, a <code>Simulate Active</code> icon suddenly appears even though nobody turned simulation on! Why? (B) On one <code>CM</code>, Alarm X is <em>Unacknowledged / Inactive / Priority 7</em> and Alarm Y is <em>Acknowledged / Active / Priority 15 (Critical)</em>. Which alarm appears in <code>ALARMS[1]</code>?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> <strong>The module-level checkbox!</strong> Cold Restart NVM persistence requires <strong>BOTH</strong> parameter-level <em>Restore parameter value after restart</em> AND module-level <em>Restore parameter values after restart</em> in <code>Main → Module → Properties</code>!<br/>
+    • <strong>1:</strong> <strong>The EM/CM-level checkbox!</strong> Cold Restart NVM persistence requires <strong>BOTH</strong> parameter-level <em>Restore parameter value after restart</em> AND EM/CM-level <em>Restore parameter values after restart</em> in <code>Main → Module → Properties</code>!<br/>
     • <strong>2:</strong> <strong><code>MODE = AUTO</code> (kept), <code>SP = 500</code> (SILENTLY WIPED!)</strong> Because <code>Preserve critical block values</code> preserves block Mode but overwrites user-defined <code>SP</code> back to the DB default—always use <strong><code>Preserve user-defined and critical block values</code></strong>!<br/>
     • <strong>3:</strong> (A) Per <em>LIVE</em> p. 46, <code>Bad IO</code> <strong>masks (hides)</strong> <code>Simulate Active</code>—simulation had been left ON the whole time! (B) <strong>Alarm X wins <code>ALARMS[1]</code>!</strong> Per <em>COURSE</em> p. 279's 4-tier tie-breaker, <strong>Tier 1 (Unacknowledged &gt; Acknowledged)</strong> beats Active state and numeric priority!
   </div>
@@ -6705,7 +6746,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr>
       <td><strong>SFC Action / <code>ACT</code></strong> (Subordinate nested CM)</td>
       <td><code>'^/CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code></td>
-      <td>Using <code>//</code> on a local module parameter fails to resolve locally!</td>
+      <td>Using <code>//</code> on a local EM/CM parameter fails to resolve locally!</td>
     </tr>
     <tr>
       <td><strong><code>CND</code> / SFC Transition</strong> (Yes/No check)</td>
@@ -6725,7 +6766,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr>
       <td><strong>DeltaV Live GEM / Faceplate</strong></td>
       <td><code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code><br/><code>DLSYS[Dsp.Tag + "/PID1/SP.CV"]</code></td>
-      <td>Requires module-level front-door <code>MODE</code> Internal Reference / promoted params!</td>
+      <td>Requires CM-level front-door <code>MODE</code> Internal Reference / promoted params!</td>
     </tr>
   </tbody>
 </table>
@@ -6742,9 +6783,9 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <tbody>
     <tr><td><code>Unit Phase ("EPH")</code></td><td>Phase Class / Unit Phase <em>(7016 p70)</em></td><td><strong>The Recipe Boss.</strong> ISA-88 calls this an <code>EPH</code>; DeltaV Explorer calls it a Phase Class / Unit Phase with <code>RUN_LOGIC</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, <code>ABORT_LOGIC</code>, and <code>FAIL_MONITOR</code>.</td></tr>
     <tr><td><code>EM</code></td><td>Equipment Module <em>(7009 p436)</em></td><td><strong>The Team Coordinator</strong> (<code>EM_TANK_CHARGE</code>, <code>EM_XFER_HDR</code>, <code>EM_2STAGE_VLV</code>). Coordinates multiple CMs; 7 algorithm types exist in DeltaV Explorer.</td></tr>
-    <tr><td><code>CM</code></td><td>Control Module <em>(7016 p37–40)</em></td><td><strong>Single-Device Controller</strong> (<code>CM_FEED_XV</code>, <code>CM_TANK_WT</code>). Standard wiring links module <code>CAS_SP</code> → <code>DC1/CAS_IN_D</code> and <code>DC1/PV_D</code> → <code>PV</code>.</td></tr>
+    <tr><td><code>CM</code></td><td>Control Module <em>(7016 p37–40)</em></td><td><strong>Single-Device Controller</strong> (<code>CM_FEED_XV</code>, <code>CM_TANK_WT</code>). Standard wiring links CM-level <code>CAS_SP</code> → <code>DC1/CAS_IN_D</code> and <code>DC1/PV_D</code> → <code>PV</code>.</td></tr>
     <tr><td><code>A_COMMAND / A_TARGET / A_PV</code></td><td>Standard EM Params <em>(7009 p462)</em></td><td>Used on <strong>both</strong> Command-Driven and State-Driven EMs: <code>A_COMMAND</code> requests command/state (<code>255 = Idle</code>), <code>A_TARGET</code> shows executing, and <code>A_PV</code> confirms completion without error.</td></tr>
-    <tr><td><code>Items × States</code> &amp; <code>(not written)</code></td><td>State-Driven Table <em>(7016 p140)</em></td><td>Real Control Studio editor for State-Driven EMs (<strong>zero SFCs!</strong>): maps module-level Write &amp; Readback paths to state cells (<code>= Cascade/</code>, <code>= Auto/</code>, <code>= OPEN</code>, <code>= CLOSE</code>) and leaves unchecked cells <code>(not written)</code> so states like <code>Auto Mode</code> can release valves without moving them.</td></tr>
+    <tr><td><code>Items × States</code> &amp; <code>(not written)</code></td><td>State-Driven Table <em>(7016 p140)</em></td><td>Real Control Studio editor for State-Driven EMs (<strong>zero SFCs!</strong>): maps CM-level Write &amp; Readback paths to state cells (<code>= Cascade/</code>, <code>= Auto/</code>, <code>= OPEN</code>, <code>= CLOSE</code>) and leaves unchecked cells <code>(not written)</code> so states like <code>Auto Mode</code> can release valves without moving them.</td></tr>
     <tr><td><code>Bold / Dashed Wire</code></td><td>On-Line Wire Rules <em>(CONFIG p368)</em></td><td><strong>Bold</strong> = wire carrying a non-zero value; <strong>Dashed</strong> = <strong>feedback wire</strong> (source <code>#N</code> &gt; destination <code>#N</code>, arrives next scan). Solid vs. dashed is <em>not</em> analog vs. discrete!</td></tr>
     <tr><td><code>SFC</code> / <code>[P]</code> / <code>[N]</code></td><td>Sequential Function Chart <em>(7009-8)</em></td><td>Double box = Initial Step; green border + elapsed seconds under every step On-Line; Termination bar (<code>═╧═</code>) at end. <code>[P]</code> = 1st scan only; <code>[N]</code> = every active scan and retains written value after step ends.</td></tr>
     <tr><td><code>CND &amp; TIME_DURATION</code></td><td>Condition Block <em>(FBR p413)</em></td><td><strong><code>OUT_D</code> output pin ONLY (zero input pins; <code>:=</code> illegal).</strong> Sets <code>OUT_D = True</code> after expression stays True for <code>TIME_DURATION</code> seconds.</td></tr>
@@ -6761,7 +6802,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr><td><code>SENTINEL vs. HOLD_MONITOR</code></td><td>PCSD <code>MONITOR</code> Watchdogs <em>(Ch. 11)</em></td><td>Inside <code>MONITOR</code>: <code>SENTINEL_MONITOR</code> (<code>SM_AT1/2</code>) watches subordinate <em>device</em> failures; <code>HOLD_MONITOR</code> (<code>HM_AT1/2</code>) watches <em>process</em> failure conditions (like <code>TMR1</code> 90-min timeout) and trips <code>COMMAND_00000 (HOLD)</code>.</td></tr>
     <tr><td><code>ACQ_REL</code> &amp; <code>HOLD_REQ</code></td><td>Shared Device Arbitration <em>(Ch. 11)</em></td><td>Manages EM ownership (<code>OWNER_ID</code>) and acquiring/releasing Shared CMs. Setting <code>HOLD_REQ = True</code> (e.g., in <code>OFF</code>) releases mode locks so operators can control equipment manually.</td></tr>
     <tr><td><code>GEM Status Icons</code></td><td>DeltaV Live → Control Studio Map <em>(Ch. 12.1)</em></td><td>DeltaV Live GEMs bind via <code>DLSYS[Gem.ModName + "/..."]</code>. Status icon priority: <em>Not Running</em> (<code>MSTATUS</code>) masks <em>Bad IO</em> (<code>BLOCK_ERR</code>), which masks <em>Simulate Active</em> (<code>SIMULATE</code>).</td></tr>
-    <tr><td><code>ALARMS[1]</code> &amp; <code>BFI</code></td><td>Alarm Params &amp; First-Out <em>(Ch. 3.2, 12.2)</em></td><td><code>ALARMS[1]</code> exposes highest-priority active module alarm (<code>CUALM</code>, <code>LAALM</code>, <code>NALM</code>, <code>OPSUP</code>, <code>ALARMS.F_MACK</code>). <code>BFI</code> (Boolean Fan Input) latches first-out interlock trips on motor/valve FBD sheets.</td></tr>
+    <tr><td><code>ALARMS[1]</code> &amp; <code>BFI</code></td><td>Alarm Params &amp; First-Out <em>(Ch. 3.2, 12.2)</em></td><td><code>ALARMS[1]</code> exposes highest-priority active <code>CM</code>/<code>EM</code> alarm (<code>CUALM</code>, <code>LAALM</code>, <code>NALM</code>, <code>OPSUP</code>, <code>ALARMS.F_MACK</code>). <code>BFI</code> (Boolean Fan Input) latches first-out interlock trips on motor/valve FBD sheets.</td></tr>
     <tr><td><code>Partial Download</code> &amp; <code>Default Name</code></td><td>Download &amp; Class Rename Safety <em>(Ch. 2.5, 12.2)</em></td><td><code>Preserve user-defined and critical block values</code> keeps live SP &amp; Mode; Download Upload defaults to <code>Select None</code>; renaming a Class parameter requires clicking <code>Default Name</code> on the Class's Parameters tab.</td></tr>
     <tr><td><code>STATE_MASKS</code> &amp; <code>BETA/GAMMA</code></td><td><code>DC</code> &amp; <code>PID</code> Block Internals <em>(Ch. 3.2, 8.1)</em></td><td><code>DC</code> <code>STATE_MASKS</code>: Empty=<code>0</code>, Check=<code>1</code>, Light-gray stippled=<em>don't care</em>. <code>PID</code> <code>STRUCTURE</code>/<code>BETA</code>/<code>GAMMA</code> prevent SP kick; nonlinear gain <code>KNL</code> applies to P+I only (not D).</td></tr>
   </tbody>
@@ -6791,9 +6832,9 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <li>On your plant's real <code>3WT-0001-NEUT</code> PCSD Main FBD sheet, why are there <strong>zero wires</strong>—and why don't the 13 greyed-out <code>DEV20–DEV32</code> blocks showing <code>FAILURE = True</code> trip the Equipment Module?</li>
   <li>Inside <code>3WT-0001-NEUT/MONITOR</code>, what is the difference between <code>SENTINEL_MONITOR</code> (<code>SM_AT1/2</code>) and <code>HOLD_MONITOR</code> (<code>HM_AT1/2</code>), and which step inside a PCSD Run SFC holds the actual process work?</li>
   <li>On a <strong>DeltaV Live</strong> High-Performance GEM, a block has both <code>SIMULATE</code> turned ON and <code>MSTATUS = Not Running</code>. Which status icon does the operator see—and which Control Studio parameter drives each of those two icons?</li>
-  <li>You edit a module whose online <code>Mode = AUTO</code> and <code>SP = 555</code> (database defaults are <code>CAS</code> / <code>500</code>), click Download, click <strong>OK</strong> on the Upload dialog without checking any boxes, and have Partial Download set to <em>Preserve critical block values</em>. What happens to <code>Mode</code> and <code>SP</code>?</li>
-  <li>You rename a parameter inside a Module Class, yet DeltaV Explorer still displays the old Parameter Shortcut name; meanwhile, on another loop, a newly replaced Fisher DVC positioner throws <code>Bad ConfigErr</code> and won't control. What is the 10-second fix for each?</li>
-  <li>Explain why bare <code>CM_FEED_XV/MODE.TARGET := CAS</code> fails in a DeltaV SFC Action—and write the exact valid expression for (a) a Standalone CM using the direct block path, (b) a Standalone CM using a module-level <code>MODE</code> Internal Reference, (c) a Subordinate nested CM, and (d) a State-Driven EM's <code>Items | States</code> table!</li>
+  <li>You edit a <code>CM</code> (or <code>EM</code>) whose online <code>Mode = AUTO</code> and <code>SP = 555</code> (database defaults are <code>CAS</code> / <code>500</code>), click Download, click <strong>OK</strong> on the Upload dialog without checking any boxes, and have Partial Download set to <em>Preserve critical block values</em>. What happens to <code>Mode</code> and <code>SP</code>?</li>
+  <li>You rename a parameter inside a CM/EM Module Class, yet DeltaV Explorer still displays the old Parameter Shortcut name; meanwhile, on another loop, a newly replaced Fisher DVC positioner throws <code>Bad ConfigErr</code> and won't control. What is the 10-second fix for each?</li>
+  <li>Explain why bare <code>CM_FEED_XV/MODE.TARGET := CAS</code> fails in a DeltaV SFC Action—and write the exact valid expression for (a) a Standalone CM using the direct block path, (b) a Standalone CM using a CM-level <code>MODE</code> Internal Reference, (c) a Subordinate nested CM, and (d) a State-Driven EM's <code>Items | States</code> table!</li>
   <li>On <code>CM_PMP_101/DC1</code>, an engineer checks <code>Reset Required</code> in <code>DEVICE_OPTS</code> but leaves <code>SP Track</code> UNCHECKED. What happens when <code>INTERLOCK_D</code> drops to <code>0</code>, returns to <code>1</code>, and an operator pulses <code>RESET_D</code> (<em>FBR</em> p. 421)?</li>
   <li>Why does <code>3WT-0001-AIC002/PID1</code> configure <code>TRK_VAL = 50.0%</code> instead of <code>0.0%</code>, and what happens to <code>SPLTR1</code> if an operator puts <code>AO_BASE</code> in <code>MAN</code> while leaving <code>AO_ACID</code> in <code>CAS</code>?</li>
   <li>In a modern S-series DeltaV plant, why can't you move a standard <code>DC</code> valve Control Module onto an <code>EIOC</code> (Ethernet I/O Card), and what happens if a <code>VIM</code> serial dataset maps a 0-based external register straight to DeltaV's 1-based register table?</li>
@@ -6807,7 +6848,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <p style="margin-bottom:4px;"><strong>4.</strong> <code>= GOOD</code> only matches <code>GoodNonCascade (128..191)</code> and misses <code>GoodCascade (192..255)</code>—<code>&gt;= GOOD</code> catches all Good statuses (<em>CONFIG</em> p. 81). Inside <code>CALC1</code>, outputs default to <code>GOOD</code> unless you write <code>'OUT1.ST' := 'IN2.ST';</code>.</p>
   <p style="margin-bottom:4px;"><strong>5.</strong> <strong>800 kg gross (200 kg overfill!)</strong> — overwriting <code>START_WT.CV := 300</code> erases the 200 kg already added and adds another full 500 kg on top of 300 kg.</p>
   <p style="margin-bottom:4px;"><strong>6.</strong> <code>CND</code> has <strong><code>OUT_D</code> only</strong> (zero input pins; reads operands inside its expression); <code>ACT</code> has <strong><code>IN_D</code> only</strong> (zero output pins; writes directly via <code>:=</code> every scan while <code>IN_D = True</code>).</p>
-  <p style="margin-bottom:4px;"><strong>7.</strong> An <strong><code>Items × States</code> table</strong> (module-level Write &amp; Readback parameter paths per item, <em>7016</em> p. 140—no SFCs!), driven by <code>A_COMMAND</code> and confirmed when <code>A_PV</code> updates from <code>Idle (255)</code> to the requested state.</p>
+  <p style="margin-bottom:4px;"><strong>7.</strong> An <strong><code>Items × States</code> table</strong> (CM-level Write &amp; Readback parameter paths per item, <em>7016</em> p. 140—no SFCs!), driven by <code>A_COMMAND</code> and confirmed when <code>A_PV</code> updates from <code>Idle (255)</code> to the requested state.</p>
   <p style="margin-bottom:4px;"><strong>8.</strong> Check the <strong><code>Items | States</code> table</strong> (Tab 1) and <strong><code>CND_PATH_OK</code></strong> (Tab 2): an opposing valve (like Tank B's <code>CM_HDR_XV102</code>) is failing to prove <code>PV.CV = CLOSED</code> (or left in <code>AUTO</code>), holding <code>CND_PATH_OK = False</code> to prevent cross-contamination!</p>
   <p style="margin-bottom:4px;"><strong>9.</strong> Discrete State-Driven EMs skip <code>XFR</code>/<code>CALC</code> analog math (Pattern 3), folding <code>MODE.TARGET</code> writes straight into table rows alongside Pattern 1 (state column select) and Pattern 4 (Write + Readback → <code>A_PV</code>). Only Pattern 2 (every-Scan health watchdogs and safe-close interlocks) stays on the FBD sheet.</p>
   <p style="margin-bottom:4px;"><strong>10.</strong> Leaving <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> unchecked (<code>(not written)</code>) lets <code>Auto Mode</code> hand both valves back to operator faceplate control (<code>MODE.TARGET := AUTO</code>) <em>without</em> moving or slamming the valves—and DeltaV skips readback checks on unchecked cells so <code>A_PV</code> confirms <code>Auto Mode</code> immediately!</p>
@@ -6821,8 +6862,8 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <p style="margin-bottom:4px;"><strong>18.</strong> <code>SENTINEL_MONITOR</code> watches subordinate <strong>device failures</strong> (<code>SM_01–SM_17 = True</code>), while <code>HOLD_MONITOR</code> watches <strong>process failure conditions</strong> (<code>HM_01 = True</code>, e.g., <code>TMR1</code> 90-min timeout). Inside any PCSD Run SFC, <code>S0000/S0010/S0020</code> and <code>S9900</code> are boilerplate startup/cleanup—<strong><code>S0100</code></strong> (and <code>S0100R</code>/<code>S0200</code>) holds the actual process work!</p>
   <p style="margin-bottom:4px;"><strong>19.</strong> Only <strong><code>Not Running</code></strong> appears—in DeltaV Live, <em>Not Running</em> (driven by <code>MSTATUS</code>) masks both <em>Bad IO</em> (<code>BLOCK_ERR</code>) and <em>Simulate Active</em> (<code>SIMULATE</code>) (<em>Live Training</em> p. 46)!</p>
   <p style="margin-bottom:4px;"><strong>20.</strong> Clicking OK on Upload without selecting parameters uploads <strong>nothing</strong> (<code>Select None</code> by default!). Then <em>Preserve critical block values</em> keeps live <code>Mode = AUTO</code>, but <strong>overwrites user-defined <code>SP</code> from <code>555</code> back down to <code>500</code></strong>! (Use <em>Preserve user-defined and critical block values</em> to keep both!)</p>
-  <p style="margin-bottom:4px;"><strong>21.</strong> For the Class rename: open Module Configuration → <strong>Parameters</strong> tab at the <strong>class level</strong>, select the renamed parameter, and click <strong><code>Default Name</code></strong> (<em>Tips</em> p. 23). For the Fisher DVC: open AMS and change the DVC's Input Range units from <strong><code>4–20 mA</code></strong> to <strong><code>%</code></strong> (<em>Tips</em> pp. 50–52)!</p>
-  <p style="margin-bottom:4px;"><strong>22.</strong> DeltaV Structured Text requires single quotes <code>'...'</code>, path prefix (<code>//</code> or <code>^/</code>), and trailing <code>;</code>: (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>; (c) <code>'^/CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or <code>'^/CM_FEED_XV/MODE.TARGET' := CAS;</code>); (d) State Table Write box takes bare module-level <code>CM_FEED_XV/MODE.TARGET</code> (no quotes, no <code>//</code>, no <code>/DC1/</code>) with cell value <code>= Cascade/</code>!</p>
+  <p style="margin-bottom:4px;"><strong>21.</strong> For the Class rename: open the CM/EM Module Configuration → <strong>Parameters</strong> tab, select the renamed parameter, and click <strong><code>Default Name</code></strong> (<em>Tips</em> p. 23). For the Fisher DVC: open AMS and change the DVC's Input Range units from <strong><code>4–20 mA</code></strong> to <strong><code>%</code></strong> (<em>Tips</em> pp. 50–52)!</p>
+  <p style="margin-bottom:4px;"><strong>22.</strong> DeltaV Structured Text requires single quotes <code>'...'</code>, path prefix (<code>//</code> or <code>^/</code>), and trailing <code>;</code>: (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>; (c) <code>'^/CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or <code>'^/CM_FEED_XV/MODE.TARGET' := CAS;</code>); (d) State Table Write box takes bare CM-level <code>CM_FEED_XV/MODE.TARGET</code> (no quotes, no <code>//</code>, no <code>/DC1/</code>) with cell value <code>= Cascade/</code>!</p>
   <p style="margin-bottom:4px;"><strong>23.</strong> When <code>INTERLOCK_D = 0</code>, the pump stops in <code>LO</code>, but <code>SP_D</code> stays stuck at <code>START</code>. When <code>INTERLOCK_D</code> returns to <code>1</code>, <code>Reset Required</code> holds it in <code>DC_STATE = Locked (LO)</code>—<strong>but the instant the operator pulses <code>RESET_D</code>, the pump immediately auto-resumes because <code>SP_D</code> was never overwritten to <code>STOP</code>!</strong> Always check BOTH <code>SP Track</code> and <code>Reset Required</code>!</p>
   <p style="margin-bottom:4px;"><strong>24.</strong> On <code>SPLTR1</code> (<code>IN_ARRAY = [0, 49, 51, 100]</code>, <code>OUT_ARRAY = [100, 0, 0, 100]</code>), <code>0%</code> drives <strong>100% Acid</strong>, whereas <code>50%</code> sits dead-center in the <code>49–51%</code> deadband where BOTH pumps are <code>0%</code>! With <code>AO_BASE</code> in <code>MAN</code> and <code>AO_ACID</code> in <code>CAS</code>, <code>SPLTR1</code> stays in <code>CAS</code> letting Acid control alkaline spikes while sending <code>LimHigh</code> on <code>BKCAL_OUT</code> so <code>PID1</code> cannot wind up into the manual Base pump!</p>
   <p style="margin:0;"><strong>25.</strong> Per <em>Planning &amp; Designing DeltaV 2015</em> (pp. 65–67), an <code>EIOC</code> supports <code>DCC</code>/<code>EDC</code> and up to 26 <code>PID</code>s, <strong>but does NOT support the standard <code>DC</code> block</strong>! On a <code>VIM</code>, DeltaV registers are <strong>1-based</strong> (<code>R1..R100</code>) while external Modbus/EtherNet devices are typically <strong>0-based</strong>—forgetting the +1 offset shifts every single tag by one register!</p>
@@ -6844,7 +6885,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   <tbody>
     <tr>
       <td><strong><code>DST</code> Licensing Hierarchy</strong><br/><em>(PLAN pp. 30–33)</em></td>
-      <td>One signal-bearing I/O channel consumes <strong>1 DST</strong> regardless of how many modules read it. Tier hierarchy (highest → lowest): <strong><code>AO &gt; AI &gt; DO &gt; DI</code></strong> (higher DSTs substitute downward).</td>
+      <td>One signal-bearing I/O channel consumes <strong>1 DST</strong> regardless of how many <code>EM</code>s or <code>CM</code>s read it. Tier hierarchy (highest → lowest): <strong><code>AO &gt; AI &gt; DO &gt; DI</code></strong> (higher DSTs substitute downward).</td>
       <td>Reading <code>'//CM_TANK_WT/AI1/OUT.CV'</code> from 5 EMs costs zero extra DSTs—only the physical <code>AI1/IO_IN</code> channel uses 1 AI DST!</td>
     </tr>
     <tr>
@@ -6867,7 +6908,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.3 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Modules / 29 Views + 30-Drill Expression Forge)</span>
+  <span>Edition v6.3 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 29 Views + 30-Drill Expression Forge)</span>
 </div>
 
 </body>

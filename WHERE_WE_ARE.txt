@@ -1,11 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-11-28 (Edition v6.3 — Complete 41-Photo PW_Neutralization Deep-Dive:
-                          Visual Explorer expanded to 9 Modules / 29 Views [4 Tabs on
-                          3WT-0001-NEUT w/ all 6 Multi-Branch SFCs, 19 Clickable DEV1–19,
-                          5-Way MONITOR/OAR/TMR1 Drill-Down & Mask=47 + 3 Tabs on
-                          3WT-0001-AIC002 w/ AI02AVG + AI02RMP -> RCAS], Expression Forge
-                          expanded to 30 Drills, and Study Guide Ch. 8–12 & Workshops upgraded!)
+Last Updated: 2026-11-28 (Edition v6.3 — Complete 41-Photo PW_Neutralization Deep-Dive +
+                          Zero-Ambiguity EM/CM Terminology Sweep across Study Guide,
+                          Reference, Visual Explorer [9 Lab EMs & CMs / 29 Views], and
+                          Expression Forge [30 Drills]!)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Prime Rule:   Governed by 'pd' (Prime Directive) — Control Studio EM/CM/EPH logic
               focus, DeltaV Live HMI standard, native DeltaV only, Official vs.
@@ -227,7 +225,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 [DONE] v6.2–v6.3 — Workstation Param View + Complete 41-Photo PW_Neutralization Mastery
        - Added 6-column Official Control Studio Parameter View dock & 15-Workshop
-         auto-verified Lab Runner to Visual Explorer.
+         Guided Engineering Lab Runner (48 1-to-1 sub-labs, 91 latched
+         auto-verified checkpoints persisted in localStorage, ● LIVE active-state
+         pills, pulsing Sim-Bar control spotlights, "Watch on Sheet" visual cues,
+         and 1-click ?ws=ws1..ws14 deep-link Launch buttons inside all 15 Study
+         Guide workshop headers) to Visual Explorer.
        - Direct 41-photo verbatim audit of PW_Neutralization (Section 13 of
          DELTAV_VERIFIED_FACTS.md) woven across Ch. 8–12, Workshops 9–14, Visual
          Explorer (expanded to 9 Modules / 29 Views: pw1–pw4 & sp1–sp3), Expression

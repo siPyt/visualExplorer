@@ -563,8 +563,8 @@
     <div class="syntax-cols">
       <div class="syntax-card">
         <strong>1. Path Quotes &amp; Prefixes</strong><br/>
-        • External module: <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code><br/>
-        • Up 1 level: <code>'^/TARGET_WT.CV'</code> • Module-rel: <code>'/PARAM'</code><br/>
+        • External CM/EM: <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code><br/>
+        • Up 1 level: <code>'^/TARGET_WT.CV'</code> • EM/CM-rel: <code>'/PARAM'</code><br/>
         • Named-set constant: <code>'vlvnc-sp:OPEN'</code> (quoted <code>Set:Value</code>!)
       </div>
       <div class="syntax-card">
@@ -644,7 +644,7 @@ const DECODE_DRILLS = [
       { t: ")", cls: "tok-op", tip: "Closes first condition." },
       { t: "OR", cls: "tok-kw", tip: "Boolean OR — if EITHER fault occurs on any Scan, CND2 sets OUT_D = True immediately." },
       { t: "(", cls: "tok-op", tip: "Opens second fault check." },
-      { t: "'^/HI_HI_LVL.CV'", cls: "tok-path", tip: "Module-level High-High overfill switch parameter inside this EM." },
+      { t: "'^/HI_HI_LVL.CV'", cls: "tok-path", tip: "EM-level High-High overfill switch parameter inside this EM." },
       { t: "=", cls: "tok-op", tip: "Checks equality." },
       { t: "1", cls: "tok-num", tip: "True / Tripped discrete state (1)." },
       { t: ")", cls: "tok-op", tip: "Closes second condition." }
@@ -661,10 +661,10 @@ const DECODE_DRILLS = [
   {
     id: "d4",
     level: "Decode 4 • Named-Set CM Command",
-    title: "Cross-Module Named-Set Valve Write ('SetName:Value')",
+    title: "EM-to-CM Named-Set Valve Write ('SetName:Value')",
     context: "Found inside Step S10_CHARGE_OPEN [N] Action (7016 pp. 37–40 Standard CM Wiring)",
     tokens: [
-      { t: "'//CM_FEED_XV/CAS_SP.CV'", cls: "tok-path", tip: "Writes module-level input parameter CAS_SP on CM_FEED_XV (wired inside CM_FEED_XV straight to DC1/CAS_IN_D!)." },
+      { t: "'//CM_FEED_XV/CAS_SP.CV'", cls: "tok-path", tip: "Writes CM-level input parameter CAS_SP on CM_FEED_XV (wired inside CM_FEED_XV straight to DC1/CAS_IN_D!)." },
       { t: ":=", cls: "tok-op", tip: "Assignment operator. In an SFC [N] action, evaluates every active scan AND retains its written value when the step ends!" },
       { t: "'vlvnc-sp:OPEN'", cls: "tok-kw", tip: "Single-quoted Named-Set constant ('SetName:StateName' — 7016 p37, 7017 p245)." }
     ],
@@ -700,7 +700,7 @@ const DECODE_DRILLS = [
     id: "d6",
     level: "Decode 6 • Real Plant PCSD Mode-Lock",
     title: "3WT-0001-NEUT HOLD_REQ Device Mode-Lock Check",
-    context: "Verbatim from your plant PCSD Module Configuration (IMG_1124 Item 6: MODELOCK/CND/T_EXPRESSION)",
+    context: "Verbatim from your plant PCSD EM Module Configuration (IMG_1124 Item 6: MODELOCK/CND/T_EXPRESSION)",
     tokens: [
       { t: "'//3WT-0001-NEUT/HOLD_REQ.CV'", cls: "tok-path", tip: "Reads the PCSD EM's HOLD_REQ parameter. On 3WT-0001-NEUT in OFF (IMG_1117 & IMG_1154), HOLD_REQ = True ('Equipment Placed in Manual Operation')." },
       { t: "=", cls: "tok-op", tip: "Equality comparison inside the device's MODELOCK CND block." },
@@ -764,10 +764,10 @@ const DECODE_DRILLS = [
   {
     id: "d9",
     level: "Decode 9 • Unwired Internal Reference",
-    title: "Module-Level MODE Shortcut (Course 7017 p. 244!)",
+    title: "CM-Level MODE Shortcut (Course 7017 p. 244!)",
     context: "Why you see an unwired 'MODE' box on the left side of real plant valve/PID CMs (7017 pp. 243–244)",
     tokens: [
-      { t: "'//CM_FEED_XV/MODE.ACTUAL'", cls: "tok-path", tip: "Module-level path (no '/DC1/'!). Works ONLY because an unwired left-side box named MODE was added as an Internal Reference pointing to DC1/MODE!" },
+      { t: "'//CM_FEED_XV/MODE.ACTUAL'", cls: "tok-path", tip: "CM-level path (no '/DC1/'!). Works ONLY because an unwired left-side box named MODE was added as an Internal Reference pointing to DC1/MODE!" },
       { t: "=", cls: "tok-op", tip: "Equality comparison (=)." },
       { t: "CAS", cls: "tok-kw", tip: "Unquoted Cascade mode constant. Passes invisibly through the Internal Reference straight to DC1/MODE.ACTUAL!" }
     ],
@@ -896,7 +896,7 @@ const BUILD_DRILLS = [
     level: "Forge 9 • Real Plant PCSD Mode-Lock",
     kind: "cond",
     title: "3WT-0001-NEUT Device Mode-Lock Condition",
-    prompt: "From your plant's PCSD Module Configuration (IMG_1124 Item 6): write the MODELOCK CND expression that is TRUE when '//3WT-0001-NEUT/HOLD_REQ.CV' equals False.",
+    prompt: "From your plant's PCSD EM Module Configuration (IMG_1124 Item 6): write the MODELOCK CND expression that is TRUE when '//3WT-0001-NEUT/HOLD_REQ.CV' equals False.",
     hint: "Use = and unquoted False: '//3WT-0001-NEUT/HOLD_REQ.CV' = False",
     chips: ["'//3WT-0001-NEUT/HOLD_REQ.CV'", "=", ":=", "False", "True"],
     canon: "'//3WT-0001-NEUT/HOLD_REQ.CV' = False",
@@ -967,7 +967,7 @@ const DEBUG_DRILLS = [
     id: "x3",
     level: "Bug Hunt 3 • Parser Rejects Path",
     kind: "cond",
-    title: "Control Studio Parser Divides Module Names!",
+    title: "Control Studio Parser Divides CM/EM Names!",
     symptom: "Clicking 'Parse' in Expression Assistant throws a syntax error complaining that CM_TANK_WT, AI1, and OUT.CV are unknown variables being divided by '/'!",
     buggy: "CM_TANK_WT/AI1/OUT.CV >= 500.0",
     whyBug: "Forgot single quotes around a path containing '/'! Without quotes, DeltaV treats '/' as mathematical division.",
@@ -1016,9 +1016,9 @@ const DEBUG_DRILLS = [
     level: "Bug Hunt 7 • State-Driven Table Needs Internal Ref!",
     kind: "assign",
     title: "State-Driven EM Rejected Deep Block Path ('/DC1/')!",
-    symptom: "Per Course 7016 p. 140, State-Driven EM Items × States tables ONLY allow module-level paths — engineers expose DC1/MODE via an unwired left-side Internal Reference box named MODE! Fix this write to use the module-level MODE Internal Reference.",
+    symptom: "Per Course 7016 p. 140, State-Driven EM Items × States tables ONLY allow CM-level paths — engineers expose DC1/MODE via an unwired left-side Internal Reference box named MODE! Fix this write to use the CM-level MODE Internal Reference.",
     buggy: "'//CM_FEED_XV/DC1/MODE.TARGET' := CAS",
-    whyBug: "Used the deep block-level path '/DC1/MODE.TARGET' instead of the module-level Internal Reference '//CM_FEED_XV/MODE.TARGET' (added unwired on the left side per 7017 p. 244)! Note: In Structured Text write '//CM_FEED_XV/MODE.TARGET' := CAS; (with quotes & //), while inside a State-Driven Items × States table Write Path box you type bare CM_FEED_XV/MODE.TARGET with cell '= Cascade/'.",
+    whyBug: "Used the deep block-level path '/DC1/MODE.TARGET' instead of the CM-level Internal Reference '//CM_FEED_XV/MODE.TARGET' (added unwired on the left side per 7017 p. 244)! Note: In Structured Text write '//CM_FEED_XV/MODE.TARGET' := CAS; (with quotes & //), while inside a State-Driven Items × States table Write Path box you type bare CM_FEED_XV/MODE.TARGET with cell '= Cascade/'.",
     chips: ["'//CM_FEED_XV/MODE.TARGET'", "'//CM_FEED_XV/DC1/MODE.TARGET'", ":=", "CAS", "AUTO"],
     canon: "'//CM_FEED_XV/MODE.TARGET' := CAS;",
     validate: (norm) => norm === "'//cm_feed_xv/mode.target':=cas" || norm === "'^/cm_feed_xv/mode.target':=cas"
