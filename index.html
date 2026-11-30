@@ -994,6 +994,7 @@
     <button class="sim-btn" id="btnQualBug" title="Ch. 4 Lab: Change S10 tare qualifier from [P] Pulse to [N] Non-stored — watch START_WT chase gross weight &amp; NET_WT stay 0 kg!">S10 Tare: [P] ✓</button>
     <button class="sim-btn" id="btnS20Timer" title="Ch. 4 / Case 4B Lab: Toggle S20_TRIM_CLOSE/TIME.CV between 2.0s (<5s settle hold!) and >=5.0s ready!">S20 TIME: >=5s ✓</button>
     <button class="sim-btn" id="btnTareBug" title="Ch. 5.2 Lab: Simulate broken RESTART_LOGIC re-taring START_WT.CV (+200 kg overfill!)">Tare Bug: OFF</button>
+    <button class="sim-btn" id="btnComboLens" title="Ch. 2 &amp; Ch. 4 Lab 4C: Toggle 4-Pattern color overlay on Tab 5 Full Control Studio sheet">4-Pattern Lens: OFF</button>
   </div>
 </div>
 
@@ -1579,6 +1580,7 @@ const state = {
   s20WaitTimer: false,            // Ch. 4 / Case 4B: S20_TRIM_CLOSE/TIME.CV = 2.0s (< 5s settle hold!)
   agitFail: false,                // Case 1B: CM_AGIT_MTR missing auxiliary RUN contact in S30 -> holds A_PV = Idle!
   tareBug: false,                 // Ch. 5.2: Broken RESTART_LOGIC overwrites START_WT.CV -> +200 kg overfill!
+  hasHeldOnce: false,             // Tracks whether Phase entered HELD during current batch run (Workshop 5 Lab 5A)
   showParamView: false,           // Control Studio Bottom Parameter View dock
   paramScope: "both",             // "both" | "mod" | "sel"
   showLabRunner: false,           // Interactive 15-Workshop Engineering Lab Runner
@@ -3352,9 +3354,9 @@ function renderPattern5Combo(vp, d) {
   if (showLens) {
     const zones = [
       { x: 208, y: 78, w: 324, h: 724, col: "#0284c7", bg: "rgba(2,132,199,0.06)", lbl: "PATTERN 1: STEP FLOW (SFC)" },
-      { x: 550, y: 80, w: 842, h: 214, col: "#dc2626", bg: "rgba(220,38,38,0.05)", lbl: "PATTERN 2: PERMISSIVES & INTERLOCKS (#1–#3)" },
-      { x: 550, y: 302, w: 842, h: 296, col: "#7c3aed", bg: "rgba(124,58,237,0.05)", lbl: "PATTERN 3: MODE & SETPOINT ROUTING (#4–#7)" },
-      { x: 550, y: 606, w: 842, h: 194, col: "#0f766e", bg: "rgba(15,118,110,0.05)", lbl: "PATTERN 4: CM COMMAND & FEEDBACK (#8–#9)" }
+      { x: 550, y: 80, w: 842, h: 210, col: "#dc2626", bg: "rgba(220,38,38,0.05)", lbl: "PATTERN 2: PERMISSIVES & INTERLOCKS (#1–#3)" },
+      { x: 550, y: 295, w: 842, h: 298, col: "#7c3aed", bg: "rgba(124,58,237,0.05)", lbl: "PATTERN 3: MODE & SETPOINT ROUTING (#4–#7)" },
+      { x: 550, y: 598, w: 842, h: 202, col: "#0f766e", bg: "rgba(15,118,110,0.05)", lbl: "PATTERN 4: CM COMMAND & FEEDBACK (#8–#9)" }
     ];
     zones.forEach(z => {
       vp.appendChild(el("rect", {
@@ -3772,7 +3774,7 @@ function renderHeaderTab4Combo(vp, h) {
 
   // #5 CALC_PV_STATE -> #6 CND_ALIGN_ALM (A_PV & Timeout)
   drawFlag(vp, { id: "FLAG_T3_PMP", x: 556, y: 500, w: 185, h: 30, side: "left", label: "CM_XFER_PMP/PV.CV", sub: "", liveText: h.pmpPv, status: h.pmpMatch ? "ok" : "warn" });
-  drawFlag(vp, { id: "FLAG_T3_CMD", x: 556, y: 690, w: 185, h: 30, side: "left", label: "^/A_COMMAND", sub: "", liveText: h.aCommand.slice(0, 12), status: "normal" });
+  drawFlag(vp, { id: "FLAG_T3_CMD", x: 556, y: 690, w: 185, h: 30, side: "left", label: "^/A_COMMAND", sub: "", liveText: h.aCommand.slice(0, 14), status: "normal" });
 
   drawFbdBlock(vp, {
     id: "CALC_PV_STATE", x: 780, y: 462, w: 185, h: 138, cls: "CALC", name: "CALC_PV_STATE", execNum: 5,
@@ -4580,7 +4582,7 @@ function renderPidTab4(vp, pid) {
   vp.appendChild(el("text", { x: 38, y: 264, "font-size": 9.3, "font-weight": 700, fill: "#1e3a8a" }, `Active Rule: ${pid.isel.rule}`));
 
   // Strip B: Ch. 10.3 Composite Block (Embedded vs. Linked + Right-Click Drill Down / Push Up)
-  drawSectionStrip(vp, 22, 294, 896, 262, "STRIP B (CH. 10.3): COMPOSITE BLOCKS — EMBEDDED VS. LINKED LIBRARY CLASS & LIVE DRILL DOWN (CONFIG pp. 377–381)", "#5b21b6");
+  drawSectionStrip(vp, 22, 294, 896, 262, "STRIP B (CH. 10.3): COMPOSITE BLOCKS — EMBEDDED VS. LINKED CLASS", "#5b21b6");
 
   const drillBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "drill" });
   drillBtn.appendChild(el("rect", { x: 486, y: 298, width: 204, height: 22, rx: 4, fill: state.compDrilled ? "#0284c7" : "#334155", stroke: "#7dd3fc" }));
@@ -5131,7 +5133,7 @@ function renderPwTab1(vp, pw) {
 
 function renderPwTab2(vp, pw) {
   const showLens = Boolean(state.showComboLens);
-  drawSectionStrip(vp, 18, 12, 904, 560, "3WT-0001-NEUT MAIN FBD: CLICK ANY OF THE 19 BOUND DEVICES (DEV1–DEV19, #2–#20) TO INSPECT ALL PINS!", "#1e3a8a");
+  drawSectionStrip(vp, 18, 12, 904, 560, "3WT-0001-NEUT MAIN FBD: CLICK ANY BOUND DEVICE (DEV1–DEV19, #2–#20)", "#1e3a8a");
 
   const lensBtn = el("g", { class: "clickable", "data-id": "TOGGLE_COMBO_LENS" });
   lensBtn.appendChild(el("rect", { x: 684, y: 16, width: 228, height: 22, rx: 4, fill: showLens ? "#0284c7" : "#334155", stroke: "#7dd3fc", "stroke-width": 1.2 }));
@@ -6511,28 +6513,28 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["Execution Order", "#3", "v-info"], ["IN_D", d.tripCondition ? "True (Active)" : "False", d.tripCondition ? "v-bad" : "v-good"]]
     },
     XFR1: {
-      type: "PATTERN 3 — FBD TRANSFER BLOCK (#1, FBR p453–455)",
+      type: `PATTERN 3 — FBD TRANSFER BLOCK (${state.tab === "p5" ? "#4" : "#1"}, FBR p453–455)`,
       title: "XFR1 — Target Weight Transfer Switch",
       role: "Verified FBR p453: There is NO 'BSEL' block in DeltaV! The real 2-input Logical switch block is XFR (Transfer). When SELECTOR is False (0), OUT tracks IN_1 (LOCAL_WT); when SELECTOR is True (1), OUT tracks IN_2 (RECIPE_WT), ramping over BAL_TIME (0s = instant).",
       paths: [["IN_1", "^/LOCAL_WT.CV (selected when SELECTOR = 0)"], ["IN_2", "^/RECIPE_WT.CV (selected when SELECTOR = 1)"], ["SELECTOR", "^/USE_RECIPE.CV"]],
       expr: `(* XFR Block Built-In Algorithm — FBR p454 *)\nIF SELECTOR = FALSE THEN OUT := IN_1\nELSE OUT := IN_2  (* ramps over BAL_TIME = 0s *)`,
-      live: [["Execution Order", "#1", "v-info"], ["SELECTOR", state.useRecipe ? "True (IN_2)" : "False (IN_1)", "v-info"], ["OUT", `${d.targetWt.toFixed(1)} kg`, "v-good"]]
+      live: [["Execution Order", state.tab === "p5" ? "#4" : "#1", "v-info"], ["SELECTOR", state.useRecipe ? "True (IN_2)" : "False (IN_1)", "v-info"], ["OUT", `${d.targetWt.toFixed(1)} kg`, "v-good"]]
     },
     CALC1: {
       type: "PATTERN 3 — FBD CALC/LOGIC BLOCK (FBR p179, CONFIG p81)",
       title: "CALC1 — Net Delivered, Remaining Mass & .ST Propagation",
       role: "Pins are IN1..IN16 and OUT1..OUT16 (no underscore — FBR p181). CRITICAL DELTAV RULE (CONFIG p81): CALC output status defaults to GOOD (128) — Bad status does NOT propagate automatically through CALC unless your expression explicitly assigns 'OUT1.ST' := 'IN2.ST';! Toggle 'CALC .ST' in the top bar to prove how omitting line 3 hides a broken scale!",
-      paths: [["IN1", "Target Weight from XFR1/OUT (#1)"], ["IN2", "//CM_TANK_WT/AI1/OUT (Gross Weight + .ST)"], ["IN3", "^/START_WT.CV (Locked Tare)"]],
+      paths: [["IN1", `Target Weight from XFR1/OUT (${state.tab === "p5" ? "#4" : "#1"})`], ["IN2", "//CM_TANK_WT/AI1/OUT (Gross Weight + .ST)"], ["IN3", "^/START_WT.CV (Locked Tare)"]],
       expr: state.calcOmitSt
         ? `VAR NET_WT;\nNET_WT := 'IN2.CV' - 'IN3.CV';\n'OUT1.CV' := 'IN1.CV' - NET_WT;\n(* BUG: 'OUT1.ST' := 'IN2.ST'; OMITTED! OUT1.ST stays GOOD (128)! *)`
         : `VAR NET_WT;\nNET_WT := 'IN2.CV' - 'IN3.CV';\n'OUT1.CV' := 'IN1.CV' - NET_WT;\n'OUT1.ST' := 'IN2.ST';  (* Propagate Bad scale status! *)`,
-      live: [["Execution Order", state.execRevBug ? "#3 (REVERSED!)" : "#2", state.execRevBug ? "v-bad" : "v-info"], ["OUT1.CV", `${d.remainingWt.toFixed(1)} kg`, d.calcOutSt === "BAD" ? "v-bad" : "v-good"], ["OUT1.ST", `${d.calcOutSt}${state.calcOmitSt && state.scaleSt === "BAD" ? " (FALSE GOOD!)" : ""}`, (d.calcOutSt === "BAD" || state.calcOmitSt) ? "v-bad" : "v-good"]]
+      live: [["Execution Order", state.tab === "p5" ? (state.execRevBug ? "#6 (REVERSED!)" : "#5") : (state.execRevBug ? "#3 (REVERSED!)" : "#2"), state.execRevBug ? "v-bad" : "v-info"], ["OUT1.CV", `${d.remainingWt.toFixed(1)} kg`, d.calcOutSt === "BAD" ? "v-bad" : "v-good"], ["OUT1.ST", `${d.calcOutSt}${state.calcOmitSt && state.scaleSt === "BAD" ? " (FALSE GOOD!)" : ""}`, (d.calcOutSt === "BAD" || state.calcOmitSt) ? "v-bad" : "v-good"]]
     },
     CND3: {
       type: "PATTERN 3 — FBD CONDITION BLOCK (FBR p413, CONFIG p368)",
       title: "CND3 — Preclose Cutoff Comparator & Execution Order Proof",
-      role: "Solves #3 after CALC1 (#2) updates '^/REMAINING_WT.CV' in the same scan! Toggle 'Exec: #1→#3→#2' in the top bar: when CALC1 (#3) executes AFTER CND3 (#2), DeltaV draws a gray dotted FEEDBACK wire and CND3 reads stale previous-scan REMAINING_WT (+10.0 kg late @ 10 kg/s × 1.0s scan), overshooting to 610.0 kg!",
-      paths: [["^/REMAINING_WT.CV", state.execRevBug ? "Stale previous-scan value (+10 kg 1-scan lag!)" : "Same-scan value from CALC1/OUT1 (#2)"], ["^/PRECLOSE_LEAD.CV", "15.0 kg in-flight lead"]],
+      role: "Solves immediately after CALC1 updates '^/REMAINING_WT.CV' in the same scan! Toggle 'Exec: #1→#3→#2' in the top bar: when CALC1 executes AFTER CND3, DeltaV draws a gray dotted FEEDBACK wire and CND3 reads stale previous-scan REMAINING_WT (+10.0 kg late @ 10 kg/s × 1.0s scan), overshooting to 610.0 kg!",
+      paths: [["^/REMAINING_WT.CV", state.execRevBug ? "Stale previous-scan value (+10 kg 1-scan lag!)" : `Same-scan value from CALC1/OUT1 (${state.tab === "p5" ? "#5" : "#2"})`], ["^/PRECLOSE_LEAD.CV", "15.0 kg in-flight lead"]],
       expr: `('^/REMAINING_WT.CV' <= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' >= GOOD)`,
       csExpr: {
         winTitle: "CND3: Expression [On-Line]",
@@ -6546,15 +6548,15 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
           ["^/PRECLOSE_LEAD.CV", state.precloseLead.toFixed(1), "Good"]
         ]
       },
-      live: [["Execution Order", state.execRevBug ? "#2 (Reads Stale #3!)" : "#3 (Same Scan)", state.execRevBug ? "v-bad" : "v-info"], ["Seen REMAINING_WT", `${d.cnd3RemWt.toFixed(1)} kg`, state.execRevBug ? "v-warn" : "v-info"], ["OUT_D", d.precloseReached ? "True" : "False", d.falseCutoffOnDeadScale ? "v-bad" : (d.precloseReached ? "v-good" : "v-info")]]
+      live: [["Execution Order", state.tab === "p5" ? (state.execRevBug ? "#5 (Reads Stale #6!)" : "#6 (Same Scan)") : (state.execRevBug ? "#2 (Reads Stale #3!)" : "#3 (Same Scan)"), state.execRevBug ? "v-bad" : "v-info"], ["Seen REMAINING_WT", `${d.cnd3RemWt.toFixed(1)} kg`, state.execRevBug ? "v-warn" : "v-info"], ["OUT_D", d.precloseReached ? "True" : "False", d.falseCutoffOnDeadScale ? "v-bad" : (d.precloseReached ? "v-good" : "v-info")]]
     },
     ACT2: {
-      type: "PATTERN 3 — FBD ACTION BLOCK (#4, FBR p400)",
+      type: `PATTERN 3 — FBD ACTION BLOCK (${state.tab === "p5" ? "#7" : "#4"}, FBR p400)`,
       title: "ACT2 — Cascade Mode Alignment",
       role: "Has IN_D only (no output pins). Writes CAS to MODE.TARGET on downstream DC1 blocks. Crucial DeltaV lesson: MODE.TARGET and MODE.ACTUAL are separate fields — if an operator puts DC1 in AUTO (or an interlock forces DC1 to LO), MODE.ACTUAL will NOT be CAS!",
       paths: [["//CM_FEED_XV/DC1/MODE.TARGET", "Written := CAS"], ["//CM_FEED_XV/DC1/MODE.ACTUAL", "True current mode (checked in CND1)"]],
       expr: `'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;\n'//CM_AGIT_MTR/DC1/MODE.TARGET' := CAS;`,
-      live: [["MODE.TARGET", "CAS", "v-good"], ["MODE.ACTUAL", state.valveMode, state.valveMode === "CAS" ? "v-good" : "v-bad"]]
+      live: [["Execution Order", state.tab === "p5" ? "#7" : "#4", "v-info"], ["MODE.TARGET", "CAS", "v-good"], ["MODE.ACTUAL", state.valveMode, state.valveMode === "CAS" ? "v-good" : "v-bad"]]
     },
     FLAG_VALVE_MODE: {
       type: "DC1 OPERATING MODE — CAS VS. AUTO (FBR p419, p427)",
@@ -6621,7 +6623,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["MODE.ACTUAL", state.xv102Mode, state.xv102Mode === "CAS" ? "v-good" : "v-bad"], ["EM A_PV", h.aPv, h.stateAligned ? "v-good" : "v-bad"]]
     },
     CND4: {
-      type: "PATTERN 4 — FBD CONDITION BLOCK (#1)",
+      type: `PATTERN 4 — FBD CONDITION BLOCK (${state.tab === "p5" ? "#8" : "#1"})`,
       title: "CND4 — Confirmed Valve Closed Check",
       role: "Verifies physical limit-switch readback '//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED' before allowing S30_AGITATE.",
       paths: [["//CM_FEED_XV/PV.CV", "Wired from DC1/PV_D inside CM_FEED_XV (7016 p39)"]],
@@ -6637,10 +6639,10 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
           ["//CM_FEED_XV/PV.CV", d.valvePvText, "Good"]
         ]
       },
-      live: [["Valve PV", d.valvePvText, d.valveShutOk ? "v-good" : "v-bad"]]
+      live: [["Execution Order", state.tab === "p5" ? "#8" : "#1", "v-info"], ["Valve PV", d.valvePvText, d.valveShutOk ? "v-good" : "v-bad"]]
     },
     CND5: {
-      type: "PATTERN 4 — FBD CONDITION BLOCK (#2, FBR p413)",
+      type: `PATTERN 4 — FBD CONDITION BLOCK (${state.tab === "p5" ? "#9" : "#2"}, FBR p413)`,
       title: "CND5 — Mismatch Watch (TIME_DURATION = 10s)",
       role: "Verified FBR p413: CND's built-in delay parameter is named TIME_DURATION (in seconds; TIMER counts elapsed time, PRE_OUT_D shows raw pre-timer result). Note: DC1 itself also provides built-in CFM_PASS_TIME / CFM_ACT1_TIME -> FAIL_ACTIVE inside the CM!",
       paths: [["TIME_DURATION", "10.0 seconds on CND5 (FBR p413)"], ["//CM_FEED_XV/DC1/FAIL_ACTIVE", "Built-in DC1 confirm alarm (FBR p422)"]],
@@ -6657,7 +6659,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
           ["//CM_FEED_XV/PV.CV", d.valvePvText, "Good"]
         ]
       },
-      live: [["MISMATCH_ALM", d.valveMismatch ? "True (Alarm!)" : "False", d.valveMismatch ? "v-bad" : "v-good"]]
+      live: [["Execution Order", state.tab === "p5" ? "#9" : "#2", "v-info"], ["MISMATCH_ALM", d.valveMismatch ? "True (Alarm!)" : "False", d.valveMismatch ? "v-bad" : "v-good"]]
     },
 
     // --- MODULE 2: EM_XFER_HDR (STATE-DRIVEN — CH. 7, 7016 p140 & 7009 p462) ---
@@ -7907,9 +7909,9 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       labs: [
         {
           id: "2a", title: "Lab 2A: Proving Patterns 2, 3 & 4 Solve Every Scan While SFC Sits Parked",
-          steps: "Click '⚡ Load Lab' (opens EM_TANK_CHARGE Tab 5), click the purple '🔍 4-Pattern Lens: OFF' pill on top-right of the canvas, then click 'HI_HI: Normal' to see Pattern 2 override Pattern 1!",
+          steps: "Click '⚡ Load Lab' (opens EM_TANK_CHARGE Tab 5), click '4-Pattern Lens: OFF' in the top bar (or top-right of the canvas), then click 'HI_HI: Normal' to see Pattern 2 override Pattern 1!",
           watch: "Tab 5 full Control Studio sheet: Pattern 1 SFC steps sequentially while Patterns 2–4 solve every scan!",
-          focusControls: ["btnHiHi", "btnNext"],
+          focusControls: ["btnComboLens", "btnHiHi"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "S10_CHARGE_OPEN"; state.notice = ""; },
           checks: [
             { ok: state.module === "charge" && state.tab === "p5" && state.showComboLens, label: "Tab 5 4-Pattern Lens toggled ON across all 9 FBD blocks + SFC" },
@@ -8067,9 +8069,9 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "4c", title: "Lab 4C: Full 9-Block Workstation Cold-Read on Tab 5 (Raw vs Lens)",
-          steps: "Click '⚡ Load Lab' (opens Tab 5 Raw Studio view), click blocks #1–#9 on the sheet to cold-read every pin, then click the purple '🔍 4-Pattern Lens' pill!",
-          watch: "Tab 5 MDI workspace: Compare uncolored Raw Control Studio sheet vs 4-Pattern color overlay.",
-          focusControls: ["btnOffline", "btnOnline"],
+          steps: "Click '⚡ Load Lab' (opens Tab 5 Raw Studio view), click blocks #1 through #9 on the sheet to cold-read every pin, then click '4-Pattern Lens: OFF' in the top bar (or top-right of the canvas)!",
+          watch: "Tab 5 MDI workspace: Compare uncolored Raw Control Studio sheet vs 4-Pattern color overlay (#1 CND1 through #9 CND5).",
+          focusControls: ["btnComboLens"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "CALC1"; state.notice = ""; },
           checks: [
             { ok: state.module === "charge" && state.tab === "p5" && state.showComboLens, label: "Completed 9-block cold-read & verified with 4-Pattern Lens!" }
@@ -8093,7 +8095,7 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; state.tab = "p1"; state.selectedId = "GOLDEN_TARE"; state.notice = ""; },
           checks: [
             { ok: state.module === "charge" && state.emState === "HELD" && state.startWt === 120, label: "FAIL_MONITOR Trip: Phase HELD @ 320 kg with START_WT locked @ 120 kg" },
-            { ok: state.module === "charge" && state.emState === "RUNNING" && !state.tareBug && d.expectedFinalGross === 620.0 && state.currentWt === 320, label: "Safe Restart: Resumed cleanly toward 620.0 kg exact!" }
+            { ok: Boolean(state.wsDoneChecks["ws5:5a:0"]) && state.module === "charge" && state.emState === "RUNNING" && !state.tareBug && d.expectedFinalGross === 620.0 && state.currentWt === 320, label: "Safe Restart: Resumed cleanly toward 620.0 kg exact!" }
           ]
         },
         {
@@ -8732,6 +8734,11 @@ function render() {
     const btnTb = document.getElementById("btnTareBug");
     btnTb.textContent = state.tareBug ? "Tare Bug: RE-TARE!" : "Tare Bug: OFF";
     btnTb.className = state.tareBug ? "sim-btn active-toggle" : "sim-btn";
+    const btnCl = document.getElementById("btnComboLens");
+    if (btnCl) {
+      btnCl.textContent = state.showComboLens ? "4-Pattern Lens: ON ✓" : "4-Pattern Lens: OFF";
+      btnCl.className = state.showComboLens ? "sim-btn selected-cmd" : "sim-btn";
+    }
     document.getElementById("selValveMode").value = state.valveMode;
     document.getElementById("wtSlider").value = state.currentWt;
     document.getElementById("wtSliderLabel").textContent = `${state.currentWt.toFixed(0)} kg`;
@@ -9590,6 +9597,19 @@ document.getElementById("btnAgitFail").addEventListener("click", () => {
     : "CM_AGIT_MTR auxiliary RUN contact restored ('mtr2-pv:RUNNING').";
   state.noticeLevel = state.agitFail ? "alert" : "ok";
   render();
+});
+document.getElementById("btnComboLens").addEventListener("click", () => {
+  state.showComboLens = !state.showComboLens;
+  if (state.tab !== "p5") {
+    state.tab = "p5";
+    rebuildTabs();
+  }
+  state.notice = state.showComboLens
+    ? "4-Pattern Training Lens ON: Color-coded overlay distinguishes Pattern 1 (SFC), Pattern 2 (Permissives/Interlocks), Pattern 3 (Mode/SP Math), and Pattern 4 (CM Command/Feedback)."
+    : "4-Pattern Training Lens OFF: Raw Control Studio view (authentic uncolored Diagram View).";
+  state.noticeLevel = "info";
+  render();
+  fitToView();
 });
 document.getElementById("wtSlider").addEventListener("input", (e) => {
   state.currentWt = parseFloat(e.target.value);

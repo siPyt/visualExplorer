@@ -6,7 +6,7 @@
 <style>
   @page {
     size: letter;
-    margin: 0.55in 0.58in 0.58in 0.58in;
+    margin: 0.46in 0.53in 0.48in 0.53in;
   }
 
   :root {
@@ -160,6 +160,8 @@
     padding: 9px 13px;
     border-radius: 0 6px 6px 0;
     margin: 10px 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .callout.warn { border-left-color: var(--amber); background: var(--amber-bg); }
   .callout.danger { border-left-color: var(--red); background: var(--red-bg); }
@@ -180,6 +182,8 @@
     margin: 10px 0;
     font-size: 9.3pt;
     line-height: 1.48;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .why-box {
     background: #fefce8;
@@ -205,6 +209,24 @@
     background: #f8fafc;
     border: 1.5px solid #94a3b8;
     border-left: 4px solid #1e293b;
+    font-size: 8.95pt;
+    line-height: 1.38;
+    padding: 7.5px 11.5px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .check-box ol {
+    margin: 3px 0 4px 0;
+    padding-left: 18px;
+  }
+  .check-box li {
+    margin-bottom: 3px;
+  }
+  .check-box .worked-ans {
+    font-size: 8.75pt;
+    line-height: 1.36;
+    padding: 5.5px 8.5px;
+    margin-top: 5px;
   }
   .box-head {
     font-weight: 800;
@@ -252,12 +274,14 @@
     border: 2px solid var(--teal);
     border-radius: 8px;
     background: #ffffff;
-    margin: 14px 0 16px 0;
+    margin: 10px 0 13px 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .workshop-head {
     background: linear-gradient(90deg, #0f766e 0%, #115e59 100%);
     color: #ffffff;
-    padding: 8px 14px;
+    padding: 7px 13px;
     border-radius: 6px 6px 0 0;
     display: flex;
     justify-content: space-between;
@@ -267,24 +291,36 @@
     break-after: avoid;
   }
   .workshop-head .ws-badge {
-    font-size: 8pt;
+    font-size: 7.8pt;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     background: rgba(255,255,255,0.2);
     padding: 2px 7px;
     border-radius: 4px;
     white-space: nowrap;
   }
   .workshop-head .ws-title {
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 800;
+    line-height: 1.32;
     flex: 1;
+  }
+  .workshop-head code, .doc-header code {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    font-size: 9.1pt;
+    padding: 0.5px 5px;
+    border-radius: 3px;
   }
   .ws-launch-btn {
     display: none;
   }
   @media screen {
+    .workshop-head { padding: 9px 15px; }
+    .workshop-head .ws-title { font-size: 15.5px; }
+    .workshop-head code { font-size: 13.8px; }
     .ws-launch-btn {
       display: inline-flex;
       align-items: center;
@@ -305,25 +341,74 @@
     }
   }
   .workshop-body {
-    padding: 11px 14px;
+    padding: 8.5px 12.5px;
+    font-size: 9.05pt;
+    line-height: 1.37;
+  }
+  .workshop-body code {
+    font-size: 8.25pt;
+    padding: 0.5px 3.5px;
+  }
+  .workshop-body ol {
+    margin: 3px 0 6px 0;
+    padding-left: 18px;
+  }
+  .workshop-body ul {
+    margin: 2px 0 4px 0;
+    padding-left: 16px;
+  }
+  .workshop-body li {
+    margin-bottom: 3px;
+  }
+  .workshop-body > ol > li {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .workshop table {
+    margin: 5px 0 6px 0;
+    font-size: 8.35pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .workshop th, .workshop td {
+    padding: 4.5px 7px;
   }
   .workshop-setup {
     background: var(--teal-soft);
     border: 1px solid #99f6e4;
     border-radius: 5px;
-    padding: 6px 10px;
-    font-size: 9pt;
-    margin-bottom: 8px;
+    padding: 5.5px 9.5px;
+    font-size: 8.75pt;
+    line-height: 1.35;
+    margin-bottom: 6px;
+    break-inside: avoid;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .workshop .worked-ans {
+    margin-top: 5px;
+    padding: 5.5px 8.5px;
+    font-size: 8.65pt;
+    line-height: 1.35;
     break-inside: avoid;
   }
   .workshop-takeaway {
     background: #eff6ff;
     border-left: 4px solid #1d4ed8;
-    padding: 8px 11px;
+    padding: 6px 9.5px;
     border-radius: 0 5px 5px 0;
-    margin-top: 9px;
-    font-size: 9.2pt;
+    margin-top: 6px;
+    font-size: 8.8pt;
+    line-height: 1.35;
     break-inside: avoid;
+    page-break-before: avoid;
+    break-before: avoid;
+  }
+  @media screen {
+    .workshop-body { font-size: 14.8px; line-height: 1.55; padding: 12px 16px; }
+    .workshop-body code { font-size: 13.5px; }
+    .workshop-setup, .workshop-takeaway, .workshop .worked-ans { font-size: 14.2px; line-height: 1.5; padding: 8px 12px; }
+    .workshop table { font-size: 13.8px; }
   }
 
   /* Tables */
@@ -341,6 +426,17 @@
     font-weight: 700;
     font-size: 8.8pt;
   }
+  th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    font-size: 8.2pt;
+    padding: 0.5px 4px;
+    white-space: nowrap;
+  }
+  @media screen {
+    th code { font-size: 13px; }
+  }
   td {
     padding: 6.5px 8.5px;
     border-bottom: 1px solid var(--slate-200);
@@ -356,23 +452,22 @@
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 11px;
-    margin: 8px 0 11px 0;
+    gap: 10px;
+    margin: 8px 0 10px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .card {
     border: 1px solid var(--slate-200);
     border-radius: 6px;
-    padding: 9px 12px;
+    padding: 8.5px 11px;
     background: var(--slate-50);
+    font-size: 9.15pt;
+    line-height: 1.44;
     break-inside: avoid;
   }
-  @media print {
-    .two-col {
-      display: block;
-    }
-    .two-col > .card {
-      margin-bottom: 8px;
-    }
+  @media screen {
+    .card { font-size: 14.5px; line-height: 1.55; padding: 11px 14px; }
   }
   .card h4 { margin: 0 0 4px 0; color: var(--navy); }
 
@@ -1165,6 +1260,12 @@
       <strong>Engineering Sign-Off:</strong> Screen geometry never controls scan order—only bottom-right badges (<code>#1, #2, #3</code>) do, and <code>'^/A_PV.CV'</code> never confirms a Command-Driven EM until its SFC crosses <code>═╧═</code> Termination!
     </div>
   </div>
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> 3 Instant Shortcuts Into Control Studio On-Line &amp; Why Class-Based CMs Open Only in DeltaV Explorer</div>
+  • <strong>Fastest 3 Ways to Launch Control Studio On-Line on a Live Cherokee Workstation (<em>Official DeltaV</em>):</strong> (1) On any DeltaV Live CM or EM faceplate, click the <strong>Control Studio FBD block-diagram icon</strong> on the bottom navigation bar; (2) click the magnifying-glass <strong>Search</strong> bar in DeltaV Live, enter the module tag (such as <code>3WT-0001-NEUT</code>), and click the <strong>Open Control Studio</strong> icon; or (3) in <strong>DeltaV Diagnostics</strong>, expand the controller's <code>Assigned Modules</code> folder, right-click the module, and click <strong><code>Open On-Line with Control Studio</code></strong>.<br/>
+  • <strong>Why Class-Based Modules Cannot Open in Control Studio Off-Line (<em>Official DeltaV + MilliporeSigma Cherokee Site Standard</em>):</strong> Most Cherokee Control Modules are instances of master classes inside <code>Library &gt; Advanced Definitions &gt; Control Module Classes &gt; PCSD_Master_CMs</code>: <strong><code>_AI_V01</code></strong> (Analog Input), <strong><code>_DI_V01</code></strong> (Discrete Input), <strong><code>_CSD_V01</code></strong> (PID Control), <strong><code>_M11_IP_V01</code></strong> (Motor/Pump), and <strong><code>_V12_IP_V01</code></strong> (Valve). In Official DeltaV, class-based CM instances <strong>cannot be edited in Control Studio Off-Line</strong>; instead, click the module instance in <strong>DeltaV Explorer</strong> to edit its exposed <strong>Parameter Shortcut (<code>$</code>)</strong> rows in the right-hand Contents pane (such as <code>AI1$CHANNEL</code>, <code>AI1$OUT_SCALE</code>, <code>AO1$FSTATE_VAL</code>, and <code>CAS_IN_REF = #IGNORE</code>).
 </div>
 
 <div class="check-box">
@@ -2936,14 +3037,14 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
 </div>
 
 <!-- WORKSHOP 3 -->
-<div class="workshop" style="margin-top:8px;">
-  <div class="workshop-head" style="padding:6px 12px;">
+<div class="workshop">
+  <div class="workshop-head">
     <span class="ws-title">Workshop 3: <code>DC1</code> Modes (<code>CAS</code> / <code>AUTO</code> / <code>LO</code>), <code>GoodCascade</code> (<code>&gt;= GOOD</code>) &amp; Proving the Missing <code>CALC1</code> <code>.ST</code> Copy Trap</span>
     <a class="ws-launch-btn" href="index.html?ws=ws3" target="_blank" title="Open Workshop 3 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
-  <div class="workshop-body" style="padding:9px 13px; font-size:9.1pt; line-height:1.35;">
-    <div class="workshop-setup" style="margin-bottom:6px; padding:6px 9px;">
+  <div class="workshop-body">
+    <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
       • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>EM_TANK_CHARGE</code></strong>, confirm <strong>On-Line</strong> + <strong><code>📋 Param View</code></strong> are open (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 3</code></strong>), and click <strong><code>Reset</code></strong>.<br/>
       • <strong>Official Control Studio Click Path:</strong> Double-click <code>CND1</code> On-Line to inspect its <code>Expression [CND1]</code> Watch Table, right-click <code>CALC1</code> and select <code>Edit Expression</code>, then open child <code>CM_FEED_XV</code>, click <code>DC1</code>, and inspect <code>MODE</code> &amp; <code>FAIL_ACTIVE</code> in <code>Parameter View</code>.
@@ -3014,13 +3115,13 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
 
 <!-- WORKSHOP 3B -->
 <div class="workshop">
-  <div class="workshop-head" style="padding:7px 12px;">
+  <div class="workshop-head">
     <span class="ws-title">Workshop 3B: Complete 4-Row Auto-Restart Audit, 12s Confirm Timer Trace (<code>CRACK_TIME</code> / <code>CFM_ACT1_TIME</code>), <code>STATE_MASKS</code> &amp; <code>BFI</code> in <code>CM_PMP_101</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws3b" target="_blank" title="Open Workshop 3B directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
   </div>
-  <div class="workshop-body" style="padding:9px 13px; font-size:8.95pt; line-height:1.33;">
-    <div class="workshop-setup" style="margin-bottom:6px; padding:6px 9px;">
+  <div class="workshop-body">
+    <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
       • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>CM_PMP_101 (DC Safety: LO, SP Track &amp; Reset — Ch. 3.2)</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 3B</code></strong>), and click <strong><code>Reset Lab</code></strong>.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>CM_PMP_101</code>, click <code>DC1</code> in Diagram View, double-click <code>DEVICE_OPTS</code> and <code>STATE_MASKS</code> in bottom <code>Parameter View</code>, and inspect <code>CRACK_TIME</code>, <code>CFM_ACT1_TIME</code>, <code>TRAVEL_TIMER</code>, and <code>FAIL_ACTIVE</code>.
@@ -3545,6 +3646,13 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
   </div>
 </div>
 
+<div class="anatomy-box">
+  <div class="box-head"><span class="box-tag tag-anatomy">Cherokee Live Plant Reference</span> Comparing Three Real MilliporeSigma PCSD Equipment Modules Alongside <code>3WT-0001-NEUT</code></div>
+  • <strong><code>N1-WFI-SANI</code> / <code>N3-WFI-SANI</code> (<em>MilliporeSigma Site Standard — PCSD Command-Driven EM</em>):</strong> Uses the standard PCSD Command-Driven EM faceplate displaying <code>Command</code>, <code>PV State</code> (such as <code>HOLD</code>), a <code>Run Command</code> selector (<code>SANITIZATION</code>) paired with <strong><code>Run</code></strong> and <strong><code>Release</code></strong> buttons (<code>Owned by: Operator</code>), plus a custom <strong><code>Sani Schedule</code></strong> contextual popup with day-of-the-week <code>Override</code> checkboxes.<br/>
+  • <strong><code>WFI-LVL-CTRL</code> (<em>MilliporeSigma Site Standard — Condition-Matrix Detail Display &amp; Master-to-EM Coordination</em>):</strong> Keeps its main EM faceplate read-only (<code>Not Filling</code> plus <code>Call for N1/N3/N1BP Water Enabled</code> status boxes) while placing modifiable tank level/timer setpoints and live boolean condition checklists (<code>Call for Water Conditions</code>, <code>Stop Filling Conditions</code>, <code>Start Filling Conditions</code>) on its <strong>Detail Display</strong>. Across Cherokee utility areas, Master EMs can also command subordinate EMs directly—and whenever an EM places child CMs into <code>CAS</code>, operators must manually return those child CMs to <code>AUTO</code> before issuing manual faceplate commands.<br/>
+  • <strong><code>TCU-801</code> / <code>TCU-802</code> (<em>MilliporeSigma Site Standard — Supervisory <code>RCAS</code> Routing</em>):</strong> Selects among multiple jacketed vessels (<code>3T-5110</code>, <code>3T-5370</code>, <code>3T-5460</code>) and writes its faceplate <code>Temp SP</code> directly into the active Control Tank PID's <strong><code>RCAS_IN</code></strong> remote-cascade setpoint—the exact same supervisory <code>RCAS</code> pattern used on <code>3WT-0001-AIC002</code>!
+</div>
+
 <div class="check-box">
   <div class="box-head"><span class="box-tag tag-check">Chapter 4 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
@@ -3919,6 +4027,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <strong>Engineering Sign-Off:</strong> Snapshot tare ONCE on initial start (<code>RUN_LOGIC</code>), never inside <code>RESTART_LOGIC</code>—and teach operators that <strong><code>HOLD</code></strong> pauses a batch for <strong><code>RESTART</code></strong>, whereas <strong><code>STOP</code></strong> permanently ends it!
     </div>
   </div>
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> The DeltaV Explorer <code>References</code> Blind Spot for Batch Aliases (<code>#...#</code>) &amp; Live Unit Point (<code>UP</code>) Downloads</div>
+  • <strong>Critical Impact-Analysis Blind Spot (<em>Official DeltaV</em>):</strong> In <strong>DeltaV Explorer</strong>, right-clicking an EM or CM and selecting <strong><code>References</code></strong> lists static cross-module paths pointing to that module—<strong>except Batch Unit Aliases (such as <code>'//#CHARGE_EM#/A_COMMAND.CV'</code>) and Dynamic References do NOT appear in the <code>References</code> window!</strong> Always inspect the Unit Module's <code>Aliases</code> folder in DeltaV Explorer before renaming or deleting an EM parameter.<br/>
+  • <strong>Never Download a Running Unit Point (<code>UP</code>) Module (<em>Official DeltaV + Site Practice</em>):</strong> Downloading a Unit Point (<code>UP</code>) module while a unit or batch is running wipes its live stored values back to database defaults! By contrast, right-clicking a controller in DeltaV Explorer and selecting <strong><code>Download &gt; Setup Data</code></strong> is non-intrusive on a running plant and is required whenever you add or edit a <strong><code>Named Set</code></strong> or parameter security level.
 </div>
 
 <div class="check-box">
@@ -4651,7 +4765,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </div>
 
 <!-- WORKSHOP 8 -->
-<div class="workshop">
+<div class="workshop page-break">
   <div class="workshop-head">
     <span class="ws-title">Workshop 8: 3-in-1 Pattern Folding, <code>(not written)</code> Operator Handback &amp; Manual Valve Stroke in <code>Auto Mode (4)</code> on <code>EM_2STAGE_VLV</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws8" target="_blank" title="Open Workshop 8 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
@@ -5194,6 +5308,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
   </div>
 </div>
 
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> Reading <code>REQ. MODE</code>, <code>Master</code> / <code>Slave</code> Tags &amp; <code>Modelock Override</code> on PCSD PID Faceplates</div>
+  • <strong>Live <code>IMAN</code> Triage Straight From the Faceplate (<em>MilliporeSigma Cherokee Site Standard</em>):</strong> On Cherokee PCSD loop faceplates (such as Master flow loop <code>3T-8140-FIC781</code> driving Slave speed loop <code>3T-8140-SIC681</code>), the Master faceplate prints both <strong><code>REQ. MODE: RCAS</code></strong> (the supervisory mode requested by an Equipment Module) and the exact downstream tag <strong><code>Slave: 3T-8140-SIC781</code></strong>, while the Slave faceplate prints <strong><code>Master: 3T-8140-FIC681</code></strong>. Whenever the Slave enters purple <strong><code>LO</code></strong> (<code>Operation State: Tracking</code>), the Master faceplate immediately displays actual mode <strong><code>IMAN</code></strong> with a blue <code>!</code> indicator—confirming our exact <code>BKCAL_OUT</code>-to-<code>BKCAL_IN</code> rule without guessing!<br/>
+  • <strong><code>Modelock Override</code> Checkbox (<em>MilliporeSigma Site Standard</em>):</strong> PCSD CM faceplates include a <strong><code>Modelock Override</code></strong> checkbox so authorized operators/engineers can temporarily release an EM's mode lock during maintenance without editing controller logic.
+</div>
+
 <div class="check-box">
   <div class="box-head"><span class="box-tag tag-check">Chapter 8 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
@@ -5468,7 +5588,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
 </div>
 
 <!-- WORKSHOP 10 -->
-<div class="workshop">
+<div class="workshop page-break">
   <div class="workshop-head">
     <span class="ws-title">Workshop 10: <code>-20%</code> Steam Sag Rejection, <code>Dynamic Reset Limit</code>, Double-<code>BKCAL</code> Ripple &amp; <code>CTLSL1</code> vs. Broken <code>CALC MIN</code> Override in <code>CASCADE_201</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws10" target="_blank" title="Open Workshop 10 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
@@ -5918,6 +6038,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <strong>Engineering Sign-Off:</strong> Audit <code>Track Enable</code> + <code>Track in Manual</code> on every safety-tracked PID (<code>TRK_VAL = 0%</code> single-valve, <code>50%</code> split-range), use <code>ISEL</code> (<code>MID</code>) for 2oo3 sensors, and check Embedded vs. Linked before editing any Composite!
     </div>
   </div>
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> Inspecting <code>EDC</code> / <code>DCC1</code> Interlock Conditions vs. Forced Setpoints on PCSD Discrete CMs</div>
+  • <strong>Reading <code>DCC1</code> Interlock Trip Conditions (<em>Official DeltaV + MilliporeSigma Site Standard</em>):</strong> Alongside standard <code>DC</code> blocks, Cherokee discrete motor and agitator CMs (such as <code>3T-5110-XC001</code>) also use <strong><code>EDC</code> / <code>DCC1</code> (Enhanced Device Control)</strong> blocks. On DeltaV Live, clicking the faceplate's second bottom button opens the <strong>Interlocks, Permissive, and Forced Setpoint</strong> detail display; in Control Studio or DeltaV Explorer, right-click <strong><code>DCC1</code></strong>, select <strong><code>Properties</code></strong>, and double-click <strong><code>Condition 1</code></strong> to read the exact boolean trip expression.<br/>
+  • <strong>Interlock vs. Force Setpoint &amp; DeltaV Live Toolbar Lists (<em>Official DeltaV</em>):</strong> An <strong>Interlock</strong> forces <code>LO</code> to the safe Passive state, whereas a <strong>Force Setpoint</strong> overrides normal logic without guaranteeing safety. Always audit the four DeltaV Live toolbar summary lists—<strong>Interlock List</strong>, <strong>Bypassed List</strong>, <strong>Prompt List</strong>, and <strong>Ignore PV List</strong> (which should stay empty during normal production!).
 </div>
 
 <div class="check-box">
@@ -7029,6 +7155,12 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <strong>Engineering Sign-Off:</strong> Never click menu <code>File &gt; Download</code> on a running controller until you verify <code>Preserve user-defined and critical block values</code>, check live tuning parameters in the Upload prompt, confirm <strong>both</strong> NVM Restore checkboxes, and keep Dynamic References <code>&lt;= 3</code> per SFC step!
     </div>
   </div>
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> Area <code>-NIU</code> Alarm Suppression Modules, Full-Screen <code>Quick Online View</code> &amp; <code>LAALM.str</code> Datalinks</div>
+  • <strong>Unit <code>-NIU</code> (<em>Not In Use</em>) Alarm Suppression Group Modules (<em>MilliporeSigma Site Standard</em>):</strong> Complementing per-device <code>_DISC_ENAB := 0</code> inside active EMs like <code>3WT-0001-NEUT</code>, Cherokee units use dedicated <strong><code>-NIU</code> Alarm Suppression Group</strong> modules (such as <code>3T-3100-NIU</code>, detail display <code>ALM_FLD_SUP_dt</code>) to switch up to 32 unit alarms (<code>3T-3100-TI226/MODULE_ALM</code>, <code>3T-3100-848T/LO_ALM</code>) between <strong><code>In Service</code> (<code>OFF</code>)</strong> and suppressed <strong><code>Not in Use</code> (<code>ON</code>)</strong> when a vessel is idle.<br/>
+  • <strong>Full-Screen <code>Quick Online View</code> Hazard &amp; PCSD GEM Rules (<em>Official DeltaV + Site Standard</em>):</strong> In Full Screen mode, Graphics Studio's <strong><code>Quick Online View</code></strong> has <strong>zero visual indicator</strong> distinguishing it from DeltaV Live even though clicks write live to production controllers! When building custom displays, never edit <code>PCSD_*</code> library GEMs directly (always <code>Save As</code> <code>SIGMA_*</code>), bind active alarm text to <code>PID_101/ALARMS[1].LAALM.str</code> with visibility <code>DLSYS["PID_101/ALARMS[1].LAALM"] &gt; 0</code>, and check S-series controller health via <code>Perf_Index</code> (<code>1–5</code>) and <code>ColdStrtSrc</code> in Diagnostics.
 </div>
 
 <div class="check-box">

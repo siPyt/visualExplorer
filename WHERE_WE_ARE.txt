@@ -1,9 +1,8 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-11-28 (Edition v6.3 — Complete 41-Photo PW_Neutralization Deep-Dive +
-                          Zero-Ambiguity EM/CM Terminology Sweep across Study Guide,
-                          Reference, Visual Explorer [9 Lab EMs & CMs / 29 Views], and
-                          Expression Forge [30 Drills]!)
+Last Updated: 2026-11-30 (Edition v6.4 — Zero-Arrow Plain-English Mechanism Sweep +
+                          Complete Workshop 1–14 PDF & Visual Explorer Layout Fix +
+                          MilliporeSigma Cherokee Live Training v2 Site Nuggets!)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Prime Rule:   Governed by 'pd' (Prime Directive) — Control Studio EM/CM/EPH logic
               focus, DeltaV Live HMI standard, native DeltaV only, Official vs.
@@ -243,21 +242,52 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
            TREAT parallel S0100|S0100R, OFF 23.001s sum), TP001–8 quirks, and 5-way
            MONITOR/OAR (wired CND1/TIME_DURATION) / TMR1 (00:01:30:00) drill-down.
 
+[DONE] v6.4 — Zero-Arrow Mechanism Analysis + Workshop 1–14 Layout Fix + Cherokee Deck
+       - Eliminated 100% of unexplained Unicode & ASCII arrows across
+         DeltaV_Study_Guide.html (verified 0 hits across 7,550+ lines), replacing
+         every arrow shorthand with plain-English DeltaV mechanism explanations.
+       - Fixed Workshop 4 & all 15 Workshops across Study Guide PDF & Visual Explorer:
+         * Styled .workshop-head code and th code as crisp translucent white-on-dark
+           pills (eliminating white cutout sticker blocks in Workshop 4 & 13 other
+           workshop headers and 25+ dark navy table headers, with nowrap preventing
+           mid-pill wraps like '[Param] [View]').
+         * Added -webkit-box-decoration-break: clone across .workshop, .callout, and
+           all 5-Box callouts (closing all top/bottom borders across page breaks with
+           zero severed vertical rails), restored side-by-side 2-column Case cards,
+           and applied uniform lab density + break-inside protection so Workshop 4,
+           8, 9, 10, 11, 12, 14 sit 100% intact on single pages with zero mid-chapter
+           blank/sparse gaps across all 117 pages of DeltaV_Study_Guide.pdf.
+         * Fixed Visual Explorer (index.html) Workshop 4 (Lab 4C Tab 5) & related
+           tabs: added dedicated Sim-Bar '4-Pattern Lens' toggle button (with Lab 2A
+           & 4C spotlight), aligned Tab 5 Inspector Execution Order badges (#4 XFR1
+           through #9 CND5), fixed Pattern 3/4 overlay borders slicing 'XFR'/'CND'
+           labels, fixed button/title overlaps on FIC_101 Tab 4 & 3WT-0001-NEUT Tab 2,
+           fixed HEADER_CLOSED label clipping on EM_XFER_HDR Tab 4, and fixed
+           Workshop 5 Lab 5A Checkpoint 2 premature auto-latching before HELD trip.
+       - Audited 'pdf reference/MilliporeSigma DeltaV Live Training_v2.pptx' (272
+         slides; skipped ~215 out-of-scope hardware/historian/HMI-layout slides per
+         'pd' Rule 1) and wove the 6 site-specific Cherokee PCSD EM/CM nuggets into
+         DeltaV_Study_Guide.html/.pdf (WFI-LVL-CTRL, N1-WFI-SANI, TCU-801/802 RCAS,
+         PCSD_Master_CMs classes & offline Explorer rule, References blind spot,
+         Unit Point download warning vs. Download Setup Data, EDC/DCC1 Condition 1,
+         -NIU Alarm Suppression Groups, and 3 live Control Studio On-Line shortcuts).
+
 ================================================================================
-2. WHERE WE ARE RIGHT NOW
+2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-11-30)
 ================================================================================
-- Prime Directive file (pd) is active and governs all future work (Control Studio
-  EM/CM/EPH logic focus, DeltaV Live standard, native DeltaV only, Official vs.
-  Mental Model labeling, exact click paths; ask before adding extras).
-- Edition v6.3 is built, cross-synced across Visual Explorer (index.html, 9
-  modules / 29 views), Expression Forge (ex.html, 30 drills), Study Guide
-  (DeltaV_Study_Guide.html/.pdf, 15 deep correlated workshops), and Quick-Recall
-  Reference (reference.html/.pdf).
-- Local uncommitted changes since commit '2b3185a after Prime Directive': pd,
-  index.html, ex.html, DeltaV_Study_Guide.html, DeltaV_Study_Guide.pdf,
-  reference.html, reference.pdf, WHERE_WE_ARE.txt.
-- Local reference scratchpads/folders: explain_further.txt (all items up through
-  line 41 answered!), PW_Neutralization/, additionalPDFs/, and 30001.png.
+- Prime Directive file (pd) is active and governs all future work (Rules 1–7,
+  including direct structured engineering teaching & zero cryptic arrow chains).
+- Edition v6.4 is built, verified, and synced on disk across:
+  * DeltaV_Study_Guide.html (0 arrows, balanced tags) & rebuilt
+    DeltaV_Study_Guide.pdf (117 pages)
+  * reference.html & rebuilt reference.pdf (7 pages)
+  * index.html (Visual Explorer — 9 modules / 29 views, 15 Guided Workshops)
+  * ex.html (Expression Forge — 30 drills + auto-finish section helper)
+  * WHERE_WE_ARE.txt (this tracker)
+- Ready to inspect, commit, and push whenever you resume.
+- Optional next polish when resuming: sweep remaining '→' characters inside
+  index.html's Guided Lab Runner step strings so Visual Explorer's sidebar text
+  matches the Study Guide's 100% arrow-free prose.
 
 ================================================================================
 3. WHERE WE ARE GOING NEXT (ROADMAP — STRICTLY INSIDE 'pd')
