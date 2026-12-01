@@ -7839,7 +7839,9 @@ function renderParamView(d, h, ts, pid, cas, pw, sp, dc, ls) {
   </tr>`).join("");
 }
 
-const WS_STORAGE_KEY = "dv_ve_ws_checks_v63";
+// v6.5: new key so check marks earned under the old cross-lab latching bug are dropped once, automatically.
+const WS_STORAGE_KEY = "dv_ve_ws_checks_v65";
+try { localStorage.removeItem("dv_ve_ws_checks_v63"); } catch (e) {}
 try {
   const savedChecks = localStorage.getItem(WS_STORAGE_KEY);
   if (savedChecks) state.wsDoneChecks = JSON.parse(savedChecks) || {};
@@ -8660,7 +8662,6 @@ function rebuildTabs() {
     btn.addEventListener("click", () => {
       state.tab = t.id;
       state.selectedId = t.defaultSel;
-      state.labSeen[t.defaultSel] = true;
       rebuildTabs();
       render();
       fitToView();

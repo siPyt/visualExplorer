@@ -343,8 +343,22 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
        - README.md rewritten with current counts (9 modules / 29 views, 15 workshops
          / 48 labs / 91 checkpoints, 30 drills, v6.5).
        Note: Lab Runner check marks saved in the browser before v6.5 (localStorage key
-       dv_ve_ws_checks_v63) may include false credit from the old latching bug.
-       Click '↺ Reset Checks' in each workshop to start clean.
+       dv_ve_ws_checks_v63) could include false credit from the old latching bug.
+       Since the 2026-12-01 follow-up below, Visual Explorer deletes that old key
+       automatically and saves under dv_ve_ws_checks_v65, so everyone starts clean.
+
+[DONE] v6.5 follow-up (2026-12-01) — Lab Runner scoring tightened (index.html):
+       - Saved progress moved to a new browser key (dv_ve_ws_checks_v65); the old
+         v63 key is removed on load, so pre-v6.5 false check marks disappear once
+         without anyone clicking '↺ Reset Checks' 15 times.
+       - Clicking a tab no longer counts as clicking that tab's default block. Only
+         a real click on the block in the diagram counts for "inspect this block"
+         checkpoints.
+       - Verified in headless Chrome: all 12 labs with click requirements show
+         every required block on screen (Lab 6A's CND1 is on Tab 2, and its steps
+         already say "Open Tab 2 and click CND1"). Lab 4C end-to-end: 0 done after
+         load, still 0 after switching tabs, 1 done only after the 4-Pattern Lens
+         plus all 9 block clicks (#1 CND1 through #9 CND5).
 
 ================================================================================
 2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-01)
