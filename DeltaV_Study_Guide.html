@@ -3644,9 +3644,91 @@ NET_WT <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span clas
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Pattern 2 Has TWO Separate Strips (Bouncer vs. Emergency Brake — Full Expressions!)</div>
   A common beginner mistake is mixing up <strong>Permissives</strong> and <strong>Interlocks</strong>. Look at Figure 4.2—they run completely separate expressions for two completely different jobs:
   <ul style="margin:4px 0 0;">
-    <li><strong>Strip A — Pre-Start Permissive (<code>CND1 (#1)</code> = "The Front-Door Bouncer"):</strong> Evaluates <code>('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code>. Its wired output <code>CND1/OUT_D</code> drives <code>'^/PERM_READY.CV'</code>, which ONLY unlocks Transition <code>T10_START_OK</code>. Once you are already inside <code>S10_CHARGE_OPEN</code>, <code>T10_START_OK</code> is behind you!</li>
+    <li><strong>Strip A — Pre-Start Permissive (<code>CND1 (#1)</code> = "The Front-Door Bouncer"):</strong> Evaluates <code>('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code>. Its wired output <code>CND1/OUT_D</code> drives <code>'^/PERM_READY.CV'</code>, which ONLY unlocks Transition <code>T10_START_OK</code>. Once you are already inside <code>S10_CHARGE_OPEN</code>, <code>T10_START_OK</code> is behind you!</li>
     <li><strong>Strip B — Active Interlock Trip (<code>CND2 (#2)</code> Hardwired to <code>ACT1 (#3)</code> = "The Emergency Brake"):</strong> Because <code>T10_START_OK</code> is behind you once solvent is pouring, <code>CND2</code> evaluates <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code> on <em>every single scan</em>. The instant a sensor fails mid-charge, output pin <code>CND2/OUT_D</code> turns <code>TRUE</code> and drives the solid FBD wire into <code>ACT1/IN_D</code> during that <strong>exact same controller scan</strong>, causing <code>ACT1</code> to execute <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code> (sending the Unit Phase to <code>HOLD</code>)—zero waiting on the SFC!</li>
   </ul>
+</div>
+
+<h4>4.2.1 Deep-Dive: Why <code>'^/FAIL_REQ.CV' := 1;</code> Stays Latched — Code-Level Memory Rules, Reset Paths &amp; Control Studio Audit (<em>FBR</em> pp. 400–401 • <em>CONFIG</em> pp. 86–87 • <em>7016</em> pp. 202–220)</h4>
+<p>In Emerson DeltaV Structured Text, executing <strong><code>'^/FAIL_REQ.CV' := 1;</code></strong> <strong>latches</strong> the parameter <code>FAIL_REQ</code> to <code>1</code> (<code>TRUE</code>) in controller memory—even after the fault condition clears, it <strong>will not return to <code>0</code> until something explicitly writes <code>0</code> back to it</strong>. Understanding <em>why</em> it stays latched and <em>how</em> it gets cleared prevents one of the most common 2:00 AM batch lockups in real plants:</p>
+
+<div class="anatomy-box">
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> 1. Code-Level Behavior: Token-by-Token Mechanics &amp; Why <code>:= 1;</code> Stays Latched</div>
+  <strong>Exact Token Breakdown of <code>'^/FAIL_REQ.CV' := 1;</code> (<em>Official DeltaV — CONFIG</em> pp. 62–64):</strong>
+  <ul style="margin:3px 0 6px;">
+    <li><strong><code>'...'</code> (Single Quotes):</strong> Delimits a parameter reference path inside a DeltaV Structured Text expression.</li>
+    <li><strong><code>^/</code> (Parent-Module Root Prefix):</strong> Relative path stepping up one container level from the block or SFC step executing the statement (<code>ACT1</code>, <code>CALC1</code>, or an SFC step inside <code>COMMAND_00001</code>) to the root of the parent module (Control Module, Equipment Module, or Unit Phase).</li>
+    <li><strong><code>FAIL_REQ.CV</code> (Parameter + Current Value Field):</strong> Targets the live <strong>Current Value (<code>.CV</code>)</strong> field of module-level parameter <code>FAIL_REQ</code>.</li>
+    <li><strong><code>:= 1;</code> (Direct Structured Text Assignment):</strong> Writes <code>1</code> (<code>TRUE</code>) directly into that memory address and ends the statement (<code>;</code>).</li>
+  </ul>
+  <strong>Why It Does NOT Auto-Clear When the Fault Disappears:</strong> Unlike a continuous FBD wire or an SFC <strong>Boolean</strong> step action (both of which actively drive <code>0</code> / <code>False</code> when inactive), a <code>:= 1;</code> assignment inside an <code>ACT</code> block, a <code>CALC</code> block <code>IF...THEN</code> without an <code>ELSE</code>, or an SFC <strong>Assignment</strong> action simply writes <code>1</code> to memory and stops touching the parameter once inactive. Even after <code>ACT1/IN_D</code> drops back to <code>FALSE</code> or the SFC leaves that step, <code>FAIL_REQ.CV</code> remains <code>1</code> until another expression (or HMI button) explicitly writes <strong><code>'^/FAIL_REQ.CV' := 0;</code></strong>!
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%;">DeltaV Mechanism Writing <code>FAIL_REQ</code></th>
+      <th style="width:31%;">Exact Configuration / Syntax</th>
+      <th style="width:22%;">While Trigger Is Active</th>
+      <th style="width:22%;">When Trigger / Step Goes Inactive</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Continuous FBD Wire</strong><br/>(<em>Official DeltaV FBD</em>)</td>
+      <td>Solid wire from <code>CND2/OUT_D</code> straight into left-side <code>□</code> pin of output box <code>FAIL_REQ</code></td>
+      <td>Writes <code>1</code> (<code>TRUE</code>) every scan</td>
+      <td><strong style="color:#15803d;">Auto-clears to <code>0</code></strong> on the exact scan <code>CND2/OUT_D</code> turns <code>FALSE</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. SFC <code>Boolean</code> Step Action</strong><br/>(<em>7009-8</em> p. 5 • <em>CONFIG</em> pp. 86–87)</td>
+      <td>Action Type = <code>Boolean</code>, Qualifier = <code>[N]</code>, Action Text = module-level Boolean <code>FAIL_REQ</code></td>
+      <td>Writes <code>TRUE</code> (<code>1</code>) every scan while step is active</td>
+      <td><strong style="color:#15803d;">Auto-clears to <code>FALSE</code> (<code>0</code>)</strong> the instant the step deactivates!</td>
+    </tr>
+    <tr>
+      <td><strong>3. SFC <code>Assignment</code> Action</strong><br/>(<em>CONFIG</em> pp. 86–87)</td>
+      <td>Action Type = <code>Assignment</code>, Qualifier = <code>[N]</code> or <code>[P]</code>:<br/><code>'^/FAIL_REQ.CV' := 1;</code></td>
+      <td>Writes <code>1</code> on Scan 1 (<code>[P]</code>) or every active scan (<code>[N]</code>)</td>
+      <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> (<em>"Destination retains the assigned value"</em>)</td>
+    </tr>
+    <tr>
+      <td><strong>4. FBD <code>ACT</code> Block</strong><br/>(<em>FBR</em> pp. 400–401)</td>
+      <td><code>CND2/OUT_D</code> wired to <code>ACT1/IN_D</code>:<br/><code>'^/FAIL_REQ.CV' := 1;</code></td>
+      <td>Evaluates <code>:= 1;</code> every scan while <code>IN_D = TRUE</code></td>
+      <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> When <code>IN_D = FALSE</code>, <code>ACT1</code> simply stops evaluating</td>
+    </tr>
+    <tr>
+      <td><strong>5. FBD <code>CALC</code> One-Sided <code>IF</code></strong><br/>(<em>FBR</em> p. 179 • <em>CONFIG</em> p. 62)</td>
+      <td><code>IF ('^/HI_HI_LVL.CV' = 1) THEN '^/FAIL_REQ.CV' := 1; END_IF;</code> (no <code>ELSE</code>!)</td>
+      <td>Executes <code>THEN</code> branch and writes <code>1</code></td>
+      <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> Skips <code>THEN</code> branch; nothing writes <code>0</code> without an <code>ELSE</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Operational Behavior</span> 2. Operator / Phase Reset vs. Automatic Handshake Reset (3 Plant Patterns)</div>
+  Whether an operator must manually click a <strong>Reset / Clear</strong> button on DeltaV Live, or whether controller logic clears <code>FAIL_REQ</code> automatically, depends on which of these three patterns <code>FAIL_REQ</code> serves inside that module:
+  <ol style="margin:4px 0 0;">
+    <li><strong>Equipment Module (<code>EM</code>) Command or Interlock Failure (<em>Official DeltaV + Standard EM Templates</em>):</strong> When an EM command times out or loses a mid-step interlock (like <code>ACT1</code> setting <code>'^/FAIL_REQ.CV' := 1;</code> in <code>EM_TANK_CHARGE</code>, or PCSD <code>MONITOR</code> latching <code>FAILURE_SAVE</code> in <code>3WT-0001-NEUT</code>), latching is intentional so a brief 1-second sensor glitch cannot disappear unnoticed. In standard EM templates, <strong>an explicit operator or upper-level Unit Phase reset is required</strong>—either clicking <strong>Clear Failure / Reset</strong> on the EM faceplate, running a <code>RESET</code> / <code>CLEAR_FAIL</code> command, or writing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> from the Phase's <code>RESTART_LOGIC</code>.</li>
+    <li><strong>Unit Phase (<code>Phase Class</code> / "EPH") Failure Request into <code>FAIL_MONITOR</code> (<em>Official DeltaV — Course 7016</em> pp. 202–220):</strong> Inside a Unit Phase's <strong><code>FAIL_MONITOR</code></strong> (<code>Failure_Monitor</code>) composite, condition blocks (such as a <code>CND</code> testing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code>) feed a <strong><code>BFI</code> (<code>Boolean Fan Input</code>)</strong> block whose binary-weighted <code>FIRST_OUT</code> sets a non-zero <strong><code>FAIL_INDEX</code></strong> (<code>0 = Ok</code>; <code>1–3</code> and <code>255</code> are system-reserved; <code>4–254</code> map to failure text in the <strong><code>phase_failures</code></strong> Named Set). The instant <code>FAIL_INDEX != 0</code>, the Phase transitions to <strong><code>HOLDING</code> / <code>HELD</code></strong>. Clearing this requires an operator or batch action (<strong>Clear Failures</strong> followed by <strong>Restart</strong> or <strong>Abort</strong>), and <code>RESTART_LOGIC</code> must clear <strong>both</strong> <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> on the EM <strong>and</strong> <code>BFI1/RESET_IN := 1</code> inside <code>FAIL_MONITOR</code> (<em>7016</em> p. 220)—otherwise re-entering <code>RUNNING</code> immediately re-trips the Phase into <code>HOLDING</code>!</li>
+    <li><strong>Auto-Clearing One-Shot Handshake (<em>Custom Engineering Pattern</em>):</strong> Occasionally, custom logic uses <code>FAIL_REQ</code> as a one-shot request flag where a downstream <code>CALC</code> block or SFC step reads <code>('^/FAIL_REQ.CV' = 1)</code>, latches its own internal alarm or flip-flop, and immediately executes <strong><code>'^/FAIL_REQ.CV' := 0;</code></strong> on the next scan to re-arm the trigger automatically.</li>
+  </ol>
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> 3. How to Verify in 30 Seconds Whether <code>FAIL_REQ</code> Self-Clears or Needs a Reset</div>
+  <ol style="margin:3px 0 0;">
+    <li><strong>Open the Module &amp; Check Incoming Wires First:</strong> Open the module in <strong>Control Studio</strong>, select the module root in left-hand <code>Hierarchy View</code>, open <code>View &gt; Parameter View</code>, and inspect <code>FAIL_REQ</code> on <code>Diagram View</code>. If a solid FBD wire connects into its left-side <code>□</code> pin, that wire overwrites <code>FAIL_REQ</code> every scan (auto-clearing when <code>False</code>). If <code>FAIL_REQ</code> is <strong>unwired</strong>, it is driven by <code>:=</code> expressions or HMI writes.</li>
+    <li><strong>Search Every Block &amp; SFC Step Inside the Module (<em>CONFIG</em> p. 360):</strong> In Control Studio, click menu <strong><code>Edit &gt; Find...</code></strong> (or press <strong><code>F3</code></strong>) and search for <code>FAIL_REQ</code> across all FBD blocks (<code>ACT</code>, <code>CALC</code>) and all SFC steps (<code>COMMAND_00001..N</code> right-hand <code>Action View</code>). Also right-click the module (or parameter) in <strong>DeltaV Explorer</strong> and click <strong><code>References</code></strong> to check external modules/phases writing <code>'//MODULE_NAME/FAIL_REQ.CV' := 0;</code> (remembering that Batch Aliases <code>#...#</code> and Dynamic References do not appear in <code>References</code>, so inspect the owning Unit Phase's <code>RESTART_LOGIC</code> directly!).</li>
+    <li><strong>Inspect Every Location Where <code>FAIL_REQ</code> Appears on the Left Side of <code>:=</code>:</strong>
+      <ul>
+        <li><strong>Requires Operator or Phase Reset:</strong> <code>'^/FAIL_REQ.CV' := 0;</code> (or <code>'//MODULE_NAME/FAIL_REQ.CV' := 0;</code>) exists <em>only</em> inside a <code>RESET</code> / <code>CLEAR_FAIL</code> step, inside the Unit Phase's <code>RESTART_LOGIC</code>, <strong>or is never written back to <code>0</code> anywhere in controller logic</strong> (meaning a DeltaV Live faceplate button writes <code>0</code> directly via <code>DLSYS[Dsp.Tag + "/FAIL_REQ.CV"]</code>).</li>
+        <li><strong>Self-Resetting Handshake:</strong> An unconditional <code>CALC</code> block (<code>ELSE '^/FAIL_REQ.CV' := 0;</code>) or automatic handshake step immediately executes <code>'^/FAIL_REQ.CV' := 0;</code> once the failure state is acknowledged by the controller.</li>
+      </ul>
+    </li>
+  </ol>
 </div>
 
 <h3>4.3 Sheet 3 &amp; Sheet 4 — Pattern 3 (XFR + CALC .ST) &amp; Pattern 4 (CAS_SP / PV / TIME_DURATION)</h3>
@@ -4064,8 +4146,8 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     </tr>
     <tr>
       <td><strong><code>FAIL_MONITOR</code></strong></td>
-      <td><strong>Always scanning</strong> while Phase runs (<em>7016</em> p. 202)!</td>
-      <td>Checks failure expressions (e.g., <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code> or <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code>). <strong>Any non-zero failure value automatically sends the Phase to <code>HOLDING</code>!</strong></td>
+      <td><strong>Always scanning</strong> while Phase runs (<em>7016</em> pp. 202–206)!</td>
+      <td>Checks failure <code>CND</code> blocks (e.g., <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code> or <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code>) feeding a <code>BFI</code> (<code>FIRST_OUT</code>) that sets <strong><code>FAIL_INDEX</code></strong> (<code>4–254</code> in <code>phase_failures</code>; <code>0–3</code> &amp; <code>255</code> reserved). <strong>Any <code>FAIL_INDEX != 0</code> sends the Phase to <code>HOLDING</code>!</strong></td>
     </tr>
     <tr>
       <td><strong><code>HOLD_LOGIC</code></strong></td>
@@ -4074,8 +4156,8 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     </tr>
     <tr>
       <td><strong><code>RESTART_LOGIC</code></strong></td>
-      <td>Operator clicks Restart after fault clears (advancing from <code>HELD</code> through <code>RESTARTING</code> back to <code>RUNNING</code>).</td>
-      <td>Waits on permissive <code>'//EM_TANK_CHARGE/PERM_READY.CV' = TRUE</code>, then re-opens <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, and hands control back to the paused step in <code>RUN_LOGIC</code>. <strong>NEVER overwrites <code>START_WT.CV</code>!</strong></td>
+      <td>Operator clears failures &amp; clicks Restart after fault clears (advancing from <code>HELD</code> through <code>RESTARTING</code> back to <code>RUNNING</code>).</td>
+      <td>Clears latched trip flags (<code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> and <code>BFI1/RESET_IN := 1</code> inside <code>FAIL_MONITOR</code>, <em>7016</em> p. 220), waits on <code>'//EM_TANK_CHARGE/PERM_READY.CV' = TRUE</code>, re-opens <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, and resumes <code>RUN_LOGIC</code>. <strong>NEVER overwrites <code>START_WT.CV</code>!</strong></td>
     </tr>
     <tr>
       <td><strong><code>STOP_LOGIC</code></strong></td>

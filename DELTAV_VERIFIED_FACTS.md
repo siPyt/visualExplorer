@@ -129,16 +129,22 @@ to return control of the module to the operator." (7016 p40)
 
 - Step, Transition, Termination. Initial step = double border (7009 p440).
 - Qualifiers — Non-stored: **N, L, D, P**; Stored: **S, SD, DS, SL**; plus **R** (reset).
+- **Three Step Action types (7009-8 p5, CONFIG p86–87):**
+  - **Assignment (`:=`):** evaluates the expression while active and writes the destination; *"No special action is taken when the transition to inactive occurs... When the step goes inactive, the assignment destination retains the assigned value"* (CONFIG p86–87). Same retention rule applies to an **ACT** block when `IN_D` drops to `False` (FBR p400–401) and to a one-sided `IF...THEN` (no `ELSE`) inside a **CALC** block: a latched write such as `'^/FAIL_REQ.CV' := 1;` stays `1` until something explicitly writes `'^/FAIL_REQ.CV' := 0;`.
+  - **Boolean:** references a module-level Boolean parameter; written `TRUE` on each active scan and **automatically returns to `False` when the step goes inactive** (CONFIG p87).
+  - **Non-Boolean:** references a function block in the module hierarchy, executing it while the action is active (CONFIG p86–87).
 - **N assignment:** evaluated every scan while step active; destination **keeps** the value after the step ends.
 - **P assignment:** evaluated on the **first scan** only.
 - Action **Delay** does not hold the step. Actions in a step execute effectively in parallel.
 - Confirms: `CONFIRM_FAIL`, `FAILED_CONFIRMS`, `PENDING_CONFIRMS` (transition typically `'.../PENDING_CONFIRMS.CV' = 0`).
 - SFC states: IDLE, ACTIVE, STOPPED, COMPLETED, BLOCKED. Commands: Start / Stop / Reset Sequence.
+- **Control Studio Find / References (CONFIG p360, p362):** `F3` (or `Edit > Find`) activates Find inside Control Studio; in DeltaV Explorer, right-clicking an item and choosing `References` lists static references (Slide 47 note: Batch Aliases `#...#` and Dynamic References do not appear in `References`).
 
 ## 6. Phases — 7016, FILL
 
 - Phase logic = one SFC per composite state: `RUN_LOGIC`, `HOLD_LOGIC`, `RESTART_LOGIC`, `STOP_LOGIC`, `ABORT_LOGIC`, plus
-  `FAIL_MONITOR` (7016 p70, p108–113, p202–211). Non-zero failure → phase goes to **Holding** (7016 p202).
+  `FAIL_MONITOR` / `FAILURE_MONITOR` (7016 p70, p108–113, p202–220).
+- **Inside `FAIL_MONITOR` (7016 pp202–220):** `CND` blocks feed a **`BFI`** (`FIRST_OUT` binary-weighted), which a `CALC` (`MESSAGE`) converts to an integer written to the Phase's **`FAIL_INDEX`** parameter (`0 = Ok`; indexes `0–3` and `255` are reserved; `4–254` map to failure strings in the **`phase_failures`** Named Set). Whenever **`FAIL_INDEX != 0`**, the phase immediately transitions to **Holding** (7016 p202, p204). `FAIL_MONITOR` is not active while the Phase is `IDLE` (7016 p211). On **Restart**, `RESTART` logic resets `BFI/RESET_IN := 1` inside `FAIL_MONITOR` (and clears any latched EM failure request flag) before re-enabling phase conditions (7016 p220).
 - Batch input parameters (green) / report parameters (yellow) (FILL p6). Aliases: `'//#TANK_LEVEL#'` (7016 p36).
 - The abbreviation **"EPH" does not appear** in these docs; they say phase class, unit phase, phase logic.
 - **Hold / Restart / Abort are phase states**, not EM states.

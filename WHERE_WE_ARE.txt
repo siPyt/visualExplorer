@@ -359,6 +359,16 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          already say "Open Tab 2 and click CND1"). Lab 4C end-to-end: 0 done after
          load, still 0 after switching tabs, 1 done only after the 4-Pattern Lens
          plus all 9 block clicks (#1 CND1 through #9 CND5).
+       - Added Section 4.2.1 Deep-Dive ("Why '^/FAIL_REQ.CV' := 1; Stays Latched")
+         + updated Chapter 5 Table 5.1.1 & DELTAV_VERIFIED_FACTS.md (verified vs.
+         FBR pp. 400–401, CONFIG pp. 86–87 & 360, and Course 7016 pp. 202–220):
+         token-by-token breakdown, 5-row comparison table (continuous FBD wire &
+         SFC Boolean step action auto-clear vs. SFC Assignment, FBD ACT, and
+         one-sided CALC IF latching), 3 operational reset patterns (EM reset,
+         Unit Phase FAIL_MONITOR -> BFI/FIRST_OUT -> FAIL_INDEX + phase_failures +
+         RESTART_LOGIC double-latch clear, and auto-clearing handshake), and
+         3-step Control Studio Edit > Find (F3) + Explorer References audit.
+         Rebuilt DeltaV_Study_Guide.pdf (123 pages).
 
 ================================================================================
 2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-01)
