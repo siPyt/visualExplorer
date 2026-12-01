@@ -1,8 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-11-30 (Edition v6.4 — Zero-Arrow Plain-English Mechanism Sweep +
-                          Complete Workshop 1–14 PDF & Visual Explorer Layout Fix +
-                          MilliporeSigma Cherokee Live Training v2 Site Nuggets!)
+Last Updated: 2026-12-01 (Edition v6.5 — Guided Lab Runner Audit & Fixes (91/91
+                          checkpoints UI-verified) + explain_further.txt Deep
+                          Dives + LO vs. OOS Accuracy Fix + Workshops 1–14
+                          Matched Click-for-Click to Visual Explorer)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Prime Rule:   Governed by 'pd' (Prime Directive) — Control Studio EM/CM/EPH logic
               focus, DeltaV Live HMI standard, native DeltaV only, Official vs.
@@ -52,6 +53,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 48 labs, 91
+   auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
+   only count for the loaded lab, inspection checkpoints need a click on the
+   named block, and '↺ Reset Checks' clears saved progress. Deep links:
+   index.html?ws=ws1 through ws14, plus ws3b.
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
    - Gray dotted/dashed (#475569) = REAL DeltaV feedback wires (next-scan delay)
@@ -66,7 +72,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    - Mode 3: Fix the Bug (8 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1; frozen avg)
    - Mode 4: On-Line Tree (6 live presets + 9 live sliders/selectors incl. 3WT-0001)
 
-3. Textbook & Lab Manual (DeltaV_Study_Guide.html -> DeltaV_Study_Guide.pdf, v6.3):
+3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v6.5, 122 pages):
    Full zero-fluff engineering textbook: Chapter 0 Starter Kit (Figure 0.1
    4-Pane Control Studio screen, 6-Symbol Quick-Decoder Table & Slow-Motion
    Breakdown) + Chapters 1–12 with 100% 5-Box Pedagogy (Why It Exists, Scan-by-
@@ -77,9 +83,9 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    Stack + Download/NVM Flow), 36 worked Mastery Drills, 15 Deep Correlated
    Visual Explorer Engineering Workshops, 25-Question Mastery Exam & Appendix C.
    Rebuild anytime via: .\build-pdf.ps1
-   Companion Quick-Recall Sheet: reference.html -> reference.pdf (7-page
+   Companion Quick-Recall Sheet: reference.html, built into reference.pdf (8-page
    Chapter-by-Chapter Memorization Reference, linked directly from Visual Explorer
-   and Expression Forge top bars!).
+   and Expression Forge top bars!). build-pdf.ps1 rebuilds BOTH PDFs.
 
 4. Verified Truth Source (DELTAV_VERIFIED_FACTS.md + pdf reference/ + additionalPDFs/):
    Every Control Studio & DeltaV Live fact cited by exact PDF + page number
@@ -272,26 +278,90 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          Unit Point download warning vs. Download Setup Data, EDC/DCC1 Condition 1,
          -NIU Alarm Suppression Groups, and 3 live Control Studio On-Line shortcuts).
 
+[DONE] v6.5 — Guided Lab Runner Audit + explain_further.txt Deep Dives + LO/OOS Fix
+       Visual Explorer (index.html), Guided Lab Runner:
+       - Fixed checkpoint latching: a checkpoint now latches ONLY for the lab that
+         is currently loaded. (Before, loading one lab could silently tick
+         checkpoints in other labs of the same workshop.)
+       - Fixed 14 checkpoints that were already true the moment a lab loaded (free
+         credit). Inspection checkpoints now require clicking the named block on
+         the sheet (new labSeen click tracking, cleared on every '⚡ Load Lab'),
+         e.g. Lab 4C needs all 9 blocks (#1 CND1 to #9 CND5) plus the lens.
+       - Steps/watch text of all 48 labs is plain English with exact on-screen
+         labels ("Click 'X' so it reads 'Y'"), and 0 arrow characters remain in
+         the Lab Runner text.
+       - Renamed arrow-style controls to arrow-free labels: 'Exec: #1, #2, #3' /
+         'Exec: #1, #3, #2 (DELAY!)', 'Tgt to Man', '🔍 Right-Click > Drill Down',
+         tab '1. Master-to-Slave Cascade', tab '3. AI02AVG + AI02RMP to RCAS'.
+       - Inspector accuracy: CND_VLV_HEALTH now shows the real subordinate path
+         '^/CM_DRIB_XV/PV.ST' <= BAD (it showed '//' and < GOOD); the State Table
+         Inspector lists the bare CM-level write and readback paths; the stuck
+         valve alarm is '^/VALVE_MISMATCH_ALM.CV' everywhere (one panel said
+         MISMATCH_ALM and claimed ACT2 wrote it; it is wired from CND5/OUT_D).
+       - Verified headless (Playwright): 91/91 checkpoints reachable through real
+         UI clicks, 0 true at load, 0 JavaScript errors.
+       Study Guide (DeltaV_Study_Guide.html / .pdf, now 122 pages):
+       - Answered all 7 explain_further.txt items (see the status list at the end
+         of explain_further.txt): new LO vs. OOS 10-row comparison table (Ch. 3.1),
+         6-level DeltaV Address Map + "$ Tell" (2.5.1), right-edge vs. left-edge
+         pin table + 30-second VE proof (2.5.2), full 7-type Parameter type table
+         + "3 clicks" callout (2.5.3), and a rewritten, VE-verified X-Ray walkthrough.
+       - ACCURACY FIX (found while checking FBR): a standard DC block has NO OOS
+         mode. FBR p427 lists only Auto and Cas; the FBR p32 table stars OOS for DC
+         and the p34 footnote limits starred modes to fieldbus-extended blocks. The
+         guide's mode table no longer says OOS is on "All blocks", OOS examples now
+         use '//FIC_101/AO1', and reference.html/.pdf + DELTAV_VERIFIED_FACTS.md
+         carry the same correction. Also added FBR p427's device-option conditions
+         (Interlock / Permissive options) to the LO causes.
+       - Moved Chapter 3's OS-spelling drills off the DC block (a standard DC has no
+         OOS, so '//CM_FEED_XV/DC1/MODE.ACTUAL' != OS was always True, and next to
+         '= CAS' it was also redundant). The keyword example, the "where you type
+         it" table row, the Wrong-vs-Right row, and Mastery Problem 3 now test the
+         scale's '//CM_TANK_WT/AI1/MODE.ACTUAL' != OS (same block Expression Forge
+         uses). The Workshop 3 Fix-It and Visual Explorer Fix-It 3 test the flow
+         loop's '//FIC_101/AO1/MODE.ACTUAL' != OS. AI and AO both support OOS (FBR
+         p31), and an OOS AI block sets its OUT status to Bad (FBR p96).
+       - Lined up all 15 workshops with the Visual Explorer: exact button/select
+         labels, every click a Lab Runner checkpoint needs, Lab 2B path corrected to
+         '^/CM_DRIB_XV/PV.ST', and a new "How the Lab Runner scores you" note in the
+         Mission section. 'pd' Rule 1.3 labels added to every new study lens.
+       - Edition label bumped to v6.5 (guide cover/footer, reference.html, VE links).
+       - Page count note: the guide PDF was 144 pages on 2026-11-28 (commit 4225050)
+         and dropped to 119 in the v6.4 layout commit cc4c862, which removed the CSS
+         rules that pushed whole boxes to the next page. NO content was removed:
+         words went from 62,809 (144-page version) to 70,047 now, all 154 headings,
+         21 figures, 15 workshops, 44 labs and 37 problems are still present, and
+         tables grew from 80 to 84. Text per page rose from about 2,620 to 3,452
+         characters. The one tiny loss found (the icon in the '⬇ Partial Download'
+         button name, Lab 14C) is restored.
+       - README.md rewritten with current counts (9 modules / 29 views, 15 workshops
+         / 48 labs / 91 checkpoints, 30 drills, v6.5).
+       Note: Lab Runner check marks saved in the browser before v6.5 (localStorage key
+       dv_ve_ws_checks_v63) may include false credit from the old latching bug.
+       Click '↺ Reset Checks' in each workshop to start clean.
+
 ================================================================================
-2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-11-30)
+2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-01)
 ================================================================================
 - Prime Directive file (pd) is active and governs all future work (Rules 1–7,
-  including direct structured engineering teaching & zero cryptic arrow chains).
-- Edition v6.4 is built, verified, and synced on disk across:
-  * DeltaV_Study_Guide.html (0 arrows, balanced tags) & rebuilt
-    DeltaV_Study_Guide.pdf (117 pages)
-  * reference.html & rebuilt reference.pdf (7 pages)
-  * index.html (Visual Explorer — 9 modules / 29 views, 15 Guided Workshops)
-  * ex.html (Expression Forge — 30 drills + auto-finish section helper)
-  * WHERE_WE_ARE.txt (this tracker)
-- Ready to inspect, commit, and push whenever you resume.
-- Optional next polish when resuming: sweep remaining '→' characters inside
-  index.html's Guided Lab Runner step strings so Visual Explorer's sidebar text
-  matches the Study Guide's 100% arrow-free prose.
+  including Official DeltaV vs. AI Mental Model labels, full parameter paths,
+  zero guessed UI, and zero cryptic arrow chains).
+- Edition v6.5 is built, verified, and saved on disk (NOT yet committed):
+  * DeltaV_Study_Guide.html (0 arrow characters, balanced tags) & rebuilt
+    DeltaV_Study_Guide.pdf (122 pages)
+  * reference.html & rebuilt reference.pdf (8 pages)
+  * index.html (Visual Explorer — 9 modules / 29 views, 15 workshops / 48 labs /
+    91 checkpoints, all UI-verified)
+  * ex.html (Expression Forge — 30 drills, unchanged)
+  * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
+- Ready to inspect, commit, and push whenever you are.
 
 ================================================================================
 3. WHERE WE ARE GOING NEXT (ROADMAP — STRICTLY INSIDE 'pd')
 ================================================================================
+[NEXT] Optional polish: arrow characters still appear in some Visual Explorer
+       canvas labels and Inspector panels outside the Lab Runner (the Lab Runner
+       text, sim-bar buttons, and tab names are arrow-free since v6.5).
 [NEXT] Optional 3WT-0001-NEUT Workstation Follow-Up (4 remaining drill-downs):
        Next time you're at the DeltaV engineering station, grab shots inside:
        (1) Step S0100 & S0100R inside TRANSFER, TREAT, and DISCHARGE

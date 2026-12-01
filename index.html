@@ -945,8 +945,8 @@
     <button class="btn-util" id="btnLabRunner" style="background:#4f46e5; border-color:#818cf8; color:#fff;" title="Open Interactive 15-Workshop Engineering Lab Runner (1-Click Setup &amp; Live Auto-Verified Checkpoints)">🎓 Lab Runner</button>
     <button class="btn-util" id="btnParamView" style="background:#334155; border-color:#94a3b8; color:#f8fafc;" title="Toggle Real Control Studio Bottom Parameter View (View → ☑ Parameter View)">📋 Param View</button>
     <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
-    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v6.3 Master-Class Textbook (12 Chapters, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 15 Deep Engineering Lab Worksheets) in a clean browser tab">📘 Study Guide</a>
-    <a class="btn-util" href="DeltaV_Study_Guide.pdf" target="_blank" style="text-decoration:none;" title="Open the v6.3 Master-Class Study Guide PDF in your browser">📄 PDF</a>
+    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v6.5 Master-Class Textbook (12 Chapters, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 15 Deep Engineering Lab Worksheets) in a clean browser tab">📘 Study Guide</a>
+    <a class="btn-util" href="DeltaV_Study_Guide.pdf" target="_blank" style="text-decoration:none;" title="Open the v6.5 Master-Class Study Guide PDF in your browser">📄 PDF</a>
     <a class="btn-util" href="reference.pdf" target="_blank" style="text-decoration:none; background:#0f766e; border-color:#2dd4bf; color:#fff;" title="Open the 7-page Chapter-by-Chapter Memorization Reference PDF">📋 Ref PDF</a>
     <button class="btn-util" id="btnVocab">Session Vocab</button>
   </div>
@@ -989,7 +989,7 @@
     <span class="sim-label">Fault &amp; Timing Labs</span>
     <button class="sim-btn" id="btnHiHi" title="Trigger High-High Tank Level Interlock">HI_HI: Normal</button>
     <button class="sim-btn" id="btnSource" title="Switch XFR1 (Transfer block, FBR p453) between Recipe Weight and Local Weight">SP: Recipe (500 kg)</button>
-    <button class="sim-btn" id="btnExecBug" title="Ch. 1.2.1 Lab: Reverse CALC1/CND3 execution order (#3→#2) to create a gray dotted feedback wire &amp; +10.0 kg 1-scan delay!">Exec: #1→#2→#3</button>
+    <button class="sim-btn" id="btnExecBug" title="Ch. 1.2.1 Lab: Reverse CALC1/CND3 execution order (CND3 runs before CALC1) to create a gray dotted feedback wire &amp; +10.0 kg 1-scan delay!">Exec: #1, #2, #3</button>
     <button class="sim-btn" id="btnCalcStBug" title="Ch. 3.3 / Case 4A Lab: Omit 'OUT1.ST' := 'IN2.ST'; in CALC1 to see hidden Bad status &amp; false cutoff!">CALC .ST: Copied</button>
     <button class="sim-btn" id="btnQualBug" title="Ch. 4 Lab: Change S10 tare qualifier from [P] Pulse to [N] Non-stored — watch START_WT chase gross weight &amp; NET_WT stay 0 kg!">S10 Tare: [P] ✓</button>
     <button class="sim-btn" id="btnS20Timer" title="Ch. 4 / Case 4B Lab: Toggle S20_TRIM_CLOSE/TIME.CV between 2.0s (<5s settle hold!) and >=5.0s ready!">S20 TIME: >=5s ✓</button>
@@ -1098,7 +1098,7 @@
     <button class="sim-btn ok" id="btnAiLtype" title="Ch. 8.1.2 (GS22 p. 62): Toggle AI1/L_TYPE between Indirect (scales 0..150 gpm) and Direct (raw % bug!)">L_TYPE: Indirect ✓</button>
     <button class="sim-btn" id="btnPidAction" title="Ch. 8.1.2: Toggle Reverse-Acting (SP−PV) vs Direct-Acting (PV−SP; requires OOS in Control Studio)">Action: Reverse</button>
     <button class="sim-btn" id="btnPidAiSt" title="Toggle AI1 sensor health (.ST)">AI1 .ST: GOOD</button>
-    <button class="sim-btn" id="btnPidBadOpt" title="Ch. 8.2 (FBR p. 240): Toggle STATUS_OPTS 'Target to Manual if Bad IN' — prevents surprise auto-resume when AI1 recovers!">Tgt→Man: OFF</button>
+    <button class="sim-btn" id="btnPidBadOpt" title="Ch. 8.2 (FBR p. 240): Toggle STATUS_OPTS 'Target to Manual if Bad IN' — prevents surprise auto-resume when AI1 recovers!">Tgt to Man: OFF</button>
     <button class="sim-btn" id="btnPidIoTrap" title="Ch. 8.2 / FBR p. 232 Trap: Assign a channel to PID1/IO_IN — silently overrides the wired IN pin!">IO_IN: Clear</button>
     <button class="sim-btn" id="btnAoDvcErr" title="Case 8A (Tips p. 50): Simulate replacement Fisher DVC left at 4–20 mA instead of % → AO1 Bad: ConfigErr &amp; PID1 IMan!">DVC: % ✓</button>
     <button class="sim-btn" id="btnPidHiLim" title="Simulate valve saturated at 100% (AO1 sends Limited High on BKCAL_OUT)">Valve: Normal</button>
@@ -1491,7 +1491,7 @@ const MODULE_TABS = {
     { id: "pid4", label: "4. ISEL & Composite", kind: "CH 10", defaultSel: "ISEL1_BLK" }
   ],
   cascade: [
-    { id: "cas1", label: "1. Master → Slave Cascade", kind: "FBD", defaultSel: "CAS_FIC_BLK" },
+    { id: "cas1", label: "1. Master-to-Slave Cascade", kind: "FBD", defaultSel: "CAS_FIC_BLK" },
     { id: "cas2", label: "2. CTLSL Low-Select Override", kind: "FBD", defaultSel: "CAS_CTLSL_BLK" }
   ],
   pwneut: [
@@ -1503,14 +1503,14 @@ const MODULE_TABS = {
   splt: [
     { id: "sp1", label: "1. Split-Range FBD (SPLTR1)", kind: "FBD", defaultSel: "SP_SPLTR_BLK" },
     { id: "sp2", label: "2. 50% Track & BKCAL X-Ray", kind: "X-RAY", defaultSel: "SP_TRK_COMPARE" },
-    { id: "sp3", label: "3. AI02AVG + AI02RMP → RCAS", kind: "DEV17–19", defaultSel: "SP_DEV18_AVG" }
+    { id: "sp3", label: "3. AI02AVG + AI02RMP to RCAS", kind: "DEV17–19", defaultSel: "SP_DEV18_AVG" }
   ],
   dcsafe: [
     { id: "dc1", label: "1. Live DC1 Safety & Auto-Restart Lab", kind: "FBD", defaultSel: "DC_SAFE_BLK" },
     { id: "dc2", label: "2. 4-Pin Polarity & State Machine X-Ray", kind: "X-RAY", defaultSel: "DC_PIN_TABLE" }
   ],
   livesafe: [
-    { id: "ls1", label: "1. GEM Icon Masking & ALARMS[1]", kind: "HMI ↔ CS", defaultSel: "LS_GEM_CARD" },
+    { id: "ls1", label: "1. GEM Icon Masking & ALARMS[1]", kind: "HMI & CS", defaultSel: "LS_GEM_CARD" },
     { id: "ls2", label: "2. Partial Download & Cold Restart NVM", kind: "ONLINE OPS", defaultSel: "LS_DL_CARD" }
   ]
 };
@@ -1587,6 +1587,7 @@ const state = {
   activeWs: "ws1",                // ws1 .. ws14
   activeLabId: "1a",              // Currently loaded sub-lab card ID (highlights card + spotlights Sim-Bar controls!)
   wsDoneChecks: {},               // Latched checkpoint completion map { "ws1:1a:0": true, ... }
+  labSeen: {},                    // Canvas blocks the student has clicked since loading the active lab (inspection checkpoints)
   wsShowFix: false,               // Toggle showing Fix-It Verified Solution
 
   // Module 2: EM_XFER_HDR (State-Driven — Ch. 7)
@@ -4586,7 +4587,7 @@ function renderPidTab4(vp, pid) {
 
   const drillBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "drill" });
   drillBtn.appendChild(el("rect", { x: 486, y: 298, width: 204, height: 22, rx: 4, fill: state.compDrilled ? "#0284c7" : "#334155", stroke: "#7dd3fc" }));
-  drillBtn.appendChild(el("text", { x: 588, y: 313, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#fff" }, state.compDrilled ? "⬆ Push Up (Back to Parent)" : "🔍 Right-Click → Drill Down"));
+  drillBtn.appendChild(el("text", { x: 588, y: 313, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#fff" }, state.compDrilled ? "⬆ Push Up (Back to Parent)" : "🔍 Right-Click > Drill Down"));
   vp.appendChild(drillBtn);
 
   const linkBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "link" });
@@ -6533,7 +6534,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     CND3: {
       type: "PATTERN 3 — FBD CONDITION BLOCK (FBR p413, CONFIG p368)",
       title: "CND3 — Preclose Cutoff Comparator & Execution Order Proof",
-      role: "Solves immediately after CALC1 updates '^/REMAINING_WT.CV' in the same scan! Toggle 'Exec: #1→#3→#2' in the top bar: when CALC1 executes AFTER CND3, DeltaV draws a gray dotted FEEDBACK wire and CND3 reads stale previous-scan REMAINING_WT (+10.0 kg late @ 10 kg/s × 1.0s scan), overshooting to 610.0 kg!",
+      role: "Solves immediately after CALC1 updates '^/REMAINING_WT.CV' in the same scan! Click 'Exec: #1, #2, #3' in the top bar so it reads 'Exec: #1, #3, #2 (DELAY!)': when CALC1 executes AFTER CND3, DeltaV draws a gray dotted FEEDBACK wire and CND3 reads stale previous-scan REMAINING_WT (+10.0 kg late @ 10 kg/s × 1.0s scan), overshooting to 610.0 kg!",
       paths: [["^/REMAINING_WT.CV", state.execRevBug ? "Stale previous-scan value (+10 kg 1-scan lag!)" : `Same-scan value from CALC1/OUT1 (${state.tab === "p5" ? "#5" : "#2"})`], ["^/PRECLOSE_LEAD.CV", "15.0 kg in-flight lead"]],
       expr: `('^/REMAINING_WT.CV' <= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' >= GOOD)`,
       csExpr: {
@@ -6659,7 +6660,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
           ["//CM_FEED_XV/PV.CV", d.valvePvText, "Good"]
         ]
       },
-      live: [["Execution Order", state.tab === "p5" ? "#9" : "#2", "v-info"], ["MISMATCH_ALM", d.valveMismatch ? "True (Alarm!)" : "False", d.valveMismatch ? "v-bad" : "v-good"]]
+      live: [["Execution Order", state.tab === "p5" ? "#9" : "#2", "v-info"], ["VALVE_MISMATCH_ALM", d.valveMismatch ? "True (Alarm!)" : "False", d.valveMismatch ? "v-bad" : "v-good"]]
     },
 
     // --- MODULE 2: EM_XFER_HDR (STATE-DRIVEN — CH. 7, 7016 p140 & 7009 p462) ---
@@ -6833,10 +6834,12 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     TS_STATE_TABLE: {
       type: "COURSE 7016 STATE-DRIVEN EDITOR (NO SFCs!)",
       title: "Items Area + State Values Table (7016 p140)",
-      role: "In Control Studio, a State-Driven EM replaces graphical SFCs completely with this fill-in-the-blanks table. Only CM-LEVEL paths are allowed (CAS_SP.CV → PV.CV, MODE.TARGET → MODE.ACTUAL). Unchecked cells show '(not written)' — e.g., Auto Mode writes '= Auto/' to MODE.TARGET while leaving BULK_CMD & DRIBBLE_CMD untouched so valves hand back to the operator without slamming shut!",
+      role: "In Control Studio, a State-Driven EM replaces graphical SFCs completely with this fill-in-the-blanks table. Only bare CM-LEVEL paths are allowed: each Item writes one CM parameter (CAS_SP.CV or MODE.TARGET) and reads back its partner (PV.CV or MODE.ACTUAL). Unchecked cells show '(not written)' — e.g., Auto Mode writes '= Auto/' to MODE.TARGET while leaving BULK_CMD & DRIBBLE_CMD untouched so valves hand back to the operator without slamming shut!",
       paths: [
-        ["BULK_CMD / DRIBBLE_CMD", "Write: CM_*/CAS_SP.CV → Readback: CM_*/PV.CV (CM-level only!)"],
-        ["BULK_MODE / DRIBBLE_MODE", "Write: CM_*/MODE.TARGET → Readback: CM_*/MODE.ACTUAL"],
+        ["BULK_CMD", "Write: CM_BULK_XV/CAS_SP.CV. Readback: CM_BULK_XV/PV.CV."],
+        ["DRIBBLE_CMD", "Write: CM_DRIB_XV/CAS_SP.CV. Readback: CM_DRIB_XV/PV.CV."],
+        ["BULK_MODE / DRIBBLE_MODE", "Write: CM_BULK_XV/MODE.TARGET and CM_DRIB_XV/MODE.TARGET. Readback: the same paths ending in MODE.ACTUAL."],
+        ["Bare path rule", "State Table Items are bare CM-level paths: no quotes, and no '//' or '^/' in front (7016 p140)."],
         ["(not written) cells", "Skipped by that state — neither written nor checked for A_PV"]
       ],
       expr: `(* State Table bundles Patterns 1, 3 & 4 into one grid — zero SFCs! *)\nClose     -> BULK=CLOSE, DRIB=CLOSE, MODES=Cascade/\nDribble   -> BULK=CLOSE, DRIB=OPEN,  MODES=Cascade/\nBulk      -> BULK=OPEN,  DRIB=OPEN,  MODES=Cascade/\nAuto Mode -> BULK=(not written), DRIB=(not written), MODES=Auto/\nIdle(255) -> All cells (not written)`,
@@ -6902,22 +6905,23 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     TS_CND_HEALTH: {
       type: "PATTERN 2 (FBD SHEET) — #1 WATCHDOG (FBR p413)",
       title: "CND_VLV_HEALTH — Every-Scan Mode, Status & Readback Watchdog",
-      role: "Lives on the State-Driven EM's FBD sheet and solves every Scan. Catches a valve dropped out of CAS, a Bad feedback signal (.ST < GOOD), or an unaligned state (A_PV != A_COMMAND). (Note: in Course 7016 p202, FAIL_MONITOR is a native composite on Unit Phases; inside an EM, engineers place watchdog CND/CALC logic on the FBD sheet and surface the fault up to the Phase's FAIL_MONITOR!)",
+      role: "Lives on the State-Driven EM's FBD sheet and solves every Scan. Catches a Bad feedback signal from the nested Dribble valve ('^/CM_DRIB_XV/PV.ST' <= BAD) or an unaligned state (A_PV != A_COMMAND), which is also what happens when a valve drops out of CAS and breaks its MODE readback in the State Table. (Note: in Course 7016 p202, FAIL_MONITOR is a native composite on Unit Phases; inside an EM, engineers place watchdog CND/CALC logic on the FBD sheet and surface the fault up to the Phase's FAIL_MONITOR!)",
       paths: [
         ["OUT_D", "CND has OUT_D pin ONLY (zero input pins — FBR p415)"],
-        [".ST >= GOOD", "Must test >= GOOD so GoodCascade (192..255) is included (CONFIG p81)"]
+        ["'^/CM_DRIB_XV/...'", "'^/' = start at this EM (EM_2STAGE_VLV), then go to its nested Subordinate CM CM_DRIB_XV. A standalone CM elsewhere in the plant would use '//' instead."],
+        ["<= BAD", "BAD covers every Bad status from 0 to 63 (CONFIG p81). A HEALTHY test is the opposite rule: use >= GOOD so GoodCascade (192..255) is included."]
       ],
-      expr: `('//CM_DRIB_XV/PV.ST' < GOOD)\nOR ('^/A_PV.CV' != '^/A_COMMAND.CV' AND '^/A_COMMAND.CV' != 'em_2stage:Idle')`,
+      expr: `('^/CM_DRIB_XV/PV.ST' <= BAD)\nOR ('^/A_PV.CV' != '^/A_COMMAND.CV' AND '^/A_COMMAND.CV' != 'em_2stage:Idle')`,
       csExpr: {
         winTitle: "CND_VLV_HEALTH: Expression [On-Line]",
         tree: [
           { indent: 0, ok: ts.healthFault, text: "OR  (Pattern 2 Every-Scan Watchdog)" },
-          { indent: 1, ok: ts.dribBadSt, text: "'//CM_DRIB_XV/PV.ST' < GOOD" },
+          { indent: 1, ok: ts.dribBadSt, text: "'^/CM_DRIB_XV/PV.ST' <= BAD" },
           { indent: 1, ok: !ts.isIdle && !ts.allWrittenMatch, text: "'^/A_PV.CV' != '^/A_COMMAND.CV'" }
         ],
         watch: [
-          ["//CM_DRIB_XV/PV.ST", state.tsDribSt === "GOOD" ? "GoodCascade (192)" : "Bad (0)", state.tsDribSt === "GOOD" ? "GoodCascade" : "Bad"],
-          ["//CM_BULK_XV/MODE.ACTUAL", ts.bulkModeActual, "Good"],
+          ["^/CM_DRIB_XV/PV.ST", state.tsDribSt === "GOOD" ? "GoodCascade (192)" : "Bad (0)", state.tsDribSt === "GOOD" ? "GoodCascade" : "Bad"],
+          ["^/CM_BULK_XV/MODE.ACTUAL", ts.bulkModeActual, "Good"],
           ["^/A_PV.CV", ts.aPv, "Good"]
         ]
       },
@@ -7606,12 +7610,12 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["^/VALVE_SHUT_OK.CV", String(d.valveShutOk), d.valveShutOk ? "v-good" : "v-bad"], ["CM_FEED_XV/PV.CV", d.valvePvText, d.valveShutOk ? "v-good" : "v-bad"]]
     },
     FLAG_MISMATCH_ALM: {
-      type: "EM ALARM PARAMETER — WRITTEN BY ACT2",
-      title: "^/MISMATCH_ALM.CV (10s Valve Travel Timeout Alarm)",
-      role: "Plain-English Job: Latched True when CND5's built-in 10.0 s TIME_DURATION expires with CAS_SP != PV (e.g., S20 commands CLOSE while field valve is mechanically stuck OPEN).",
-      paths: [["CND5 (TIME_DURATION = 10s)", "Suppresses alarm during normal 3–4 s valve travel"], ["ACT2", "'^/MISMATCH_ALM.CV' := TRUE;"]],
-      expr: `'//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE  (* or 10s CND5 mismatch *)`,
-      live: [["^/MISMATCH_ALM.CV", String(d.valveMismatch), d.valveMismatch ? "v-bad" : "v-good"], ["CAS_SP vs PV", `${d.feedCmdText} vs ${d.valvePvText}`, d.valveMismatch ? "v-bad" : "v-good"]]
+      type: "EM OUTPUT PARAMETER — WIRED FROM CND5/OUT_D",
+      title: "^/VALVE_MISMATCH_ALM.CV (10s Valve Travel Timeout Alarm)",
+      role: "Plain-English Job: Turns True when CND5's built-in 10.0 s TIME_DURATION expires while CAS_SP and PV still disagree (e.g., S20 commands CLOSE while the field valve is mechanically stuck OPEN). A real FBD wire from CND5/OUT_D writes it every scan, so nobody types into it by hand.",
+      paths: [["CND5 (TIME_DURATION = 10s)", "Suppresses the alarm during normal 3–4 s valve travel"], ["CND5/OUT_D", "Real solid FBD wire into this output parameter box (□ pin on its left edge)"], ["//CM_FEED_XV/DC1/FAIL_ACTIVE.CV", "DC1's own built-in confirm alarm inside the CM (FBR p422)"]],
+      expr: `(* No expression: the real wire copies CND5/OUT_D into '^/VALVE_MISMATCH_ALM.CV' every scan *)\n(* Inside CM_FEED_XV, DC1's built-in twin is '//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE (FBR p422) *)`,
+      live: [["^/VALVE_MISMATCH_ALM.CV", String(d.valveMismatch), d.valveMismatch ? "v-bad" : "v-good"], ["CAS_SP vs PV", `${d.feedCmdText} vs ${d.valvePvText}`, d.valveMismatch ? "v-bad" : "v-good"]]
     },
     FLAG_HDR_PT: {
       type: "EXTERNAL ANALOG INPUT REFERENCE (Ch. 7.2.1)",
@@ -7853,12 +7857,12 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
   return {
     ws1: {
       mod: "charge",
-      csClick: "Real Control Studio: Open EM_TANK_CHARGE → click Debug/On-Line → View → ☑ Parameter View → Edit → Execution Order.",
+      csClick: "Real Control Studio: Open EM_TANK_CHARGE > click Debug/On-Line > View > ☑ Parameter View > Edit > Execution Order.",
       labs: [
         {
           id: "1a", title: "Lab 1A: Off-Line vs On-Line Wires & 3-Tier Handshake",
-          steps: "Click '⚡ Load Lab', toggle 'Off-Line' vs 'On-Line' top right, then step S0 → S10 → 'Fill to Cutoff' → S20 → S30_AGITATE to watch '^/A_PV.CV' confirm 'em_charge:CHARGE'!",
-          watch: "Off-Line static blueprint vs On-Line bold active wires + top-right 3-Tier Handshake (^/A_COMMAND → ^/A_TARGET → ^/A_PV).",
+          steps: "Click '⚡ Load Lab'. Click 'Off-Line' (top right) to see the static blueprint, then click 'On-Line' to bring the live values back. Click 'Next Step ▶' to enter S10_CHARGE_OPEN, click 'Fill to Cutoff', then click 'Next Step ▶' twice more (S20_TRIM_CLOSE, then S30_AGITATE). Watch '^/A_PV.CV' change to 'em_charge:CHARGE'.",
+          watch: "Off-Line shows the static blueprint; On-Line shows bold active wires. Top right is the 3-tier handshake: the Phase writes its request into '^/A_COMMAND.CV', the EM holds the state it is driving toward in '^/A_TARGET.CV', and it reports the confirmed state in '^/A_PV.CV'.",
           focusControls: ["btnOffline", "btnOnline", "btnNext", "btnFillCutoff"],
           setup: () => { state.module = "charge"; state.tab = "p1"; state.online = true; document.getElementById("btnReset").click(); state.notice = ""; },
           checks: [
@@ -7867,30 +7871,30 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           ]
         },
         {
-          id: "1b", title: "Lab 1B: Same-Scan #1 → #2 → #3 Arithmetic (XFR1, CALC1 & CND3)",
-          steps: "Click '⚡ Load Lab' (S10 @ 585 kg on Tab 3). Verify forward #1→#2→#3 hits CND3 = True at exact 585.0 kg (600.0 kg final), then click 'SP: Recipe (500 kg)' to test S2 Local (250.0 kg)!",
-          watch: "Tab 3 XFR1 (#1) → CALC1 (#2) → CND3 (#3) solid same-scan wires + Inspector Watch Table.",
+          id: "1b", title: "Lab 1B: Same-Scan #1, #2, #3 Arithmetic (XFR1, CALC1 & CND3)",
+          steps: "Click '⚡ Load Lab' (S10 at 585 kg on Tab 3). Click XFR1 (#1), then CALC1 (#2), then CND3 (#3) on the sheet and read each Watch Table in the Inspector. All three run in the same scan, so CND3 goes True at exactly 585.0 kg and the charge lands on 600.0 kg. Then click 'SP: Recipe (500 kg)' so it reads 'SP: Local (250 kg)': SELECTOR goes to 0, so XFR1 passes IN_1 ('^/LOCAL_WT.CV' = 250.0 kg) instead of IN_2 ('^/RECIPE_WT.CV' = 500.0 kg).",
+          watch: "Tab 3: the solid black wires from XFR1 (#1) to CALC1 (#2) to CND3 (#3) mean same-scan data; the Inspector Watch Table shows each block's live values.",
           focusControls: ["btnSource", "wtSlider"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 585; state.tab = "p3"; state.selectedId = "CND3"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 585; state.tab = "p3"; state.selectedId = "FLAG_TANK_WT_CV"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && !state.execRevBug && state.currentWt === 585 && d.precloseReached, label: "Forward #1→#2→#3: CND3 True @ 585.0 kg (600.0 kg exact)" },
-            { ok: state.module === "charge" && !state.useRecipe && d.targetWt === 250, label: "XFR1 S2 Selected: '^/TARGET_WT.CV' switched 500.0 → 250.0 kg" }
+            { ok: state.module === "charge" && !state.execRevBug && state.currentWt === 585 && d.precloseReached && labSeen("XFR1", "CALC1", "CND3"), label: "Clicked XFR1 (#1), CALC1 (#2) and CND3 (#3): CND3 True at 585.0 kg (lands on 600.0 kg)" },
+            { ok: state.module === "charge" && !state.useRecipe && d.targetWt === 250, label: "XFR1 IN_1 Selected (SELECTOR = 0): '^/TARGET_WT.CV' switched from 500.0 kg to 250.0 kg" }
           ]
         },
         {
-          id: "1c", title: "Lab 1C: Reversing #1 → #3 → #2 & Proving +10.0 kg Feedback Overshoot",
-          steps: "Click '⚡ Load Lab' (S10 @ 585 kg on Tab 3) and click 'Exec: #1→#2→#3' to flip to '#1→#3→#2 (DELAY!)' — watch the wire turn gray dotted and Expected Final Gross jump to 610.0 kg!",
-          watch: "Tab 3 CALC1 → CND3 wire turns GRAY DOTTED (1-scan feedback delay = +10.0 kg @ 10 kg/s)!",
+          id: "1c", title: "Lab 1C: Reversing to #1, #3, #2 & Proving +10.0 kg Feedback Overshoot",
+          steps: "Click '⚡ Load Lab' (S10 at 585 kg on Tab 3). Click 'Exec: #1, #2, #3' so it reads 'Exec: #1, #3, #2 (DELAY!)'. CND3 now runs before CALC1 in each scan, so the wire from CALC1 into CND3 turns gray dotted and Expected Final Gross jumps to 610.0 kg.",
+          watch: "Tab 3: the wire from CALC1 into CND3 turns GRAY DOTTED, which means CND3 reads the CALC1 value from the previous scan (a 1-scan delay = +10.0 kg at 10 kg/s).",
           focusControls: ["btnExecBug"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 585; state.tab = "p3"; state.selectedId = "CND3"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.execRevBug && d.expectedFinalGross === 610.0, label: "Reversed #3→#2: Gray dotted wire + 610.0 kg (+10 kg OVER!)" }
+            { ok: state.module === "charge" && state.execRevBug && d.expectedFinalGross === 610.0, label: "Reversed to #1, #3, #2: Gray dotted wire + 610.0 kg (+10 kg OVER!)" }
           ]
         },
         {
           id: "1d", title: "Lab 1D: Case 1B Live — Missing Agitator Run Contact Holds A_PV = Idle!",
           steps: "Click '⚡ Load Lab' (in S30_AGITATE) and click 'Agit Aux: Normal' to disconnect the auxiliary RUN contact — watch '^/A_PV.CV' drop from 'CHARGE' to 'Idle'!",
-          watch: "Tab 1 S30_AGITATE Termination bar (═╧═) + Bottom Parameter View '//CM_AGIT_MTR/CAS_SP.CV → PV.CV' row.",
+          watch: "Tab 1 S30_AGITATE termination bar (═╧═) and the bottom Parameter View rows '//CM_AGIT_MTR/CAS_SP.CV' (what the EM commands) and '//CM_AGIT_MTR/PV.CV' (what the motor confirms).",
           focusControls: ["btnAgitFail"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); document.getElementById("btnNext").click(); state.tab = "p1"; state.selectedId = "S30_AGITATE"; state.notice = ""; },
           checks: [
@@ -7900,12 +7904,12 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       ],
       fixIt: {
         prompt: "Fix-It 1: A Unit Phase writes '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN'; directly while EM_TANK_CHARGE also runs, and CALC1 (#3) wires into CND3 (#2).",
-        answer: "1) Unit Phase must command '//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE'; and wait on '//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'. 2) Off-Line: Edit → Execution Order → XFR1 (#1) → CALC1 (#2) → CND3 (#3)."
+        answer: "1) Unit Phase must command '//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE'; and wait on '//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'. 2) Off-Line: Edit > Execution Order, then set XFR1 = #1, CALC1 = #2 and CND3 = #3."
       }
     },
     ws2: {
       mod: "pid",
-      csClick: "Real Control Studio: Hierarchy View (Main FBD vs SFC) → View → ☑ Parameter View → read Connection type & Parameter type.",
+      csClick: "Real Control Studio: Hierarchy View (Main FBD vs SFC) > View > ☑ Parameter View > read Connection type & Parameter type.",
       labs: [
         {
           id: "2a", title: "Lab 2A: Proving Patterns 2, 3 & 4 Solve Every Scan While SFC Sits Parked",
@@ -7920,20 +7924,20 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "2b", title: "Lab 2B: Subordinate ('^/') vs Standalone ('//') Paths & Bare State Syntax",
-          steps: "Click '⚡ Load Lab' (opens EM_2STAGE_VLV Tab 3 Combo). Click '^/CM_DRIB_XV/PV.ST' vs '//CM_TANK_HIHI/PV.CV' on the right FBD sheet and inspect bare CM paths in the center State Table!",
-          watch: "EM_2STAGE_VLV Tab 3: '^/' = nested Subordinate CM; '//' = standalone Plant Area CM; bare path = State Table Item!",
+          steps: "Click '⚡ Load Lab' (opens EM_2STAGE_VLV Tab 3, the full sheet). On the right-hand FBD, click CND_VLV_HEALTH: it reads '^/CM_DRIB_XV/PV.ST', and '^/' means a CM nested inside this EM. Click CND_TANK_TRIP: it reads '//CM_TANK_HIHI/PV.CV', and '//' means a standalone CM elsewhere in the plant area. Then click the State Table in the center and read the Inspector: each Item uses a bare CM-level path such as CM_BULK_XV/CAS_SP.CV, with no quotes and no slashes in front.",
+          watch: "EM_2STAGE_VLV Tab 3: '^/' = Subordinate CM nested in this EM; '//' = standalone CM in the Plant Area; bare path = State Table Item.",
           focusControls: ["btnTsDribSt", "btnTsInterlock"],
           setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.tab = "ts3"; state.selectedId = "TS_FLAG_BULK_MODE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tab === "ts3", label: "Audited '^/' Subordinate CM vs '//' Standalone CM vs bare State Table paths" }
+            { ok: state.module === "twostage" && state.tab === "ts3" && labSeen("TS_CND_HEALTH", "TS_CND_TRIP") && (labSeen("TS_STATE_TABLE") || Object.keys(state.labSeen).some(k => k.startsWith("TS_ST_"))), label: "Clicked CND_VLV_HEALTH ('^/'), CND_TANK_TRIP ('//') and the State Table (bare paths)" }
           ]
         },
         {
           id: "2c", title: "Lab 2C: Unwired Boxes X-Ray, □ Pin-Side Compass & 6-Column Parameter View",
-          steps: "Click '⚡ Load Lab' (opens FIC_101 Tab 3 + 📋 Param View!), click '🔍 X-Ray Tunnels: OFF', then drag 'Flow PV' > 95 gpm to watch CND_HI_FLOW fire '□ HI_FLOW_ALM' (left-side pin = Output)!",
-          watch: "Tab 3 purple dashed tunnels (MODE → PID1/MODE & PID1$GAIN) + CND_HI_FLOW (> 95.0 gpm) → '□ HI_FLOW_ALM'!",
+          steps: "Click '⚡ Load Lab' (opens FIC_101 Tab 3). Click '📋 Param View' in the top bar to open the 6-column Parameter View under the canvas. Click '🔍 X-Ray Tunnels: OFF' to draw the purple dashed learning pointers for the unwired boxes.           Then drag 'Flow PV' above 95 gpm and watch CND_HI_FLOW switch the 'HI_FLOW_ALM (Pin □ Left!)' box from 'Normal' to 'ALARM!'. Its □ pin is on the box's left edge because the wire comes IN from CND_HI_FLOW/OUT_D, so it is a module Output.",
+                    watch: "Tab 3: purple dashed pointers show where each unwired box reaches (MODE to PID1/MODE, and the '$' shortcut to PID1/GAIN); CND_HI_FLOW (PV > 95.0 gpm) drives the 'HI_FLOW_ALM (Pin □ Left!)' output box.",
           focusControls: ["btnPidXray", "pidPvSlider", "btnParamView"],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid3"; state.showParamView = true; state.showComboLens = false; state.selectedId = "UX_MODE"; state.notice = ""; },
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid3"; state.showParamView = false; state.showComboLens = false; state.selectedId = "UX_MODE"; state.notice = ""; },
           checks: [
             { ok: state.module === "pid" && state.tab === "pid3" && state.showComboLens, label: "X-Ray Tunnels ON: Internal Ref & '$' Class Shortcut revealed" },
             { ok: state.showParamView, label: "Official 6-column Control Studio Parameter View open below canvas" },
@@ -7943,21 +7947,21 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       ],
       fixIt: {
         prompt: "Fix-It 2: Someone renamed a Class-based CM/EM parameter and broke inheritance, and tried putting 'CM_HDR_XV101/DC1/MODE.TARGET' in a State Table.",
-        answer: "1) Right-click renamed parameter → Properties → click 'Default Name' to restore Class inheritance! 2) State Tables forbid deep '/DC1/' paths — expose unwired Internal Reference 'MODE → DC1/MODE' and use 'CM_HDR_XV101/MODE.TARGET'."
+        answer: "1) Right-click the renamed parameter > Properties > click 'Default Name' to restore Class inheritance! 2) State Tables forbid deep '/DC1/' paths — expose unwired Internal Reference 'MODE' pointing to 'DC1/MODE' and use 'CM_HDR_XV101/MODE.TARGET'."
       }
     },
     ws3: {
       mod: "charge",
-      csClick: "Real Control Studio: Double-click CND1 On-Line (Watch Table) → open CALC1 → Edit Expression → verify 'OUT1.ST' := 'IN2.ST';.",
+      csClick: "Real Control Studio: Double-click CND1 On-Line (Watch Table) > open CALC1 > Edit Expression > verify 'OUT1.ST' := 'IN2.ST';.",
       labs: [
         {
           id: "3a", title: "Lab 3A: Why '= GOOD' Fails on Cascade Signals (GoodCascade >= GOOD)",
-          steps: "Click '⚡ Load Lab' (opens Tab 2 CND1 + 📋 Param View). Inspect CND1's On-Line Expression Tree & Parameter View ('GoodCascade (192)' satisfies '>= GOOD', then toggle '.ST: GOOD → BAD')!",
+          steps: "Click '⚡ Load Lab' (opens Tab 2 with the Parameter View). Click CND1 on the sheet and read its On-Line Expression Tree: a status of 'GoodCascade (192)' passes the '>= GOOD' test, but would fail '= GOOD'. Then click '.ST: GOOD' to make the scale status BAD and watch CND1 go False and block T10.",
           watch: "Right-hand Inspector Watch Table on CND1 + Parameter View Status (.ST) column.",
           focusControls: ["btnScaleSt", "btnParamView"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p2"; state.selectedId = "CND1"; state.showParamView = true; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p2"; state.selectedId = "FLAG_SCALE_ST_P2A"; state.showParamView = true; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.scaleSt === "GOOD" && d.permReady, label: "Verified GoodCascade (192) & GoodNonCascade (128) satisfy '>= GOOD'" },
+            { ok: state.module === "charge" && state.scaleSt === "GOOD" && d.permReady && labSeen("CND1"), label: "Clicked CND1: GoodCascade (192) & GoodNonCascade (128) satisfy '>= GOOD'" },
             { ok: state.module === "charge" && state.scaleSt === "BAD" && !d.permReady, label: "Scale .ST = BAD (16): CND1 rejected Bad status & blocked T10" }
           ]
         },
@@ -7974,28 +7978,28 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3c", title: "Lab 3C: Case 4A Live — Omitting 'OUT1.ST' := 'IN2.ST'; Inside CALC1",
-          steps: "Click '⚡ Load Lab' (590 kg + BAD scale on Tab 3). Verify safe '.ST' copy holds CND3 False, then click 'CALC .ST: Copied → OMITTED!' to trigger a false cutoff on a dead scale!",
-          watch: "Tab 3 CALC1 (#2) → CND3 (#3): Omitting 'OUT1.ST' := 'IN2.ST'; strips Red ✕ so CND3 sees Good (128) on a dead scale!",
+          steps: "Click '⚡ Load Lab' (590 kg with a BAD scale on Tab 3). Click CND3 (#3) on the sheet: CALC1 copies the input status with 'OUT1.ST' := 'IN2.ST';, so the BAD status reaches CND3 and it holds False. Then click 'CALC .ST: Copied' to delete that line and watch CND3 cut the charge off on a dead scale.",
+          watch: "Tab 3 CALC1 (#2) and CND3 (#3): without 'OUT1.ST' := 'IN2.ST'; the Red ✕ disappears, so CND3 sees Good (128) on a dead scale.",
           focusControls: ["btnCalcStBug", "btnScaleSt"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 590; state.scaleSt = "BAD"; state.calcOmitSt = false; state.tab = "p3"; state.selectedId = "CALC1"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.scaleSt === "BAD" && !state.calcOmitSt && !d.precloseReached, label: "Safe Copy: CALC1/OUT1.ST = BAD (Red ✕) → CND3 held False" },
-            { ok: state.module === "charge" && d.falseCutoffOnDeadScale, label: "Bug Reproduced: CALC .ST OMITTED → False Cutoff on BAD Scale!" }
+            { ok: state.module === "charge" && state.scaleSt === "BAD" && !state.calcOmitSt && !d.precloseReached && labSeen("CND3"), label: "Clicked CND3: CALC1/OUT1.ST = BAD (Red ✕), so CND3 held False" },
+            { ok: state.module === "charge" && d.falseCutoffOnDeadScale, label: "Bug Reproduced: CALC .ST OMITTED causes a False Cutoff on a BAD Scale!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 3: Fix all 3 bugs in CND: (//CM_FEED_XV/DC1/MODE.TARGET = CAS) AND ('//FIC_101/PID1/OUT.ST' = GOOD) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' != OOS)",
-        answer: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//FIC_101/PID1/OUT.ST' >= GOOD) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' != OS)"
+        prompt: "Fix-It 3: Fix all 3 bugs in CND: (//CM_FEED_XV/DC1/MODE.TARGET = CAS) AND ('//FIC_101/PID1/OUT.ST' = GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OOS)",
+        answer: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//FIC_101/PID1/OUT.ST' >= GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OS). The OS test sits on AO1 because AO1 really can be Out of Service (FBR p31); a standard DC block has no OOS mode (FBR p427)."
       }
     },
     ws3b: {
       mod: "dcsafe",
-      csClick: "Real Control Studio: Open CM_PMP_101 → click DC1 → Parameter View → double-click DEVICE_OPTS & STATE_MASKS.",
+      csClick: "Real Control Studio: Open CM_PMP_101 > click DC1 > Parameter View > double-click DEVICE_OPTS & STATE_MASKS.",
       labs: [
         {
           id: "3b1", title: "Lab 3B-1: Row 1 & Row 2 Auto-Restart Traps vs Row 4 Gold Standard",
-          steps: "Click '⚡ Load Lab', click 'INTERLOCK_D' (1→0 then 0→1) to reproduce Row 1 Auto-Restart; then turn ON BOTH 'SP Track' & 'Reset Req' (Row 4), trip INTERLOCK_D (1→0→1), and click 'Pulse RESET_D'!",
+          steps: "Click '⚡ Load Lab' (pump RUNNING). Click 'INTERLOCK_D: 1' twice: the first click trips it ('INTERLOCK_D: 0 (TRIP!)') and the second clears it back to 1. With Row 1 settings the pump restarts by itself. Then click 'SP Track: OFF' and 'Reset Req: OFF' so both read 'ON ✓' (Row 4), trip and clear INTERLOCK_D again the same way, and click 'Pulse RESET_D': DC1 unlocks but the pump stays STOPPED.",
           watch: "Tab 1 4-Row Truth Matrix + Sequence Log + DeltaV Live purple LO faceplate preview.",
           focusControls: ["btnDcIlock", "btnDcSpTrack", "btnDcResetReq", "btnDcPulseReset"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.notice = ""; },
@@ -8006,7 +8010,7 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3b2", title: "Lab 3B-2: Polarity Split & Start-Only Proof (PERMISSIVE_D vs TRK_IN_D)",
-          steps: "Click '⚡ Load Lab' (pump RUNNING). Toggle 'PERMISSIVE_D: 1→0' (keeps running! Now click STOP then START — blocked!), then test Active-High 'TRK_IN_D: 0→1'!",
+          steps: "Click '⚡ Load Lab' (pump RUNNING). Click 'PERMISSIVE_D: 1' so it reads 'PERMISSIVE_D: 0 (NO PERMIT)': the pump keeps running, because a permissive only blocks starts. Prove it by clicking STOP and then START (the start is refused). Then click 'TRK_IN_D: 0' so it reads 'TRK_IN_D: 1 (LOCAL)' and watch DC1 go to Local Override (LO).",
           watch: "Tab 1 PERMISSIVE_D (Fail-Safe Low, Passive start-only!) vs TRK_IN_D (Active-High local hand override).",
           focusControls: ["btnDcPerm", "btnDcStop", "btnDcStart", "btnDcTrk"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.notice = ""; },
@@ -8017,8 +8021,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3b3", title: "Lab 3B-3: Stepping the 12-Second Jammed-Device Timer Trace Live",
-          steps: "Click '⚡ Load Lab' and click 'Stroke: 4s OK' repeatedly to step 0s → t=2.0s → t=3.5s (CRACK_TIME=3s!) → t=10.5s (CFM_ACT1_TIME=10s → FAIL_ACTIVE=TRUE)!",
-          watch: "Bottom Parameter View 'DC1/TRAVEL_TIMER & FAIL_ACTIVE' row + Sim-Bar Stroke button.",
+          steps: "Click '⚡ Load Lab'. Click 'Stroke: 4s OK' once for each stage of the jammed-valve trace: first 'Jam t=2.0s (<3s)', then 'Jam t=3.5s (CRACK!)' (past CRACK_TIME = 3 s, so the stuck limit switch is caught early),           then 'Jam t=10.5s (CFM FAIL!)' (past CFM_ACT1_TIME = 10 s, so '//CM_PMP_101/DC1/FAIL_ACTIVE.CV' latches TRUE).",
+                    watch: "The bottom Parameter View row 'DC1/TRAVEL_TIMER & FAIL_ACTIVE' (timer seconds, CRACK flag and FAIL_ACTIVE), plus the Stroke button label in the sim bar.",
           focusControls: ["btnDcStrokeTrace"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.showParamView = true; state.notice = ""; },
           checks: [
@@ -8028,7 +8032,7 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3b4", title: "Lab 3B-4: STATE_MASKS Decoder & Tab 2 DC_STATE State Machine",
-          steps: "Click '⚡ Load Lab' (opens Tab 2 with Row 4 armed) and toggle 'SHUTDOWN_D' 0→1→0 to trace Active → Shutdown → Locked on the DC_STATE diagram!",
+          steps: "Click '⚡ Load Lab' (opens Tab 2 with Row 4 armed: 'SP Track: ON ✓' and 'Reset Req: ON ✓'). Click 'SHUTDOWN_D: 0' so it reads 'SHUTDOWN_D: 1 (E-STOP!)' and watch DC_STATE change from 'Confirmed Active 1' to 'Shutdown/Interlocked'. Click it again to clear it back to 0: DC_STATE holds at 'Locked' (MODE stays LO) until you click 'Pulse RESET_D', and then the pump stays STOPPED in 'Confirmed Passive'.",
           watch: "Tab 2 live DC_STATE transition diagram + 4-Pin Polarity table.",
           focusControls: ["btnDcSdn", "btnDcPulseReset"],
           setup: () => { state.module = "dcsafe"; state.online = true; document.getElementById("btnDcReset").click(); state.dcSpTrack = true; state.dcResetReq = true; state.tab = "dc2"; state.selectedId = "DC_PIN_TABLE"; state.notice = ""; },
@@ -8038,17 +8042,17 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         }
       ],
       fixIt: {
-        prompt: "Fix-It 3B: A running pump has PERMISSIVE_D drop 1→0 (keeps running!), then INTERLOCK_D drops 1→0→1 with only Reset Required=ON (SP Track=OFF). What happens when operator pulses RESET_D?",
+        prompt: "Fix-It 3B: A running pump has PERMISSIVE_D drop from 1 to 0 (keeps running!), then INTERLOCK_D drops to 0 and returns to 1 with only Reset Required=ON (SP Track=OFF). What happens when operator pulses RESET_D?",
         answer: "Pump IMMEDIATELY AUTO-STARTS (FBR p. 421) because SP_D stayed 'mtr2-sp:START'! Fix: Check BOTH ☑ SP Track AND ☑ Reset Required in DC1/DEVICE_OPTS."
       }
     },
     ws4: {
       mod: "charge",
-      csClick: "Real Control Studio: Hierarchy View → COMMAND_00001 → click S10_CHARGE_OPEN → inspect Action View ([P] vs [N]) & Transition T30_SHUT_OK.",
+      csClick: "Real Control Studio: Hierarchy View > COMMAND_00001 > click S10_CHARGE_OPEN > inspect Action View ([P] vs [N]) & Transition T30_SHUT_OK.",
       labs: [
         {
           id: "4a", title: "Lab 4A: Reproducing [N] vs [P] Runaway-Tare Overflow Bug Live",
-          steps: "Click '⚡ Load Lab' (enters S10_CHARGE_OPEN), click 'S10 Tare: [P] ✓ → [N] BUG!', and drag CM_TANK_WT >= 600 kg — watch START_WT chase gross weight and NET_WT stay 0.0 kg!",
+          steps: "Click '⚡ Load Lab' (enters S10_CHARGE_OPEN). Click 'S10 Tare: [P] ✓' so it reads 'S10 Tare: [N] BUG!', then drag 'CM_TANK_WT' to 600 kg or more. The [N] action re-copies the gross weight into START_WT every scan, so NET_WT stays 0.0 kg.",
           watch: "Bottom Parameter View '^/START_WT.CV' row + Top Diagnostics Banner (NET = 0.0 kg despite tank filling past 600 kg!).",
           focusControls: ["btnQualBug", "wtSlider"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.tab = "p1"; state.showParamView = true; state.notice = ""; },
@@ -8058,23 +8062,23 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "4b", title: "Lab 4B: Step Settle Timer ('S20_TRIM_CLOSE/TIME.CV' >= 5) vs [D] Trap",
-          steps: "Click '⚡ Load Lab' (enters S20_TRIM_CLOSE @ t=2.0s), inspect T30_SHUT_OK in the Inspector, then click 'S20 TIME' (>=5s) and 'Next Step ▶' to reach S30_AGITATE!",
-          watch: "Right-hand Inspector Watch Table on T30_SHUT_OK: 'VALVE_SHUT_OK = TRUE' ✓ while 'S20_TRIM_CLOSE/TIME.CV >= 5' holds False at 2.0 s!",
+          steps: "Click '⚡ Load Lab' (S20_TRIM_CLOSE at t = 2.0 s).                     Click transition T30_SHUT_OK on the sheet: in the Inspector's On-Line Tree, '^/VALVE_SHUT_OK.CV' = TRUE has a green ✓, but 'S20_TRIM_CLOSE/TIME.CV' >= 5 still has a red ✗. Then click 'S20 TIME: 2.0s (<5s!)' to let the step timer pass 5 s, and click 'Next Step ▶' to reach S30_AGITATE.",
+                    watch: "Right-hand Inspector On-Line Tree on T30_SHUT_OK: '^/VALVE_SHUT_OK.CV' = TRUE is a green ✓ while 'S20_TRIM_CLOSE/TIME.CV' >= 5 holds a red ✗ at 2.0 s.",
           focusControls: ["btnS20Timer", "btnNext"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.s20WaitTimer = true; state.tab = "p1"; state.selectedId = "T30_SHUT_OK"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.s20WaitTimer = true; state.tab = "p1"; state.selectedId = "S20_TRIM_CLOSE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.stepIdx === 2 && state.s20WaitTimer && d.valveShutOk && !d.t30Ok, label: "At t = 2.0 s: Valve CLOSED ✓, S20 TIME.CV >= 5s holds T30 False!" },
+            { ok: state.module === "charge" && state.stepIdx === 2 && state.s20WaitTimer && d.valveShutOk && !d.t30Ok && labSeen("T30_SHUT_OK"), label: "Clicked T30_SHUT_OK at t = 2.0 s: valve CLOSED ✓, but TIME.CV >= 5 holds T30 False" },
             { ok: state.module === "charge" && state.stepIdx === 3, label: "Completed >= 5.0 s settle timer & transitioned to S30_AGITATE!" }
           ]
         },
         {
           id: "4c", title: "Lab 4C: Full 9-Block Workstation Cold-Read on Tab 5 (Raw vs Lens)",
-          steps: "Click '⚡ Load Lab' (opens Tab 5 Raw Studio view), click blocks #1 through #9 on the sheet to cold-read every pin, then click '4-Pattern Lens: OFF' in the top bar (or top-right of the canvas)!",
-          watch: "Tab 5 MDI workspace: Compare uncolored Raw Control Studio sheet vs 4-Pattern color overlay (#1 CND1 through #9 CND5).",
+          steps: "Click '⚡ Load Lab' (opens Tab 5, the raw Control Studio view). Click each block on the sheet in scan order and read its pins in the Inspector: #1 CND1, #2 CND2, #3 ACT1, #4 XFR1, #5 CALC1, #6 CND3, #7 ACT2, #8 CND4 and #9 CND5. Then click '4-Pattern Lens: OFF' in the top bar (or the lens button at the top right of the canvas) so it reads '4-Pattern Lens: ON ✓' and check which Pattern each block belongs to.",
+          watch: "Tab 5 workspace: the uncolored raw Control Studio sheet first, then the 4-Pattern color overlay (an AI Mental Model study aid) on the same 9 blocks, from #1 CND1 to #9 CND5.",
           focusControls: ["btnComboLens"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "CALC1"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true;           document.getElementById("btnReset").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "CALC1"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.tab === "p5" && state.showComboLens, label: "Completed 9-block cold-read & verified with 4-Pattern Lens!" }
+            { ok: state.module === "charge" && state.tab === "p5" && state.showComboLens && labSeen("CND1", "CND2", "ACT1", "XFR1", "CALC1", "CND3", "ACT2", "CND4", "CND5"), label: "Clicked all 9 blocks (#1 CND1 to #9 CND5), then turned the 4-Pattern Lens ON" }
           ]
         }
       ],
@@ -8085,12 +8089,12 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws5: {
       mod: "charge",
-      csClick: "Real Control Studio: Library → Phase Classes → open Unit Phase → inspect FAIL_MONITOR, HOLD_LOGIC, RESTART_LOGIC, STOP_LOGIC, ABORT_LOGIC.",
+      csClick: "Real Control Studio: Library > Phase Classes > open Unit Phase > inspect FAIL_MONITOR, HOLD_LOGIC, RESTART_LOGIC, STOP_LOGIC, ABORT_LOGIC.",
       labs: [
         {
           id: "5a", title: "Lab 5A: FAIL_MONITOR Mid-Charge Trip & Safe 620.0 kg Restart",
-          steps: "Click '⚡ Load Lab' (120 kg heel → 320 kg in S10). Click '.ST: GOOD → BAD' to watch Pattern 2 trip Phase to HELD (START_WT stays 120 kg!), restore '.ST: GOOD', and click 'Restart'!",
-          watch: "Top Diagnostics Banner: Scale BAD trips HELD immediately; restoring GOOD + 'Restart' preserves 620.0 kg final target!",
+          steps: "Click '⚡ Load Lab' (120 kg heel, now at 320 kg in S10). Click '.ST: GOOD' so it reads '.ST: BAD': FAIL_MONITOR trips the Phase to HELD and START_WT stays at 120 kg. Click it again to restore '.ST: GOOD', then click 'Restart'.",
+          watch: "Top diagnostics banner: a BAD scale status trips HELD at once; after restoring GOOD and clicking 'Restart', the final target stays at 620.0 kg.",
           focusControls: ["btnScaleSt", "btnRestart"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; state.tab = "p1"; state.selectedId = "GOLDEN_TARE"; state.notice = ""; },
           checks: [
@@ -8100,18 +8104,18 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "5b", title: "Lab 5B: Case 5B Live — +200.0 kg (820.0 kg!) RESTART_LOGIC Overfill",
-          steps: "Click '⚡ Load Lab' (HELD @ 320 kg with 120 kg heel). Click 'Tare Bug: OFF → RE-TARE!' and click 'Restart' to see START_WT overwritten to 320 kg & Expected Gross hit 820.0 kg!",
-          watch: "Parameter View '^/START_WT.CV' jumps 120.0 → 320.0 kg (+200.0 kg reactor overfill!).",
+          steps: "Click '⚡ Load Lab' (HELD at 320 kg with a 120 kg heel). Click 'Tare Bug: OFF' so it reads 'Tare Bug: RE-TARE!', then click 'Restart'. RESTART_LOGIC overwrites START_WT with 320 kg and Expected Gross rises to 820.0 kg.",
+          watch: "Parameter View '^/START_WT.CV' jumps from 120.0 kg to 320.0 kg (+200.0 kg reactor overfill).",
           focusControls: ["btnTareBug", "btnRestart"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; document.getElementById("btnHold").click(); state.tab = "p1"; state.showParamView = true; state.selectedId = "GOLDEN_TARE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.tareBug && d.expectedFinalGross === 820.0, label: "Re-Tare Bug Proven: START_WT=320 kg → 820.0 kg (+200 kg OVER!)" }
+            { ok: state.module === "charge" && state.tareBug && d.expectedFinalGross === 820.0, label: "Re-Tare Bug Proven: START_WT=320 kg lands the charge at 820.0 kg (+200 kg OVER!)" }
           ]
         },
         {
           id: "5c", title: "Lab 5C: ISA-88 State Audit — Why STOP & ABORT Reject Restart",
-          steps: "Click '⚡ Load Lab', click 'Stop' (and try 'Restart' — rejected!), then click 'Reset' → 'Next Step ▶' → 'Abort'!",
-          watch: "Sim Bar Phase State Pill (STOPPED / ABORTED) + Top-right 3-Tier Handshake (A_TARGET drops to Idle!).",
+          steps: "Click '⚡ Load Lab', click 'Stop', and try 'Restart' (it is rejected). Then click 'Reset', click 'Next Step ▶' to start the charge again, and click 'Abort'.",
+          watch: "Sim bar phase state pill (STOPPED, then ABORTED) and the top-right 3-tier handshake, where '^/A_TARGET.CV' drops to Idle.",
           focusControls: ["btnStop", "btnRestart", "btnReset", "btnNext", "btnAbort"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.tab = "p1"; state.notice = ""; },
           checks: [
@@ -8122,52 +8126,52 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       ],
       fixIt: {
         prompt: "Fix-It 5: Uninterrupted batches hit 620.0 kg exact, but any batch paused in HOLD finishes 150–300 kg heavy.",
-        answer: "Open Unit Phase → Hierarchy View → RESTART_LOGIC → delete the rogue '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; line! Tare must run ONCE via [P] on initial RUN_LOGIC start."
+        answer: "Open Unit Phase > Hierarchy View > RESTART_LOGIC, then delete the rogue '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; line! Tare must run ONCE via [P] on initial RUN_LOGIC start."
       }
     },
     ws6: {
       mod: "charge",
-      csClick: "Real Control Studio 4-Click Triage: [1] Active SFC Transition → [2] Main FBD CND/ACT → [3] CAS_SP vs PV → [4] Child CM DC1 Parameter View.",
+      csClick: "Real Control Studio 4-Click Triage: [1] Active SFC Transition, [2] Main FBD CND/ACT, [3] CAS_SP vs PV, [4] Child CM DC1 Parameter View.",
       labs: [
         {
           id: "6a", title: "Dispatch #1: Stuck in S0_IDLE (CM_FEED_XV Left in Operator AUTO)",
-          steps: "Click '⚡ Load Lab'. Trace T10_START_OK → Tab 2 CND1 ('MODE.ACTUAL = AUTO' red ✗!), then return CM_FEED_XV to 'MODE: CAS' and click 'Next Step ▶'!",
-          watch: "T10_START_OK Watch Table → Tab 2 CND1: MODE.TARGET = CAS, yet operator left MODE.ACTUAL = AUTO!",
+          steps: "Click '⚡ Load Lab'. On Tab 1, click transition T10_START_OK: it is False because '^/PERM_READY.CV' is False. Open Tab 2 and click CND1, which builds PERM_READY: its line '//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS is a red ✗ because an operator left CM_FEED_XV in AUTO. Set CM_FEED_XV back to 'MODE: CAS' and click 'Next Step ▶'.",
+          watch: "T10_START_OK Watch Table on Tab 1, then CND1 on Tab 2: CM_FEED_XV is in AUTO instead of CAS, so CND1 is False and T10 stays closed.",
           focusControls: ["selValveMode", "btnNext"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.valveMode = "AUTO"; state.tab = "p1"; state.selectedId = "T10_START_OK"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.valveMode = "AUTO"; state.tab = "p1"; state.selectedId = "S0_IDLE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.valveMode === "AUTO" && !d.permReady, label: "Dispatch #1 Isolated: CM_FEED_XV in AUTO blocked T10_START_OK" },
+            { ok: state.module === "charge" && state.valveMode === "AUTO" && !d.permReady && labSeen("T10_START_OK", "CND1"), label: "Dispatch #1 Isolated: clicked T10_START_OK and CND1, so CM_FEED_XV in AUTO blocked T10" },
             { ok: state.module === "charge" && state.valveMode === "CAS" && state.stepIdx >= 1, label: "Dispatch #1 Resolved: Restored CAS & entered S10_CHARGE_OPEN!" }
           ]
         },
         {
           id: "6b", title: "Dispatch #2: Frozen at 280 kg Mid-Charge (Purple LO Interlock)",
-          steps: "Click '⚡ Load Lab' (280 kg mid-fill in LO) and inspect Tab 4 DC1 Cutaway to prove why CAS_SP = OPEN is overridden by INTERLOCK_D = 0!",
-          watch: "Tab 4 DC1 Cutaway: Purple LO border + INTERLOCK_D = 0 forces OUT_D = CLOSE despite EM writing CAS_SP = OPEN!",
+          steps: "Click '⚡ Load Lab' (280 kg mid-fill, valve in LO on Tab 4).           Click the 'DC1 (inside CM_FEED_XV)' block on the sheet: the EM is still writing CAS_SP = OPEN, but INTERLOCK_D = 0 has forced DC1 into LO (purple), so DC1 drives OUT_D = CLOSE.",
+                    watch: "Tab 4 'DC1 (inside CM_FEED_XV)' block: purple LO border + INTERLOCK_D = 0 forces OUT_D = CLOSE even though the EM writes CAS_SP = OPEN.",
           focusControls: ["selValveMode"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 280; state.valveMode = "LO"; state.tab = "p4"; state.selectedId = "DC1_CUTAWAY"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 280; state.valveMode = "LO"; state.tab = "p4"; state.selectedId = "CND4"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.valveMode === "LO" && d.feedCmdText === "OPEN" && d.valvePvText === "CLOSED", label: "Dispatch #2 Isolated: EM CAS_SP=OPEN overridden by DC1 LO!" }
+            { ok: state.module === "charge" && state.valveMode === "LO" && d.feedCmdText === "OPEN" && d.valvePvText === "CLOSED" && labSeen("DC1_CUTAWAY"), label: "Dispatch #2 Isolated: clicked DC1, EM CAS_SP = OPEN overridden by DC1 LO" }
           ]
         },
         {
           id: "6c", title: "Dispatch #3: Stuck in S20_TRIM_CLOSE (Field Hardware Stuck Open)",
-          steps: "Click '⚡ Load Lab' (S20 with Valve Stuck Open on Tab 4). Inspect CND5 & DC1 Cutaway to prove software is healthy (CAS, OUT_D=CLOSE) and fault is 100% field hardware!",
-          watch: "Tab 4 CND5 (TIME_DURATION = 10s expired) → ACT2 → '^/MISMATCH_ALM.CV' = True while DC1/OUT_D = CLOSE!",
+          steps: "Click '⚡ Load Lab' (S20 with the valve stuck open on Tab 4).           Click CND5: its 10 s TIME_DURATION has expired, so its OUT_D wire sets '^/VALVE_MISMATCH_ALM.CV' = True. Then click the 'DC1 (inside CM_FEED_XV)' block: DC1 is in CAS and driving OUT_D = CLOSE, so the software is healthy and the fault is in the field hardware.",
+                    watch: "Tab 4 CND5 (TIME_DURATION = 10 s expired) sets '^/VALVE_MISMATCH_ALM.CV' = True while DC1/OUT_D = CLOSE.",
           focusControls: ["btnStuck"],
-          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.valveStuck = true; state.tab = "p4"; state.selectedId = "CND5"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.valveStuck = true; state.tab = "p4"; state.selectedId = "CND4"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.stepIdx === 2 && state.valveStuck && d.valveMismatch, label: "Dispatch #3 Isolated: CAS_SP=CLOSE vs PV=OPEN (Field Hardware!)" }
+            { ok: state.module === "charge" && state.stepIdx === 2 && state.valveStuck && d.valveMismatch && labSeen("CND5", "DC1_CUTAWAY"), label: "Dispatch #3 Isolated: clicked CND5 and DC1, CAS_SP = CLOSE but PV = OPEN (field hardware)" }
           ]
         },
         {
           id: "6d", title: "Dispatch #4: All 3 Header Valves Match Yet A_PV = Idle!",
-          steps: "Click '⚡ Load Lab' (EM_XFER_HDR in ROUTE_TANK_A with XV102=AUTO). Inspect Row 2 XV102_MODE (RED!), then switch XV102 back to 'MODE: CAS'!",
-          watch: "EM_XFER_HDR Tab 1 State Table: All 3 valve PVs match, yet Row 2 'AUTO != Cascade/' holds '^/A_PV.CV' = 'Idle'!",
+          steps: "Click '⚡ Load Lab' (EM_XFER_HDR commanded to ROUTE_TANK_A, with XV102 left in AUTO). Click the ROUTE_TANK_A column header of the State Table: all 3 valve positions match, but Row 2 XV102_MODE is red because 'AUTO' is not 'Cascade', so '^/A_PV.CV' stays 'Idle'. Set CM_HDR_XV102 back to 'MODE: CAS'.",
+          watch: "EM_XFER_HDR Tab 1 State Table: all 3 valve PVs match, yet Row 2 (XV102 mode is AUTO, not Cascade) holds '^/A_PV.CV' = 'Idle'.",
           focusControls: ["selXv102Mode"],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.xv102Mode = "AUTO"; state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h1"; state.selectedId = "ST_ROUTE_TANK_A"; state.notice = ""; },
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.xv102Mode = "AUTO"; state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h1"; state.selectedId = "HDR_DEVICE_MASK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && h.valvesAligned && state.xv102Mode === "AUTO" && h.aPv === "Idle", label: "Dispatch #4 Isolated: Valve PVs match, XV102=AUTO holds A_PV = Idle!" },
+            { ok: state.module === "header" && h.valvesAligned && state.xv102Mode === "AUTO" && h.aPv === "Idle" && labSeen("ST_ROUTE_TANK_A"), label: "Dispatch #4 Isolated: clicked ROUTE_TANK_A, valve PVs match but XV102 = AUTO holds A_PV = Idle" },
             { ok: state.module === "header" && state.hdrCmdState === "ROUTE_TANK_A" && state.xv102Mode === "CAS" && h.aPv === "ROUTE_TANK_A", label: "Dispatch #4 Resolved: XV102=CAS confirmed A_PV = ROUTE_TANK_A!" }
           ]
         }
@@ -8179,7 +8183,7 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws7: {
       mod: "header",
-      csClick: "Real Control Studio: Expand EM_XFER_HDR → State Table (Items Area + State Values Table) vs Diagram View FBD watchdogs.",
+      csClick: "Real Control Studio: Expand EM_XFER_HDR > State Table (Items Area + State Values Table) vs Diagram View FBD watchdogs.",
       labs: [
         {
           id: "7a", title: "Lab 7A: Two-Phase State Table Scan Engine & Bare-vs-Quoted Syntax",
@@ -8193,19 +8197,19 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "7b", title: "Lab 7B: Cross-Contamination Jam & CND_ALIGN_ALM 8.0s Delay Timer",
-          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A on Tab 3), click 'XV102: Normal → STUCK OPEN!' (PRE_OUT_D=True while <8s suppresses alarm & stops pump!), then click '8s Alm: >=8s'!",
-          watch: "Tab 3 CND_ALIGN_ALM face (PRE_OUT_D = True, TMR = 3.0s → 8.5s) + Tab 2 CND_PATH_OK immediately stopping CM_XFER_PMP!",
+          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A on Tab 3). Click 'XV102: Normal' so it reads 'XV102: STUCK OPEN!': CND_PATH_OK stops the pump at once, but the alarm stays quiet because PRE_OUT_D has been True for less than 8 s. Then click '8s Alm: <8s' so it reads '8s Alm: >=8s TRIP!': the 8.0 s timer expires and '^/ALIGN_ALM.CV' turns True.",
+          watch: "Tab 3 CND_ALIGN_ALM block face: PRE_OUT_D = True while the timer runs from 3.0 s to 8.5 s. Tab 2: CND_PATH_OK stops CM_XFER_PMP immediately.",
           focusControls: ["btnXv102Stuck", "btnHdrAlignTmr"],
           setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h3"; state.selectedId = "CND_FAIL_ALM"; state.notice = ""; },
           checks: [
             { ok: state.module === "header" && state.xv102StuckOpen && h.pmpCmd === "STOP" && !h.failActive, label: "t < 8s: CND_PATH_OK stopped pump while suppressing nuisance alarm" },
-            { ok: state.module === "header" && h.failActive, label: "TIME_DURATION = 8.0 s expired → '^/ALIGN_ALM.CV' = True!" }
+            { ok: state.module === "header" && h.failActive, label: "TIME_DURATION = 8.0 s expired, so '^/ALIGN_ALM.CV' = True!" }
           ]
         },
         {
           id: "7c", title: "Lab 7C: Testing BOTH Halves of CND_HDR_HI (> 6.0 bar & PT .ST <= BAD)",
-          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A @ 2.5 bar on Tab 2). First click 'PT .ST: GOOD → BAD ✕' to prove Bad sensor trips HEADER_CLOSED; then restore GOOD and drag pressure > 6.0 bar!",
-          watch: "Tab 2 CND_HDR_HI (#3) On-Line Expression Tree + Red ✕ on CM_HDR_PT/AI1/OUT → ACT_SAFE_CLOSE (#4)!",
+          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A at 2.5 bar on Tab 2). Click 'PT .ST: GOOD' so it reads 'PT .ST: BAD ✕': a Bad sensor alone forces HEADER_CLOSED. Click it again to restore GOOD, then drag 'CM_HDR_PT (Line Press)' above 6.0 bar.",
+          watch: "Tab 2 CND_HDR_HI (#3) On-Line Expression Tree and the red ✕ on '//CM_HDR_PT/AI1/OUT.ST'. When CND_HDR_HI goes True, its output wire fires ACT_SAFE_CLOSE (#4), which writes HEADER_CLOSED.",
           focusControls: ["btnHdrPtSt", "hdrPressSlider"],
           setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h2"; state.selectedId = "CND_HDR_HI"; state.notice = ""; },
           checks: [
@@ -8221,7 +8225,7 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws8: {
       mod: "twostage",
-      csClick: "Real Control Studio: Open EM_2STAGE_VLV → State Table (inspect unchecked '(not written)' cells in Auto Mode & Idle) + Subordinate '^/' CMs.",
+      csClick: "Real Control Studio: Open EM_2STAGE_VLV > State Table (inspect unchecked '(not written)' cells in Auto Mode & Idle) + Subordinate '^/' CMs.",
       labs: [
         {
           id: "8a", title: "Lab 8A: Zero-SFC Snap Lineup & Phase B 4-Clause Readback Gate",
@@ -8231,15 +8235,15 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.tab = "ts1"; state.selectedId = "TS_STATE_TABLE"; state.notice = ""; },
           checks: [
             { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && ts.aligned, label: "Bulk (3) snapped both valves OPEN & confirmed A_PV = Bulk" },
-            { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && state.tsBulkMode === "AUTO" && ts.aPv.startsWith("Idle"), label: "CM_BULK_XV in AUTO broke BULK_MODE readback → A_PV = Idle (255)" }
+            { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && state.tsBulkMode === "AUTO" && ts.aPv.startsWith("Idle"), label: "CM_BULK_XV in AUTO broke BULK_MODE readback, so A_PV = Idle (255)" }
           ]
         },
         {
           id: "8b", title: "Lab 8B: '(not written)' Operator Handback & Stroke in Auto Mode (4)",
-          steps: "Click '⚡ Load Lab' (Dribble → Auto Mode 4). Verify Dribble stayed OPEN without slamming, then click 'Op Faceplate: Hold' to stroke both valves OPEN while A_PV stays 'Auto Mode'!",
-          watch: "Tab 1 Column 'Auto Mode (4)': BULK_CMD & DRIBBLE_CMD are '(not written)' — skipped in BOTH Write & Readback phases!",
+          steps: "Click '⚡ Load Lab' (EM in Dribble (2), Dribble valve OPEN). Click 'Auto Mode (4)' and confirm the Dribble valve stays OPEN: the valve cells in that column are '(not written)', so nothing is slammed shut. Then click 'Op Faceplate: Hold' to stroke both valves OPEN from the faceplate while '^/A_PV.CV' stays 'Auto Mode'.",
+          watch: "Tab 1 column 'Auto Mode (4)': BULK_CMD and DRIBBLE_CMD are '(not written)', so they are skipped in BOTH the write and the readback phases.",
           focusControls: ['.ts-cmd-btn[data-tsstate="Auto_Mode"]', "btnTsOpToggle"],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Dribble"); applyTwoStageCommand("Auto_Mode"); state.tab = "ts1"; state.selectedId = "TS_ST_AUTO"; state.notice = ""; },
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Dribble"); state.tab = "ts1"; state.selectedId = "TS_ST_AUTO"; state.notice = ""; },
           checks: [
             { ok: state.module === "twostage" && state.tsCmdState === "Auto_Mode" && ts.aligned, label: "Auto Mode (4) confirmed: Dribble stayed OPEN without slamming!" },
             { ok: state.module === "twostage" && state.tsCmdState === "Auto_Mode" && state.tsOpOpen && ts.aligned, label: "Operator stroked valves in AUTO while A_PV stayed confirmed!" }
@@ -8247,28 +8251,28 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "8c", title: "Lab 8C: Subordinate CM '^/' Watchdog & Tank Trip Safe-Close (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Bulk on Tab 2). Click CM_DRIB_XV '.ST: GOOD → BAD' to trip CND_VLV_HEALTH via '^/', then click 'Tank Trip: Clear' to force Close (1)!",
-          watch: "Tab 2 Continuous FBD: '^/CM_DRIB_XV/PV.ST <= BAD' (Subordinate CM path) + CND_TANK_TRIP → ACT_FORCE_CLOSE!",
+          steps: "Click '⚡ Load Lab' (Bulk on Tab 2). Click the CM_DRIB_XV '.ST: GOOD' button so it reads '.ST: BAD': CND_VLV_HEALTH reads '^/CM_DRIB_XV/PV.ST' and trips. Then click 'Tank Trip: Clear' so it reads 'Tank Trip: TRIPPED!' and watch the EM force Close (1).",
+          watch: "Tab 2 continuous FBD: CND_VLV_HEALTH tests '^/CM_DRIB_XV/PV.ST' <= BAD (a subordinate CM path), and CND_TANK_TRIP's output wire fires ACT_FORCE_CLOSE.",
           focusControls: ["btnTsDribSt", "btnTsInterlock"],
           setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Bulk"); state.tab = "ts2"; state.selectedId = "TS_CND_HEALTH"; state.notice = ""; },
           checks: [
             { ok: state.module === "twostage" && state.tsDribSt === "BAD" && ts.healthFault, label: "Subordinate '^/CM_DRIB_XV/PV.ST <= BAD' tripped CND_VLV_HEALTH!" },
-            { ok: state.module === "twostage" && state.tsInterlock && ts.effectiveTarget === "Close", label: "Pattern 2 CND_TANK_TRIP → ACT_FORCE_CLOSE forced Close (1)!" }
+            { ok: state.module === "twostage" && state.tsInterlock && ts.effectiveTarget === "Close", label: "Pattern 2 CND_TANK_TRIP made ACT_FORCE_CLOSE force Close (1)!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 8: Why does EM_2STAGE_VLV write '^/CM_BULK_XV/PV.ST' <= BAD with '^/' instead of '//'?",
-        answer: "CM_BULK_XV is a Subordinate (nested) Control Module living physically inside EM_2STAGE_VLV's hierarchy tree ('^/' = up 1 level to parent EM), whereas '//' jumps to a standalone Plant Area EM or CM!"
+        prompt: "Fix-It 8: Why does CND_VLV_HEALTH in EM_2STAGE_VLV test '^/CM_DRIB_XV/PV.ST' <= BAD with '^/' instead of '//'?",
+        answer: "CM_DRIB_XV is a Subordinate (nested) Control Module living inside EM_2STAGE_VLV's hierarchy tree. '^/' starts at the EM that owns the CND block, then steps down into its nested CM, whereas '//' jumps to a standalone Plant Area EM or CM by its own tag!"
       }
     },
     ws9: {
       mod: "pid",
-      csClick: "Real Control Studio: Open FIC_101 → click AI1, PID1, AO1 → View → ☑ Parameter View (place PID1 in OOS before editing CONTROL_OPTS / STATUS_OPTS!).",
+      csClick: "Real Control Studio: Open FIC_101 > click AI1, PID1, AO1 > View > ☑ Parameter View (place PID1 in OOS before editing CONTROL_OPTS / STATUS_OPTS!).",
       labs: [
         {
           id: "9a", title: "Lab 9A: AI1 L_TYPE=Indirect vs Direct (%) & Reverse vs Direct PID1",
-          steps: "Click '⚡ Load Lab', toggle 'L_TYPE: Indirect ✓ → Direct (%!)' (75 gpm turns into raw 50.0%!), then restore Indirect, drag Flow PV > 85 gpm, and click 'Action: Reverse → Direct'!",
+          steps: "Click '⚡ Load Lab'. Click 'L_TYPE: Indirect ✓' so it reads 'L_TYPE: Direct (%!)': AI1 skips its 0–150 gpm scaling and 75 gpm shows as raw 50.0%. Click it again to restore Indirect, drag 'Flow PV' above 85 gpm, and click 'Action: Reverse' so it reads 'Action: Direct (OOS)'.",
           watch: "Tab 1 AI1 (#1) block face ('⚠ L_TYPE: Direct (%!)' & raw %) + PID1 (#2) Reverse vs Direct output direction.",
           focusControls: ["btnAiLtype", "pidPvSlider", "btnPidAction"],
           setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.showParamView = true; state.selectedId = "PID_AI1_BLK"; state.notice = ""; },
@@ -8278,9 +8282,9 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           ]
         },
         {
-          id: "9b", title: "Lab 9B: IO_IN Override Trap, Fisher DVC ConfigErr & 'Target→Man'",
-          steps: "Click '⚡ Load Lab'. Test 'IO_IN: Clear' (freezes PV=0 gpm!), then 'DVC: % ✓' (AO1 Red ✕ ConfigErr → PID1 IMan!), then turn ON 'Tgt→Man' and toggle 'AI1 .ST' GOOD→BAD→GOOD!",
-          watch: "Tab 1 PID1 (#2) & AO1 (#3): Red ✕ on AO1 when DVC='4–20 mA' + PID1 latching safely in MAN when AI1 recovers!",
+          id: "9b", title: "Lab 9B: IO_IN Override Trap, Fisher DVC ConfigErr & 'Target to Man'",
+          steps: "Click '⚡ Load Lab'. Click 'IO_IN: Clear' so it reads 'IO_IN: CH99 (0 gpm!)' (PV freezes at 0 gpm), then click it again to clear it. Click 'DVC: % ✓' so it reads 'DVC: 4-20mA ERR!' (red ✕ ConfigErr on AO1, so PID1 drops to IMan), then click it again. Finally click 'Tgt to Man: OFF' so it reads 'Tgt to Man: ON ✓', and click 'AI1 .ST: GOOD' twice (BAD, then GOOD again): PID1 stays latched in MAN after AI1 recovers.",
+          watch: "Tab 1 PID1 (#2) and AO1 (#3): a red ✕ on AO1 while the DVC is set to '4–20 mA', and PID1 latching safely in MAN when AI1 recovers.",
           focusControls: ["btnPidIoTrap", "btnAoDvcErr", "btnPidBadOpt", "btnPidAiSt"],
           setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.notice = ""; },
           checks: [
@@ -8291,8 +8295,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "9c", title: "Lab 9C: AO1 = MAN Bumpless IMan & 60s Limited High Anti-Windup (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Tab 2). Put AO1 Target in 'MAN' (watch PID1 enter IMan!) AND restore CAS + click 'Valve: Normal → HI-LIM 100%' to verify Limited High anti-windup!",
-          watch: "Tab 2 gray dotted BKCAL_OUT → BKCAL_IN wire (#3→#2) + 60-second integral windup comparison.",
+          steps: "Click '⚡ Load Lab' (Tab 2). Set 'AO1 Target:' to 'MAN (forces PID IMan!)' and watch PID1 enter IMan. Set it back to 'CAS (from PID1)', then click 'Valve: Normal' so it reads 'Valve: HI-LIM 100%!' to see Limited High anti-windup.",
+          watch: "Tab 2: the gray dotted feedback wire from AO1 BKCAL_OUT (#3) back into PID1 BKCAL_IN (#2), plus the 60-second integral windup comparison.",
           focusControls: ["selAoMode", "btnPidHiLim"],
           setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid2"; state.selectedId = "PID_BKCAL_WIRE"; state.notice = ""; },
           checks: [
@@ -8303,17 +8307,17 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       ],
       fixIt: {
         prompt: "Fix-It 9: Technician replaced Fisher DVC on AO1 — now AO1 shows Red ✕ (Bad: ConfigErr) and PID1 is stuck in IMan.",
-        answer: "Open AMS Device Manager → change replacement Fisher DVC Input Range from factory default '4–20 mA' to '%' (Users Exchange Tips pp. 50–52)!"
+        answer: "Open AMS Device Manager and change replacement Fisher DVC Input Range from factory default '4–20 mA' to '%' (Users Exchange Tips pp. 50–52)!"
       }
     },
     ws10: {
       mod: "cascade",
-      csClick: "Real Control Studio: Open CASCADE_201 → trace gray dotted BKCAL_OUT → BKCAL_IN wires (#4→#3→#2) and CTLSL1 BKCAL_SEL1..2.",
+      csClick: "Real Control Studio: Open CASCADE_201 and trace each gray dotted feedback wire from a BKCAL_OUT pin back to the upstream BKCAL_IN pin (#4 to #3, then #3 to #2), plus CTLSL1 BKCAL_SEL1..2.",
       labs: [
         {
           id: "10a", title: "Lab 10A: -20% Steam Header Sag Rejection & Dynamic Reset Limit",
-          steps: "Click '⚡ Load Lab' (Temp=180°C), toggle 'Steam Hdr: -20% SAG!' (+13% Slave boost!), then clamp 'Valve: 100%' and toggle 'DynRst: OFF ⚠' to see Master wind to 120 gpm!",
-          watch: "Tab 1 Master PID_TIC (#2) → Slave PID_FIC (#3) → AO1 (#4) + Dynamic Reset Limit windup guard.",
+          steps: "Click '⚡ Load Lab' (Temp = 180°C). Click 'Steam Hdr: Normal' so it reads 'Steam Hdr: -20% SAG!': the Slave flow loop opens the valve +13% before the temperature moves. Then click 'Valve: Normal' so it reads 'Valve: HI-LIM 100%!' (valve clamped), and click 'DynRst: ON ✓' so it reads 'DynRst: OFF ⚠': the Master winds the Flow SP up to 120 gpm.",
+          watch: "Tab 1: the Master PID_TIC (#2) OUT is wired to the Slave PID_FIC (#3) CAS_IN, and the FIC OUT is wired to AO1 (#4). Watch the Dynamic Reset Limit windup guard.",
           focusControls: ["btnCasSteamSag", "btnCasClamp", "btnCasDynRst"],
           setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casTempPv = 180; state.tab = "cas1"; state.selectedId = "CAS_FIC_BLK"; state.notice = ""; },
           checks: [
@@ -8323,23 +8327,23 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "10b", title: "Lab 10B: Single vs Double IMan Ripple Along Both BKCAL Wires (Tab 1)",
-          steps: "Click '⚡ Load Lab' (Tab 1). First put 'FIC (Slave)' in 'AUTO' (Master TIC enters IMan!); then restore FIC=CAS and put 'AO1' in 'MAN' to watch BOTH FIC & TIC enter IMan!",
-          watch: "Tab 1 gray dotted BKCAL wires (#4→#3→#2): Single break vs Double IMan ripple up the cascade!",
+          steps: "Click '⚡ Load Lab' (Tab 1). Set 'FIC (Slave):' to 'AUTO (breaks cascade!)' and watch the Master TIC enter IMan. Set it back to 'CAS', then set 'AO1:' to 'MAN' and watch BOTH the FIC and the TIC enter IMan.",
+          watch: "Tab 1: two gray dotted BKCAL feedback wires, one from AO1 (#4) back to the Slave FIC (#3) and one from the FIC back to the Master TIC (#2). One break gives a single IMan; AO1 in MAN ripples IMan up both levels.",
           focusControls: ["selCasFicMode", "selCasAoMode"],
           setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.tab = "cas1"; state.selectedId = "CAS_TIC_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "cascade" && state.casFicTarget !== "CAS" && cas.ticActual === "IMan", label: "Slave FIC left CAS → Master TIC entered IMan via BKCAL!" },
-            { ok: state.module === "cascade" && state.casAoTarget === "MAN" && cas.ficActual === "IMan" && cas.ticActual === "IMan", label: "AO1 in MAN → Double IMan rippled through BOTH FIC & TIC!" }
+            { ok: state.module === "cascade" && state.casFicTarget !== "CAS" && cas.ticActual === "IMan", label: "Slave FIC left CAS, so the Master TIC entered IMan via BKCAL!" },
+            { ok: state.module === "cascade" && state.casAoTarget === "MAN" && cas.ficActual === "IMan" && cas.ticActual === "IMan", label: "AO1 in MAN: Double IMan rippled through BOTH FIC & TIC!" }
           ]
         },
         {
           id: "10c", title: "Lab 10C: CTLSL1 Smooth Override vs Broken CALC MIN & Bad-PT Shed",
-          steps: "Click '⚡ Load Lab' (Tab 2 @ 9.5 bar). Verify CTLSL1 pinches valve to 43%, click 'Sel: CTLSL1 ✓ → CALC MIN' (72.4% FAIL!), then restore CTLSL1 and click 'Press .ST: BAD'!",
-          watch: "Tab 2 CTLSL1 (#3): Gray dotted BKCAL_SEL1..2 wires disappear with CALC MIN; Bad SEL_2 sheds CTLSL1 to MAN!",
+          steps: "Click '⚡ Load Lab' (Tab 2 at 9.5 bar). Click CTLSL1 (#3) on the sheet and confirm the pressure override pinches the valve to 43%. Click 'Sel: CTLSL1 ✓' so it reads 'Sel: CALC MIN (BUG!)': a plain CALC MIN has no BKCAL_SEL feedback, so the valve stays at 72.4% and the override fails. Click it again to restore CTLSL1, then click 'Press .ST: GOOD' so it reads 'Press .ST: BAD'.",
+          watch: "Tab 2 CTLSL1 (#3): the gray dotted BKCAL_SEL_1 and BKCAL_SEL_2 feedback wires disappear with CALC MIN; a Bad SEL_2 input sheds CTLSL1 to MAN.",
           focusControls: ["btnCasCalcBug", "btnCasPressSt", "casPressSlider"],
-          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casPressPv = 9.5; state.tab = "cas2"; state.selectedId = "CAS_CTLSL_BLK"; state.notice = ""; },
+          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casPressPv = 9.5; state.tab = "cas2"; state.selectedId = "CAS_AO_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "cascade" && state.tab === "cas2" && !state.casCalcMinBug && cas.overrideActive, label: "CTLSL1 Override: Pinched valve to 43% & clamped Flow PID!" },
+            { ok: state.module === "cascade" && state.tab === "cas2" && !state.casCalcMinBug && cas.overrideActive && labSeen("CAS_CTLSL_BLK"), label: "Clicked CTLSL1: pressure override pinched the valve to 43% & clamped the Flow PID" },
             { ok: state.module === "cascade" && cas.calcWindupHazard, label: "CALC MIN Bug Proven: Wound-up Press PID failed to catch 9.5 bar spike!" },
             { ok: state.module === "cascade" && cas.pressBad && cas.ctlslActual === "MAN", label: "FBR p.187 Proven: Bad SEL_2 input shed CTLSL1 from AUTO to MAN!" }
           ]
@@ -8352,14 +8356,14 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws11: {
       mod: "pid",
-      csClick: "Real Control Studio: PID1 → CONTROL_OPTS (Track Enable + Track in Manual) | ISEL1 (SELECT_TYPE=MID) | Right-click Composite → Drill Down.",
+      csClick: "Real Control Studio: PID1 > CONTROL_OPTS (Track Enable + Track in Manual) | ISEL1 (SELECT_TYPE=MID) | Right-click Composite > Drill Down.",
       labs: [
         {
           id: "11a", title: "Lab 11A: Case 10A Live — Operator MAN Defeating TRK_IN_D = 1",
-          steps: "Click '⚡ Load Lab' (TRK_IN_D tripped + PID1 Target=MAN). Verify LO holds 0.0%, then click 'Track in Man: ON ✓ → OFF ⚠' to watch MAN 60% defeat the active safety trip!",
-          watch: "Tab 1 PID1 (#2): MODE.ACTUAL jumps from purple LO (0.0%) to operator MAN (60.0%) while pump trip is still active!",
-          focusControls: ["btnPidTrkMan", "btnPidTrk", "selPidMode"],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.pidTrkTrip = true; state.pidTarget = "MAN"; state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.notice = ""; },
+          steps: "Click '⚡ Load Lab' (TRK_IN_D tripped, PID1 tracking in LO at 0.0%). Set 'PID1 Target:' to 'MAN', as an operator would: with Track in Man ON, PID1 stays in purple LO at 0.0%. Then click 'Track in Man: ON ✓' to turn it OFF and watch MAN open the valve to 60% while the trip is still active.",
+          watch: "Tab 1 PID1 (#2): MODE.ACTUAL jumps from purple LO (0.0%) to operator MAN (60.0%) while the pump trip is still active.",
+          focusControls: ["selPidMode", "btnPidTrkMan"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.pidTrkTrip = true; state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.notice = ""; },
           checks: [
             { ok: state.module === "pid" && pid.pidActual === "LO" && state.pidTarget === "MAN", label: "Safe (Track in Man=ON): PID1 locked in LO (0.0%) despite MAN!" },
             { ok: state.module === "pid" && pid.trkDefeatedByMan, label: "Hazard Proven (Track in Man=OFF): Valve opened to 60% during trip!" }
@@ -8378,10 +8382,10 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "11c", title: "Lab 11C: Linked Class (45 CMs!) vs Embedded Composite Drill Down",
-          steps: "Click '⚡ Load Lab' (Tab 4 Strip B), click '🔍 Right-Click → Drill Down' on COMP_PMP_ILOCK to inspect internal □ pins & BFI1, and toggle 'LINKED ↔ EMBEDDED'!",
+          steps: "Click '⚡ Load Lab' (Tab 4, bottom Strip B). Click '🔍 Right-Click > Drill Down' on COMP_PMP_ILOCK to look inside at its □ pins and BFI1. Then click '⚠ LINKED Class (45 Pumps!)' so it reads '✓ EMBEDDED (This CM Only)' and compare the blast radius of each choice.",
           watch: "Tab 4 Bottom Strip: Internal Composite diagram (BFI1 first-out) + Linked Library Class blast-radius badge.",
           focusControls: [],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "COMP_ILOCK_BLK"; state.notice = ""; },
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "COMP_BLK"; state.notice = ""; },
           checks: [
             { ok: state.module === "pid" && state.tab === "pid4" && state.compDrilled, label: "Drilled down inside COMP_PMP_ILOCK to inspect □ pins & BFI1!" },
             { ok: state.module === "pid" && state.tab === "pid4" && !state.compLinked, label: "Compared LINKED Class (45 CMs!) vs EMBEDDED Local Composite!" }
@@ -8395,22 +8399,22 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws12: {
       mod: "pwneut",
-      csClick: "Real Control Studio: Open 3WT-0001-NEUT (_EM_CMD32_140) → Tabs 1–4 → Inspect 6 SFCs, 19 DEVs, 5-Way MONITOR/OAR/TMR1 & OPR_CMD_MASK=47.",
+      csClick: "Real Control Studio: Open 3WT-0001-NEUT (_EM_CMD32_140) > Tabs 1–4 > Inspect 6 SFCs, 19 DEVs, 5-Way MONITOR/OAR/TMR1 & OPR_CMD_MASK=47.",
       labs: [
         {
           id: "12a", title: "Lab 12A: HMI P&ID, 23.001s OFF Math & Multi-Branch SFCs (Tab 1)",
-          steps: "Click '⚡ Load Lab' (Tab 1 OFF = 23.001s), command 'TREAT', toggle 'TREAT: S0100 → S0100R ↺', and click 'TMR1: 0/90m → 90m TRIP!' to watch HOLD select branch H3000R!",
-          watch: "Tab 1 IMG_1154 P&ID + all 6 multi-branch SFCs (TREAT parallel S0100|S0100R → HOLD 12-branch H3000R!).",
+          steps: "Click '⚡ Load Lab' (Tab 1, OFF complete). Click the SFC diagram on the right: the Inspector shows A_TIME = 23.001 s (the sum of the OFF step timers) and A_COMMAND = Undefined. Then command 'TREAT', click 'TREAT: S0100' so it reads 'TREAT: S0100R ↺' (the recovery branch), and click 'TMR1: 0/90m' so it reads 'TMR1: 90m TRIP!'. That trip is a HOLD_MONITOR failure, so the 12-branch HOLD SFC selects branch H3000R; click 'HOLD' to run it.",
+          watch: "Tab 1 IMG_1154 P&ID + all 6 multi-branch SFCs: TREAT runs S0100 or the S0100R recovery branch, and the 12-branch HOLD SFC selects H3000R.",
           focusControls: ['.pw-cmd-btn[data-pwcmd="TREAT"]', "btnPwTreatBranch", "btnPwTmr1"],
-          setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); state.tab = "pw1"; state.selectedId = "PW_SFC_ACTIVE"; state.notice = ""; },
+          setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); state.tab = "pw1"; state.selectedId = "PW_EQ_TANK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "pwneut" && state.tab === "pw1" && state.pwCmd === "OFF", label: "Audited OFF Complete (A_TIME = 23.001s, A_COMMAND = Undefined)" },
+            { ok: state.module === "pwneut" && state.tab === "pw1" && state.pwCmd === "OFF" && labSeen("PW_SFC_ACTIVE"), label: "Clicked the OFF SFC: A_TIME = 23.001 s, A_COMMAND = Undefined" },
             { ok: state.module === "pwneut" && state.pwTreatRecovery && pw.anyFailure && pw.holdBranch === "H3000R", label: "TREAT S0100R fault routed HOLD directly to branch H3000R!" }
           ]
         },
         {
           id: "12b", title: "Lab 12B: All 19 Bound DEVs, <Ignored> Stubs & 6 Trees (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Tab 2), click DEV16 (3CIP-3200-XV025) or DEV18 (AI02AVG SM_18=0), click 'Stubs: Shown → HIDDEN ✓', and click CND1/CND2 (or change 'Tree:')!",
+          steps: "Click '⚡ Load Lab' (Tab 2). Click DEV16 (3CIP-3200-XV025) or DEV18 (AI02AVG, SM_18 = 0) on the sheet. Click 'Stubs: Shown' so it reads 'Stubs: HIDDEN ✓'. Then click CND1 or CND2 on the sheet, or pick another entry in the 'Tree: CND3 (#44 pH Out)' dropdown, such as 'Tree: CND1 (#42 EQ<=15%)'.",
           watch: "Tab 2 Main FBD: 19 bound device cards (DEV1–19), clickable CND1–CND3 rows (#42–#44), and Inspector Expression Tree.",
           focusControls: ["btnPwHideStubs", "selPwExpr", "pwPhSlider"],
           setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); state.tab = "pw2"; state.selectedId = "PW_DEV_7"; state.showParamView = true; state.notice = ""; },
@@ -8439,22 +8443,22 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws13: {
       mod: "splt",
-      csClick: "Real Control Studio: Open 3WT-0001-AIC002, AI02AVG & AI02RMP → inspect SPLTR1 (IN_ARRAY/OUT_ARRAY), PID1 (TRK_VAL=50, KNL, _SP_HI_LIM=10) & Tab 3 RCAS chain.",
+      csClick: "Real Control Studio: Open 3WT-0001-AIC002, AI02AVG & AI02RMP and inspect SPLTR1 (IN_ARRAY/OUT_ARRAY), PID1 (TRK_VAL=50, KNL, _SP_HI_LIM=10) & Tab 3 RCAS chain.",
       labs: [
         {
           id: "13a", title: "Lab 13A: 7-Point V-Curve Interpolation & Nonlinear KNL Notch (Tab 1)",
-          steps: "Click '⚡ Load Lab' (Tab 1 @ 7.2 pH), drag 'pH PV' across Base (<8.0) and Acid (>8.0) dosing zones, and toggle 'KNL: Linear ↔ Notched (0.35x)'!",
-          watch: "Tab 1 live SPLTR1 V-Curve crosshair ([0, 49, 51, 100] → [100, 0, 0, 100]) + KNL P+I gain notch.",
+          steps: "Click '⚡ Load Lab' (Tab 1 at 7.2 pH). Drag 'pH PV (SP=8.0)' through the Base zone (below 8.0) and then above 8.2 into the Acid zone. Then click 'KNL: Linear' so it reads 'KNL: Notched (0.35x)'.",
+          watch: "Tab 1 live SPLTR1 V-curve crosshair: PID OUT points [0, 49, 51, 100] map to outputs [100, 0, 0, 100], so 0–49% doses base and 51–100% doses acid. Also watch the KNL P+I gain notch.",
           focusControls: ["spltPhSlider", "btnSpltKnl"],
           setup: () => { state.module = "splt"; state.online = true; document.getElementById("btnSpltReset").click(); state.spPh = 7.2; state.tab = "sp1"; state.selectedId = "SP_SPLTR_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "splt" && state.spPh > 8.2 && sp.acidOut > 0, label: "Tested high-pH Acid leg (> 51% PID OUT → Acid dosing > 0%)" },
+            { ok: state.module === "splt" && state.spPh > 8.2 && sp.acidOut > 0, label: "Tested high-pH Acid leg (PID OUT > 51% gives Acid dosing > 0%)" },
             { ok: state.module === "splt" && state.spUseKnl, label: "Nonlinear Gain KNL notched PID1 P+I gain inside titration zone!" }
           ]
         },
         {
           id: "13b", title: "Lab 13B: TRK_VAL=50% vs 0% Acid Dump, Dual BKCAL & IN_ARRAY Lock (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Tab 2). Trip 'TRK_IN_D' + toggle 'TRK_VAL: 50% ↔ 0%' (100% Acid dump!), restore, put 'AO_BASE' in 'MAN' (LimHigh!), then click 'IN_ARRAY: [49,0..] ERR!'!",
+          steps: "Click '⚡ Load Lab' (Tab 2). Click 'TRK_IN_D: Clear' so it reads 'TRK_IN_D: ACTIVE (LO)', then click 'TRK_VAL: 50% (Safe)' so it reads 'TRK_VAL: 0% (ACID DUMP!)' and see the 100% acid dump. Click both buttons again to restore them. Next set 'AO_BASE:' to 'MAN' (BKCAL_OUT shows LimHigh). Finally click 'IN_ARRAY: Valid' so it reads 'IN_ARRAY: [49,0..] ERR!'.",
           watch: "Tab 2 side-by-side 50% vs 0% Track cards + FBR p. 307 Slope-Aware BKCAL Matrix + OOS ConfigErr.",
           focusControls: ["btnSpltTrk", "btnSpltTrkVal", "selSpltBaseMode", "btnSpltArrBug"],
           setup: () => { state.module = "splt"; state.online = true; document.getElementById("btnSpltReset").click(); state.tab = "sp2"; state.selectedId = "SP_TRK_COMPARE"; state.notice = ""; },
@@ -8465,8 +8469,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           ]
         },
         {
-          id: "13c", title: "Lab 13C: 3-CM Ecosystem (AI02AVG + AI02RMP → AIC002 RCAS — Tab 3)",
-          steps: "Click '⚡ Load Lab' (Tab 3) and click 'AVG/RMP: TREAT ✓ → IMG_1154 OFF!' (or click the purple HMI card) to prove why AI02AVG=7.8 pH while AIC002 PV=11.1, SP=10.0 & BKCAL_OUT=10!",
+          id: "13c", title: "Lab 13C: 3-CM Ecosystem (AI02AVG + AI02RMP feeding AIC002 RCAS — Tab 3)",
+          steps: "Click '⚡ Load Lab' (Tab 3). Click 'AVG/RMP: TREAT ✓' so it reads 'AVG/RMP: IMG_1154 OFF!' (or click the purple HMI card) to see why AI02AVG reads 7.8 pH while AIC002 shows PV = 11.1, SP = 10.0 and BKCAL_OUT = 10.",
           watch: "Tab 3 3-CM Ecosystem: _ENABLE_AVG=0 freezes 7.84 pH while AIC002 in LO clamps live 11.1 pH at _SP_HI_LIM=10.0!",
           focusControls: ["btnSpltRmp"],
           setup: () => { state.module = "splt"; state.online = true; document.getElementById("btnSpltReset").click(); state.spPidTarget = "RCAS"; state.tab = "sp3"; state.selectedId = "SP_DEV17_AIC"; state.showParamView = true; state.notice = ""; },
@@ -8482,17 +8486,17 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws14: {
       mod: "livesafe",
-      csClick: "Real Control Studio: Main → Module → Properties (Partial Download Behavior & Restore checkboxes) | Upload Dialog | ALARMS[1].",
+      csClick: "Real Control Studio: Main > Module > Properties (Partial Download Behavior & Restore checkboxes) | Upload Dialog | ALARMS[1].",
       labs: [
         {
           id: "14a", title: "Lab 14A: Unmasking Hidden DeltaV Live GEM Icons (Tab 1 Strip A)",
-          steps: "Click '⚡ Load Lab' (Tab 1). First test 'MSTATUS: Running → Not Running!' (top mask!), restore Running, then click 'BLOCK_ERR: Bad IO!' to unmask hidden 'SIMULATE ACTIVE'!",
+          steps: "Click '⚡ Load Lab' (Tab 1). Click 'MSTATUS: Running' so it reads 'MSTATUS: Not Running!' (the top-priority mask hides every other icon), then click it again to restore Running. Then click 'BLOCK_ERR: Bad IO!' so it reads 'BLOCK_ERR: Clear' and the hidden 'SIMULATE ACTIVE' icon appears.",
           watch: "Tab 1 Left Card: 3-layer GEM icon priority stack (Not Running > Bad IO > Simulate Active — LIVE p. 46).",
           focusControls: ["btnLsMstatus", "btnLsBadIo", "btnLsSim"],
           setup: () => { state.module = "livesafe"; state.online = true; document.getElementById("btnLsReset").click(); state.tab = "ls1"; state.selectedId = "LS_GEM_CARD"; state.notice = ""; },
           checks: [
             { ok: state.module === "livesafe" && state.lsNotRunning, label: "Verified MSTATUS Not Running masks both Bad IO & Simulate!" },
-            { ok: state.module === "livesafe" && !state.lsBadIo && state.lsSimActive && !state.lsNotRunning, label: "Cleared Bad IO → Unmasked hidden SIMULATE ACTIVE icon on GEM!" }
+            { ok: state.module === "livesafe" && !state.lsBadIo && state.lsSimActive && !state.lsNotRunning, label: "Cleared Bad IO, which unmasked the hidden SIMULATE ACTIVE icon on GEM!" }
           ]
         },
         {
@@ -8502,17 +8506,17 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           focusControls: ["btnLsAckAlm"],
           setup: () => { state.module = "livesafe"; state.online = true; document.getElementById("btnLsReset").click(); state.tab = "ls1"; state.selectedId = "LS_ALM_CARD"; state.notice = ""; },
           checks: [
-            { ok: state.module === "livesafe" && state.lsAlmXAck, label: "Executed ALARMS.F_MACK := 1 → Critical Alarm Y promoted to ALARMS[1]!" }
+            { ok: state.module === "livesafe" && state.lsAlmXAck, label: "Executed ALARMS.F_MACK := 1, so Critical Alarm Y was promoted to ALARMS[1]!" }
           ]
         },
         {
           id: "14c", title: "Lab 14C: Partial Download SP-Wipe, 2-Box NVM & <= 3 Dyn Refs (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Tab 2). Click '⬇ Partial Download' under 'Preserve Critical Only' (wipes 555→500 kg!); then click 'Reset Ch. 12', select 'Preserve User + Critical', check BOTH NVM boxes on canvas, and click '+1 DynRef' past 3!",
+          steps: "Click '⚡ Load Lab' (Tab 2). With 'Partial DL: Preserve Critical Only (Wipes SP!)' selected, click '⬇ Partial Download' and watch the live 555 kg setpoint get wiped back to 500 kg. Click 'Reset Ch. 12', select 'Partial DL: Preserve User + Critical (SAFE)', and click '⬇ Partial Download' again (555 kg survives). On the canvas, checkbox 1 (Parameter Properties) is already ☑; click checkbox 2 (EM/CM Module Properties) so BOTH are ☑. Finally click '+ Add Dyn Ref (Test!)' on the canvas until there are more than 3 Dynamic References in the step.",
           watch: "Tab 2 Left Card (Live 555.0 kg vs DB 500.0 kg) + Right Card (2 NVM checkboxes & Dynamic Ref CPU Free Time bar).",
           focusControls: ["btnLsRunDl", "btnLsReset", "selLsDlMode", "btnLsColdRestart"],
           setup: () => { state.module = "livesafe"; state.online = true; document.getElementById("btnLsReset").click(); state.tab = "ls2"; state.selectedId = "LS_DL_CARD"; state.notice = ""; },
           checks: [
-            { ok: state.module === "livesafe" && state.lsSpWipedAlert, label: "Reproduced Partial Download Trap: 'Preserve Critical Only' wiped 555 → 500 kg!" },
+            { ok: state.module === "livesafe" && state.lsSpWipedAlert, label: "Reproduced Partial Download Trap: 'Preserve Critical Only' wiped 555 kg back to 500 kg!" },
             { ok: state.module === "livesafe" && state.lsDlPolicy === "both" && state.lsLiveSp === 555.0, label: "Safe Policy: 'Preserve user-defined + critical' kept 555.0 kg!" },
             { ok: state.module === "livesafe" && ls.nvmProtected, label: "Both Parameter + EM/CM NVM checkboxes armed for Cold Restart!" },
             { ok: state.module === "livesafe" && ls.cpuDanger, label: "Verified > 3 Dynamic References/Step controller CPU starvation hazard!" }
@@ -8521,10 +8525,15 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
       ],
       fixIt: {
         prompt: "Fix-It 14: Parameter 'Restore value after restart' is checked on TARGET_WT, yet a power-loss Cold Restart still wiped 555 kg back to 500 kg.",
-        answer: "Check the SECOND checkbox in Main → Module → Properties → ☑ 'Restore parameter values after restart' (COURSE p. 272 requires BOTH checkboxes!)."
+        answer: "Check the SECOND checkbox in Main > Module > Properties > ☑ 'Restore parameter values after restart' (COURSE p. 272 requires BOTH checkboxes!)."
       }
     }
   };
+}
+
+// Inspection checkpoints only pass after the student clicks the named block(s) on the sheet (or opens the tab that defaults to it).
+function labSeen(...ids) {
+  return ids.every(id => !!state.labSeen[id]);
 }
 
 let currentWorkshopActions = {};
@@ -8545,16 +8554,20 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls) {
   const ws = defs[wsKey];
   document.getElementById("selWorkshop").value = wsKey;
 
-  // Latch any newly satisfied checkpoints across the active workshop
+  // Ensure activeLabId belongs to current workshop
+  if (!ws.labs.some(l => l.id === state.activeLabId)) {
+    state.activeLabId = ws.labs[0].id;
+  }
+
+  // Latch newly satisfied checkpoints of the LOADED lab only — another lab's setup must never earn credit here
   let newlyLatched = false;
-  ws.labs.forEach(lab => {
-    lab.checks.forEach((c, idx) => {
-      const ckKey = `${wsKey}:${lab.id}:${idx}`;
-      if (c.ok && !state.wsDoneChecks[ckKey]) {
-        state.wsDoneChecks[ckKey] = true;
-        newlyLatched = true;
-      }
-    });
+  const loadedLab = ws.labs.find(l => l.id === state.activeLabId);
+  loadedLab.checks.forEach((c, idx) => {
+    const ckKey = `${wsKey}:${loadedLab.id}:${idx}`;
+    if (c.ok && !state.wsDoneChecks[ckKey]) {
+      state.wsDoneChecks[ckKey] = true;
+      newlyLatched = true;
+    }
   });
   if (newlyLatched) saveWsChecks();
 
@@ -8584,11 +8597,6 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls) {
   if (allTxt) allTxt.textContent = `Mastered: ${masteredCount} / ${WS_ORDER.length} WS`;
   if (progFill) progFill.style.width = `${wsTotal ? Math.round((wsDone / wsTotal) * 100) : 0}%`;
 
-  // Ensure activeLabId belongs to current workshop
-  if (!ws.labs.some(l => l.id === state.activeLabId)) {
-    state.activeLabId = ws.labs[0].id;
-  }
-
   // Spotlight Sim-Bar controls for the currently active sub-lab
   const activeLabObj = ws.labs.find(l => l.id === state.activeLabId);
   if (activeLabObj && activeLabObj.focusControls) {
@@ -8604,10 +8612,10 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls) {
     currentWorkshopActions[lab.id] = lab.setup;
     const isLoaded = state.activeLabId === lab.id;
     const checksHtml = lab.checks.map((c, idx) => {
-      const isDone = !!state.wsDoneChecks[`${wsKey}:${lab.id}:${idx}`] || c.ok;
+      const isDone = !!state.wsDoneChecks[`${wsKey}:${lab.id}:${idx}`];
       return `<div class="lr-check ${isDone ? "done" : "todo"}">
         <span>${isDone ? "✓" : "○"} ${escHtml(c.label)}</span>
-        ${c.ok ? `<span class="lr-live-pill" title="Currently true right now on the live canvas">● LIVE</span>` : ""}
+        ${isLoaded && c.ok ? `<span class="lr-live-pill" title="Currently true right now on the live canvas">● LIVE</span>` : ""}
       </div>`;
     }).join("");
     return `<div class="lr-lab-card ${isLoaded ? "active-lab" : ""}">
@@ -8652,6 +8660,7 @@ function rebuildTabs() {
     btn.addEventListener("click", () => {
       state.tab = t.id;
       state.selectedId = t.defaultSel;
+      state.labSeen[t.defaultSel] = true;
       rebuildTabs();
       render();
       fitToView();
@@ -8717,7 +8726,7 @@ function render() {
 
     document.getElementById("btnSource").textContent = state.useRecipe ? "SP: Recipe (500 kg)" : "SP: Local (250 kg)";
     const btnExec = document.getElementById("btnExecBug");
-    btnExec.textContent = state.execRevBug ? "Exec: #1→#3→#2 (DELAY!)" : "Exec: #1→#2→#3";
+    btnExec.textContent = state.execRevBug ? "Exec: #1, #3, #2 (DELAY!)" : "Exec: #1, #2, #3";
     btnExec.className = state.execRevBug ? "sim-btn active-toggle" : "sim-btn";
     const btnCst = document.getElementById("btnCalcStBug");
     btnCst.textContent = state.calcOmitSt ? "CALC .ST: OMITTED!" : "CALC .ST: Copied";
@@ -8859,7 +8868,7 @@ function render() {
     btnAi.textContent = `AI1 .ST: ${state.pidAiSt}`;
     btnAi.className = pid.aiBad ? "sim-btn active-toggle" : "sim-btn";
     const btnBopt = document.getElementById("btnPidBadOpt");
-    btnBopt.textContent = state.pidBadTgtMan ? "Tgt→Man: ON ✓" : "Tgt→Man: OFF";
+    btnBopt.textContent = state.pidBadTgtMan ? "Tgt to Man: ON ✓" : "Tgt to Man: OFF";
     btnBopt.className = state.pidBadTgtMan ? "sim-btn ok" : "sim-btn";
     const btnIo = document.getElementById("btnPidIoTrap");
     btnIo.textContent = state.pidIoInTrap ? "IO_IN: CH99 (0 gpm!)" : "IO_IN: Clear";
@@ -9287,6 +9296,7 @@ document.getElementById("schematic").addEventListener("click", (e) => {
       return;
     }
     state.selectedId = clickedId;
+    state.labSeen[clickedId] = true;
     const cmdState = target.getAttribute("data-cmdstate");
     if (cmdState) {
       state.hdrCmdState = cmdState;
@@ -9548,8 +9558,8 @@ document.getElementById("btnExecBug").addEventListener("click", () => {
   state.execRevBug = !state.execRevBug;
   state.selectedId = "CND3";
   state.notice = state.execRevBug
-    ? "REVERSED EXECUTION ORDER (#1→#3→#2): CALC1 (#3) now executes AFTER CND3 (#2) — wire turned GRAY DOTTED (1-scan feedback delay = +10.0 kg overshoot @ 10 kg/s)!"
-    : "Restored forward execution order (#1→#2→#3): solid same-scan wire, zero scan lag!";
+    ? "REVERSED EXECUTION ORDER (#1, #3, #2): CALC1 (#3) now executes AFTER CND3 (#2) — wire turned GRAY DOTTED (1-scan feedback delay = +10.0 kg overshoot @ 10 kg/s)!"
+    : "Restored forward execution order (#1, #2, #3): solid same-scan wire, zero scan lag!";
   state.noticeLevel = state.execRevBug ? "alert" : "ok";
   render();
 });
@@ -10086,6 +10096,7 @@ function activateWorkshop(wsKey, specificLabId) {
   if (ws && ws.labs && ws.labs.length > 0) {
     const targetLab = (specificLabId && ws.labs.find(l => l.id === specificLabId)) || ws.labs[0];
     state.activeLabId = targetLab.id;
+    state.labSeen = {};
     targetLab.setup();
   }
   rebuildTabs();
@@ -10148,6 +10159,7 @@ document.getElementById("labRunnerBody").addEventListener("click", (e) => {
   }
   if (currentWorkshopActions[key]) {
     state.activeLabId = key;
+    state.labSeen = {};
     currentWorkshopActions[key]();
     rebuildTabs();
     render();

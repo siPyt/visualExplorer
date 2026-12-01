@@ -59,10 +59,26 @@ Anything NOT in this file is either our own training design (labeled as such in 
   `CFM_PASS_TIME`, `CFM_ACT1_TIME`, `CFM_ACT2_TIME`, `TRAVEL_TIMER`, `CRACK_TIME`, `TRIP_TIME`, `DEVICE_OPTS`.
 - **Modes: Auto and Cas only** (actual mode goes to **LO** on track/shutdown/interlock/no-permit). FBR p427.
   - **Cas:** `SP_D` is copied from `CAS_IN_D`. **Auto:** `SP_D` stays where the operator left it (FBR p419).
+  - **No OOS on a standard DC block:** FBR p427 lists only Auto and Cas. The FBR p32 supported-modes table stars `OOS`
+    (and `LO`, `RCas`) for Device Control, and the p34 footnote says starred modes are "only visible when the function
+    block is extended to a fieldbus device." Teach OOS examples on AI / PID / AO / DO blocks (FBR pp31–33) instead.
+  - **LO causes need their device option (FBR p427):** `INTERLOCK_D` False forces LO only when the Interlock device option
+    is enabled; `PERMISSIVE_D` False forces LO only when the Permissive device option is enabled AND the device state is
+    Confirmed Passive, Going to Passive, or Failed Passive. `TRK_IN_D` True and `SHUTDOWN_D` True always force LO.
+    "When DC_STATE is Locked the mode is kept in Local Override."
 - The block itself raises `FAIL_ACTIVE` when DC_STATE doesn't match the setpoint within the confirm time (FBR p422).
 
 **Modes in general** — FBR p30–35: OOS, IMan, LO, Man, Auto, Cas, RCas, ROut. TARGET = what it's trying to reach,
-ACTUAL = current mode, PERMITTED, NORMAL. IMan and LO are never selectable targets. OOS is always permitted.
+ACTUAL = current mode, PERMITTED, NORMAL. IMan and LO are never selectable targets. OOS is always permitted
+(FBR p35, on every block whose supported-modes list includes it).
+- **What OOS does to outputs:** AI block: "In Out of Service mode, the OUT status is set to BAD" (FBR p96). CTLSL
+  block: "The statuses of all output parameters are set to Bad: Out of Service" (FBR p188). So a status check such as
+  `'//CM_TANK_WT/AI1/OUT.ST' >= GOOD` already goes False when that AI block is OOS.
+
+**Control Studio On-Line block check (CONFIG p272; 7017 pp26–27):** select a block in Diagram View and Parameter View
+lists that block's full parameter list; double-click a parameter to open its Parameter Properties dialog. The 7017
+workshops record `FIC-102/PID1/MODE.TARGET` and `MODE.ACTUAL`; target Auto + actual IMan means the problem is on the
+output side (7017 p27).
 
 ## 3. Expression syntax — CONFIG p61–83
 

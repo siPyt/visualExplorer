@@ -40,4 +40,39 @@ Set  = read/written by expressions, SFCs, or HMIs!
 
 -explain what this is: child Control Modules ( CM_FEED_XV/DC1/MODE.TARG
 
+================================================================================
+STATUS (v6.5, 2026-12-01): WHERE EACH ITEM ABOVE IS NOW ANSWERED
+(DeltaV_Study_Guide.html / .pdf, in the order the items appear above)
+================================================================================
+1. LO vs. OOS bullet: ANSWERED in Section 3.1. The "Critical Plant Discovery"
+   callout now explains LO and OOS separately in plain English, and a new
+   10-row "LO vs. OOS Side by Side" table follows the mode table: which blocks
+   show it, who sets it, the TARGET vs. ACTUAL test, whether the block still
+   runs, what upstream logic sees, how it looks on screen, how to clear it, the
+   exact Control Studio check, and a Visual Explorer try-it for each.
+   Correction found while verifying against the FBR: a standard DC block has
+   NO OOS mode (FBR p427), so the OOS examples now use '//FIC_101/AO1'.
+2. "How does it make a tunnel / what's the advantage": ANSWERED in Section
+   2.5.1. You stated it right: an expression CAN reach
+   '//FIC_101/PID1/MODE.ACTUAL' directly. The unwired MODE box adds the 4
+   advantages listed there, and the new 6-level DeltaV Address Map shows
+   exactly which tools can see a module-level path vs. a block-level path.
+3. "At the module level" never deep-dived: ANSWERED in Section 2.5.1 by the
+   Address Map (Level 3 module-level parameter vs. Level 5 block-level
+   parameter) and "The $ Tell" (why PID1$GAIN is one module-level name).
+4. The point of the hollow square pin: ANSWERED in Section 2.5.2 by a new
+   right-edge vs. left-edge comparison table and a 30-second "Prove It in
+   Visual Explorer" test (HI_FLOW_ALM switches to ALARM! with nobody outside
+   writing it).
+5. The Parameter Type column: ANSWERED in Section 2.5.3 by a new table of all
+   7 types (Internal / External / Dynamic Reference, Parameter Shortcut,
+   Floating Point, Boolean, Named Set) and a "read it in 3 clicks" callout.
+6. "No idea how to do the Visual Explorer X-Ray": FIXED in Section 2.5.3. The
+   callout is now 7 exact steps, each checked in the live Visual Explorer
+   (FIC_101, tab '3. Unwired Boxes X-Ray', '🔍 X-Ray Tunnels: OFF', the canvas
+   Parameter View table, the Flow PV slider, and '📋 Param View').
+   Workshop 2, Lab 2C scores it in the Lab Runner.
+7. Child Control Modules (CM_FEED_XV/DC1/MODE.TARGET): already answered in the
+   Section 2.4 "Plain-English Decoder" callout (added in v3.4). Unchanged.
+
 
