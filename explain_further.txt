@@ -75,4 +75,9 @@ STATUS (v6.5, 2026-12-01): WHERE EACH ITEM ABOVE IS NOW ANSWERED
 7. Child Control Modules (CM_FEED_XV/DC1/MODE.TARGET): already answered in the
    Section 2.4 "Plain-English Decoder" callout (added in v3.4). Unchanged.
 
+RELEASE HANDOFF (2026-12-01)
+The v6.5 study guide, Visual Explorer fixes, both generated PDFs, and this status
+list are committed in 23d546c ("ve change with opus") and pushed to origin/main.
+DeltaV_Study_Guide.pdf (122 pages) and reference.pdf (8 pages) are both tracked by
+Git and are NOT ignored. WHERE_WE_ARE.txt is the source of truth for the next AI.
 
