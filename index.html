@@ -4307,7 +4307,7 @@ function renderPidTab1(vp, pid) {
   // Strip B: Pattern 2 / Ch. 10 Output Tracking Interlock -> PID1/TRK_IN_D (forces LO -> 0%)
   drawSectionStrip(vp, 22, 360, 896, 184, "STRIP B (CH. 10 INTERLOCK TRACKING): CND_TRIP (#4) → PID1/TRK_IN_D FORCES MODE = LO & OUT = TRK_VAL (0%)", "#991b1b");
 
-  drawFlag(vp, { id: "PID_TRIP_IN", x: 38, y: 432, w: 196, h: 32, side: "left", label: "//PT_101/HI_HI_ACT", sub: "Process Trip (Purple Ref)", liveText: state.pidTrkTrip ? "TRIP!" : "CLEAR", status: state.pidTrkTrip ? "bad" : "ok" });
+  drawFlag(vp, { id: "PID_TRIP_IN", x: 38, y: 432, w: 196, h: 32, side: "left", label: "//PT_101/AI1/HI_HI_ACT", sub: "Process Trip (Purple Ref)", liveText: state.pidTrkTrip ? "TRIP!" : "CLEAR", status: state.pidTrkTrip ? "bad" : "ok" });
 
   drawFbdBlock(vp, {
     id: "PID_CND_TRIP", x: 294, y: 400, w: 195, h: 102, cls: "CND", name: "CND_INTERLOCK", execNum: 4,
@@ -7002,7 +7002,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       title: "CND_INTERLOCK → PID1/TRK_IN_D",
       role: "Monitors process high-high pressure trip. When True, wires OUT_D = 1 into PID1/TRK_IN_D, forcing PID1 actual mode to LO (Local Override) and clamping OUT := TRK_VAL (0.0% closed)!",
       paths: [["OUT_D → TRK_IN_D", "Gray dotted feedback wire (#4 → #2)"]],
-      expr: `'//PT_101/HI_HI_ACT.CV' = True`,
+      expr: `'//PT_101/AI1/HI_HI_ACT.CV' = True`,
       live: [["Execution Order", "#4", "v-info"], ["TRK_IN_D", state.pidTrkTrip ? "True (LO → 0%)" : "False", state.pidTrkTrip ? "v-bad" : "v-good"]]
     },
     UX_MODE: {
