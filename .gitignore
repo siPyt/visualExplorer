@@ -27,3 +27,6 @@ windsurf-config.json
 AGENT.md
 AGENTS.md
 ai-ley.log
+
+# Copilot skills that convert-prompts-to-skills.ps1 builds from AI-Ley's prompt files (see COPILOT_SETUP.txt)
+.github/skills/

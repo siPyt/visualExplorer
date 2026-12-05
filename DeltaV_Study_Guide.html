@@ -715,6 +715,7 @@
     <ul>
       <li><code>'//CM_TANK_WT/AI1/OUT.CV'</code> = the live number in kg (e.g., <code>320.0</code>).</li>
       <li><code>'//CM_TANK_WT/AI1/OUT.ST'</code> = the health score (<code>0..63 = BAD</code> [Red <code>✕</code>], <code>64..127 = UNC</code> [Blue <code>?</code>], <code>128..191 = GOOD</code>, <code>192..255 = GoodCascade</code>). Always test healthy status with <strong><code>&gt;= GOOD</code></strong> so both Good ranges pass!</li>
+      <li><strong>Watch out:</strong> the same parameter name <code>OUT</code> means opposite things in different blocks. <code>'//CM_TANK_WT/AI1/OUT.CV'</code> is a <em>measurement</em> coming in from the field (e.g., <code>1250.0</code> kg), while <code>'//CM_TANK_WT/AO1/OUT.CV'</code> is a <em>command</em> going out to the field (e.g., <code>25.0</code> % of the output range). Section 8.1.3 teaches this step by step with numbers.</li>
     </ul>
   </li>
   <li><strong>What Is a Named Set (<code>'vlvnc-sp:OPEN'</code>) — Out-of-the-Box vs. Custom Sets?</strong>
@@ -5113,11 +5114,6 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
       <li><strong>Lab 8B — Proving <code>(not written)</code> Operator Handback &amp; Live Operator Stroke in <code>Auto Mode (4)</code>:</strong>
         <ul>
           <li>While in <strong><code>Dribble (2)</code></strong> (<code>Bulk=CLOSED</code>, <code>Drib=OPEN</code>), click <strong><code>Auto Mode (4)</code></strong>: verify in <strong><code>📋 Param View</code></strong> that <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> show <code>(not written)</code> so <code>CM_DRIB_XV</code> <strong>stays OPEN without slamming shut</strong>, while <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code> and confirm <strong><code>^/A_PV.CV = Auto Mode</code></strong>!</li>
-          <li>Now toggle <strong><code>Op Faceplate: Hold</code></strong> to <strong><code>Op Faceplate: OPEN!</code></strong> in the top bar (simulating the operator manually stroking <code>CM_BULK_XV</code> open in <code>AUTO</code>): verify <strong><code>^/A_PV.CV</code> STAYS confirmed at <code>Auto Mode</code></strong> because unchecked <code>(not written)</code> cells skip Phase B <code>PV.CV</code> readback checks! Also test <strong><code>Idle (255)</code></strong> (all 4 rows <code>(not written)</code>, keeping <code>A_PV = Idle (255)</code>).</li>
-        </ul>
-      </li>
-      <li><strong>Lab 8C — Subordinate CM <code>'^/'</code> Watchdog &amp; Tank Trip Safe-Close Override (Tabs 2 &amp; 3):</strong>
-        <ul>
           <li>Click <strong><code>Bulk (3)</code></strong>, toggle <strong><code>.ST: BAD</code></strong> on <code>CM_DRIB_XV</code>, and inspect <code>CND_VLV_HEALTH (#1)</code> on Tab <strong><code>2</code></strong> (<code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> — notice <code>'^/'</code> because <code>CM_DRIB_XV</code> is a Subordinate CM nested inside <code>EM_2STAGE_VLV</code>!). Restore <strong><code>.ST: GOOD</code></strong>, test <strong><code>Tank Trip: TRIPPED!</code></strong> (<code>ACT_FORCE_CLOSE</code> writes <code>'^/A_COMMAND.CV' := '2stage:Close';</code>), and inspect Tab <strong><code>3. Full Control Studio</code></strong> with <code>4-Pattern Lens: ON</code>.</li>
         </ul>
       </li>
@@ -5285,7 +5281,7 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr>
       <td><strong><code>AO1 (#3)</code></strong><br/>(Control Valve)</td>
       <td><code>'//FIC_101/AO1/CAS_IN.CV'</code><br/><code>'//FIC_101/AO1/OUT.CV'</code> (0–100%)<br/><code>'//FIC_101/AO1/BKCAL_OUT'</code><br/><code>'//FIC_101/AO1/MODE.ACTUAL'</code></td>
-      <td>When in <code>CAS</code>, internally copies <code>CAS_IN</code> onto <code>OUT</code> and drives physical 4–20 mA channel <code>IO_OUT</code> (inverted if <code>IO_OPTS: Increase to close</code>). Loops a <strong>reverse gray dotted feedback wire</strong> from <code>#3 AO1/BKCAL_OUT</code> back into <code>#2 PID1/BKCAL_IN</code>!</td>
+      <td>In <code>CAS</code>, <code>CAS_IN</code> becomes <code>SP</code> (in <code>PV_SCALE</code> units), is clamped by <code>SP_HI_LIM</code>/<code>SP_LO_LIM</code> into <code>SP_WRK</code>, converted to percent of <code>XD_SCALE</code> (inverted if <code>IO_OPTS: Increase to Close</code>) and stored in <code>OUT</code>, which drives the physical 4–20 mA channel <code>IO_OUT</code> (full walkthrough with numbers in Section 8.1.3). Loops a <strong>reverse gray dotted feedback wire</strong> from <code>#3 AO1/BKCAL_OUT</code> back into <code>#2 PID1/BKCAL_IN</code>!</td>
     </tr>
   </tbody>
 </table>
@@ -5362,6 +5358,475 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     </tr>
   </tbody>
 </table>
+
+<!-- =====================================================================
+     8.1.3 AI1/OUT vs. AO1/OUT — SAME PARAMETER NAME, OPPOSITE DIRECTION
+     ===================================================================== -->
+<h4 class="page-break">8.1.3 Same Parameter Name, Opposite Direction: <code>'//CM_TANK_WT/AI1/OUT.CV'</code> vs. <code>'//CM_TANK_WT/AO1/OUT.CV'</code></h4>
+<p>Put these two strings side by side and they look almost identical. Only one letter changes, <code>I</code> versus <code>O</code>. That one letter flips three things at once: <strong>which way the signal travels</strong>, <strong>what units the number is in</strong>, and <strong>who is supposed to read it</strong>.</p>
+<ul>
+  <li><strong><code>'//CM_TANK_WT/AI1/OUT.CV'</code></strong> is a <strong>measurement</strong>. It is the tank weight in <strong>kilograms</strong>, after <code>AI1</code> has converted the field signal. Its job is to hand that weight to your control logic, your HMI and your historian.</li>
+  <li><strong><code>'//CM_TANK_WT/AO1/OUT.CV'</code></strong> is a <strong>command</strong>. It is a <strong>percentage of the output range</strong> that <code>AO1</code> is about to drive onto a physical 4–20 mA output channel. Its job is to tell a piece of field hardware what to do.</li>
+</ul>
+<p>Read both strings left to right with the Chapter 0 rules: <code>'//'</code> leaves the current EM or CM and goes to Control Module <code>CM_TANK_WT</code>; <code>/AI1</code> or <code>/AO1</code> names the function block inside it; <code>/OUT</code> names that block's output parameter; <code>.CV</code> takes only the numeric value, leaving the status (<code>.ST</code>) behind. The grammar is identical. The meaning is opposite.</p>
+
+<div class="callout">
+  <div class="callout-title">Official DeltaV vs. Study Example (Read This First)</div>
+  Everywhere else in this book, <code>CM_TANK_WT</code> contains only <code>AI1</code> (the tank scale). For this section we add a <strong>study-example</strong> <code>AO1</code> to the same CM that retransmits the tank weight as a 4–20 mA signal to a local skid weight indicator, so you can compare both blocks inside one CM. The transmitter tag <code>WT-101</code> and the skid indicator are invented for teaching. Every block parameter, option and behavior below is <strong>Official DeltaV</strong>, verified in the <em>Function Block Reference</em>: Analog Input pp. 93–97, Analog Output pp. 105–110, <code>IO_OPTS</code> definitions p. 81, and the <code>GoodNonCascade</code> cascade rule p. 37.<br/>
+  <strong>Terminology note:</strong> a <code>'//...'</code> path like these is a fixed parameter reference typed into your configuration. It is <em>not</em> a Dynamic Reference (the run-time-resolved reference from Chapter 12 that counts against the <code>&lt;= 3</code> per step rule).
+</div>
+
+<div class="why-box">
+  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Both Blocks Call Their Result "OUT"</div>
+  Every DeltaV function block names its main result <code>OUT</code>, and "out" is always from the <strong>block's own point of view</strong>, never the plant's. For <code>AI1</code>, the thing leaving the block is a finished measurement going <em>into</em> your control strategy. For <code>AO1</code>, the thing leaving the block is a finished command going <em>out</em> to an I/O channel. So <code>OUT</code> never tells you the direction by itself. Before you trust any <code>OUT.CV</code>, ask three questions: <strong>which block type, which units, which direction?</strong>
+</div>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 700 316" width="100%" height="300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="aiaoArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#64748b"/></marker>
+      <marker id="aiaoArrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#16a34a"/></marker>
+      <marker id="aiaoArrK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#0f172a"/></marker>
+    </defs>
+    <rect width="700" height="316" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <!-- LANE A: AI1 -->
+    <text x="10" y="20" font-size="8.4" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">LANE A: AI1 inside CM_TANK_WT, field to DeltaV (READ direction)</text>
+    <rect x="10" y="58" width="78" height="52" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="49" y="72" text-anchor="middle" font-size="7" font-weight="700" fill="#14532d">WT-101 load cell</text>
+    <text x="49" y="83" text-anchor="middle" font-size="7" fill="#14532d">transmitter</text>
+    <text x="49" y="99" text-anchor="middle" font-size="9" font-weight="800" fill="#14532d" font-family="Consolas, monospace">8.0 mA</text>
+    <line x1="88" y1="84" x2="103" y2="84" stroke="#16a34a" stroke-width="2" marker-end="url(#aiaoArrG)"/>
+    <rect x="104" y="58" width="82" height="52" rx="3" fill="#f0fdf4" stroke="#16a34a"/>
+    <text x="145" y="71" text-anchor="middle" font-size="7" font-weight="700" fill="#14532d">AI channel</text>
+    <text x="145" y="82" text-anchor="middle" font-size="6.6" fill="#0f172a" font-family="Consolas, monospace">IO_IN =</text>
+    <text x="145" y="93" text-anchor="middle" font-size="6.6" fill="#0f172a" font-family="Consolas, monospace">FIELD_VAL_PCT</text>
+    <text x="145" y="104" text-anchor="middle" font-size="6.4" fill="#334155">card value 25.0 %</text>
+    <line x1="186" y1="84" x2="195" y2="84" stroke="#16a34a" stroke-width="2" marker-end="url(#aiaoArrG)"/>
+
+    <rect x="196" y="32" width="412" height="114" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5"/>
+    <rect x="197" y="33" width="410" height="15" fill="#dbeafe"/>
+    <text x="402" y="44" text-anchor="middle" font-size="7.6" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">AI1 (Analog Input): internal calculations, solved every scan</text>
+    <rect x="203" y="58" width="64" height="58" rx="2" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="235" y="70" text-anchor="middle" font-size="6.9" font-weight="800" fill="#0f172a">SIMULATE</text>
+    <text x="235" y="81" text-anchor="middle" font-size="6.4" fill="#334155">OFF: pass the</text>
+    <text x="235" y="91" text-anchor="middle" font-size="6.4" fill="#334155">card value</text>
+    <text x="235" y="103" text-anchor="middle" font-size="6.2" fill="#b91c1c">ON: use the</text>
+    <text x="235" y="112" text-anchor="middle" font-size="6.2" fill="#b91c1c">simulated value</text>
+    <line x1="267" y1="87" x2="273" y2="87" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="274" y="58" width="64" height="58" rx="2" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="306" y="70" text-anchor="middle" font-size="6.9" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">FIELD_VAL</text>
+    <text x="306" y="85" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">25.0 %</text>
+    <text x="306" y="98" text-anchor="middle" font-size="6.3" fill="#334155">% of XD_SCALE</text>
+    <text x="306" y="108" text-anchor="middle" font-size="6.3" fill="#334155">(0 to 100 %)</text>
+    <line x1="338" y1="87" x2="344" y2="87" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="345" y="58" width="80" height="58" rx="2" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="385" y="70" text-anchor="middle" font-size="6.7" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">L_TYPE=Indirect</text>
+    <text x="385" y="82" text-anchor="middle" font-size="6.4" fill="#334155">XD 0 to 100 %</text>
+    <text x="385" y="93" text-anchor="middle" font-size="6.4" fill="#334155">rescaled onto</text>
+    <text x="385" y="104" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">OUT_SCALE</text>
+    <text x="385" y="113" text-anchor="middle" font-size="6.4" fill="#334155">0 to 5000 kg</text>
+    <line x1="425" y1="87" x2="431" y2="87" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="432" y="58" width="74" height="58" rx="2" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="469" y="70" text-anchor="middle" font-size="6.6" fill="#334155">PV_FTIME filter</text>
+    <text x="469" y="83" text-anchor="middle" font-size="7.4" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">PV</text>
+    <text x="469" y="96" text-anchor="middle" font-size="8.4" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">1250.0 kg</text>
+    <text x="469" y="109" text-anchor="middle" font-size="6.3" fill="#334155">plus PV status</text>
+    <line x1="506" y1="87" x2="512" y2="87" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="513" y="58" width="88" height="58" rx="2" fill="#fefce8" stroke="#ca8a04"/>
+    <text x="557" y="70" text-anchor="middle" font-size="6.9" font-weight="800" fill="#92400e">MODE gate</text>
+    <text x="557" y="82" text-anchor="middle" font-size="6.3" fill="#0f172a" font-family="Consolas, monospace">AUTO: OUT = PV</text>
+    <text x="557" y="93" text-anchor="middle" font-size="6.3" fill="#0f172a" font-family="Consolas, monospace">MAN: OUT = typed</text>
+    <text x="557" y="104" text-anchor="middle" font-size="6.3" fill="#0f172a" font-family="Consolas, monospace">OOS: OUT.ST Bad</text>
+    <rect x="583" y="127" width="20" height="13" rx="2" fill="#e2e8f0"/><text x="593" y="137" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Consolas, monospace">#1</text>
+    <line x1="608" y1="87" x2="625" y2="87" stroke="#0f172a" stroke-width="2.2" marker-end="url(#aiaoArrK)"/>
+    <rect x="626" y="60" width="66" height="56" rx="3" fill="#ffffff" stroke="#0f172a"/>
+    <text x="659" y="73" text-anchor="middle" font-size="6.9" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">AI1/OUT</text>
+    <text x="659" y="86" text-anchor="middle" font-size="8" font-weight="800" fill="#15803d" font-family="Consolas, monospace">1250.0 kg</text>
+    <text x="659" y="97" text-anchor="middle" font-size="5.9" fill="#334155">GoodNonCascade</text>
+    <text x="659" y="108" text-anchor="middle" font-size="5.9" fill="#334155">to HMI, logic, AO1</text>
+
+    <!-- Real FBD wire from AI1/OUT down to AO1/CAS_IN -->
+    <path d="M 659 116 L 659 158 L 55 158 L 55 185" fill="none" stroke="#0f172a" stroke-width="2.2" marker-end="url(#aiaoArrK)"/>
+    <rect x="232" y="151" width="236" height="14" rx="2" fill="#ffffff" stroke="#94a3b8"/>
+    <text x="350" y="161" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">REAL SOLID FBD WIRE: AI1/OUT to AO1/CAS_IN</text>
+
+    <!-- LANE B: AO1 -->
+    <text x="10" y="180" font-size="8.4" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">LANE B: AO1, DeltaV to field (WRITE direction)</text>
+    <rect x="10" y="187" width="90" height="58" rx="3" fill="#ffffff" stroke="#0f172a"/>
+    <text x="55" y="200" text-anchor="middle" font-size="7" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">AO1/CAS_IN</text>
+    <text x="55" y="214" text-anchor="middle" font-size="8.4" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">1250.0 kg</text>
+    <text x="55" y="226" text-anchor="middle" font-size="6.2" fill="#334155">used as SP only</text>
+    <text x="55" y="236" text-anchor="middle" font-size="6.2" fill="#334155">in Cas mode</text>
+    <line x1="100" y1="216" x2="111" y2="216" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+
+    <rect x="112" y="186" width="418" height="112" rx="3" fill="#ffffff" stroke="#9a3412" stroke-width="1.5"/>
+    <rect x="113" y="187" width="416" height="15" fill="#ffedd5"/>
+    <text x="321" y="198" text-anchor="middle" font-size="7.6" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">AO1 (Analog Output): internal calculations, solved every scan</text>
+    <rect x="119" y="208" width="74" height="56" rx="2" fill="#fff7ed" stroke="#ea580c"/>
+    <text x="156" y="220" text-anchor="middle" font-size="7.4" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">SP</text>
+    <text x="156" y="233" text-anchor="middle" font-size="8.2" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">1250.0 kg</text>
+    <text x="156" y="245" text-anchor="middle" font-size="6.3" fill="#334155">units = PV_SCALE</text>
+    <text x="156" y="256" text-anchor="middle" font-size="6.3" fill="#334155">0 to 5000 kg</text>
+    <line x1="193" y1="236" x2="199" y2="236" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="200" y="208" width="88" height="56" rx="2" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="244" y="219" text-anchor="middle" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace">SP_HI_LIM/SP_LO_LIM</text>
+    <text x="244" y="229" text-anchor="middle" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace">SP_RATE_UP/DN (Auto)</text>
+    <text x="244" y="241" text-anchor="middle" font-size="7" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">SP_WRK</text>
+    <text x="244" y="253" text-anchor="middle" font-size="8" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">1250.0 kg</text>
+    <line x1="288" y1="236" x2="294" y2="236" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="295" y="208" width="76" height="56" rx="2" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="333" y="220" text-anchor="middle" font-size="6.5" fill="#0f172a">convert to percent</text>
+    <text x="333" y="231" text-anchor="middle" font-size="6.5" fill="#0f172a">of PV_SCALE</text>
+    <text x="333" y="243" text-anchor="middle" font-size="6.5" fill="#0f172a" font-family="Consolas, monospace">1250 / 5000</text>
+    <text x="333" y="255" text-anchor="middle" font-size="7.4" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">= 25.0 %</text>
+    <line x1="371" y1="236" x2="377" y2="236" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="378" y="208" width="70" height="56" rx="2" fill="#fefce8" stroke="#ca8a04"/>
+    <text x="413" y="220" text-anchor="middle" font-size="6.6" font-weight="800" fill="#92400e" font-family="Consolas, monospace">IO_OPTS</text>
+    <text x="413" y="231" text-anchor="middle" font-size="6.3" fill="#0f172a">Increase to Close</text>
+    <text x="413" y="242" text-anchor="middle" font-size="6.3" fill="#0f172a">OFF here</text>
+    <text x="413" y="254" text-anchor="middle" font-size="6.1" fill="#b91c1c">ON: OUT = 100 - %</text>
+    <line x1="448" y1="236" x2="454" y2="236" stroke="#64748b" stroke-width="1.2" marker-end="url(#aiaoArr)"/>
+    <rect x="455" y="208" width="68" height="56" rx="2" fill="#fff7ed" stroke="#ea580c"/>
+    <text x="489" y="220" text-anchor="middle" font-size="7.4" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">OUT</text>
+    <text x="489" y="234" text-anchor="middle" font-size="8.6" font-weight="800" fill="#7c2d12" font-family="Consolas, monospace">25.0 %</text>
+    <text x="489" y="246" text-anchor="middle" font-size="6.2" fill="#334155">% of output</text>
+    <text x="489" y="256" text-anchor="middle" font-size="6.2" fill="#334155">(MAN: typed)</text>
+    <text x="119" y="278" font-size="6.3" fill="#334155" font-family="Consolas, monospace">BKCAL_OUT = SP_WRK (1250.0 kg) unless "Use PV for BKCAL_OUT" is checked.</text>
+    <text x="119" y="289" font-size="6.3" fill="#334155" font-family="Consolas, monospace">READBACK (%) and PV (kg) come from IO_READBACK; with no readback channel they are based on OUT.</text>
+    <rect x="505" y="282" width="20" height="13" rx="2" fill="#e2e8f0"/><text x="515" y="292" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Consolas, monospace">#2</text>
+    <line x1="530" y1="236" x2="539" y2="236" stroke="#16a34a" stroke-width="2" marker-end="url(#aiaoArrG)"/>
+    <rect x="540" y="208" width="72" height="56" rx="3" fill="#f0fdf4" stroke="#16a34a"/>
+    <text x="576" y="221" text-anchor="middle" font-size="7" font-weight="700" fill="#14532d">AO channel</text>
+    <text x="576" y="232" text-anchor="middle" font-size="6.6" fill="#0f172a" font-family="Consolas, monospace">IO_OUT</text>
+    <text x="576" y="243" text-anchor="middle" font-size="6.4" fill="#334155">drives the wire to</text>
+    <text x="576" y="256" text-anchor="middle" font-size="8.6" font-weight="800" fill="#14532d" font-family="Consolas, monospace">8.0 mA</text>
+    <line x1="612" y1="236" x2="621" y2="236" stroke="#16a34a" stroke-width="2" marker-end="url(#aiaoArrG)"/>
+    <rect x="622" y="208" width="70" height="56" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="657" y="221" text-anchor="middle" font-size="6.8" font-weight="700" fill="#14532d">skid weight</text>
+    <text x="657" y="232" text-anchor="middle" font-size="6.8" fill="#14532d">indicator</text>
+    <text x="657" y="243" text-anchor="middle" font-size="6.4" fill="#14532d">(study example)</text>
+    <text x="657" y="256" text-anchor="middle" font-size="8" font-weight="800" fill="#14532d" font-family="Consolas, monospace">1250 kg</text>
+
+    <!-- Legend -->
+    <line x1="12" y1="308" x2="34" y2="308" stroke="#16a34a" stroke-width="2"/><text x="38" y="311" font-size="6.6" fill="#0f172a">physical field wiring / I/O channel</text>
+    <line x1="190" y1="308" x2="212" y2="308" stroke="#0f172a" stroke-width="2.2"/><text x="216" y="311" font-size="6.6" fill="#0f172a">real FBD wire you can click in Control Studio</text>
+    <line x1="400" y1="308" x2="422" y2="308" stroke="#64748b" stroke-width="1.2"/><text x="426" y="311" font-size="6.6" fill="#0f172a">internal calculation step inside one block (no wire exists)</text>
+  </svg>
+  <div class="diagram-caption">Figure 8.1.3: Inside <code>AI1</code> and <code>AO1</code> at the same instant (tank holding 1,250 kg). <code>AI1/OUT.CV</code> = 1250.0 kg (a measurement); <code>AO1/OUT.CV</code> = 25.0 % (a command). Same parameter name, different units, opposite direction.</div>
+</div>
+
+<p><strong>Reading Figure 8.1.3 in plain English (no arrow chains).</strong> Only <em>one</em> thing in this picture is a real wire you could click on the Control Studio sheet: the solid black wire from the <code>OUT</code> pin of <code>AI1</code> to the <code>CAS_IN</code> pin of <code>AO1</code>. Everything inside each colored block border is the block's own internal calculation. You cannot click those steps as wires; you inspect them as parameters in <code>Parameter View</code>. The green links are physical: an AI channel reading a field transmitter, and an AO channel driving current onto a wire. <code>AI1</code> executes first (<code>#1</code>), so <code>AO1</code> (<code>#2</code>) receives this scan's weight on the same scan.</p>
+
+<h4>8.1.3.1 Every Checkpoint Inside <code>AI1</code>: What Each Parameter Means and What Goes Wrong If You Read the Wrong One</h4>
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%;">Full Parameter Path</th>
+      <th style="width:12%;">Units</th>
+      <th style="width:32%;">Plain-English Job (Verified <em>FBR</em> pp. 93–96)</th>
+      <th style="width:30%;">What Happens If You Bind Your HMI or Logic to It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>'//CM_TANK_WT/AI1/FIELD_VAL.CV'</code></td>
+      <td>% of <code>XD_SCALE</code></td>
+      <td>The value the block accessed from the channel, shown in percent of <code>XD_SCALE</code>, <strong>before</strong> <code>L_TYPE</code> scaling and filtering. If <code>SIMULATE</code> is enabled, this is the <strong>simulated</strong> value, not the wire.</td>
+      <td>Operators see <code>25.0</code> instead of <code>1250 kg</code>. It still follows the signal in <code>MAN</code>, so it is useful for checkout, but it is <em>fooled by <code>SIMULATE</code></em> just like everything downstream of it.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AI1/PV.CV'</code></td>
+      <td><code>OUT_SCALE</code> (kg)</td>
+      <td>The converted value in engineering units with <code>PV_FTIME</code> filtering applied. Carries its own status (<code>PV.ST</code>).</td>
+      <td>Correct units, but it bypasses the <code>MODE</code> gate. If someone puts <code>AI1</code> in <code>MAN</code> to hold a value on purpose, anything reading <code>PV</code> ignores that decision.</td>
+    </tr>
+    <tr>
+      <td><strong><code>'//CM_TANK_WT/AI1/OUT.CV'</code></strong></td>
+      <td><code>OUT_SCALE</code> (kg)</td>
+      <td>The block's final output. In <code>AUTO</code>, it reflects the value and status of <code>PV</code>. In <code>MAN</code>, it holds whatever value was entered. This is what travels on the FBD wire.</td>
+      <td><strong>This is the right binding</strong> for HMI displays, historian, EM logic and downstream wires, always paired with <code>OUT.ST</code>.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AI1/OUT.ST'</code></td>
+      <td>Status</td>
+      <td><code>AUTO</code>: copies <code>PV</code> status, but turns <code>Uncertain</code> if <code>PV</code> is Good yet more than 10 % outside the span. <code>MAN</code>: Good with limit <code>Constant</code> (or <code>Uncertain</code> if <code>STATUS_OPTS: Uncertain if Man mode</code> is checked). <code>OOS</code>: <code>Bad</code>.</td>
+      <td>Any permissive must test <code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code>. Testing only <code>.CV</code> lets logic act on a dead sensor.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AI1/MODE.ACTUAL'</code><br/><code>'//CM_TANK_WT/AI1/BLOCK_ERR'</code></td>
+      <td>Mode / bitstring</td>
+      <td><code>AI</code> supports <code>OOS</code>, <code>MAN</code>, <code>AUTO</code> (and <code>IMan</code> actual). <code>BLOCK_ERR</code> sets <code>Simulate Active</code> when <code>SIMULATE</code> is enabled in a controller.</td>
+      <td>These two are your lie detectors. If <code>OUT.CV</code> looks wrong, check them before blaming the transmitter.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>8.1.3.2 Every Checkpoint Inside <code>AO1</code></h4>
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%;">Full Parameter Path</th>
+      <th style="width:12%;">Units</th>
+      <th style="width:32%;">Plain-English Job (Verified <em>FBR</em> pp. 105–110)</th>
+      <th style="width:30%;">What Happens If You Bind Your HMI or Logic to It</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>'//CM_TANK_WT/AO1/CAS_IN.CV'</code></td>
+      <td><code>PV_SCALE</code></td>
+      <td>The value arriving on the input wire from upstream. It only becomes the setpoint when <code>AO1</code> is in <code>Cas</code>.</td>
+      <td>Shows what upstream <em>wants</em>, even when <code>AO1</code> is in <code>Auto</code> or <code>Man</code> and is ignoring it.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AO1/SP.CV'</code></td>
+      <td><code>PV_SCALE</code></td>
+      <td>The setpoint. In <code>Cas</code> it comes from <code>CAS_IN</code>; in <code>Auto</code> it is entered locally; in <code>Man</code> it tracks <code>PV</code> by default (<code>IO_OPTS: SP-PV Track in Man</code>).</td>
+      <td>Good for showing the request in operator units. It is not what the wire is being driven to.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AO1/SP_WRK.CV'</code></td>
+      <td><code>PV_SCALE</code></td>
+      <td>The working setpoint: <code>SP</code> after <code>SP_HI_LIM</code>/<code>SP_LO_LIM</code> limiting and, in <code>Auto</code>, after <code>SP_RATE_UP</code>/<code>SP_RATE_DN</code> rate limiting. Normally sent upstream as <code>BKCAL_OUT</code>.</td>
+      <td>Tells you what the block will actually convert this scan, after limits.</td>
+    </tr>
+    <tr>
+      <td><strong><code>'//CM_TANK_WT/AO1/OUT.CV'</code></strong></td>
+      <td>% of output</td>
+      <td><code>SP_WRK</code> converted to percent, then inverted if <code>IO_OPTS: Increase to Close</code> is checked. In <code>Man</code>, <code>OUT</code> is set manually and the inversion is <em>not</em> applied. This value sets the channel named in <code>IO_OUT</code>.</td>
+      <td><strong>This is the electrical command.</strong> Showing it to operators as "valve position" misleads them whenever <code>Increase to Close</code> is on.</td>
+    </tr>
+    <tr>
+      <td><code>'//CM_TANK_WT/AO1/READBACK.CV'</code><br/><code>'//CM_TANK_WT/AO1/PV.CV'</code></td>
+      <td>% / <code>PV_SCALE</code></td>
+      <td>Actual position feedback from the channel in <code>IO_READBACK</code>: <code>READBACK</code> in percent, <code>PV</code> in engineering units. With no readback channel configured, both are based on <code>OUT</code>.</td>
+      <td>Only a true "where is it really" signal if a readback channel exists. Otherwise it simply echoes the command.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>8.1.3.3 The Numbers: Following 8.0 mA All the Way Through <code>AI1</code></h4>
+<p>Setup for every example: a 0–5,000 kg tank, a 4–20 mA load-cell transmitter on a standard AI channel with <code>IO_IN = FIELD_VAL_PCT</code>, so <code>XD_SCALE = 0–100 %</code> (<em>FBR</em> p. 93 requires this for that channel type), <code>OUT_SCALE = 0–5000 kg</code>, <code>L_TYPE = Indirect</code>.</p>
+<div class="code-box"><span class="cmt">(* Step 1: AI channel converts current to percent of range *)</span>
+FIELD_VAL = (8.0 mA - 4.0 mA) / (20.0 mA - 4.0 mA) x 100   = 25.0 %
+<span class="cmt">(* Step 2: L_TYPE = Indirect rescales XD_SCALE (0-100 %) onto OUT_SCALE (0-5000 kg) *)</span>
+converted = 0 kg + (25.0 / 100) x (5000 kg - 0 kg)         = 1250.0 kg
+<span class="cmt">(* Step 3: PV_FTIME filters the converted value; weight is steady, so *)</span>
+PV        = 1250.0 kg
+<span class="cmt">(* Step 4: MODE.ACTUAL = AUTO, so OUT reflects PV value and status *)</span>
+<span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span> = 1250.0      <span class="str">'//CM_TANK_WT/AI1/OUT.ST'</span> = GoodNonCascade
+<span class="cmt">(* Sanity check backwards: 1250 / 5000 = 0.25, and 4 + 0.25 x 16 = 8.0 mA *)</span></div>
+
+<p><strong>Six situations, same tank.</strong> The tank physically holds 1,250 kg (8.0 mA on the wire) unless the row says otherwise. Watch which columns keep telling the truth.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">Situation</th>
+      <th style="width:10%;">Wire</th>
+      <th style="width:13%;"><code>FIELD_VAL.CV</code></th>
+      <th style="width:13%;"><code>PV.CV</code></th>
+      <th style="width:13%;"><code>OUT.CV</code></th>
+      <th style="width:29%;"><code>OUT.ST</code> and Clues</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Normal, <code>AUTO</code></strong></td>
+      <td>8.0 mA</td><td>25.0</td><td>1250.0</td><td>1250.0</td>
+      <td><code>GoodNonCascade</code>. Everything agrees.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Tank half full, <code>AUTO</code></strong></td>
+      <td>12.0 mA</td><td>50.0</td><td>2500.0</td><td>2500.0</td>
+      <td><code>GoodNonCascade</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>MAN</code>, someone typed 3000</strong></td>
+      <td>8.0 mA</td><td>25.0</td><td>1250.0</td><td><strong style="color:#b91c1c;">3000.0</strong></td>
+      <td>Good, limit <code>Constant</code>. <code>FIELD_VAL</code> and <code>PV</code> still tell the truth; <code>OUT</code> is decoupled from the wire.</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>SIMULATE</code> enabled at 60.0 %, <code>AUTO</code></strong></td>
+      <td>8.0 mA</td><td><strong style="color:#b91c1c;">60.0</strong></td><td><strong style="color:#b91c1c;">3000.0</strong></td><td><strong style="color:#b91c1c;">3000.0</strong></td>
+      <td><code>BLOCK_ERR: Simulate Active</code> (yellow <code>?</code> On-Line). <strong>Even <code>FIELD_VAL</code> lies here</strong>, because simulation replaces the channel value before <code>FIELD_VAL</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Broken wire, <code>AUTO</code></strong></td>
+      <td>0.0 mA</td><td>about −25 %</td><td>meaningless</td><td>meaningless</td>
+      <td>−25 % is outside the card's −20.12 % to 116.6 % window, so the channel status goes <code>Bad</code>, <code>PV.ST</code> and <code>OUT.ST</code> go <code>Bad</code> (Red <code>✕</code>), and <code>EM_TANK_CHARGE</code>'s <code>CND2</code> trips. Never act on the number; act on the status.</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>OOS</code></strong></td>
+      <td>8.0 mA</td><td colspan="3">Not a trustworthy live reading</td>
+      <td><code>OUT.ST = Bad</code> and <code>BLOCK_ERR: Out of Service</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Why <code>FIELD_VAL</code> and <code>PV</code> can disagree for a few seconds (filtering).</strong> Suppose <code>PV_FTIME = 2.0 s</code> and the weight steps from 1,250 kg to 2,500 kg at <code>t = 0</code> (8.0 mA to 12.0 mA). <code>FIELD_VAL</code> jumps immediately; <code>PV</code> follows a first-order lag, covering 63.2 % of the step per time constant:</p>
+<table>
+  <thead>
+    <tr><th>Time after step</th><th><code>FIELD_VAL.CV</code></th><th><code>PV.CV</code> (and <code>OUT.CV</code> in <code>AUTO</code>)</th><th>Math</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0 s</td><td>50.0 %</td><td>1250.0 kg</td><td>filter has not moved yet</td></tr>
+    <tr><td>2 s</td><td>50.0 %</td><td>2040.0 kg</td><td>1250 + 0.632 × 1250</td></tr>
+    <tr><td>4 s</td><td>50.0 %</td><td>2331 kg</td><td>1250 + 0.865 × 1250</td></tr>
+    <tr><td>6 s</td><td>50.0 %</td><td>2438 kg</td><td>1250 + 0.950 × 1250</td></tr>
+    <tr><td>10 s</td><td>50.0 %</td><td>2492 kg</td><td>1250 + 0.993 × 1250</td></tr>
+  </tbody>
+</table>
+
+<h4>8.1.3.4 The Numbers: Following the Weight Back Out Through <code>AO1</code></h4>
+<p><strong>Case A (study example): <code>AO1</code> retransmits the tank weight to a local skid indicator.</strong> The solid wire carries <code>AI1/OUT</code> into <code>AO1/CAS_IN</code>; <code>AO1</code> target mode is <code>Cas</code>; <code>PV_SCALE = 0–5000 kg</code>; <code>Increase to Close</code> is off. Because <code>AI1/OUT</code> carries <code>GoodNonCascade</code> status, <code>AO1</code> goes straight to <code>Cas</code> without waiting for an initialization handshake (<em>FBR</em> p. 37).</p>
+<div class="code-box"><span class="cmt">(* Inside AO1, every scan *)</span>
+SP      = CAS_IN                                     = 1250.0 kg
+SP_WRK  = SP after SP_HI_LIM / SP_LO_LIM             = 1250.0 kg
+OUT     = (SP_WRK - 0) / (5000 - 0) x 100            = 25.0 %
+<span class="cmt">(* AO channel drives the wire *)</span>
+wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
+<table>
+  <thead>
+    <tr>
+      <th>Tank weight</th>
+      <th><code>AI1/OUT.CV</code></th>
+      <th><code>AO1/CAS_IN.CV</code> = <code>SP.CV</code></th>
+      <th><code>AO1/OUT.CV</code></th>
+      <th>Wire to indicator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>0 kg (empty)</td><td>0.0</td><td>0.0</td><td>0.0 %</td><td>4.0 mA</td></tr>
+    <tr><td>1,250 kg</td><td>1250.0</td><td>1250.0</td><td>25.0 %</td><td>8.0 mA</td></tr>
+    <tr><td>3,750 kg</td><td>3750.0</td><td>3750.0</td><td>75.0 %</td><td>16.0 mA</td></tr>
+    <tr><td>5,000 kg (full)</td><td>5000.0</td><td>5000.0</td><td>100.0 %</td><td>20.0 mA</td></tr>
+  </tbody>
+</table>
+<p>At the 1,250 kg row, the two paths you started with read <code>'//CM_TANK_WT/AI1/OUT.CV' = 1250.0</code> (kilograms, a measurement) and <code>'//CM_TANK_WT/AO1/OUT.CV' = 25.0</code> (percent, a command). If the scale fails and <code>AI1/OUT.ST</code> goes <code>Bad</code>, <code>AO1</code> sheds out of <code>Cas</code> to its next permitted mode (<em>FBR</em> p. 110) and stops following the wire. A frozen skid indicator during a scale fault is the AO doing its job, not a broken meter.</p>
+
+<p><strong>Case B (study example): the same <code>AO</code> block type driving a fail-open drain valve.</strong> Imagine a level loop <code>LIC_102</code> whose <code>PID1/OUT</code> is wired to <code>AO1/CAS_IN</code>. The valve is air-to-close, so it opens fully on loss of air or signal. <code>PV_SCALE = 0–100 % open</code>, and <code>IO_OPTS: Increase to Close</code> is checked so that a larger electrical signal closes the valve (<em>FBR</em> pp. 81, 108).</p>
+<table>
+  <thead>
+    <tr>
+      <th>What <code>PID1</code> asks for</th>
+      <th><code>AO1/SP_WRK.CV</code> (% open)</th>
+      <th><code>AO1/OUT.CV</code> (inverted %)</th>
+      <th>Wire</th>
+      <th>Valve</th>
+      <th><code>AO1/BKCAL_OUT</code> to <code>PID1</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Close</td><td>0.0</td><td>100.0</td><td>20.0 mA</td><td>fully closed</td><td>0.0</td></tr>
+    <tr><td>30 % open</td><td>30.0</td><td><strong>70.0</strong></td><td>15.2 mA</td><td>30 % open</td><td>30.0</td></tr>
+    <tr><td>Fully open</td><td>100.0</td><td>0.0</td><td>4.0 mA</td><td>fully open (also the air-failure position)</td><td>100.0</td></tr>
+  </tbody>
+</table>
+<p>Notice that <code>BKCAL_OUT</code> carries <code>SP_WRK</code> (30.0), not <code>OUT</code> (70.0). The inversion is hidden from <code>PID1</code>, which keeps thinking in "% open." Only <code>AO1/OUT.CV</code> and the wire see the inverted value.</p>
+
+<div class="callout danger">
+  <div class="callout-title">The Manual-Mode Trap on <code>Increase to Close</code> (Verified <em>FBR</em> p. 108)</div>
+  The FBR says the converted percent is inverted and stored in <code>OUT</code> "except in Man mode. In Man mode, the <code>OUT</code> parameter is set manually." So if an operator puts <code>LIC_102/AO1</code> in <code>MAN</code> and types <code>OUT = 30.0</code> thinking "30 % open," the channel receives 30 % of the signal range: <code>4.0 + 0.30 × 16.0 = 8.8 mA</code>. On this air-to-close valve that means 30 % closed, which is <strong>70 % open</strong>. Before typing an <code>AO</code> output by hand, check <code>IO_OPTS</code> for <code>Increase to Close</code>. (<code>IO_OPTS</code> can only be changed in <code>Man</code> or <code>OOS</code>.)
+</div>
+
+<h4>8.1.3.5 Side-by-Side Summary of the Two Paths</h4>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">Feature</th>
+      <th style="width:39%;"><code>'//CM_TANK_WT/AI1/OUT.CV'</code></th>
+      <th style="width:39%;"><code>'//CM_TANK_WT/AO1/OUT.CV'</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Block type</strong></td><td>Analog Input</td><td>Analog Output</td></tr>
+    <tr><td><strong>Signal direction</strong></td><td>Field into DeltaV (read)</td><td>DeltaV out to the field (write)</td></tr>
+    <tr><td><strong>Units of <code>OUT</code></strong></td><td>Engineering units from <code>OUT_SCALE</code> (kg)</td><td>Percent of the output range (inverted if <code>Increase to Close</code>)</td></tr>
+    <tr><td><strong>Where the value came from</strong></td><td>Channel in <code>IO_IN</code> (or <code>SIMULATE</code>), then <code>FIELD_VAL</code>, <code>L_TYPE</code>, <code>PV_FTIME</code>, <code>PV</code>, mode gate</td><td>Upstream wire or local entry into <code>SP</code>, then limits into <code>SP_WRK</code>, then percent conversion (or manual entry in <code>Man</code>)</td></tr>
+    <tr><td><strong>Where the value goes next</strong></td><td>FBD wires (<code>PID1/IN</code>, <code>CALC1/IN2</code>, <code>AO1/CAS_IN</code>), HMI, historian, EM expressions</td><td>The physical channel named in <code>IO_OUT</code></td></tr>
+    <tr><td><strong>Modes</strong></td><td><code>OOS</code>, <code>MAN</code>, <code>AUTO</code> (plus <code>IMan</code> actual)</td><td><code>OOS</code>, <code>Man</code>, <code>Auto</code>, <code>Cas</code>, <code>RCas</code></td></tr>
+    <tr><td><strong>The "raw truth" parameter</strong></td><td><code>FIELD_VAL</code> (still fooled by <code>SIMULATE</code>)</td><td><code>READBACK</code> / <code>PV</code>, only if <code>IO_READBACK</code> is configured</td></tr>
+  </tbody>
+</table>
+
+<h4>8.1.3.6 Which Path to Read for Which Job</h4>
+<table>
+  <thead>
+    <tr><th style="width:36%;">Your question</th><th style="width:34%;">Read this</th><th style="width:30%;">Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>"What does the tank weigh?" (HMI, historian, EM logic)</td><td><code>'//CM_TANK_WT/AI1/OUT.CV'</code> with <code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code></td><td>Respects the mode gate and carries health.</td></tr>
+    <tr><td>"Is the field signal really 8 mA?" (loop checkout)</td><td><code>AI1/FIELD_VAL.CV</code>, after confirming <code>MODE.ACTUAL = AUTO</code> and no <code>Simulate Active</code> in <code>BLOCK_ERR</code></td><td>Sees through <code>MAN</code>, but not through <code>SIMULATE</code>.</td></tr>
+    <tr><td>"What are we asking the valve to do, in operator units?"</td><td><code>AO1/SP.CV</code> or <code>AO1/SP_WRK.CV</code></td><td>Before inversion; matches what <code>PID1</code> sees on <code>BKCAL</code>.</td></tr>
+    <tr><td>"What signal is actually being driven down the wire?"</td><td><code>AO1/OUT.CV</code></td><td>After inversion; this sets <code>IO_OUT</code>.</td></tr>
+    <tr><td>"Where is the valve really?"</td><td><code>AO1/PV.CV</code> (EU) or <code>AO1/READBACK.CV</code> (%)</td><td>True feedback only if a readback channel is configured.</td></tr>
+  </tbody>
+</table>
+
+<h4>8.1.3.7 Where You Will Meet This Same Pattern in This Book</h4>
+<table>
+  <thead>
+    <tr><th style="width:24%;">EM / CM (Style)</th><th style="width:38%;">Input side (<code>AI</code>-type <code>OUT</code> = measurement)</th><th style="width:38%;">Output side (<code>AO</code> <code>OUT</code> = command)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>EM_TANK_CHARGE</code> (Command-Driven EM, Ch. 4)</td><td>Reads <code>'//CM_TANK_WT/AI1/OUT'</code> into <code>CALC1/IN2</code> (value and status) to compute remaining weight.</td><td>No <code>AO</code>. It commands discrete valves through <code>CAS_SP</code> into each valve CM's <code>DC1</code>.</td></tr>
+    <tr><td><code>FIC_101</code> (Analog CM, Ch. 8)</td><td><code>AI1/OUT</code> (gpm) wired to <code>PID1/IN</code>.</td><td><code>PID1/OUT</code> wired to <code>AO1/CAS_IN</code>; <code>AO1/OUT</code> (%) sets <code>IO_OUT</code>; <code>AO1/BKCAL_OUT</code> returns to <code>PID1/BKCAL_IN</code>.</td></tr>
+    <tr><td><code>CASCADE_201</code> (Cascade CMs, Ch. 9)</td><td>Temperature and steam-flow measurements feed the master and slave PIDs.</td><td>The valve <code>AO</code> receives the slave's output; its <code>BKCAL_OUT</code> ripples back up the chain.</td></tr>
+    <tr><td><code>3WT-0001-AIC002</code> (Real-plant PCSD, Ch. 11.6)</td><td>Averaged pH from <code>3WT-0001-AI02AVG</code> is the measurement.</td><td><code>SPLTR1</code> drives two separate output blocks (acid and base); each one's <code>OUT</code> is its own pump command in percent.</td></tr>
+  </tbody>
+</table>
+
+<div class="anatomy-box">
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Both Strings, Token by Token</div>
+  <code>'//CM_TANK_WT/AI1/OUT.CV'</code><br/>
+  • <code>'...'</code> keeps the whole slash-separated path together as one parameter reference.<br/>
+  • <code>//CM_TANK_WT</code> leaves the current EM or CM and goes to Control Module <code>CM_TANK_WT</code>.<br/>
+  • <code>/AI1</code> selects the Analog Input block inside it.<br/>
+  • <code>/OUT</code> selects that block's output parameter, which holds a value and a status.<br/>
+  • <code>.CV</code> takes the value only: <strong>1250.0, in kilograms</strong>.<br/>
+  <code>'//CM_TANK_WT/AO1/OUT.CV'</code><br/>
+  • Same first two tokens. <code>/AO1</code> selects the Analog Output block instead.<br/>
+  • <code>/OUT</code> is now the command that block sends to its <code>IO_OUT</code> channel.<br/>
+  • <code>.CV</code> takes the value only: <strong>25.0, in percent of the output range</strong>.<br/>
+  <strong>Where you would type each one:</strong> in a <code>CND</code> or transition, <code>('//CM_TANK_WT/AI1/OUT.CV' &gt; 4500.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD)</code>. You would almost never <em>write</em> to <code>'//CM_TANK_WT/AO1/OUT.CV'</code> from an expression; in <code>Cas</code> the block computes <code>OUT</code> itself every scan.
+</div>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Inspecting Every Checkpoint in 30 Seconds</div>
+  <strong>1.</strong> Open the CM in Control Studio and click the <strong><code>On-Line</code></strong> toolbar button. Turn on <code>View → ☑ Parameter View</code>.<br/>
+  <strong>2.</strong> Click <code>AI1</code> in Diagram View. In Parameter View, read <code>MODE</code> (Target and Actual), <code>BLOCK_ERR</code>, <code>SIMULATE</code>, <code>FIELD_VAL</code>, <code>PV</code> and <code>OUT</code> top to bottom. If <code>OUT</code> disagrees with <code>PV</code>, look at <code>MODE</code>. If <code>FIELD_VAL</code> disagrees with the technician's meter, look at <code>SIMULATE</code> and <code>BLOCK_ERR</code>.<br/>
+  <strong>3.</strong> Off-line, double-click <code>XD_SCALE</code>, <code>OUT_SCALE</code> and <code>L_TYPE</code> to confirm the scaling, and double-click <code>IO_IN</code> to see which channel the block reads.<br/>
+  <strong>4.</strong> Click <code>AO1</code>. Read <code>MODE</code>, <code>CAS_IN</code>, <code>SP</code>, <code>SP_WRK</code>, <code>OUT</code>, <code>READBACK</code> and <code>PV</code>. Double-click <code>IO_OPTS</code> and check whether <code>Increase to Close</code> is selected, then check <code>PV_SCALE</code> and <code>IO_OUT</code>.
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h4>Case 8C: "The HMI Says 3,000 kg, but the Technician's Meter Reads 8.0 mA"</h4>
+    <p><strong>Triage:</strong> Click <code>AI1</code> On-Line. <code>FIELD_VAL = 25.0</code> and <code>PV = 1250.0</code> agree with the meter, but <code>OUT = 3000.0</code>. <code>MODE.ACTUAL = MAN</code>: someone held the value during maintenance and forgot it. <strong>Fix:</strong> return <code>AI1</code> to <code>AUTO</code>, and confirm that nothing used the 3,000 kg value for a cutoff while it was held.</p>
+  </div>
+  <div class="card">
+    <h4>Case 8D: "Even <code>FIELD_VAL</code> Says 60 %, but the Wire Is Still 8.0 mA"</h4>
+    <p><strong>Triage:</strong> <code>MODE.ACTUAL = AUTO</code>, so it isn't <code>MAN</code>. Look for the yellow <code>?</code>: <code>BLOCK_ERR</code> shows <code>Simulate Active</code>. Simulation replaces the channel value <em>before</em> <code>FIELD_VAL</code>, so every downstream parameter shows the test value. <strong>Fix:</strong> disable <code>SIMULATE</code>. (Remember Ch. 12: a <code>Bad IO</code> icon can hide <code>Simulate Active</code> on the HMI.)</p>
+  </div>
+</div>
+
+<div class="check-box">
+  <div class="box-head"><span class="box-tag tag-check">Section 8.1.3 Check</span> Work These Before Reading the Answers</div>
+  <ol style="margin:4px 0 4px;">
+    <li><strong>AI math:</strong> The wire into <code>CM_TANK_WT/AI1</code> reads 14.4 mA. With the setup above in <code>AUTO</code>, what are <code>FIELD_VAL.CV</code>, <code>PV.CV</code> and <code>OUT.CV</code>?</li>
+    <li><strong>AO math:</strong> In Case A (retransmit), <code>AI1/OUT.CV = 4100.0</code>. What are <code>AO1/OUT.CV</code> and the wire current?</li>
+    <li><strong>Inversion:</strong> In Case B, <code>PID1</code> asks for 45 % open. What are <code>SP_WRK</code>, <code>OUT</code>, the wire current and <code>BKCAL_OUT</code>? Then an operator puts <code>AO1</code> in <code>MAN</code> and types <code>OUT = 45.0</code>. How far open is the valve now?</li>
+    <li><strong>Binding:</strong> You are writing a permissive that must stop a charge if the scale is unhealthy. Which of the two original strings belongs in the expression, and what must you pair it with?</li>
+  </ol>
+  <div class="worked-ans">
+    <strong>Worked answers:</strong><br/>
+    • <strong>1:</strong> <code>(14.4 − 4.0) / 16.0 = 0.65</code>, so <code>FIELD_VAL = 65.0 %</code>; <code>0.65 × 5000 = 3250.0 kg</code>, so <code>PV = 3250.0</code> and, in <code>AUTO</code>, <code>OUT = 3250.0</code> (after the filter settles).<br/>
+    • <strong>2:</strong> <code>4100 / 5000 = 82.0 %</code>, so <code>AO1/OUT.CV = 82.0</code>; wire = <code>4.0 + 0.82 × 16.0 = 17.12 mA</code>.<br/>
+    • <strong>3:</strong> <code>SP_WRK = 45.0</code>; inverted <code>OUT = 55.0</code>; wire = <code>4.0 + 0.55 × 16.0 = 12.8 mA</code>; <code>BKCAL_OUT = 45.0</code>. In <code>MAN</code> the typed 45.0 goes to the channel without inversion: <code>11.2 mA</code>, which is 45 % closed, so the valve is <strong>55 % open</strong>.<br/>
+    • <strong>4:</strong> The <code>AI1</code> path, paired with its status: <code>('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD)</code>. The <code>AO1</code> path is a command, not a measurement, so it has no place in a "is the scale healthy" test.
+  </div>
+</div>
 
 <h3>8.2 All 8 <code>PID</code> Operating Modes &amp; Real-Plant Mode Shedding (<em>FBR</em> pp. 239–241)</h3>
 <p>Unlike a discrete <code>DC</code> block (which has only <code>AUTO</code>, <code>CAS</code>, and <code>LO</code>), the Emerson <strong><code>PID</code></strong> block supports <strong>all 8 DeltaV operating modes</strong>. Memorize which ones an operator can select vs. which ones the controller forces automatically:</p>
@@ -7807,6 +8272,8 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     <tr><td><code>ALARMS[1]</code> &amp; <code>BFI</code></td><td>Alarm Params &amp; First-Out <em>(Ch. 3.2, 12.2)</em></td><td><code>ALARMS[1]</code> exposes highest-priority active <code>CM</code>/<code>EM</code> alarm (<code>CUALM</code>, <code>LAALM</code>, <code>NALM</code>, <code>OPSUP</code>, <code>ALARMS.F_MACK</code>). <code>BFI</code> (Boolean Fan Input) latches first-out interlock trips on motor/valve FBD sheets.</td></tr>
     <tr><td><code>Partial Download</code> &amp; <code>Default Name</code></td><td>Download &amp; Class Rename Safety <em>(Ch. 2.5, 12.2)</em></td><td><code>Preserve user-defined and critical block values</code> keeps live SP &amp; Mode; Download Upload defaults to <code>Select None</code>; renaming a Class parameter requires clicking <code>Default Name</code> on the Class's Parameters tab.</td></tr>
     <tr><td><code>STATE_MASKS</code> &amp; <code>BETA/GAMMA</code></td><td><code>DC</code> &amp; <code>PID</code> Block Internals <em>(Ch. 3.2, 8.1)</em></td><td><code>DC</code> <code>STATE_MASKS</code>: Empty=<code>0</code>, Check=<code>1</code>, Light-gray stippled=<em>don't care</em>. <code>PID</code> <code>STRUCTURE</code>/<code>BETA</code>/<code>GAMMA</code> prevent SP kick; nonlinear gain <code>KNL</code> applies to P+I only (not D).</td></tr>
+    <tr><td><code>FIELD_VAL</code> / <code>PV</code> / <code>OUT</code> (AI)</td><td>Analog Input checkpoints <em>(FBR pp. 93–97; Ch. 8.1.3)</em></td><td><code>FIELD_VAL</code> = channel value in % of <code>XD_SCALE</code> (follows <code>SIMULATE</code>, keeps tracking in <code>MAN</code>). <code>PV</code> = scaled to <code>OUT_SCALE</code> engineering units with <code>PV_FTIME</code> filtering. <code>OUT</code> = what the rest of DeltaV reads: equals <code>PV</code> in <code>AUTO</code>, operator-typed value in <code>MAN</code>. Always check <code>OUT.ST</code> before trusting <code>OUT.CV</code>.</td></tr>
+    <tr><td><code>SP</code> / <code>SP_WRK</code> / <code>OUT</code> / <code>READBACK</code> (AO)</td><td>Analog Output checkpoints <em>(FBR pp. 105–110; Ch. 8.1.3)</em></td><td><code>CAS_IN</code> becomes <code>SP</code> (<code>PV_SCALE</code> units), limited into <code>SP_WRK</code>, converted to % of <code>XD_SCALE</code> and stored in <code>OUT</code> (the command to the channel). <code>READBACK</code> (%) and <code>PV</code> (engineering units) are <em>feedback</em>, not setpoint. <code>BKCAL_OUT</code> = <code>SP_WRK</code>. <strong>Increase to Close trap:</strong> the inversion is skipped in <code>MAN</code>, so typing <code>30</code> into <code>OUT</code> on a fail-open valve gives <code>8.8</code> mA = 70% open.</td></tr>
   </tbody>
 </table>
 

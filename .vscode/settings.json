@@ -1,0 +1,7 @@
+{
+  // AI-Ley copies its prompt files back into .github/prompts on every sync.
+  // They now live in .github/skills (see COPILOT_SETUP.txt), so VS Code skips this folder.
+  "chat.promptFilesLocations": {
+    ".github/prompts": false
+  }
+}
