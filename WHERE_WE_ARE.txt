@@ -108,6 +108,12 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 6. Session Tracker (WHERE_WE_ARE.txt — this file):
    Single source of truth for continuity across all machines & sessions.
 
+7. Copilot Setup (COPILOT_SETUP.txt + convert-prompts-to-skills.ps1):
+   On every PC, after git pull, follow COPILOT_SETUP.txt: run the script once
+   to build the 47 Copilot skills (/plan, /git-commit, ...) from AI-Ley's
+   prompt files, and click "Ignore" on @azure if VS Code still shows a
+   customization alert. .vscode/settings.json keeps the alert from returning.
+
 ================================================================================
 1. WHERE WE HAVE BEEN (COMPLETED & VERIFIED MILESTONES)
 ================================================================================
@@ -370,8 +376,18 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          3-step Control Studio Edit > Find (F3) + Explorer References audit.
          Rebuilt DeltaV_Study_Guide.pdf (123 pages).
 
+[DONE] v6.5 tooling (2026-12-05) — Copilot customization alert fixed (no study
+       guide, PDF, or Visual Explorer content changed):
+       - VS Code alert "48 customizations need an update to keep working" is
+         cleared: the 47 AI-Ley prompt files became Copilot skills in
+         .github/skills/ (built on each PC by convert-prompts-to-skills.ps1), and
+         the @azure chat participant (Azure Resources extension) is set to Ignore.
+       - .vscode/settings.json hides .github/prompts from VS Code, because AI-Ley
+         copies those prompt files back on every VS Code startup.
+       - Full details and the per-PC steps: COPILOT_SETUP.txt.
+
 ================================================================================
-2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-01)
+2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-05)
 ================================================================================
 - Prime Directive file (pd) is active and governs all future work (Rules 1–7,
   including Official DeltaV vs. AI Mental Model labels, full parameter paths,
@@ -392,6 +408,9 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 - local main and origin/main were equal after the user pushed the v6.5 release.
   Any later handoff-only .txt commit must also be pushed before another AI or
   machine starts from origin/main.
+- Copilot setup (2026-12-05): the "48 customizations need an update" alert is
+  fixed and pushed. On any other PC, after git pull, follow COPILOT_SETUP.txt
+  (run one script, then one "Ignore" click if @azure is still listed).
 
 ================================================================================
 3. WHERE WE ARE GOING NEXT (ROADMAP — STRICTLY INSIDE 'pd')

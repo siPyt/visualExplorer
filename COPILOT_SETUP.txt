@@ -1,0 +1,118 @@
+================================================================================
+COPILOT CUSTOMIZATIONS: WHAT WAS FIXED + HOW TO SET UP EVERY PC
+Last Updated: 2026-12-05
+================================================================================
+
+THE ALERT
+---------
+VS Code said: "48 customizations need an update to keep working."
+
+Why: VS Code's chat now runs on the Copilot agent. It does not read prompt
+files (*.prompt.md) and it does not support extension chat participants
+(@name). The 48 were:
+  - 47 prompt files in .github\prompts\ that the AI-Ley extension creates.
+    Each one is a short pointer to .ai-ley\shared\prompts\<name>.md.
+  - 1 chat participant, @azure, from the "Azure Resources" extension.
+
+WHAT WAS DONE (2026-12-05)
+--------------------------
+1. Each of the 47 prompt files was turned into a Copilot skill. Example:
+     .github\prompts\plan.prompt.md   became   .github\skills\plan\SKILL.md
+   It is the same conversion VS Code's own "Convert Prompt to Skills" button
+   does. Every skill has "disable-model-invocation: true", so it runs only
+   when you type it (for example /plan or /git-commit), just like the old
+   prompt files. The script that does this is convert-prompts-to-skills.ps1
+   in the repo root.
+
+2. .vscode\settings.json was added with this setting:
+     "chat.promptFilesLocations": { ".github/prompts": false }
+   Why: AI-Ley copies its prompt files back into .github\prompts every time
+   VS Code starts (and again every 24 hours), so deleting them never sticks.
+   This setting tells VS Code to skip that folder, so the alert cannot come
+   back. The prompt files stay on disk for AI-Ley; Copilot uses the skills.
+
+3. @azure was set to "Ignore" in the Migrations list. It cannot be migrated
+   (only its publisher, Microsoft, can replace it), and the Azure Resources
+   extension already gives Copilot its Azure tools another way (its own MCP
+   server). VS Code saves this choice on this PC only: it is not in Git, and
+   Settings Sync does not copy it.
+
+4. .gitignore now ignores .github/skills/, like the AI-Ley files the skills
+   are built from. Each PC builds its own copy with the script.
+
+Checked on this PC afterward, in the Customizations window:
+  - The Migrations page says "No active migrations."
+  - The Skills page shows "Workspace, 47 items", loaded from .github\skills\.
+
+WHAT GIT CARRIES TO YOUR OTHER PCs
+----------------------------------
+Comes with git pull:
+  COPILOT_SETUP.txt               this file
+  convert-prompts-to-skills.ps1   builds the skills
+  .vscode\settings.json           keeps the alert from coming back
+  .gitignore                      keeps .github\skills\ out of Git
+Made on each PC, never in Git:
+  .github\skills\                 built by the script (Step 2 below)
+  .github\prompts\, .ai-ley\, .cache\   made by the AI-Ley extension
+  the @azure "Ignore" choice      saved by VS Code on that PC (Step 3 below)
+
+ON EVERY OTHER PC, AFTER git pull
+---------------------------------
+Step 1. Open the visualExplorer folder in VS Code. Wait until the status bar
+        at the bottom shows "AI-Ley: Ready". The folder .github\prompts\
+        should now hold 47 files that end in .prompt.md.
+        If there is no .github\prompts\ folder, AI-Ley is not set up on that
+        PC, so there is nothing to convert. Go straight to Step 3.
+
+Step 2. Open a terminal (Terminal menu, then New Terminal) and run:
+
+          powershell -ExecutionPolicy Bypass -File .\convert-prompts-to-skills.ps1
+
+        You should see:
+          47 prompt files: 47 skills created, 0 updated, 0 already up to date, 0 skipped.
+
+Step 3. Clear @azure. Only needed if VS Code still says a customization needs
+        an update (that happens only when the Azure Resources extension is
+        installed on that PC).
+        a. Press Ctrl+Shift+P, type  Chat: Open Customizations  and press Enter.
+        b. In the list on the left of the Customizations window, click
+           "Migrations".
+        c. On the "Chat Participants (Extensions)" row, click "Ignore".
+        d. A box asks "Ignore Chat Participants (Extensions) migrations?".
+           Click "Ignore".
+        e. The page now says "No active migrations." Close the window with
+           the X in its top-right corner.
+
+Step 4. Check that it worked:
+        - In the Customizations window, the Migrations page says
+          "No active migrations." and the Skills page shows
+          "Workspace, 47 items".
+        - In a NEW chat, type / and the skills are in the list (plan,
+          git-commit, ask, run, and the rest).
+
+RUNNING THE SCRIPT AGAIN LATER
+------------------------------
+It is safe to run any time. When nothing has changed it prints
+"47 already up to date".
+  - If AI-Ley adds a prompt file, the script makes a skill for it.
+  - If AI-Ley changes a prompt file, the script warns "SKILL.md no longer
+    matches" and leaves that skill alone. To rebuild those skills, run:
+
+      powershell -ExecutionPolicy Bypass -File .\convert-prompts-to-skills.ps1 -Force
+
+    -Force also overwrites any changes you typed into those SKILL.md files.
+
+HOW TO UNDO
+-----------
+1. Delete .vscode\settings.json (or just the "chat.promptFilesLocations"
+   setting inside it).
+2. Delete the .github\skills\ folder.
+3. To bring @azure back: Ctrl+Shift+P, "Chat: Open Customizations", click
+   "Migrations", then click "Show and restore ignored migrations".
+
+NOTES
+-----
+- Git ignores .github\skills\, so a skill you write there yourself will not
+  be committed. To commit one anyway: git add -f .github/skills/<name>/SKILL.md
+- The "Deprecated extensions detected" warning on the Extensions icon is a
+  different alert. It was not one of the 48 and was not changed.
