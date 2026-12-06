@@ -647,7 +647,7 @@
      CHAPTER 0: START HERE — DELTAV CONTROL STUDIO STARTER KIT (READ FIRST!)
      ===================================================================== -->
 <h2 class="page-break">Chapter 0: Start Here — How to Read Any DeltaV Screen &amp; Expression (Zero Jargon!)</h2>
-<p><strong>Read this quick Starter Kit BEFORE Chapter 1.</strong> Most engineers feel lost in DeltaV not because the logic is hard, but because manuals start throwing full paths like <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> at you on Page 2 before explaining what a single symbol means. This chapter first teaches the <strong>6 building blocks</strong> in plain English (Section 0.2), then shows how they fit together: where every piece of a path lives (0.3), what is physically at each end of a signal (0.4), what parameter names like <code>SP</code>, <code>PV</code> and <code>OUT</code> mean (0.5), how to judge signal health (0.6), how modes work (0.7), and how FBD and SFC logic run scan by scan (0.8). It ends with the ten most common beginner mistakes (0.9) and a ten-problem practice set.</p>
+<p><strong>Read this quick Starter Kit BEFORE Chapter 1.</strong> Most engineers feel lost in DeltaV not because the logic is hard, but because manuals start throwing full paths like <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> at you on Page 2 before explaining what a single symbol means. This chapter first teaches the <strong>6 building blocks</strong> in plain English (Section 0.2), then shows how they fit together: where every piece of a path lives (0.3), what is physically at each end of a signal (0.4), what parameter names like <code>IO_IN</code>, <code>IN</code>, <code>PV</code>, <code>SP</code>, <code>CAS_IN</code>, <code>CAS_SP</code>, <code>OUT</code>, <code>BKCAL</code> and <code>_D</code> mean from the block's point of view (0.5), how to judge signal health (0.6), how modes work (0.7), and how FBD and SFC logic run scan by scan (0.8). It ends with the ten most common beginner mistakes (0.9) and a ten-problem practice set.</p>
 
 <h3>0.1 What Opens on Your Screen When You Launch Control Studio</h3>
 <p>To open any <strong>Equipment Module (<code>EM</code>)</strong>, <strong>Control Module (<code>CM</code>)</strong>, or <strong>Unit Phase (<code>EPH</code>)</strong> from <strong>DeltaV Explorer</strong>, right-click it and select <strong><code>Open &gt; Open with Control Studio</code></strong> (the click path used in Emerson's training manuals). No matter which plant you work in, Control Studio always organizes the screen into <strong>four cooperating panes</strong>:</p>
@@ -1058,51 +1058,265 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
 <p>Notice the last row: the tank ended at 615.0 kg, not 600.0 kg, because solvent kept flowing while the valve stroked closed. That 15 kg is exactly why Chapter 1 adds <code>PRECLOSE_LEAD</code> (an early close). Also notice the 3-second gap in the first two rows: the command went out at 0 s but <code>PV</code> only said <code>OPEN</code> at 3 s. <strong>A command is a request; the <code>PV</code> is the proof.</strong></p>
 
 <!-- ===================== 0.5 PARAMETER-NAME DECODER ===================== -->
-<h3 class="page-break">0.5 The Parameter-Name Decoder: What <code>SP</code>, <code>PV</code>, <code>OUT</code>, <code>CAS_IN</code> and <code>_D</code> Really Mean</h3>
-<p>DeltaV function blocks reuse a small vocabulary of parameter names. Once you know the vocabulary, a block you have never seen before becomes readable. The one trap: <strong>every name is from the block's own point of view</strong>, not the plant's.</p>
+<h3 class="page-break">0.5 The Parameter-Name Decoder: Why Blocks Reuse <code>PV</code>, <code>SP</code>, <code>OUT</code> &amp; <code>CAS_IN</code> — And How They Hand Values Down the Chain</h3>
+<p>Open any Control Module (<code>CM</code>) in Control Studio and you will see the same handful of short parameter names over and over: <code>IN</code>, <code>IO_IN</code>, <code>PV</code>, <code>SP</code>, <code>CAS_IN</code>, <code>CAS_SP</code>, <code>OUT</code>, <code>IO_OUT</code>, <code>BKCAL_OUT</code>, <code>BKCAL_IN</code>, and <code>_D</code> versions of them. Beginners often get stuck asking: <em>"Why are there three names for an input and three names for a setpoint? Why is <code>OUT</code> a tank weight in <code>AI1</code>, a valve percentage in <code>PID1</code>, and an electrical drive in <code>AO1</code>?"</em></p>
+<p>One simple rule unlocks every block you will ever open: <strong>every parameter is named from that individual function block's own point of view—standing inside its own box—never from the plant's point of view.</strong> Think of each function block as a specialist sitting at a workbench: whatever arrives at the left side of the workbench is an input, whatever the block is currently trying to hold is its target (<code>SP</code>), whatever it reads back as reality is <code>PV</code>, and whatever finished work leaves the right side of the workbench is <code>OUT</code>.</p>
 
+<div class="callout">
+  <div class="callout-title">Official DeltaV vs. Study Examples (Read This First)</div>
+  <ul>
+    <li><strong>Official DeltaV Parameter Names &amp; Flow:</strong> Verified in the <em>Function Block Reference</em> (<em>FBR</em>): Analog Input <code>AI</code> (<code>IO_IN</code>, <code>FIELD_VAL</code>, <code>PV</code>, <code>OUT</code>; PDF pp. 91–97), Analog Output <code>AO</code> (<code>CAS_IN</code>, <code>SP</code>, <code>OUT</code>, <code>BKCAL_OUT</code>, <code>PV</code>, <code>READBACK</code>, <code>IO_OUT</code>; PDF pp. 105–110), <code>PID</code> (<code>IN</code>, <code>PV</code>, <code>CAS_IN</code>, <code>SP</code>, <code>OUT</code>, <code>BKCAL_IN</code>, <code>BKCAL_OUT</code>; PDF pp. 229–230), Device Control <code>DC</code> (<code>CAS_IN_D</code>, <code>SP_D</code>, <code>OUT_D</code>, <code>FV_D</code>, <code>PV_D</code>, <code>IO_IN_1..4</code>, <code>IO_OUT_1..4</code>; PDF pp. 417–419), Condition <code>CND</code> (<code>OUT_D</code> only, zero wired inputs; PDF pp. 413–415), and Action <code>ACT</code> (<code>IN_D</code> only, no outputs; PDF p. 400). Front-door discrete valve parameters <code>CAS_SP</code>, <code>MODE</code>, and <code>PV</code> come from Emerson <em>Course 7016</em> (p. 2-9).</li>
+    <li><strong>Teaching Convention &amp; Study Examples:</strong> Tags <code>FIC_101</code>, <code>FT-101</code>, <code>CM_FEED_XV</code>, and <code>EM_TANK_CHARGE</code> are study examples. Notice how CM-level parameters use <code>CAS_SP</code> and <code>PV</code> without <code>_D</code> (an industry &amp; course convention so CMs have uniform front doors), whereas the function blocks inside them use official DeltaV <code>_D</code> pin names (<code>CAS_IN_D</code>, <code>SP_D</code>, <code>PV_D</code>, <code>OUT_D</code>).</li>
+  </ul>
+</div>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 700 374" width="100%" height="360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="p05ArrK" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0f172a"/></marker>
+      <marker id="p05ArrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker>
+      <marker id="p05ArrB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0284c7"/></marker>
+      <marker id="p05ArrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c2410c"/></marker>
+      <marker id="p05ArrBack" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#475569"/></marker>
+    </defs>
+    <rect width="700" height="374" fill="#f8fafc" stroke="#cbd5e1" rx="5"/>
+
+    <!-- LANE 1: CONTINUOUS ANALOG CHAIN -->
+    <rect x="10" y="10" width="680" height="156" rx="5" fill="#eff6ff" stroke="#0284c7" stroke-width="1.4"/>
+    <rect x="11" y="11" width="678" height="19" rx="4" fill="#0284c7"/>
+    <text x="20" y="24" fill="#ffffff" font-size="8.3" font-weight="800">CHAIN 1 — CONTINUOUS ANALOG LOOP (WHY AI/OUT IS A MEASUREMENT WHILE PID/OUT &amp; AO/OUT ARE COMMANDS)</text>
+
+    <!-- Field FT -->
+    <rect x="18" y="42" width="76" height="62" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+    <text x="56" y="57" text-anchor="middle" font-size="7.7" font-weight="800" fill="#0f172a">FT-101 (0–200)</text>
+    <text x="56" y="70" text-anchor="middle" font-size="7.1" fill="#334155">100 kg/min</text>
+    <text x="56" y="83" text-anchor="middle" font-size="7.1" font-weight="700" fill="#0f172a">(12.0 mA)</text>
+    <text x="56" y="96" text-anchor="middle" font-size="6.4" fill="#475569">4–20 mA wire</text>
+
+    <line x1="94" y1="73" x2="128" y2="73" stroke="#64748b" stroke-width="1.7" stroke-dasharray="2,2" marker-end="url(#p05ArrG)"/>
+    <text x="111" y="65" text-anchor="middle" font-size="6.5" font-weight="700" fill="#475569">IO_IN</text>
+
+    <!-- AI1 -->
+    <rect x="130" y="40" width="120" height="68" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="190" y="54" text-anchor="middle" font-size="8.1" font-weight="800" fill="#075985">AI1 (Sensor Block)</text>
+    <text x="137" y="68" font-size="6.8" fill="#334155">PV = 100.0 kg/min</text>
+    <text x="137" y="81" font-size="7.0" font-weight="800" font-family="Consolas, monospace" fill="#15803d">OUT = 100.0 kg/min</text>
+    <text x="137" y="96" font-size="6.3" fill="#475569">Job: turn wire into kg/min</text>
+    <text x="137" y="104" font-size="6.3" fill="#475569">(has NO SP pin!)</text>
+
+    <line x1="250" y1="73" x2="284" y2="73" stroke="#0284c7" stroke-width="2.1" marker-end="url(#p05ArrB)"/>
+    <text x="267" y="65" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0284c7">FBD wire</text>
+
+    <!-- PID1 -->
+    <rect x="286" y="38" width="160" height="72" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="366" y="52" text-anchor="middle" font-size="8.1" font-weight="800" fill="#075985">PID1 (Controller Block)</text>
+    <text x="293" y="65" font-size="6.9" font-family="Consolas, monospace" fill="#0f172a">IN → PV: 100.0 kg/min</text>
+    <text x="293" y="77" font-size="6.9" font-family="Consolas, monospace" fill="#7c3aed">SP (want): 120.0 kg/min</text>
+    <text x="293" y="90" font-size="7.0" font-weight="800" font-family="Consolas, monospace" fill="#c2410c">OUT = 58.0 % (open more)</text>
+    <text x="293" y="103" font-size="6.3" fill="#475569">Job: compare PV vs SP → valve %</text>
+
+    <line x1="446" y1="73" x2="482" y2="73" stroke="#0284c7" stroke-width="2.1" marker-end="url(#p05ArrB)"/>
+    <text x="464" y="65" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0284c7">FBD wire</text>
+
+    <!-- AO1 -->
+    <rect x="484" y="38" width="122" height="72" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="545" y="52" text-anchor="middle" font-size="8.1" font-weight="800" fill="#075985">AO1 (Output Block)</text>
+    <text x="491" y="65" font-size="6.8" font-family="Consolas, monospace" fill="#0f172a">CAS_IN: 58.0 %</text>
+    <text x="491" y="77" font-size="6.8" font-family="Consolas, monospace" fill="#7c3aed">→ SP: 58.0 % (if Cas)</text>
+    <text x="491" y="90" font-size="7.0" font-weight="800" font-family="Consolas, monospace" fill="#dc2626">OUT: 58.0 % to card</text>
+    <text x="491" y="103" font-size="6.3" fill="#475569">PV: readback % / EU</text>
+
+    <line x1="606" y1="73" x2="634" y2="73" stroke="#64748b" stroke-width="1.7" stroke-dasharray="2,2" marker-end="url(#p05ArrG)"/>
+    <text x="620" y="65" text-anchor="middle" font-size="6.4" font-weight="700" fill="#475569">IO_OUT</text>
+
+    <!-- Control Valve -->
+    <rect x="636" y="42" width="46" height="62" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+    <text x="659" y="63" text-anchor="middle" font-size="7.3" font-weight="800" fill="#0f172a">Valve</text>
+    <text x="659" y="77" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0f172a">13.28</text>
+    <text x="659" y="88" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0f172a">mA</text>
+
+    <!-- BKCAL reverse feedback -->
+    <path d="M510,110 L510,127 L414,127 L414,112" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#p05ArrBack)"/>
+    <rect x="330" y="129" width="268" height="28" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="464" y="141" text-anchor="middle" font-size="6.9" font-weight="800" fill="#334155">Reverse wire: AO1/BKCAL_OUT ──► PID1/BKCAL_IN</text>
+    <text x="464" y="152" text-anchor="middle" font-size="6.5" fill="#475569">If AO1 leaves Cas (e.g., to Man at 45%), tells PID1: pause &amp; match 45% (prevents windup + bump)</text>
+
+    <!-- LANE 2: DISCRETE VALVE CM CHAIN -->
+    <rect x="10" y="176" width="680" height="152" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+    <rect x="11" y="177" width="678" height="19" rx="4" fill="#c2410c"/>
+    <text x="20" y="190" fill="#ffffff" font-size="8.3" font-weight="800">CHAIN 2 — DISCRETE ON/OFF VALVE CM (FRONT-DOOR CAS_SP / PV vs. INTERNAL DC1 PINS ENDING IN _D)</text>
+
+    <!-- EM -->
+    <rect x="18" y="206" width="118" height="110" rx="4" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+    <text x="77" y="222" text-anchor="middle" font-size="7.8" font-weight="800" fill="#9a3412">EM_TANK_CHARGE</text>
+    <text x="25" y="238" font-size="6.7" font-weight="700" fill="#0f172a">Sends command ('//'):</text>
+    <text x="25" y="249" font-size="6.5" font-family="Consolas, monospace" fill="#c2410c">CAS_SP := OPEN</text>
+    <line x1="25" y1="262" x2="128" y2="262" stroke="#fed7aa"/>
+    <text x="25" y="278" font-size="6.7" font-weight="700" fill="#0f172a">Reads proof ('//'):</text>
+    <text x="25" y="289" font-size="6.5" font-family="Consolas, monospace" fill="#15803d">PV = OPEN ?</text>
+    <text x="25" y="306" font-size="6.2" font-style="italic" fill="#7c2d12">Uses CM front door (no _D)</text>
+
+    <!-- CM_FEED_XV container -->
+    <rect x="164" y="204" width="388" height="114" rx="4" fill="#eff6ff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="358" y="218" text-anchor="middle" font-size="7.8" font-weight="800" fill="#075985">CM_FEED_XV (Front-Door Parameters on Edge + Block DC1 Inside)</text>
+
+    <!-- Top row inside CM_FEED_XV: CAS_SP -> CAS_IN_D -> SP_D -> OUT_D -->
+    <rect x="174" y="226" width="84" height="34" rx="3" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.3"/>
+    <text x="216" y="240" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Consolas, monospace" fill="#5b21b6">CAS_SP</text>
+    <text x="216" y="252" text-anchor="middle" font-size="6.3" fill="#4c1d95">CM drop box (no _D)</text>
+
+    <line x1="136" y1="243" x2="172" y2="243" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#p05ArrO)"/>
+    <line x1="258" y1="243" x2="292" y2="243" stroke="#0284c7" stroke-width="2" marker-end="url(#p05ArrB)"/>
+    <text x="275" y="237" text-anchor="middle" font-size="6.1" font-weight="700" fill="#0284c7">wire</text>
+
+    <!-- DC1 big box -->
+    <rect x="294" y="224" width="248" height="86" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="418" y="236" text-anchor="middle" font-size="7.6" font-weight="800" fill="#075985">Block DC1 (Discrete Device Control — pins end in _D!)</text>
+    <text x="303" y="250" font-size="6.8" font-family="Consolas, monospace" fill="#0f172a">CAS_IN_D (pin) ──(if MODE=CAS)──► SP_D (want) ──► OUT_D (coil)</text>
+    <text x="303" y="262" font-size="6.3" font-style="italic" fill="#475569">If operator switches DC1 to AUTO, DC1 ignores CAS_IN_D and obeys operator SP_D!</text>
+    <line x1="302" y1="270" x2="534" y2="270" stroke="#e2e8f0"/>
+    <text x="303" y="284" font-size="6.8" font-family="Consolas, monospace" fill="#15803d">PV_D (limit switches via FV_D) ◄── STATE_MASKS ◄── IO_IN_1..2</text>
+    <text x="303" y="298" font-size="6.3" fill="#475569">PV_D NEVER copies SP_D or OUT_D — it comes only from physical limit switches!</text>
+
+    <!-- Bottom row: PV <- PV_D -->
+    <rect x="174" y="274" width="84" height="34" rx="3" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.3"/>
+    <text x="216" y="288" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Consolas, monospace" fill="#5b21b6">PV</text>
+    <text x="216" y="300" text-anchor="middle" font-size="6.3" fill="#4c1d95">CM proof box (no _D)</text>
+    <line x1="294" y1="291" x2="260" y2="291" stroke="#0284c7" stroke-width="2" marker-end="url(#p05ArrB)"/>
+    <line x1="174" y1="291" x2="138" y2="291" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#p05ArrO)"/>
+
+    <!-- Solenoid / Valve + switches on right -->
+    <rect x="602" y="206" width="78" height="44" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+    <text x="641" y="224" text-anchor="middle" font-size="7.3" font-weight="800" fill="#0f172a">DO Solenoid</text>
+    <text x="641" y="237" text-anchor="middle" font-size="6.7" fill="#334155">24 VDC coil</text>
+    <rect x="602" y="268" width="78" height="46" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+    <text x="641" y="286" text-anchor="middle" font-size="7.3" font-weight="800" fill="#0f172a">Limit Switches</text>
+    <text x="641" y="299" text-anchor="middle" font-size="6.7" fill="#334155">DI Open / Closed</text>
+
+    <line x1="542" y1="238" x2="600" y2="238" stroke="#64748b" stroke-width="1.7" stroke-dasharray="2,2" marker-end="url(#p05ArrG)"/>
+    <text x="571" y="231" text-anchor="middle" font-size="6.3" font-weight="700" fill="#475569">IO_OUT_1</text>
+    <line x1="602" y1="286" x2="544" y2="286" stroke="#64748b" stroke-width="1.7" stroke-dasharray="2,2" marker-end="url(#p05ArrG)"/>
+    <text x="573" y="279" text-anchor="middle" font-size="6.3" font-weight="700" fill="#475569">IO_IN_1..2</text>
+
+    <!-- LEGEND -->
+    <rect x="10" y="336" width="680" height="30" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="20" y1="351" x2="44" y2="351" stroke="#64748b" stroke-width="1.8" stroke-dasharray="2,2"/>
+    <text x="49" y="354" font-size="7.0" fill="#0f172a">IO_* channel config (to hardware)</text>
+    <line x1="202" y1="351" x2="226" y2="351" stroke="#0284c7" stroke-width="2.1"/>
+    <text x="231" y="354" font-size="7.0" fill="#0f172a">FBD wire inside one CM</text>
+    <line x1="352" y1="351" x2="376" y2="351" stroke="#475569" stroke-width="1.8" stroke-dasharray="4,3"/>
+    <text x="381" y="354" font-size="7.0" fill="#0f172a">Reverse BKCAL wire</text>
+    <line x1="484" y1="351" x2="508" y2="351" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5,3"/>
+    <text x="513" y="354" font-size="7.0" fill="#0f172a">'//' expression read/write across CMs</text>
+  </svg>
+  <div class="diagram-caption">Figure 0.5: How DeltaV's core parameter names connect across both worlds. Every block names its parameters from inside its own box: inputs on the left, target (<code>SP</code>) vs. reality (<code>PV</code>) in the middle, result (<code>OUT</code>) on the right.</div>
+</div>
+
+<h4>Four Confusion-Breakers (Read These Before Memorizing Any Table)</h4>
+
+<ol>
+  <li><strong>Why Are There Three Different "Inputs": <code>IO_IN</code> vs. <code>IN</code> vs. <code>CAS_IN</code>?</strong><br/>
+    Each prefix tells you <em>where the signal came from</em> and <em>what the block does with it</em>:
+    <ul>
+      <li><strong><code>IO_IN</code> / <code>IO_OUT</code> (and <code>IO_IN_1..4</code> / <code>IO_OUT_1..4</code> on <code>DC</code>): Hardware Channel Address.</strong> Not a drawn wire—it is a configured link pointing to a physical AI, AO, DI, or DO card/CHARM channel. Only I/O blocks (<code>AI</code>, <code>AO</code>, <code>DI</code>, <code>DO</code>, <code>DC</code>) have <code>IO_*</code> parameters. Notice <code>AI1</code> has <code>IO_IN</code>, never <code>IN</code>!</li>
+      <li><strong><code>IN</code> (or <code>IN1..INn</code> on <code>CALC</code>): Drawn FBD Wire Carrying a Measurement or Math Input.</strong> Connects two blocks inside the controller—for example, <code>AI1/OUT</code> wired into <code>PID1/IN</code> so <code>PID1</code> can read the tank flow rate into <code>PID1/PV</code>.</li>
+      <li><strong><code>CAS_IN</code> (<code>CAS_IN_D</code> on <code>DC</code>): Drawn FBD Wire Carrying a Mode-Gated Target/Command.</strong> Looks like a wire just like <code>IN</code>, with one massive difference: <strong><code>CAS_IN</code> is only obeyed when the block's <code>MODE.ACTUAL</code> is <code>Cas</code> (Cascade)!</strong> If an operator puts the block in <code>Auto</code> or <code>Man</code>, values still sit on <code>CAS_IN</code>, but the block ignores them.</li>
+    </ul>
+  </li>
+
+  <li><strong>Why Are There Three Setpoint Names: <code>CAS_SP</code> vs. <code>CAS_IN_D</code> vs. <code>SP_D</code> (The 3-Step Baton Pass)?</strong><br/>
+    Follow what happens when <code>EM_TANK_CHARGE</code> commands the feed valve open vs. when an operator takes manual control:
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%;">Scenario</th>
+          <th style="width:20%;">Step 1: <code>CM_FEED_XV/CAS_SP</code><br/><em>(CM Front-Door Drop Box)</em></th>
+          <th style="width:20%;">Step 2: <code>DC1/CAS_IN_D</code><br/><em>(Wired Block Pin)</em></th>
+          <th style="width:14%;"><code>DC1/MODE.ACTUAL</code></th>
+          <th style="width:28%;">Step 3: <code>DC1/SP_D</code><br/><em>(What DC1 Actually Wants!)</em></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Normal batch run</strong></td><td>EM wrote <code>'vlvnc-sp:OPEN'</code></td><td><code>'vlvnc-sp:OPEN'</code> (via FBD wire)</td><td><code>CAS</code></td><td><strong><code>'vlvnc-sp:OPEN'</code></strong> — in <code>CAS</code>, <code>DC1</code> copies <code>CAS_IN_D</code> into <code>SP_D</code> and drives <code>OUT_D</code>!</td></tr>
+        <tr><td><strong>Operator overrode valve closed on faceplate</strong></td><td>Still reads <code>'vlvnc-sp:OPEN'</code>!</td><td>Still reads <code>'vlvnc-sp:OPEN'</code>!</td><td><strong><code>AUTO</code></strong></td><td><strong><code>'vlvnc-sp:CLOSE'</code></strong> — in <code>AUTO</code>, <code>DC1</code> <em>severs</em> <code>CAS_IN_D</code> and follows what the operator clicked!</td></tr>
+      </tbody>
+    </table>
+    Notice the exact same split on an analog <code>PID1</code> or <code>AO1</code>: <code>CAS_IN</code> is what the upstream block is <em>sending</em>; <code>SP</code> is what this block is <em>currently targeting</em> (copying <code>CAS_IN</code> in <code>Cas</code>, or holding the operator's number in <code>Auto</code>).
+  </li>
+
+  <li><strong>Why Do <code>CAS_SP</code> and <code>PV</code> on <code>CM_FEED_XV</code> Have NO <code>_D</code>, While Inside <code>DC1</code> Everything Ends in <code>_D</code>?</strong><br/>
+    Inside DeltaV's built-in <strong>Function Blocks</strong> (<code>DC</code>, <code>CND</code>, <code>ACT</code>, <code>DI</code>, <code>DO</code>), discrete signals carry <strong><code>_D</code></strong> (<code>SP_D</code>, <code>PV_D</code>, <code>OUT_D</code>, <code>CAS_IN_D</code>, <code>IN_D</code>) so you can tell at a glance that the parameter holds a discrete integer/Named Set state (<code>0..255</code>) rather than a floating-point number (<code>350.0 kg</code>). Meanwhile, at the <strong>CM Front Door</strong>, engineers expose CM-level parameters named <code>CAS_SP</code> and <code>PV</code> without <code>_D</code> (as taught in Emerson <em>Course 7016</em>, p. 2-9) so supervisory EMs and operator graphics can read <code>PV</code> uniformly across discrete valves and continuous loops.
+  </li>
+
+  <li><strong>What Does <code>BKCAL_OUT</code> → <code>BKCAL_IN</code> Actually Do? (Zero-Jargon Explanation!)</strong><br/>
+    Imagine driving on cruise control set to <code>70 mph</code> while you are pressing the brake pedal to hold <code>45 mph</code>. If the cruise computer kept trying harder and harder in the background, the instant you took your foot off the brake the car would slam forward at 100% throttle! In control engineering, an upstream controller piling up excess drive while the downstream device isn't listening is called <strong>reset windup</strong>, and that sudden lurch on handover is a <strong>bump</strong>.<br/>
+    That reverse gray dotted wire from <code>AO1/BKCAL_OUT</code> back into <code>PID1/BKCAL_IN</code> (seen on Control Studio diagrams in Chapter 8) prevents both! It continuously sends two messages backwards from downstream to upstream:
+    <ul>
+      <li><em>"Am I in <code>Cas</code> mode listening to you right now?"</em> If someone switched <code>AO1</code> to <code>Man</code> at <code>45%</code>, <code>AO1/BKCAL_OUT</code> forces upstream <code>PID1</code> into <strong><code>IMan</code></strong> (Initialization Manual) so <code>PID1</code> freezes its integral calculation.</li>
+      <li><em>"What output percentage am I actually at right now?"</em> <code>AO1/BKCAL_OUT</code> feeds <code>45%</code> back into <code>PID1/BKCAL_IN</code>, forcing <code>PID1/OUT</code> to track <code>45%</code>. When <code>AO1</code> switches back to <code>Cas</code>, <code>PID1</code> starts smoothly right at <code>45%</code>—<strong>zero windup, zero bump!</strong></li>
+    </ul>
+  </li>
+</ol>
+
+<h4>Complete Parameter Vocabulary Decoder</h4>
 <table>
   <thead>
     <tr>
-      <th style="width:16%;">Name</th>
-      <th style="width:22%;">Stands For</th>
-      <th style="width:34%;">Plain-English Question It Answers</th>
-      <th style="width:28%;">Example in This Book</th>
+      <th style="width:17%;">Name</th>
+      <th style="width:19%;">Stands For</th>
+      <th style="width:36%;">Plain-English Question It Answers</th>
+      <th style="width:28%;">Concrete Example &amp; Note</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>SP</code></td><td>Setpoint</td><td>"What does this block <em>want</em>?"</td><td><code>'//FIC_101/PID1/SP.CV'</code> = 25.0 kg/min wanted</td></tr>
-    <tr><td><code>PV</code></td><td>Process Variable</td><td>"What is <em>actually</em> happening right now?"</td><td><code>'//CM_FEED_XV/PV.CV'</code> = <code>'vlvnc-pv:OPEN'</code> (limit switch says open)</td></tr>
-    <tr><td><code>OUT</code></td><td>Output</td><td>"What is this block handing to the next thing downstream?" The meaning <em>depends on the block</em> (next table).</td><td><code>'//CM_TANK_WT/AI1/OUT.CV'</code> = 350.0 kg</td></tr>
-    <tr><td><code>CAS_IN</code></td><td>Cascade Input</td><td>"What setpoint is another block feeding me through a wire?" Used only when the block's actual mode is <code>Cas</code>.</td><td><code>PID1/OUT</code> wired into <code>AO1/CAS_IN</code></td></tr>
-    <tr><td><code>CAS_SP</code></td><td>Cascade Setpoint (a CM-level parameter in this book's valve and motor CMs)</td><td>"Where do outside EMs drop their commands for this CM?" It is the CM's front door, wired inside to the block's <code>CAS_IN_D</code>.</td><td><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code></td></tr>
-    <tr><td><code>BKCAL_IN</code> / <code>BKCAL_OUT</code></td><td>Back-Calculation</td><td>"What is the downstream block actually using, so I do not wind up?" A feedback wire, drawn backwards.</td><td><code>AO1/BKCAL_OUT</code> wired back into <code>PID1/BKCAL_IN</code> (Chapter 8)</td></tr>
-    <tr><td><code>IO_IN</code> / <code>IO_OUT</code></td><td>I/O channel references</td><td>"Which physical channel do I read from / drive?" A configured assignment, not a drawn wire.</td><td><code>AI1/IO_IN</code> points at the tank scale's AI channel</td></tr>
-    <tr><td><code>_D</code> suffix</td><td>Discrete version</td><td>Same idea, but the value is a discrete state (0..255, shown through a Named Set) instead of a floating-point number.</td><td><code>DC1/SP_D</code>, <code>DC1/PV_D</code>, <code>DC1/OUT_D</code>, <code>DC1/CAS_IN_D</code>, <code>CND1/OUT_D</code></td></tr>
-    <tr><td><code>MODE</code></td><td>Block (or CM) mode</td><td>"Who is in charge of this block right now: the operator, another block, or nobody?" (Section 0.7)</td><td><code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code> = <code>CAS</code></td></tr>
+    <tr><td><code>IO_IN</code> / <code>IO_OUT</code><br/>(<code>IO_IN_1..4</code>, <code>IO_OUT_1..4</code>)</td><td>I/O Channel Reference</td><td>"Which physical I/O card / CHARM channel do I read from or drive?"</td><td><code>AI1/IO_IN</code> → load cell AI channel.<br/>Configured in Properties (never drawn as an FBD wire).</td></tr>
+    <tr><td><code>IN</code> (or <code>IN1..n</code>)</td><td>Block Wire Input</td><td>"What live signal is another block sending me on an FBD wire?"</td><td><code>AI1/OUT</code> wired to <code>PID1/IN</code> (or <code>CALC1/IN2</code>).</td></tr>
+    <tr><td><code>PV</code> (<code>PV_D</code>)</td><td>Process Variable</td><td>"What is <em>actually happening right now</em> in the process or hardware?"<br/><em>(Subtle nuance by block!)</em></td><td>• <code>AI1/PV</code>: live scaled measurement <em>before</em> Auto/Man.<br/>• <code>PID1/PV</code>: flow copied from wired <code>IN</code>.<br/>• <code>AO1/PV</code>: feedback from valve readback (or <code>OUT</code>), <em>not</em> setpoint!<br/>• <code>CM_FEED_XV/PV</code> (from <code>DC1/PV_D</code>): physical limit switches.</td></tr>
+    <tr><td><code>SP</code> (<code>SP_D</code>)</td><td>Setpoint</td><td>"What target value or state does this block <em>actively want right now</em>?"</td><td><code>'//FIC_101/PID1/SP.CV'</code> = <code>120.0 kg/min</code> wanted.<br/>In <code>Auto</code>, operator sets <code>SP</code>; in <code>Cas</code>, copied from <code>CAS_IN</code>.</td></tr>
+    <tr><td><code>CAS_IN</code> (<code>CAS_IN_D</code>)</td><td>Cascade Input Pin</td><td>"What setpoint is an upstream block or CM parameter feeding into me?"</td><td><code>PID1/OUT</code> → <code>AO1/CAS_IN</code>; <code>CM_FEED_XV/CAS_SP</code> → <code>DC1/CAS_IN_D</code>. Obeyed <strong>only when <code>MODE.ACTUAL = Cas</code></strong>!</td></tr>
+    <tr><td><code>CAS_SP</code></td><td>Cascade Setpoint <em>(CM front door)</em></td><td>"Where do outside EMs stamp their commands for this valve/motor CM?"</td><td><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code><br/>Wired internally to <code>DC1/CAS_IN_D</code>.</td></tr>
+    <tr><td><code>OUT</code> (<code>OUT_D</code>)</td><td>Block Output</td><td>"What finished result is this block sending downstream?"</td><td>Meaning changes completely by block—see the 7-block table below!</td></tr>
+    <tr><td><code>BKCAL_OUT</code> / <code>BKCAL_IN</code></td><td>Back-Calculation</td><td>"Is the downstream block in <code>Cas</code>, and what value must I match so we don't wind up or bump?"</td><td>Reverse gray dotted wire: <code>AO1/BKCAL_OUT</code> → <code>PID1/BKCAL_IN</code> (Chapter 8).</td></tr>
+    <tr><td><code>_D</code> suffix</td><td>Discrete Version</td><td>Same role as the analog name, but carries a discrete state (<code>0..255</code> / Named Set / True-False) instead of a float.</td><td><code>DC1/SP_D</code>, <code>DC1/PV_D</code>, <code>DC1/OUT_D</code>, <code>CND1/OUT_D</code>, <code>ACT1/IN_D</code>.</td></tr>
+    <tr><td><code>MODE</code></td><td>Block Mode</td><td>"Who is allowed to steer this block's <code>SP</code> or <code>OUT</code> right now?"</td><td><code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> (Section 0.7).</td></tr>
   </tbody>
 </table>
 
-<p><strong>Same name, different meaning: what <code>OUT</code> is in each block you will meet first.</strong></p>
+<h4>Same Word <code>OUT</code>, Seven Totally Different Jobs (Why Block Type Always Comes First)</h4>
+<p>Section 8.1.3 puts <code>AI1/OUT.CV</code> and <code>AO1/OUT.CV</code> under a microscope with full mA-to-% math. Right now, burn this seven-block comparison into memory so you never misread any <code>OUT</code>:</p>
 <table>
   <thead>
     <tr>
-      <th style="width:16%;">Block</th>
-      <th style="width:30%;">Its <code>OUT</code> Is…</th>
-      <th style="width:18%;">Units</th>
-      <th style="width:36%;">Example Value and Meaning</th>
+      <th style="width:15%;">Block Type</th>
+      <th style="width:27%;">What Goes IN (Left)</th>
+      <th style="width:29%;">What <code>OUT</code> Is (Right)</th>
+      <th style="width:14%;">Direction &amp; Units</th>
+      <th style="width:15%;">Concrete Value</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>AI</code> (Analog Input)</td><td>A finished <strong>measurement</strong> coming in from the field</td><td>Engineering units (kg)</td><td><code>AI1/OUT.CV</code> = 350.0 → "the tank holds 350 kg"</td></tr>
-    <tr><td><code>PID</code></td><td>A <strong>valve command</strong> it calculated</td><td>Percent (usually)</td><td><code>PID1/OUT.CV</code> = 42.0 → "open the control valve 42 %"</td></tr>
-    <tr><td><code>AO</code> (Analog Output)</td><td>The <strong>command</strong> about to leave toward an output channel</td><td>Percent of output range</td><td><code>AO1/OUT.CV</code> = 25.0 → "drive 8.0 mA" (Section 8.1.3)</td></tr>
-    <tr><td><code>DC</code> (Device Control)</td><td>A discrete <strong>command</strong> to an on/off device (<code>OUT_D</code>)</td><td>Named Set state</td><td><code>DC1/OUT_D</code> = <code>OPEN</code> → "energize the solenoid"</td></tr>
-    <tr><td><code>CND</code> (Condition)</td><td>A <strong>True/False answer</strong> (<code>OUT_D</code>)</td><td>0 or 1</td><td><code>CND1/OUT_D</code> = 1 → "the condition is true right now"</td></tr>
-    <tr><td><code>CALC</code> (Calculation)</td><td>Whatever your expression <strong>computed</strong> (<code>OUT1</code>, <code>OUT2</code>…)</td><td>Whatever you made it</td><td><code>CALC1/OUT1.CV</code> = 250.0 → "250 kg still to add"</td></tr>
+    <tr><td><strong><code>AI</code></strong> (Analog Input)</td><td><code>IO_IN</code> (4–20 mA channel)</td><td>Finished <strong>process measurement</strong> ready for control/HMI (tracks <code>PV</code> in <code>Auto</code>, frozen/typed in <code>Man</code>)</td><td>Field → Strategy<br/>(<code>OUT_SCALE</code>: kg)</td><td><code>AI1/OUT.CV = 350.0</code><br/>("tank weighs 350 kg")</td></tr>
+    <tr><td><strong><code>PID</code></strong></td><td><code>IN</code> (<code>PV</code>) + <code>SP</code> (or <code>CAS_IN</code>)</td><td>Calculated <strong>throttle/valve demand</strong> to drive error (<code>SP − PV</code>) to zero</td><td>Strategy → Valve/Slave<br/>(<code>OUT_SCALE</code>: %)</td><td><code>PID1/OUT.CV = 58.0</code><br/>("open control valve 58%")</td></tr>
+    <tr><td><strong><code>AO</code></strong> (Analog Output)</td><td><code>CAS_IN</code> (or operator <code>SP</code>)</td><td>Final conditioned <strong>electrical command</strong> sent to <code>IO_OUT</code> (note: <code>AO1/PV</code> is readback feedback, <em>not</em> setpoint!)</td><td>Strategy → Field I/O<br/>(<code>XD_SCALE</code>: % of 4–20 mA)</td><td><code>AO1/OUT.CV = 25.0</code><br/>("drive 8.0 mA out")</td></tr>
+    <tr><td><strong><code>DC</code></strong> (Device Control)</td><td><code>CAS_IN_D</code> (or <code>SP_D</code>) + <code>IO_IN_1..4</code></td><td>Commanded discrete state (<strong><code>OUT_D</code></strong>) energizing <code>IO_OUT_1..4</code> solenoids/coils</td><td>Strategy → Field DO<br/>(Named Set)</td><td><code>DC1/OUT_D = OPEN</code><br/>("energize solenoid")</td></tr>
+    <tr><td><strong><code>CND</code></strong> (Condition)</td><td>Zero pins! Evaluates its text expression</td><td>Single <strong>Yes/No answer</strong> (<strong><code>OUT_D</code></strong>) after optional <code>TIME_DURATION</code> debounce</td><td>Answer → FBD pin<br/>(<code>0</code> False / <code>1</code> True)</td><td><code>CND1/OUT_D = 1</code><br/>("permissive passed")</td></tr>
+    <tr><td><strong><code>CALC</code></strong> (Calculation)</td><td><code>IN1..INn</code> pins + text math/logic</td><td>Whatever you assigned to <strong><code>OUT1..OUTn</code></strong> (status defaults to <code>128</code> unless you copy <code>.ST</code>!)</td><td>Computed result<br/>(any units you pick)</td><td><code>CALC1/OUT1.CV = 250.0</code><br/>("250 kg left to add")</td></tr>
+    <tr><td><strong><code>ACT</code></strong> (Action)</td><td><strong><code>IN_D</code></strong> trigger pin only</td><td><strong>Has NO <code>OUT</code> pin at all!</strong> (<em>FBR</em> p. 400). Runs its text and writes via <code>:=</code> to external targets</td><td>Side-effect write<br/>(no output wire)</td><td>Writes <code>'//CM_FEED_XV/...'</code> when <code>IN_D = 1</code></td></tr>
   </tbody>
 </table>
-<p><strong>Rule of thumb:</strong> before you trust any <code>OUT</code>, ask three questions: <em>which block type, which units, and which direction (into the strategy or out to the field)?</em></p>
+<p><strong>Golden 0.5 Checklist:</strong> Before you act on any parameter path, ask three questions: <em>(1) Which block am I standing inside? (2) Is this parameter asking for what is wanted (<code>SP</code> / <code>CAS_IN</code>), what is actually happening (<code>PV</code>), or what the block is pushing out next (<code>OUT</code>)? (3) Which direction is it moving—into control logic or out to field hardware?</em></p>
+
+<div class="check-box">
+  <div class="box-head"><span class="box-tag tag-check">Section 0.5 Quick Check</span> Test Your Parameter Decoder Before Moving On</div>
+  <strong>A.</strong> An operator switches <code>CM_FEED_XV/DC1</code> from <code>CAS</code> to <code>AUTO</code> and closes the valve from the faceplate. Meanwhile, <code>EM_TANK_CHARGE</code> had previously written <code>'vlvnc-sp:OPEN'</code> to <code>CAS_SP</code>. Right now, what do <code>'//CM_FEED_XV/CAS_SP.CV'</code>, <code>'//CM_FEED_XV/DC1/CAS_IN_D.CV'</code>, <code>'//CM_FEED_XV/DC1/SP_D.CV'</code>, and <code>'//CM_FEED_XV/PV.CV'</code> read?<br/>
+  <strong>B.</strong> Explain why <code>AI1</code> uses <code>IO_IN</code> while <code>PID1</code> uses <code>IN</code>, and what stops <code>PID1</code> from winding up when downstream <code>AO1</code> is switched to <code>Man</code>.<br/>
+  <strong>C.</strong> You see <code>'//ACT1/OUT_D.CV'</code> in someone's handwritten notes. Is that a real parameter on an Action (<code>ACT</code>) block?
+  <div class="worked-ans">
+    <strong>Answers:</strong> <strong>A.</strong> <code>CAS_SP</code> and <code>DC1/CAS_IN_D</code> still read <code>OPEN</code> (the EM's order sitting at the gate), whereas <code>DC1/SP_D</code> reads <code>CLOSE</code> (because in <code>AUTO</code>, <code>DC1</code> ignores <code>CAS_IN_D</code> and follows the operator) and <code>CM_FEED_XV/PV</code> reads <code>CLOSED</code> (once the physical limit switch confirms).<br/>
+    <strong>B.</strong> <code>AI1</code> reads a hardware I/O channel (configured address <code>IO_IN</code>), whereas <code>PID1</code> reads an FBD wire inside the controller (<code>IN</code> ← <code>AI1/OUT</code>). The reverse <code>AO1/BKCAL_OUT → PID1/BKCAL_IN</code> wire forces <code>PID1</code> into <code>IMan</code> and makes <code>PID1/OUT</code> track <code>AO1</code>'s held value so there is zero windup and zero bump when <code>AO1</code> returns to <code>Cas</code>.<br/>
+    <strong>C.</strong> <strong>No!</strong> <code>CND</code> has <code>OUT_D</code> (zero inputs); <code>ACT</code> has <code>IN_D</code> (and <strong>no outputs at all</strong>—it writes targets directly via <code>:=</code>).
+  </div>
+</div>
 
 <!-- ===================== 0.6 STATUS ===================== -->
 <h3 class="page-break">0.6 Status (<code>.ST</code>) Worked Through With Numbers: Why the Number Alone Can Lie</h3>
