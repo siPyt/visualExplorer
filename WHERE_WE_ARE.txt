@@ -1,12 +1,14 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-01 (Edition v6.5 — Guided Lab Runner Audit & Fixes (91/91
-                          checkpoints UI-verified) + explain_further.txt Deep
-                          Dives + LO vs. OOS Accuracy Fix + Workshops 1–14
-                          Matched Click-for-Click to Visual Explorer)
+Last Updated: 2026-12-07 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
+                          Sec. 3.4.3 Pull/Push & Writability, Sec. 8.1.3 AI1/AO1;
+                          Visual Explorer FIC_101 Checkpoints & Increase-to-Close;
+                          Expression Forge 39 Drills; reference.pdf Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
-Release State: v6.5 release content committed as 23d546c ("ve change with opus")
-               and pushed at 2026-12-01T10:14:16-06:00.
+Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
+               (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
+               (Sec. 3.4.3), 2d4b754 (Ch. 0.5 deep decoder), and full project
+               sync across index.html, ex.html, reference.html/pdf, README.md.
                Later handoff-only commits update these .txt files without changing
                the v6.5 application/PDF content. Keep local main = origin/main.
                BOTH generated PDFs are tracked normally in Git and are NOT ignored:
@@ -35,8 +37,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    - EM_2STAGE_VLV (State-Driven 2-Stage Valve, 7016 — 3 tabs, '(not written)' cells)
    - FIC_101 (Analog PID + BKCAL, Tracking, ISEL & Composites — 4 tabs:
      Tab 1 Main PID w/ 4-20 mA L_TYPE=Indirect, Action Reverse/Direct, IO_IN trap,
-     and Track-in-Manual override; Tab 2 BKCAL X-Ray w/ 60s windup math; Tab 3
-     Unwired Boxes X-Ray; Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
+     Track-in-Manual override, AI1 AUTO/MAN/SIMULATE checkpoints (FIELD_VAL/PV/OUT),
+     and AO1 IO_OPTS 'Increase to Close' + MAN-mode trap; Tab 2 BKCAL X-Ray w/ 60s
+     windup math; Tab 3 Unwired Boxes X-Ray + Continuous FBD Pull vs. Push rules;
+     Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
    - CASCADE_201 (Master-Slave Cascade w/ -20% Steam Header Sag disturbance +
      Tab 2 CTLSL Low-Select Override w/ BKCAL_SEL1..2 & FBR p. 187 Bad-input shed)
    - 3WT-0001-NEUT (Real Plant PCSD EM _EM_CMD32_140 — 4 tabs: Tab 1 Complete
@@ -71,27 +75,31 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 30 self-tested drills across 4 modes + live Section Progress
+   trainer with 39 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (10 drills — incl. FAL001/_DISC_ENAB:=0 alarm suppression)
-   - Mode 2: Forge Builder (12 drills — incl. AIC002/_REQ_MODE.CV := RCAS;)
-   - Mode 3: Fix the Bug (8 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1; frozen avg)
-   - Mode 4: On-Line Tree (6 live presets + 9 live sliders/selectors incl. 3WT-0001)
+   - Mode 1: Decode Cold (13 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+     vs OUT in MAN, AO1 Increase-to-Close MAN trap, & cross-controller .CST)
+   - Mode 2: Forge Builder (15 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+     AI1/FIELD_VAL, DC1/SP_D baton pass, & .CST >= GOOD)
+   - Mode 3: Fix the Bug (11 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+     DC1/CAS_SP path fix, read-only MODE.ACTUAL, & AI1 vs AO1 units/direction)
+   - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
+     AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
-3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v6.5, 122 pages):
-   Full zero-fluff engineering textbook: Chapter 0 Starter Kit (Figure 0.1
-   4-Pane Control Studio screen, 6-Symbol Quick-Decoder Table & Slow-Motion
-   Breakdown) + Chapters 1–12 with 100% 5-Box Pedagogy (Why It Exists, Scan-by-
-   Scan Story, Slow-Motion Breakdown, Control Studio Clicks & Chapter Check) and
-   20 Vector SVGs across Ch. 0–12 + Field Guide (incl. Figure 5.1 Two-Tier Unit
-   Phase <-> EM Architecture, Figure 6.1 4-Click Triage Decision Tree, Figure
-   10.1 ISEL 2oo3 + Composite BFI1 Drill-Down, and Figure 12.1 GEM Priority
-   Stack + Download/NVM Flow), 36 worked Mastery Drills, 15 Deep Correlated
-   Visual Explorer Engineering Workshops, 25-Question Mastery Exam & Appendix C.
+3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v6.5):
+   Full zero-fluff engineering textbook: Deep Chapter 0 Foundation (0.1–0.9:
+   4-Pane screen, 6 Building Blocks, Nesting SVG, Physical Signal Path w/ mA math,
+   Dual-Chain Parameter Decoder 0.5, Status .ST w/ broken wire trace, Modes
+   .TARGET vs .ACTUAL, FBD vs SFC scan-by-scan, 10 mistakes & 10-problem quiz)
+   + Chapters 1–12 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability
+   Tiers), Section 8.1.3 (AI1/OUT vs AO1/OUT Checkpoints & Increase-to-Close MAN
+   trap), 100% 5-Box Pedagogy, Vector SVGs across Ch. 0–12 + Field Guide, 36+
+   worked Mastery Drills, 15 Deep Correlated Visual Explorer Engineering Workshops,
+   25-Question Mastery Exam & Appendix A/C.
    Rebuild anytime via: .\build-pdf.ps1
-   Companion Quick-Recall Sheet: reference.html, built into reference.pdf (8-page
-   Chapter-by-Chapter Memorization Reference, linked directly from Visual Explorer
-   and Expression Forge top bars!). build-pdf.ps1 rebuilds BOTH PDFs.
+   Companion Quick-Recall Sheet: reference.html, built into reference.pdf
+   (Chapters 0–12 Memorization Reference + 9-Block Pin Cheat Sheet, linked from
+   Visual Explorer and Expression Forge top bars!). build-pdf.ps1 rebuilds BOTH PDFs.
 
 4. Verified Truth Source (DELTAV_VERIFIED_FACTS.md + pdf reference/ + additionalPDFs/):
    Every Control Studio & DeltaV Live fact cited by exact PDF + page number
@@ -386,31 +394,44 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          copies those prompt files back on every VS Code startup.
        - Full details and the per-PC steps: COPILOT_SETUP.txt.
 
+[DONE] 2026-12-05–2026-12-07 — Deep Textbook Expansions + Full Visual Explorer / Forge / Reference Sync:
+        - Study Guide (4d2a494, 2f8c5a0, 9bfdc7e, 2d4b754):
+          * Section 8.1.3: Same Parameter Name, Opposite Direction ('//CM_TANK_WT/AI1/OUT.CV'
+            vs '//CM_TANK_WT/AO1/OUT.CV') w/ SVG diagram, FIELD_VAL -> PV -> OUT & CAS_IN -> SP ->
+            SP_WRK -> OUT checkpoints, PV_FTIME filter table, Retransmit vs Increase-to-Close + MAN
+            trap, 2 AM cases, and 4 worked checks (verified FBR pp. 37, 81, 93-97, 105-110).
+          * Rebuilt Chapter 0 (0.3–0.9): Nesting SVG, Physical Signal Path w/ second-by-second trace,
+            Deep Section 0.5 Parameter-Name Decoder (dual-chain SVG, IO_IN vs IN vs CAS_IN, 3-step
+            CAS_SP -> DC1/CAS_IN_D -> SP_D baton pass, BKCAL cruise-control analogy, 7-block OUT table
+            incl. ACT having no OUT pin), Status .ST trace, Modes, FBD vs SFC, 10-problem quiz.
+          * Section 3.4.3: Cross-CM FBD Pull vs Push (1000-2000 unsolicited reads/s + .CST vs <=20
+            500ms buffered async blind writes/s; CONFIG PDF pp. 206-207, 291), ST /* vs (* *) comment
+            & CM CAS_SP fixes, and 3 Writability Tiers w/ AI1 Auto vs Man scan trace.
+        - Full Project Sync (2026-12-07):
+          * Visual Explorer (index.html): Added FIC_101 AI1 Mode (AUTO/MAN/SIMULATE tracking
+            FIELD_VAL vs PV vs OUT) & AO1 IO_OPTS 'Increase to Close' (incl. MAN-mode trap & exact mA),
+            fixed PID_IO_OUT Inspector readout, synced Tab 3 EXT_TANK_LVL Pull vs Push notes &
+            EM_TANK_CHARGE inspectors (CAS_SP baton pass & AI1 direction).
+          * Expression Forge (ex.html): Expanded 30 -> 39 drills (+d11-13, +b13-15, +x9-11), updated
+            d3 broken-wire wording, upgraded ST parser for /* */ vs (* *), DC1/CAS_SP, MODE.ACTUAL:=,
+            and .CST, and added Mode 4 live controls for FIELD_VAL, AO1/OUT, and LIC_201 .CST.
+          * Companion Reference (reference.html / .pdf) & README.md: Added Chapter 0 (0.5),
+            Section 3.4.3, Section 8.1.3, AI/AO rows in 9-Block Quick-Recall table, and 39-Drill counts.
+
 ================================================================================
-2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-05)
+2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-07)
 ================================================================================
 - Prime Directive file (pd) is active and governs all future work (Rules 1–7,
   including Official DeltaV vs. AI Mental Model labels, full parameter paths,
   zero guessed UI, and zero cryptic arrow chains).
-- Edition v6.5 is built, verified, committed, and pushed:
-  * DeltaV_Study_Guide.html (0 arrow characters, balanced tags) & rebuilt
-    DeltaV_Study_Guide.pdf (122 pages)
-  * reference.html & rebuilt reference.pdf (8 pages)
+- Full synchronized codebase & PDFs built and verified:
+  * DeltaV_Study_Guide.html (0 raw Markdown, balanced tags) & rebuilt DeltaV_Study_Guide.pdf
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table)
   * index.html (Visual Explorer — 9 modules / 29 views, 15 workshops / 48 labs /
-    91 checkpoints, all UI-verified)
-  * ex.html (Expression Forge — 30 drills, unchanged)
+    91 checkpoints, 175/175 selectable SVGs with bespoke Inspector cards)
+  * ex.html (Expression Forge — 39 self-tested drills: 13 Decode, 15 Build, 11 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
-- Release commit: 23d546cccf12c1ada9da0d8e5f8b150512327487
-  (23d546c, "ve change with opus").
-  Commit contains BOTH generated PDFs:
-  DeltaV_Study_Guide.pdf (122 pages) + reference.pdf (8 pages).
-  Neither PDF is in .gitignore; git ls-files tracks both as normal blobs.
-- local main and origin/main were equal after the user pushed the v6.5 release.
-  Any later handoff-only .txt commit must also be pushed before another AI or
-  machine starts from origin/main.
-- Copilot setup (2026-12-05): the "48 customizations need an update" alert is
-  fixed and pushed. On any other PC, after git pull, follow COPILOT_SETUP.txt
-  (run one script, then one "Ignore" click if @azure is still listed).
+- Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 
 ================================================================================
 3. WHERE WE ARE GOING NEXT (ROADMAP — STRICTLY INSIDE 'pd')

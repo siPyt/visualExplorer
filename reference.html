@@ -188,13 +188,47 @@
 <div class="doc-header">
   <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v6.5</div>
   <h1>Chapter-by-Chapter Memorization Reference</h1>
-  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 1–12.</p>
+  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 0–12.</p>
 </div>
 
 <div class="legend-bar">
   <span><strong>How to Use:</strong> Cover the middle column and quiz yourself on each row.</span>
   <span><span class="pill pill-off">Official DeltaV</span> = Literal Emerson software block, parameter, mode, or editor</span>
   <span><span class="pill pill-ai">AI Mental Model</span> = Teaching lens / study aid (not an official DeltaV menu name)</span>
+</div>
+
+<!-- CHAPTER 0 -->
+<div class="ch-block">
+  <div class="ch-head">
+    <span>Chapter 0: Parameter Nesting, Signal Flow &amp; Block Vocabulary (Sections 0.3–0.9)</span>
+    <span class="ch-sub">Block Point-of-View Foundation</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:23%;">Thing to Memorize</th>
+        <th style="width:57%;">What You Need to Memorize About It</th>
+        <th style="width:20%;">Click Path / Plant Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Nesting Order (Outside → Inside)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>'//'</code> (search whole DeltaV system by tag) → <strong>Box 1:</strong> <code>EM</code>/<code>CM</code> → <strong>Box 2:</strong> Function Block (omit ONLY for CM/EM front-door parameters like <code>CAS_SP</code>!) → <strong>Box 3:</strong> Parameter → <strong>Box 4:</strong> Field (<code>.CV</code> value, <code>.ST</code> status, <code>.TARGET</code>/<code>.ACTUAL</code> mode).</td>
+        <td><code>DeltaV Explorer → right-click → Open &gt; Open with Control Studio</code>.</td>
+      </tr>
+      <tr>
+        <td><strong><code>IO_IN</code> vs. <code>IN</code> vs. <code>CAS_IN</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>IO_IN</code>/<code>IO_OUT</code></strong> (<code>DC</code>: <code>IO_IN_1..4</code>, <code>IO_OUT_1..4</code>) = hardware card/CHARM address (never drawn as wire). <strong><code>IN</code></strong> = FBD wire carrying live measurement/math input. <strong><code>CAS_IN</code></strong> (<code>CAS_IN_D</code>) = mode-gated FBD setpoint wire obeyed <strong>ONLY when <code>MODE.ACTUAL = Cas</code></strong>!</td>
+        <td>Every parameter name is from that <em>individual block's own point of view</em>!</td>
+      </tr>
+      <tr>
+        <td><strong>3-Step Baton Pass (<code>CAS_SP</code> → <code>SP_D</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>EM writes CM front door <code>CAS_SP</code> (omits <code>_D</code> per <em>7016</em> p. 2-9) → FBD wire feeds <code>DC1/CAS_IN_D</code> → copies to <code>SP_D</code> ONLY in <code>CAS</code> (ignored in <code>AUTO</code>!). Field switches return via <code>IO_IN_1..4</code> → <code>STATE_MASKS</code> → <code>FV_D</code> → <code>PV_D</code> → CM front-door <code>PV</code>.</td>
+        <td>Also check <strong><code>ACT</code></strong>: <code>IN_D</code> trigger ONLY—<strong>zero <code>OUT</code> pins</strong> (<em>FBR</em> p. 400)!</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
 <!-- CHAPTER 1 -->
@@ -339,6 +373,11 @@
         <td><strong>DeltaV ST Syntax &amp; Path Rules</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
         <td>• Single quotes <code>'...'</code> wrap paths &amp; Named Sets (<code>'vlvnc-sp:OPEN'</code>).<br/>• Prefixes: <code>//CM_OR_EM/...</code> (external), <code>^/PARAM</code> (up 1 level), <code>/PARAM</code> (EM/CM root), <code>/+/PARAM</code> (phase).<br/>• <code>=</code> asks a Yes/No question (<code>CND</code>/Transitions); <code>:=</code> writes a value (<code>ACT</code>/<code>CALC</code>/SFC Actions).<br/>• Mode/Status keywords (<code>OS</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>LO</code>, <code>GOOD</code>, <code>BAD</code>, <code>UNC</code>) are <strong>UNQUOTED</strong>.</td>
         <td>Never write <code>.ACT</code>—always write <code>.ACTUAL</code>. In <code>DC1</code>: <code>STATE_MASKS</code> empty=0, check=1, light-gray=don't care.</td>
+      </tr>
+      <tr>
+        <td><strong>Cross-CM FBD Pull vs. Push &amp; 3 Writability Tiers</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>• <strong>Continuous FBD Pull (Recommended):</strong> Destination CM uses <code>Input Parameter</code> / <code>Internal Read</code> (<code>External Reference</code>): visible on left edge, handles <strong>1,000–2,000</strong> unsolicited reads/s, triggers <code>BadNoCommNUV</code> (check <strong><code>.CST</code></strong> across controllers because <code>.ST</code> freezes on dead links! <em>CONFIG</em> pp. 206–207).<br/>• <strong>Blind FBD Push (Discouraged):</strong> <code>Internal Write</code> freezes stale value/status on dead links, pushes even when Bad (p. 291), max <strong>≤ 20</strong> async writes/s.<br/>• <strong>3 Writability Tiers (<code>:=</code>):</strong> (1) <em>Read-Only:</em> <code>MODE.ACTUAL</code>, <code>FIELD_VAL</code>, <code>AI1/PV</code>, <code>AO1/READBACK</code>; (2) <em>Overwritten Every Scan:</em> <code>AI1/OUT.CV</code> unless <code>Man</code>, <code>SP.CV</code> unless <code>Auto</code>, any wired pin; (3) <em>Valid:</em> <code>CAS_SP</code>, <code>MODE.TARGET</code>, <code>SIMULATE</code>. Use <code>(* ... *)</code>/<code>REM</code>, never <code>/* ... */</code>!</td>
+        <td>Hunt hidden writes via Control Studio <code>Edit → Find (F3)</code> &amp; <code>DeltaV Explorer → References</code> (Dynamic Refs &amp; <code>#...#</code> hidden!).</td>
       </tr>
     </tbody>
   </table>
@@ -510,6 +549,11 @@
         <td>• <strong><code>IO_OPTS: Increase to close</code></strong> inverts 4–20 mA for Air-to-Close (fail-open) valves.<br/>• <strong>Fisher DVC <code>Bad ConfigErr</code></strong> after swap → check AMS Input Range (defaulted to <code>4–20 mA</code> instead of <code>%</code>!).<br/>• <strong><code>HART_FIELD_VAL</code>:</strong> leave EU blank unless intentionally re-ranging transmitter.<br/>• <strong>Nonlinear gain <code>KNL</code></strong> (pH loops) applies to <strong>P + I only — never D</strong>.</td>
         <td><code>CONTROL_OPTS</code> / <code>FRSIPID_OPTS</code> live in <code>PID1</code>'s bottom <code>Parameter View</code>.</td>
       </tr>
+      <tr>
+        <td><strong><code>AI1/OUT</code> vs. <code>AO1/OUT</code> &amp; Checkpoints (Ch. 8.1.3)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>• <strong>Same Name, Opposite Direction:</strong> <code>AI1/OUT.CV</code> = scaled measurement IN (kg); <code>AO1/OUT.CV</code> = electrical drive % OUT to <code>IO_OUT</code>.<br/>• <strong>AI1 (<em>FBR</em> pp. 93–97):</strong> <code>FIELD_VAL</code> (% of <code>XD_SCALE</code>; <strong>tracks <code>SIMULATE</code></strong> and keeps tracking wire in <code>MAN</code>) → <code>PV</code> (EU + <code>PV_FTIME</code>) → <code>OUT</code> (= <code>PV</code> in <code>AUTO</code>; manual in <code>MAN</code>).<br/>• <strong>AO1 (<em>FBR</em> pp. 105–110):</strong> <code>CAS_IN</code> → <code>SP</code> → <code>SP_WRK</code> (rate-limited in <code>Auto</code> via <code>SP_RATE_UP/DN</code>) → <code>OUT</code>. <code>READBACK</code>/<code>PV</code> = feedback; <code>BKCAL_OUT = SP_WRK</code>.<br/>• <span class="trap">Increase to Close MAN Trap:</span> Inversion applies in <code>CAS</code>/<code>AUTO</code>, <strong>NOT in <code>MAN</code></strong> (typing <code>30</code> in <code>MAN</code> sends <code>8.8 mA</code> = <code>70%</code> open!).</td>
+        <td>Check <code>AI1/FIELD_VAL.CV</code> &amp; <code>OUT.ST &gt;= GOOD</code>; use <code>SP_WRK</code> (never <code>OUT</code>) for desired valve % on fail-open AOs.</td>
+      </tr>
     </tbody>
   </table>
 </div>
@@ -658,7 +702,7 @@
 <!-- MASTER BLOCK PIN CHEAT SHEET -->
 <div class="ch-block">
   <div class="ch-head">
-    <span>Bonus Quick-Recall: The 7 Most-Seen Control Studio Function Blocks</span>
+    <span>Bonus Quick-Recall: The 9 Most-Seen Control Studio Function Blocks</span>
     <span class="ch-sub">Official Emerson FBR Facts</span>
   </div>
   <table>
@@ -671,6 +715,18 @@
       </tr>
     </thead>
     <tbody>
+      <tr>
+        <td><strong><code>AI</code></strong></td>
+        <td><code>IO_IN</code>, <code>SIMULATE_IN</code> → <code>OUT</code> (internal <code>FIELD_VAL</code>, <code>PV</code>)</td>
+        <td><code>OOS</code>, <code>Man</code>, <code>Auto</code></td>
+        <td>With <code>IO_IN = FIELD_VAL_PCT</code>, <code>XD_SCALE = 0–100%</code>; <code>FIELD_VAL</code> follows <code>SIMULATE</code> and keeps tracking wire in <code>MAN</code>!</td>
+      </tr>
+      <tr>
+        <td><strong><code>AO</code></strong></td>
+        <td><code>CAS_IN</code>, <code>IO_OUT</code>, <code>IO_READBACK</code> → <code>OUT</code>, <code>BKCAL_OUT</code></td>
+        <td><code>OOS</code>, <code>Man</code>, <code>Auto</code>, <code>Cas</code>, <code>RCas</code> (auto <code>IMan</code>, <code>LO</code>*)</td>
+        <td><code>PV</code>/<code>READBACK</code> are feedback, not setpoint; <code>Increase to Close</code> skips inversion in <code>MAN</code>!</td>
+      </tr>
       <tr>
         <td><strong><code>CND</code></strong></td>
         <td>In: <strong>NONE</strong> | Out: <code>OUT_D</code></td>
@@ -719,7 +775,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 29 Views + 30-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 29 Views + 39-Drill Expression Forge)</span>
 </div>
 
 </body>

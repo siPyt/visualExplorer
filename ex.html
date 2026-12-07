@@ -622,13 +622,13 @@
       <div class="syntax-card">
         <strong>1. Path Quotes &amp; Prefixes</strong><br/>
         • External CM/EM: <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code><br/>
-        • Up 1 level: <code>'^/TARGET_WT.CV'</code> • EM/CM-rel: <code>'/PARAM'</code><br/>
+        • Up 1 level: <code>'^/TARGET_WT.CV'</code> • Comments: <code>(* ... *)</code> / <code>REM</code><br/>
         • Named-set constant: <code>'vlvnc-sp:OPEN'</code> (quoted <code>Set:Value</code>!)
       </div>
       <div class="syntax-card">
         <strong>2. Read (<code>=</code>) vs. Assignment (<code>:=</code>)</strong><br/>
         • <strong>CND / Transition:</strong> <code>:=</code> is illegal! Use <code>=</code>, <code>!=</code> (or <code>&lt;&gt;</code>), <code>&lt;=</code>, <code>&gt;=</code><br/>
-        • <strong>ACT / SFC Action:</strong> MUST use <code>:=</code> (retains value after step/ACT ends)
+        • <strong>ACT / SFC Action:</strong> MUST use <code>:=</code>; cross-node reads check <code>.CST &gt;= GOOD</code>
       </div>
       <div class="syntax-card">
         <strong>3. Modes &amp; Status Constants</strong><br/>
@@ -707,7 +707,7 @@ const DECODE_DRILLS = [
       { t: "1", cls: "tok-num", tip: "True / Tripped discrete state (1)." },
       { t: ")", cls: "tok-op", tip: "Closes second condition." }
     ],
-    question: "Suppose the scale load-cell cable snaps mid-charge and '//CM_TANK_WT/AI1/OUT.CV' freezes at a normal-looking 280.0 kg. What happens on the very next Scan?",
+    question: "Suppose the scale load-cell cable breaks (0 mA = -25%) or stalls mid-charge while '//CM_TANK_WT/AI1/OUT.CV' does not trip a weight >= 600.0 check. Why does CND2 still stop the charge on the very next Scan?",
     options: [
       { text: "OUT.ST drops <= BAD (Red ✕), making CND2/OUT_D True so ACT1 writes 'vlvnc-sp:CLOSE' to CAS_SP immediately.", ok: true },
       { text: "Nothing happens until tank weight exceeds 500.0 kg.", ok: false },
@@ -856,6 +856,63 @@ const DECODE_DRILLS = [
       { text: "Because Read-Only mode disables all controller alarms.", ok: false }
     ],
     takeaway: "Dynamic alarm suppression (_DISC_ENAB := 0 when stopped, := 1 when running) keeps operator alarm banners clean of standing 'No Flow' chattering!"
+  },
+  {
+    id: "d11",
+    level: "Decode 11 • AI1 Checkpoints (Ch. 8.1.3)",
+    title: "AI1/FIELD_VAL.CV vs. AI1/OUT.CV in MAN & SIMULATE",
+    context: "Found during loop checkout on CM_TANK_WT/AI1 (XD_SCALE = 0–100%, OUT_SCALE = 0–5000 kg; FBR pp. 92–97)",
+    tokens: [
+      { t: "'//CM_TANK_WT/AI1/FIELD_VAL.CV'", cls: "tok-path", tip: "Raw channel reading expressed as 0–100% of XD_SCALE (follows SIMULATE when active, and keeps tracking live wire mA even in MAN mode!)." },
+      { t: "<", cls: "tok-op", tip: "Comparison operator comparing raw % against 50%." },
+      { t: "50.0", cls: "tok-num", tip: "50.0% of XD_SCALE (= 12.0 mA = 2500 kg). Meanwhile '//CM_TANK_WT/AI1/OUT.CV' outputs PV in AUTO, or holds the operator's typed value in MAN!" }
+    ],
+    question: "Tank physically holds 1,250 kg (8.0 mA on wire = 25.0%), and an operator puts AI1 into MAN and types 3000.0 into OUT.CV. What do FIELD_VAL.CV, PV.CV, and OUT.CV read?",
+    options: [
+      { text: "FIELD_VAL = 25.0 (%), PV = 1250.0 (kg), and OUT = 3000.0 (kg, Constant) — FIELD_VAL & PV still track the wire while OUT holds 3000.0!", ok: true },
+      { text: "FIELD_VAL = 60.0 (%), PV = 3000.0 (kg), and OUT = 3000.0 (kg).", ok: false },
+      { text: "FIELD_VAL ignores SIMULATE as well as MAN, so it reads 0.0.", ok: false },
+      { text: "OUT.CV keeps reading 1250.0 kg while FIELD_VAL holds 3000.0.", ok: false }
+    ],
+    takeaway: "In MAN, AI1/FIELD_VAL and AI1/PV still reflect the live wire while AI1/OUT holds the manual override. When SIMULATE is active, FIELD_VAL DOES reflect SIMULATE!"
+  },
+  {
+    id: "d12",
+    level: "Decode 12 • AO1 Direction & Inc-to-Close (Ch. 8.1.3)",
+    title: "AO1/OUT.CV vs. AI1/OUT.CV (and the MAN Inversion Trap)",
+    context: "Found on fail-open AO1 control valve with IO_OPTS: Increase to Close checked (FBR pp. 105–110)",
+    tokens: [
+      { t: "'//CM_TANK_WT/AO1/OUT.CV'", cls: "tok-path", tip: "Electrical % command LEAVING AO1 toward physical IO_OUT (whereas AI1/OUT.CV is an incoming kg measurement!). With Increase to Close, SP_WRK 30% open inverts to OUT = 70% (15.2 mA)!" },
+      { t: ":=", cls: "tok-op", tip: "Manual write assignment (valid only when AO1/MODE.ACTUAL = MAN!)." },
+      { t: "30.0", cls: "tok-num", tip: "30.0% raw channel drive (8.8 mA)! Crucial FBR p. 108 trap: in MAN, Increase to Close inversion is SKIPPED, so 30.0 → 8.8 mA → fail-open valve opens 70%!" }
+    ],
+    question: "A fail-open drain valve uses Increase to Close (0% open = 20 mA; 100% open = 4 mA). What happens when PID commands 30% open in CAS vs. when an operator types 30 into AO1/OUT in MAN?",
+    options: [
+      { text: "In CAS, SP_WRK = 30% inverts to OUT = 70% (15.2 mA, 30% open). In MAN, inversion is SKIPPED so OUT = 30% (8.8 mA, 70% open)!", ok: true },
+      { text: "In BOTH CAS and MAN, 30 becomes OUT = 70% (15.2 mA) and 30% open.", ok: false },
+      { text: "Increase to Close makes AO1/PV.CV and READBACK read 70% even in CAS.", ok: false },
+      { text: "Rate limits SP_RATE_UP/DN in CAS prevent 30 from reaching OUT.", ok: false }
+    ],
+    takeaway: "AO1/SP_WRK & READBACK/PV show process % open, whereas AO1/OUT shows the electrical % to IO_OUT (inverted in CAS/AUTO by Increase to Close, NOT in MAN)!"
+  },
+  {
+    id: "d13",
+    level: "Decode 13 • Inter-Controller Pull Status (Ch. 3.4.3)",
+    title: "Checking .CST (Not Just .ST) on Cross-Controller Reads",
+    context: "Found in Controller 2 CALC/CND reading Controller 1 '//LIC_201/AI1/OUT' via FBD Pull (CONFIG PDF p. 206)",
+    tokens: [
+      { t: "'//LIC_201/AI1/OUT.CST'", cls: "tok-path", tip: "Communication Status field updated EVERY scan by the RECEIVING controller! Catches lost Controller 1 <-> Controller 2 comms even though remote .ST freezes at its last value!" },
+      { t: ">=", cls: "tok-op", tip: "Same >= GOOD rule applies to status values (128..255)." },
+      { t: "GOOD", cls: "tok-kw", tip: "Verifies Controller 1 <-> Controller 2 unsolicited read link is live and healthy (unlike buffered async Pull/Push blind writes, which hold stale last status on dead links!)." }
+    ],
+    question: "Why does DeltaV Configuration PDF p. 206 recommend checking .CST instead of .ST when referencing a parameter in another controller inside an expression?",
+    options: [
+      { text: "Because .ST is set by the sending node and freezes on lost comms, whereas .CST is updated every scan by the receiving node with live communication status!", ok: true },
+      { text: "Because .CST automatically writes a 500 ms buffered command back to Controller 1.", ok: false },
+      { text: "Because '//LIC_201/...' is a Dynamic Reference that lacks a .ST field.", ok: false },
+      { text: "Because .ST only ranges from 0 to 63 on analog inputs.", ok: false }
+    ],
+    takeaway: "Continuous FBD Pull reads handle up to 1,000–2,000/s with BadNoCommNUV & .CST protection; blind Push writes max <= 20/s and freeze stale when links fail!"
   }
 ];
 
@@ -992,6 +1049,39 @@ const BUILD_DRILLS = [
     chips: ["'//3WT-0001-AIC002/_REQ_MODE.CV'", ":=", "=", "RCAS", "CAS", "AUTO", "LO"],
     canon: "'//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;",
     validate: (norm) => norm === "'//3wt-0001-aic002/_req_mode.cv':=rcas" || norm === "'3wt-0001-aic002/_req_mode.cv':=rcas"
+  },
+  {
+    id: "b13",
+    level: "Forge 13 • Raw Field % Checkpoint (Ch. 8.1.3)",
+    kind: "cond",
+    title: "Check AI1/FIELD_VAL.CV Directly Before Mode or Scaling Overrides",
+    prompt: "During loop checkout on CM_TANK_WT (4–20 mA XD_SCALE), write a CND check verifying '//CM_TANK_WT/AI1/FIELD_VAL.CV' is >= 25.0% (8.0 mA).",
+    hint: "Compare '//CM_TANK_WT/AI1/FIELD_VAL.CV' >= 25.0",
+    chips: ["'//CM_TANK_WT/AI1/FIELD_VAL.CV'", "'//CM_TANK_WT/AI1/OUT.CV'", ">=", "<=", "25.0", "1250.0"],
+    canon: "'//CM_TANK_WT/AI1/FIELD_VAL.CV' >= 25.0",
+    validate: (norm) => norm === "'//cm_tank_wt/ai1/field_val.cv'>=25.0" || norm === "'//cm_tank_wt/ai1/field_val.cv'>=25" || norm === "'cm_tank_wt/ai1/field_val.cv'>=25.0" || norm === "'cm_tank_wt/ai1/field_val.cv'>=25"
+  },
+  {
+    id: "b14",
+    level: "Forge 14 • Block SP_D Baton Pass (Ch. 0.5)",
+    kind: "cond",
+    title: "Inspect DC1's Active Target SP_D (Not Just Front-Door CAS_SP)",
+    prompt: "In Ch. 0.5, CM_FEED_XV/CAS_SP feeds DC1/CAS_IN_D, which copies into SP_D only in CAS. Write a CND check testing whether '//CM_FEED_XV/DC1/SP_D.CV' equals 'vlvnc-sp:OPEN'.",
+    hint: "Use = with '//CM_FEED_XV/DC1/SP_D.CV' and 'vlvnc-sp:OPEN'",
+    chips: ["'//CM_FEED_XV/DC1/SP_D.CV'", "'//CM_FEED_XV/CAS_SP.CV'", "=", ":=", "'vlvnc-sp:OPEN'", "'vlvnc-pv:OPEN'"],
+    canon: "'//CM_FEED_XV/DC1/SP_D.CV' = 'vlvnc-sp:OPEN'",
+    validate: (norm) => norm === "'//cm_feed_xv/dc1/sp_d.cv'='vlvnc-sp:open'" || norm === "'cm_feed_xv/dc1/sp_d.cv'='vlvnc-sp:open'"
+  },
+  {
+    id: "b15",
+    level: "Forge 15 • Cross-Controller Read Health (Ch. 3.4.3)",
+    kind: "cond",
+    title: "Verify Inter-Controller Comms With .CST >= GOOD",
+    prompt: "Per DeltaV Configuration PDF p. 206, an expression reading '//LIC_201/AI1/OUT' from another controller should check .CST (receiving-node comms status). Write that check >= GOOD.",
+    hint: "'//LIC_201/AI1/OUT.CST' >= GOOD",
+    chips: ["'//LIC_201/AI1/OUT.CST'", "'//LIC_201/AI1/OUT.ST'", ">=", "=", "GOOD", "BAD"],
+    canon: "'//LIC_201/AI1/OUT.CST' >= GOOD",
+    validate: (norm) => norm === "'//lic_201/ai1/out.cst'>=good" || norm === "'lic_201/ai1/out.cst'>=good"
   }
 ];
 
@@ -1092,6 +1182,42 @@ const DEBUG_DRILLS = [
     chips: ["'//3WT-0001-AI02AVG/_ENABLE_AVG.CV'", ":=", "1", "0"],
     canon: "'//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 1;",
     validate: (norm) => norm === "'//3wt-0001-ai02avg/_enable_avg.cv':=1" || norm === "'3wt-0001-ai02avg/_enable_avg.cv':=1"
+  },
+  {
+    id: "x9",
+    level: "Bug Hunt 9 • Non-Existent DC1 Pin Path (Ch. 3.4.3 & 0.5)",
+    kind: "assign",
+    title: "Tried Writing '//CM_INLET_VLV/DC1/CAS_SP.CV' Inside Action!",
+    symptom: "A cross-CM shutdown snippet used '//CM_INLET_VLV/DC1/CAS_SP.CV' (plus '/* ... */' and raw 0) — failing resolution! Point to the valid CM front-door CLOSE command.",
+    buggy: "'//CM_INLET_VLV/DC1/CAS_SP.CV' := 'vlvnc-sp:CLOSE'",
+    whyBug: "DC blocks have CAS_IN_D and SP_D — NEVER a block pin named CAS_SP! CAS_SP lives on the Control Module front door ('//CM_INLET_VLV/CAS_SP.CV', Course 7016 p. 2-9). Also remember DeltaV ST uses (* ... *), never /* ... */!",
+    chips: ["'//CM_INLET_VLV/CAS_SP.CV'", "'//CM_INLET_VLV/DC1/CAS_SP.CV'", ":=", "'vlvnc-sp:CLOSE'", "0"],
+    canon: "'//CM_INLET_VLV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';",
+    validate: (norm) => norm === "'//cm_inlet_vlv/cas_sp.cv':='vlvnc-sp:close'" || norm === "'cm_inlet_vlv/cas_sp.cv':='vlvnc-sp:close'"
+  },
+  {
+    id: "x10",
+    level: "Bug Hunt 10 • Read-Only Field & Overwritten Auto AI1/OUT (Ch. 3.4.3)",
+    kind: "assign",
+    title: "Tried Forcing AI1 Into MAN by Writing to MODE.ACTUAL!",
+    symptom: "To manually hold '//CM_TANK_WT/AI1/OUT.CV' := 2500.0; (which Auto overwrites every scan!), the engineer wrote MAN to AI1/MODE.ACTUAL — and the write was rejected!",
+    buggy: "'//CM_TANK_WT/AI1/MODE.ACTUAL' := MAN",
+    whyBug: "Per Ch. 3.4.3 (FBR PDF p. 27), MODE.ACTUAL, AI1/FIELD_VAL, and AI1/PV are strictly READ-ONLY! Request MAN via MODE.TARGET first (since AI1 overwrites OUT.CV every scan in AUTO).",
+    chips: ["'//CM_TANK_WT/AI1/MODE.TARGET'", "'//CM_TANK_WT/AI1/MODE.ACTUAL'", ":=", "MAN", "AUTO"],
+    canon: "'//CM_TANK_WT/AI1/MODE.TARGET' := MAN;",
+    validate: (norm) => norm === "'//cm_tank_wt/ai1/mode.target':=man" || norm === "'cm_tank_wt/ai1/mode.target':=man"
+  },
+  {
+    id: "x11",
+    level: "Bug Hunt 11 • Wrong Block Direction & Units (Ch. 8.1.3)",
+    kind: "cond",
+    title: "Used AO1/OUT.CV (%) Where Tank Weight Measurement (kg) Belongs!",
+    symptom: "Phase cutoff checked '//CM_TANK_WT/AO1/OUT.CV' >= 1250.0, which NEVER came true because AO1/OUT.CV is 0–100% electrical command out to the AO card, never 0–5000 kg!",
+    buggy: "'//CM_TANK_WT/AO1/OUT.CV' >= 1250.0",
+    whyBug: "AO1/OUT.CV is a percentage command LEAVING toward IO_OUT; AI1/OUT.CV is the scaled kg measurement ENTERING from the tank load cell (Ch. 8.1.3)!",
+    chips: ["'//CM_TANK_WT/AI1/OUT.CV'", "'//CM_TANK_WT/AO1/OUT.CV'", ">=", "<=", "1250.0"],
+    canon: "'//CM_TANK_WT/AI1/OUT.CV' >= 1250.0",
+    validate: (norm) => norm === "'//cm_tank_wt/ai1/out.cv'>=1250.0" || norm === "'//cm_tank_wt/ai1/out.cv'>=1250" || norm === "'cm_tank_wt/ai1/out.cv'>=1250.0" || norm === "'cm_tank_wt/ai1/out.cv'>=1250"
   }
 ];
 
@@ -1200,7 +1326,11 @@ function applyCompleteNextSection(rawDraft, drill) {
 }
 
 function diagnoseDeltaVSyntax(raw, expectedKind) {
-  const s = cleanQuotes(raw).replace(/;+\s*$/, "");
+  let s = cleanQuotes(raw);
+  if (/\/\*|\*\//.test(s)) {
+    return { ok: false, msg: "Comment Error (CONFIG PDF p. 83): DeltaV Structured Text rejects '/* ... */'! Always use '(* comment *)' or 'REM comment'." };
+  }
+  s = s.replace(/\(\*[\s\S]*?\*\)/g, " ").replace(/;+\s*$/, "").trim();
   if (!s) return { ok: false, msg: "Expression is empty — tap chips below or type an expression first." };
 
   // Check balanced single quotes
@@ -1224,6 +1354,11 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Parser Error: Parameter path with '/' or '^/' is missing single quotes! Without '...', DeltaV reads '/' as division." };
   }
 
+  // Catch non-existent DC1/CAS_SP path
+  if (/\/DC\d*\/CAS_SP\b/i.test(s)) {
+    return { ok: false, msg: "Path Error (Ch. 0.5 / 3.4.3): A DC block has CAS_IN_D and SP_D — NO parameter named CAS_SP! CAS_SP lives on the CM front door ('//CM_NAME/CAS_SP.CV')." };
+  }
+
   // Check quoted bare keywords like 'CAS', 'BAD', 'GOOD' (note: 'SetName:Value' with ':' IS valid!)
   if (/'(CAS|MAN|AUTO|OS|OOS|LO|RCAS|IMAN|GOOD|BAD|UNC|TRUE|FALSE)'/i.test(s)) {
     return { ok: false, msg: "DeltaV Quirk: Mode, Status & Boolean keywords (CAS, AUTO, MAN, OS, GOOD, BAD, UNC, True, False) are UNQUOTED in expressions — only Named Sets ('SetName:Value') and parameter paths use single quotes!" };
@@ -1243,13 +1378,18 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Condition Error: Transitions & CND blocks test equality with '=' — never ':='!" };
   }
 
+  // Catch writing to read-only MODE.ACTUAL
+  if (expectedKind === "assign" && /mode\.actual'\s*:=/i.test(s)) {
+    return { ok: false, msg: "Writability Error (Ch. 3.4.3): MODE.ACTUAL is strictly read-only! Request mode changes via MODE.TARGET := ... instead." };
+  }
+
   // Warn specifically on MODE.TARGET in a condition
   if (expectedKind === "cond" && /mode\.target/i.test(s)) {
     return { ok: false, msg: "Engineering Trap: Checking MODE.TARGET only checks what was requested! Check MODE.ACTUAL to prove the block is truly in CAS." };
   }
 
-  // Warn specifically on '.ST = GOOD' instead of '>= GOOD' (CONFIG p81)
-  if (expectedKind === "cond" && /\.st'\s*=\s*good\b/i.test(s)) {
+  // Warn specifically on '.ST = GOOD' or '.CST = GOOD' instead of '>= GOOD' (CONFIG p81)
+  if (expectedKind === "cond" && /\.c?st'\s*=\s*good\b/i.test(s)) {
     return { ok: false, msg: "Verified Status Trap (CONFIG p. 81): '= GOOD' only matches GoodNonCascade (128..191) and misses GoodCascade (192..255)! Always write '>= GOOD'." };
   }
 
@@ -1282,6 +1422,9 @@ const app = {
     "^/LI4-1/PV.CV": 0.4,
     "//CM_TANK_WT/AI1/OUT.CV": 340.0,
     "//CM_TANK_WT/AI1/OUT.ST": "GOOD",
+    "//CM_TANK_WT/AI1/FIELD_VAL.CV": 25.0,
+    "//CM_TANK_WT/AO1/OUT.CV": 70.0,
+    "//LIC_201/AI1/OUT.CST": "GOOD",
     "^/START_WT.CV": 100.0,
     "^/TARGET_WT.CV": 500.0,
     "^/PRECLOSE_LEAD.CV": 15.0,
@@ -1662,7 +1805,9 @@ function renderSandboxMode(stage) {
     { name: "Tutorial Low-Level Gate", expr: "'^/LI4-1/PV.CV' < 1.0" },
     { name: "Bad Scale OR Hi-Hi Trip", expr: "('//CM_TANK_WT/AI1/OUT.ST' <= BAD) OR ('^/HI_HI_LVL.CV' = 1)" },
     { name: "3WT-0001 Disch pH Trip (CND3)", expr: "('//3WT-0001-AI001/PV.CV' < 6.0) OR ('//3WT-0001-AI001/PV.CV' > 10.0)" },
-    { name: "3WT-0001 Xfer Start & Lock", expr: "('//3WT-0001-LI001/PV.CV' >= 50.0) AND ('//3WT-0001-NEUT/HOLD_REQ.CV' = False)" }
+    { name: "3WT-0001 Xfer Start & Lock", expr: "('//3WT-0001-LI001/PV.CV' >= 50.0) AND ('//3WT-0001-NEUT/HOLD_REQ.CV' = False)" },
+    { name: "AI1 Field % vs MAN Override", expr: "('//CM_TANK_WT/AI1/OUT.CV' >= 300.0) AND ('//CM_TANK_WT/AI1/FIELD_VAL.CV' >= 25.0)" },
+    { name: "Cross-Ctrl (.CST) + AO1%", expr: "('//LIC_201/AI1/OUT.CST' >= GOOD) AND ('//CM_TANK_WT/AO1/OUT.CV' <= 75.0)" }
   ];
 
   const ev = evalSandboxExpression(app.sandboxExpr);
@@ -1766,6 +1911,28 @@ function renderSandboxMode(stage) {
               <select data-numsel="//3WT-0001-NEUT/HOLD_REQ.CV">
                 <option value="1" ${app.tags["//3WT-0001-NEUT/HOLD_REQ.CV"] === 1 ? "selected" : ""}>True (Manual Op)</option>
                 <option value="0" ${app.tags["//3WT-0001-NEUT/HOLD_REQ.CV"] === 0 ? "selected" : ""}>False (EM Locked)</option>
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'//CM_TANK_WT/AI1/FIELD_VAL.CV'">'//CM_TANK_WT/AI1/FIELD_VAL.CV'</span>
+            <div class="tag-controls">
+              <input type="range" min="0" max="100" step="5" value="${app.tags["//CM_TANK_WT/AI1/FIELD_VAL.CV"]}" data-numtag="//CM_TANK_WT/AI1/FIELD_VAL.CV" />
+              <span>${app.tags["//CM_TANK_WT/AI1/FIELD_VAL.CV"]} %</span>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'//CM_TANK_WT/AO1/OUT.CV'">'//CM_TANK_WT/AO1/OUT.CV'</span>
+            <div class="tag-controls">
+              <input type="range" min="0" max="100" step="5" value="${app.tags["//CM_TANK_WT/AO1/OUT.CV"]}" data-numtag="//CM_TANK_WT/AO1/OUT.CV" />
+              <span>${app.tags["//CM_TANK_WT/AO1/OUT.CV"]} %</span>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'//LIC_201/AI1/OUT.CST'">'//LIC_201/AI1/OUT.CST'</span>
+            <div class="tag-controls">
+              <select data-strtag="//LIC_201/AI1/OUT.CST">
+                ${["GOOD", "GoodCascade", "BAD"].map(s => `<option value="${s}" ${app.tags["//LIC_201/AI1/OUT.CST"] === s ? "selected" : ""}>${s}${s === "BAD" ? " (Comms Lost ✗)" : ""}</option>`).join("")}
               </select>
             </div>
           </div>
