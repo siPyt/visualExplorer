@@ -63,7 +63,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 48 labs, 91
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 50 labs, 98
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -424,11 +424,15 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 - Prime Directive file (pd) is active and governs all future work (Rules 1–7,
   including Official DeltaV vs. AI Mental Model labels, full parameter paths,
   zero guessed UI, and zero cryptic arrow chains).
-- Full synchronized codebase & PDFs built and verified:
-  * DeltaV_Study_Guide.html (0 raw Markdown, balanced tags) & rebuilt DeltaV_Study_Guide.pdf
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table)
-  * index.html (Visual Explorer — 9 modules / 29 views, 15 workshops / 48 labs /
-    91 checkpoints, 175/175 selectable SVGs with bespoke Inspector cards)
+- Full synchronized codebase & PDFs built and verified (Updated 2026-12-11):
+  * DeltaV_Study_Guide.html (0 raw Markdown, balanced tags) & rebuilt DeltaV_Study_Guide.pdf (154 pages)
+    - Chapter 2 deeply expanded: Sec. 2.1.1b (4 signal mechanisms + Execution Race FAIL_REQ := 1 priority),
+      Sec. 2.1.5 (Broken Pattern Counterfactuals), Sec. 2.1.6 (Cold-Read 4-Tell Rubric + 30s Walkthrough),
+      Sec. 2.3.1 (4-Design Crosswalk: EM_TANK_CHARGE, EM_XFER_HDR, EM_2STAGE_VLV, 3WT-0001-NEUT),
+      Workshop 2 expanded to 5 deep labs (2A–2E) + Chapter 2 Mastery Drill expanded 3 -> 5 problems!
+  * reference.html & rebuilt reference.pdf (10 pages, Chapters 0–12 + 9-Block table + Ch. 2 Pattern Crosswalk)
+  * index.html (Visual Explorer — 9 modules / 29 views, 15 workshops / 50 labs /
+    98 checkpoints, 175+ selectable SVGs, synced 4-Pattern Lens buttons on charge/header/twostage/pwneut)
   * ex.html (Expression Forge — 39 self-tested drills: 13 Decode, 15 Build, 11 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.

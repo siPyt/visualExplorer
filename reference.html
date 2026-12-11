@@ -325,6 +325,11 @@
         <td>On an unwired box: <strong><code>□</code> on the RIGHT edge</strong> (<code>[ PARAM □ ]</code>) = Input/Setting coming <strong>INTO</strong> the <code>EM</code> or <code>CM</code> (cause). <strong><code>□</code> on the LEFT edge</strong> (<code>[ □ PARAM ]</code>) = Output/Result going <strong>OUT</strong> of the <code>EM</code> or <code>CM</code> (symptom).</td>
         <td>Instant 1-second compass on zero-wire PCSD diagrams!</td>
       </tr>
+      <tr>
+        <td><strong>Pattern Priority &amp; Folding Crosswalk</strong><br/><span class="pill pill-ai">AI Mental Model</span></td>
+        <td><strong>P2 override beats P1 <code>[N]</code>:</strong> <code>ACT1</code> must latch <code>'^/FAIL_REQ.CV' := 1;</code> alongside <code>CAS_SP := CLOSE</code> so the Phase holds <code>S10</code>. Across templates: <strong>Command-Weighted</strong> uses all 4 wired; <strong>State-Driven</strong> folds P1+P3(Mode)+P4 into the grid (<code>(not written)</code> preserves handback); <strong>PCSD</strong> puts all 4 on a zero-wire sheet.</td>
+        <td>Never delete <code>'OUT1.ST' := 'IN2.ST';</code> in <code>CALC</code>—omitting it defaults status to <code>GoodNonCascade</code>!</td>
+      </tr>
     </tbody>
   </table>
 </div>

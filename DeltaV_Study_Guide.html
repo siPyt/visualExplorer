@@ -234,6 +234,8 @@
     color: var(--slate-900);
     margin-bottom: 4px;
     line-height: 1.38;
+    page-break-inside: avoid;
+    break-inside: avoid;
     page-break-after: avoid;
     break-after: avoid;
   }
@@ -2109,8 +2111,49 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
   <div class="diagram-caption">Figure 2.0 (AI Mental Model Built on Official DeltaV Objects): All 4 Patterns live inside the SAME Equipment Module. Notice how Patterns 2, 3, and 4 solve continuously on the FBD sheet and feed Boolean flags (PERM_READY, CUTOFF_REACHED, VALVE_SHUT_OK) up into Pattern 1's SFC transitions!</div>
 </div>
 
+<h4>2.1.1b How the 4 Patterns Actually Pass Signals in Control Studio (4 Mechanisms &amp; Execution Priority)</h4>
+<p>Students often ask: <em>"When Figure 2.0 draws a colored connector between Pattern 3, Pattern 2, and Pattern 1, what is physically happening inside Control Studio?"</em> In DeltaV, the 4 Patterns never talk by magic—every single handoff uses one of <strong>4 exact Official DeltaV mechanisms</strong>:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:22%;">Mechanism</th>
+      <th style="width:30%;">How Control Studio Draws It</th>
+      <th style="width:48%;">Exact Example &amp; Execution Timing Rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Hardwired FBD Pin Connection</strong><br/><em>(Pin-to-Pin)</em></td>
+      <td>A solid line leaving a block output pin and entering the next block's input pin (or a right-edge <code>□</code> Output parameter box).</td>
+      <td><code>XFR1/OUT</code> wires into <code>CALC1/IN1</code>; <code>CND2/OUT_D</code> wires into <code>ACT1/IN_D</code>. When block execution numbers increase left-to-right (<code>#4</code>, then <code>#5</code>), the downstream block receives the fresh value inside the <strong>exact same scan</strong>. If reversed (<code>#6</code> before <code>#5</code>), Control Studio turns the wire dashed and imposes a <strong>1-scan delay</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Published EM Boolean Flag</strong><br/><em>(Continuous Write, Transition Read)</em></td>
+      <td>FBD block output pin wires to a right-side parameter box (<code>□</code> on Left); SFC Transition tests that parameter by name inside its condition expression.</td>
+      <td>Pattern 2 drives <code>'^/PERM_READY.CV'</code>, Pattern 3 drives <code>'^/CUTOFF_REACHED.CV'</code>, and Pattern 4 drives <code>'^/VALVE_SHUT_OK.CV'</code> continuously every scan. Pattern 1 reads those Booleans only inside the active step's next Transition (<code>T10</code>, <code>T20</code>, <code>T30</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>3. Cross-Module ST Assignment (<code>:=</code>)</strong><br/><em>(SFC Action or FBD <code>ACT</code>)</em></td>
+      <td>No output wire! Both SFC steps (<code>[P]</code>/<code>[N]</code>) and FBD <code>ACT</code> blocks execute Structured Text assignments targeting any parameter path.</td>
+      <td>Step <code>S10_CHARGE_OPEN</code> executes <code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> on scan 1 only and <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> every scan while active. Meanwhile, <code>ACT1 (#3)</code> fires <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code> whenever <code>CND2</code> trips.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Unwired Expression Lookup</strong><br/><em>(Direct Path Read)</em></td>
+      <td>No input wire into <code>CND</code> or Transition! Parameter boxes may sit to the left, or the block simply names the full path inside its expression.</td>
+      <td><code>CND1 (#1)</code> reads <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code> directly without any input wire because <code>CND</code> has zero input pins. Similarly, <code>CND5 (#2)</code> compares <code>'//CM_FEED_XV/CAS_SP.CV'</code> directly against <code>'//CM_FEED_XV/PV.CV'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="why-box" style="break-inside:avoid; page-break-inside:avoid;">
+  <div class="box-head"><span class="box-tag tag-why">Execution Race Reality</span> What Happens When Pattern 2 Fires Close While <code>S10 [N]</code> Holds Open?</div>
+  <p style="margin:2px 0;">Look at what would happen on scan <code>t = 21 s</code> if <code>HI_HI_LVL</code> trips while Step <code>S10_CHARGE_OPEN</code> is still active: DeltaV scans FBD blocks (<code>#1..#9</code>) and active SFC actions on every EM scan. If Pattern 2 only wrote <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> without halting the SFC, Pattern 1's active <code>[N]</code> action in <code>S10_CHARGE_OPEN</code> could write <code>'vlvnc-sp:OPEN'</code> back on the very next pass (causing dangerous valve chatter!). <strong>That is why Pattern 2's <code>ACT1</code> writes TWO lines together:</strong></p>
+  <p style="margin:2px 0; font-family:Consolas, monospace;"><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>'^/FAIL_REQ.CV' := 1;</code></p>
+  <p style="margin:2px 0;">Setting <code>'^/FAIL_REQ.CV' := 1;</code> notifies the upper Phase's <code>FAILURE_MONITOR</code> to transition the Phase into <strong>Holding / Held</strong> immediately (or triggers the EM's internal <code>HOLD</code> / abort logic), terminating <code>S10_CHARGE_OPEN</code> cleanly so the <code>CLOSE</code> assignment stays latched and the valve never fights itself!</p>
+</div>
+
 <h4>2.1.2 Deep-Dive on Each of the 4 Patterns Individually (Plain-English Job, Exact Code &amp; What Breaks Without It!)</h4>
-<p>To lock the 4 Patterns into permanent engineering intuition, examine each one on its own—where you click to find it in Control Studio, what exact DeltaV expressions live inside it, and <strong>what exact plant failure occurs if you delete it</strong>:</p>
+<p>To lock the 4 Patterns into permanent engineering intuition, examine each one on its own—where you click to find it in Control Studio, what exact DeltaV expressions live inside it, and <strong>what exact plant failure occurs if you delete it</strong> <em>(note: Visual Explorer Tabs 2–4 number each sub-sheet from <code>#1</code>, while the unified Tab 5 sheet and real Control Studio Main Diagrams number all nine FBD blocks sequentially from <code>#1</code> through <code>#9</code>)</em>:</p>
 
 <div class="card" style="break-inside:auto; page-break-inside:auto; border-left:4px solid #1d4ed8; margin-bottom:9px;">
   <h4 style="color:#1d4ed8; margin-top:0;">PATTERN 1 — Command, State &amp; Step Flow ("The Timekeeper / Sequence Driver")</h4>
@@ -2152,13 +2195,13 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     <li><strong>Does It Step?</strong> <strong>NO — Always On!</strong> Runs continuously on every single controller scan in strict <code>#1, #2, #3</code> execution order (solid same-scan wires, zero 1-scan feedback delay).</li>
     <li><strong>Where You Click in Control Studio:</strong> Main <strong>FBD Sheet</strong> in <strong>Hierarchy View</strong> (<code>XFR1</code>, <code>CALC1</code>, <code>CND3</code>, <code>ACT2</code>). In a State-Driven EM with no analog math, Pattern 3's mode job folds directly into <code>MODE.TARGET</code> rows inside the State Table.</li>
     <li><strong>Exact Full Expressions Inside <code>EM_TANK_CHARGE</code>:</strong><br/>
-      • <strong><code>XFR1 (#1)</code> (Setpoint Selector):</strong> Wired pins pick <code>'^/RECIPE_WT.CV'</code> (<code>500.0</code>) when <code>'^/USE_RECIPE.CV' = TRUE</code>, or <code>'^/LOCAL_WT.CV'</code> (<code>250.0</code>) when <code>FALSE</code>, outputting onto <code>'^/TARGET_WT.CV'</code>.<br/>
-      • <strong><code>CALC1 (#2)</code> (Live Net &amp; Remaining Math + Status Copy):</strong><br/>
+      • <strong><code>XFR1 (#4 unified / #1 sub-tab)</code> (Setpoint Selector):</strong> Wired pins pick <code>'^/RECIPE_WT.CV'</code> (<code>500.0</code>) when <code>'^/USE_RECIPE.CV' = TRUE</code>, or <code>'^/LOCAL_WT.CV'</code> (<code>250.0</code>) when <code>FALSE</code>, outputting onto <code>'^/TARGET_WT.CV'</code>.<br/>
+      • <strong><code>CALC1 (#5 unified / #2 sub-tab)</code> (Live Net &amp; Remaining Math + Status Copy):</strong><br/>
       <code>NET_WT := 'IN2.CV' - 'IN3.CV';</code> <em>(Scale Gross minus Locked Tare <code>START_WT</code>)</em><br/>
       <code>'OUT1.CV' := 'IN1.CV' - NET_WT;</code> <em>(Target minus Delivered = <code>REMAINING_WT</code>)</em><br/>
       <code>'OUT1.ST' := 'IN2.ST';</code> <em>(Copies scale health status onto <code>REMAINING_WT.ST</code>!)</em><br/>
-      • <strong><code>CND3 (#3)</code> (Preclose Cutoff Trigger):</strong> Evaluates <code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code>, and its wired output <code>CND3/OUT_D</code> drives <code>'^/CUTOFF_REACHED.CV'</code> to unlock Pattern 1's <code>T20_PRECLOSE</code>!<br/>
-      • <strong><code>ACT2 (#4)</code> (Mode Request):</strong> Writes <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or short front-door path <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>) when acquiring the valve!</li>
+      • <strong><code>CND3 (#6 unified / #3 sub-tab)</code> (Preclose Cutoff Trigger):</strong> Evaluates <code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code>, and its wired output <code>CND3/OUT_D</code> drives <code>'^/CUTOFF_REACHED.CV'</code> to unlock Pattern 1's <code>T20_PRECLOSE</code>!<br/>
+      • <strong><code>ACT2 (#7 unified / #4 sub-tab)</code> (Mode Request):</strong> Writes <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or short front-door path <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>) when acquiring the valve!</li>
     <li><strong>What Breaks If You Delete Pattern 3:</strong> <code>REMAINING_WT</code> never updates, <code>CUTOFF_REACHED</code> never turns <code>TRUE</code> (so <code>S10_CHARGE_OPEN</code> never closes the valve!), or downstream <code>DC1</code> stays parked in operator <code>AUTO</code> silently ignoring every EM valve command!</li>
   </ul>
 </div>
@@ -2171,8 +2214,8 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     <li><strong>Where You Click in Control Studio:</strong> Main <strong>FBD Sheet</strong> inside the EM (<code>CND4</code>, <code>CND5</code>) paired with opening the separate child Control Module (<code>CM_FEED_XV</code>) to compare <code>CAS_SP</code> / <code>DC1/CAS_IN_D</code> against <code>DC1/PV_D</code> / <code>PV</code> and <code>DC1/FAIL_ACTIVE</code>.</li>
     <li><strong>Exact Full Expressions Inside <code>EM_TANK_CHARGE</code>:</strong><br/>
       • <strong>Outbound Command (The Hands):</strong> Written by Pattern 1 or Pattern 2 via <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> (or <code>CLOSE</code>). Inside <code>CM_FEED_XV</code>, a real FBD wire feeds <code>CAS_SP</code> into <code>DC1/CAS_IN_D</code>.<br/>
-      • <strong>Inbound Proof (The Eyes — <code>CND4 #1</code>):</strong> Evaluates <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> every scan, and its wired output <code>CND4/OUT_D</code> drives <code>'^/VALVE_SHUT_OK.CV'</code> to unlock Pattern 1's Transition <code>T30_SHUT_OK</code>!<br/>
-      • <strong>Mismatch Watchdog (<code>CND5 #2</code>, <code>TIME_DURATION = 10 s</code>):</strong> Evaluates <code>('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED')</code>. If the valve fails to prove closed within 10 seconds, wired output <code>CND5/OUT_D</code> raises <code>'^/VALVE_MISMATCH_ALM.CV'</code> (working alongside <code>DC1</code>'s own built-in <code>CFM_PASS_TIME</code> timer setting <code>FAIL_ACTIVE = TRUE</code>!).</li>
+      • <strong>Inbound Proof (The Eyes — <code>CND4 (#8 unified / #1 sub-tab)</code>):</strong> Evaluates <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> every scan, and its wired output <code>CND4/OUT_D</code> drives <code>'^/VALVE_SHUT_OK.CV'</code> to unlock Pattern 1's Transition <code>T30_SHUT_OK</code>!<br/>
+      • <strong>Mismatch Watchdog (<code>CND5 (#9 unified / #2 sub-tab)</code>, <code>TIME_DURATION = 10 s</code>):</strong> Evaluates <code>('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED')</code>. If the valve fails to prove closed within 10 seconds, wired output <code>CND5/OUT_D</code> raises <code>'^/VALVE_MISMATCH_ALM.CV'</code> (working alongside <code>DC1</code>'s own built-in <code>CFM_PASS_TIME</code> timer setting <code>FAIL_ACTIVE = TRUE</code>!).</li>
     <li><strong>What Breaks If You Delete Pattern 4:</strong> The EM runs "blind" (open-loop)—it sends <code>CLOSE</code> and immediately starts the agitator even if the feed valve stem snapped open and solvent is still flooding into the spinning tank!</li>
   </ul>
 </div>
@@ -2284,6 +2327,61 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     <li><strong>Pattern 4 (Continuous FBD) IS solving every scan:</strong> <code>CND4 (#1)</code> checks <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>, and <code>CND5 (#2, TIME_DURATION = 10s)</code> checks <code>('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED')</code> so a stuck valve raises <code>'^/VALVE_MISMATCH_ALM.CV'</code> within 10 seconds.</li>
     <li><strong>Pattern 2 (Continuous FBD) IS solving every scan:</strong> <code>CND2 (#2)</code> checks <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code>. If High-High level trips at Second 21, <strong>Pattern 2 does NOT wait for <code>S10_CHARGE_OPEN</code></strong>—<code>CND2/OUT_D</code> fires <code>ACT1/IN_D (#3)</code> in the same millisecond, immediately executing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code>!</li>
   </ul>
+</div>
+
+<h4>2.1.5 What Breaks If Any Pattern Fails or Is Omitted (Real-Plant Failure Counterfactuals)</h4>
+<p>Understanding each pattern is good; predicting the exact plant casualty when one piece of a pattern is broken makes you dangerous in troubleshooting. Compare these four real commissioning bugs on <code>EM_TANK_CHARGE</code>:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%;">Broken Pattern &amp; Missing Line</th>
+      <th style="width:42%;">What Happens Scan-by-Scan On-Line</th>
+      <th style="width:38%;">Real-World Consequence &amp; Cold-Read Clue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Pattern 1 Broken</strong><br/><em>(<code>S10</code> uses <code>[N]</code> for tare instead of <code>[P]</code>)</em></td>
+      <td>On every scan inside <code>S10_CHARGE_OPEN</code>, <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> overwrites tare with current tank gross weight, so <code>CALC1</code> computes <code>NET_WT = 0.0 kg</code> and <code>REMAINING_WT = 500.0 kg</code> forever.</td>
+      <td><strong>Catastrophic Tank Overflow:</strong> <code>T20_PRECLOSE</code> never turns <code>TRUE</code> because <code>REMAINING_WT</code> never falls toward <code>PRECLOSE_LEAD</code>. Fix: step tare actions MUST use <code>[P]</code> Pulse!</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 2 Broken</strong><br/><em>(<code>CND2/ACT1</code> deleted, or <code>&gt;= GOOD</code> omitted from <code>CND1</code>)</em></td>
+      <td>If the load-cell transmitter drops to <code>Bad</code> status mid-fill while Pattern 1 waits in <code>S10_CHARGE_OPEN</code>, nothing sees the dead scale. If <code>CND1</code> omits <code>MODE.ACTUAL = CAS</code>, <code>T10</code> fires while the valve sits in operator <code>AUTO</code>.</td>
+      <td><strong>Silent Unprotected Run or False Start:</strong> <code>S10</code> writes <code>OPEN</code>, physical valve ignores it (stays closed in <code>AUTO</code>), or dead-scale charge runs past setpoint until relief valve lifts.</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 3 Broken</strong><br/><em>(<code>ACT2</code> missing <code>MODE.TARGET := CAS</code>, or <code>CALC1</code> omits <code>'OUT1.ST' := 'IN2.ST'</code>)</em></td>
+      <td>Without <code>ACT2</code> (and without operator/HMI switching mode), <code>DC1</code> ignores <code>CAS_SP.CV</code>. Without <code>'OUT1.ST' := 'IN2.ST'</code>, DeltaV forces <code>CALC1/OUT1.ST := GoodNonCascade (128)</code> while <code>OUT1.CV</code> freezes at last good weight (or fails low).</td>
+      <td><strong>Stuck Valve or Deceptive "GOOD" Quality:</strong> If last good scale weight makes <code>REMAINING_WT &lt;= 15</code> or scale goes noisy, <code>CND3</code> sees <code>REMAINING_WT.ST = 128</code> and fires a <strong>false premature cutoff</strong>!</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 4 Broken</strong><br/><em>(<code>CND4</code> bypassed, reading <code>CAS_SP.CV</code> instead of <code>PV.CV</code>)</em></td>
+      <td>Transition <code>T30_SHUT_OK</code> evaluates <code>TRUE</code> 5 seconds after Pattern 1 writes <code>CLOSE</code>, even if the air line snapped and the stem is physically stuck open at <code>100%</code>.</td>
+      <td><strong>Open-Loop Blind Sequencing:</strong> Agitator starts while raw solvent is still pouring in, and <code>CND5</code> is blind if feedback is spoofed or deleted.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>2.1.6 Cold-Read 2:00 AM Identification Rubric: Sorting Any Unfamiliar Sheet Without Color Labels</h4>
+<p><strong>AI Mental Model Built on Official DeltaV Objects:</strong> Visual Explorer's <code>4-Pattern Lens</code> adds colored dashed zones as a training scaffold. At 2:00 AM in real Control Studio, everything is beige, gray, and black. Use this <strong>4-tell cold-read rubric</strong> to bucket every item on any unfamiliar EM sheet in 15 seconds:</p>
+<div class="card" style="break-inside:auto; page-break-inside:auto; border-left:4px solid #0284c7; margin-bottom:9px;">
+  <ol style="margin:2px 0 0;">
+    <li><strong>Spotting Pattern 1 (Sequence or State Selector):</strong> Look in the left <strong>Hierarchy View</strong> for <code>COMMAND_00001..N</code> SFC charts (Steps + Transitions + Action Qualifiers <code>[P]</code>/<code>[N]</code>) OR an <code>Items × States</code> grid. Ask: <em>"Does this dictate WHICH phase or alignment happens WHEN?"</em> If yes, it is Pattern 1.</li>
+    <li><strong>Spotting Pattern 2 (Permissives, Trips &amp; Health Monitors):</strong> Look on the Main FBD sheet for <code>CND</code> blocks checking equipment health (<code>.ST &gt;= GOOD</code>, <code>.ST &lt;= BAD</code>, <code>MODE.ACTUAL = CAS</code>, process limits like <code>HI_HI_LVL</code>) wired either to a boolean permissive parameter (<code>^/PERM_READY</code>) or directly into an <code>ACT</code> block forcing a safe command (<code>CAS_SP := CLOSE</code>, <code>A_COMMAND := Close</code>, <code>FAIL_REQ := 1</code>). On large plant templates, look for composites named <code>MONITOR</code>, <code>SENTINEL_MONITOR</code>, or <code>HOLD_MONITOR</code>.</li>
+    <li><strong>Spotting Pattern 3 (Number Selection, Math &amp; Cascade Mode Routing):</strong> Look for analog routing/math blocks (<code>XFR</code>, <code>CALC</code>, <code>SCAL</code>, <code>SPLTR</code>), setpoint parameters (<code>RECIPE_WT</code>, <code>LOCAL_WT</code>, <code>TP001..TP008</code>), resource-ownership blocks (<code>ACQ_REL</code>), or any <code>ACT</code>/table row writing <code>MODE.TARGET := CAS</code> (or <code>AUTO</code> / <code>RCAS</code>).</li>
+    <li><strong>Spotting Pattern 4 (Outbound Device Commands &amp; Physical Readback Proof):</strong> Look for paired device references writing outbound <code>CAS_SP.CV</code> (inside SFC steps, <code>ACT</code> blocks, or State Table Write paths) matched with inbound <code>PV.CV</code> / <code>PV_D</code> checks (<code>CND4</code>, <code>CND5</code> mismatch timers, State Table Readback paths confirming <code>A_PV</code>, or bound <code>DEV1..DEV32</code> shared CMs).</li>
+  </ol>
+</div>
+
+<div class="anatomy-box">
+  <div class="box-head"><span class="box-tag tag-anatomy">30-Second Cold-Read Protocol</span> Walking Onto an Unfamiliar Sheet at 2:00 AM (Concrete Example Trace)</div>
+  Ask these three questions in strict order whenever you open any EM in Control Studio:
+  <ol style="margin:3px 0 0;">
+    <li><strong>Step 1 — Name the Outer Container (<code>Hierarchy View</code>):</strong> If you open <code>EM_XFER_HDR</code> and see an <code>Items × States</code> grid with zero SFC charts, you immediately know Pattern 1 (state selection), Pattern 3 (<code>MODE.TARGET</code> rows), and Pattern 4 (Write/Readback confirming <code>A_PV</code>) live inside that table. If instead you open <code>3WT-0001-NEUT</code> and see <code>IDLE</code> / <code>TREAT</code> / <code>HOLD</code> SFC charts plus an unwired Main FBD, all four Patterns live across SFC charts + unwired FBD objects.</li>
+    <li><strong>Step 2 — Bucket Every Block on the Main FBD Every Scan:</strong> In <code>3WT-0001-NEUT</code>, spot <code>ACQ_REL (#1)</code> and <code>TP001–TP008</code> (Pattern 3 arbitration and setpoints), <code>CND1..CND3 (#42–#44)</code> plus <code>MONITOR</code> (Pattern 2 safety and device watchdogs), and <code>DEV1..DEV19</code> shared CMs (Pattern 4 equipment endpoints)—without seeing a single solid wire!</li>
+    <li><strong>Step 3 — Audit Wires &amp; Unwired Pins (<code>□</code>):</strong> Check execution badges (<code>#1, #2, #3</code>) for solid vs. dashed 1-scan feedback wires, and click any unwired box to check its <code>□</code> side (Right = Input, Left = Output) and its <code>Parameter type</code> in <code>View &gt; ☑ Parameter View</code>.</li>
+  </ol>
 </div>
 
 <h3>2.2 "4 Core Algorithms" vs. "4 Patterns" — The House Floor Plan vs. The Rooms Inside</h3>
@@ -2452,7 +2550,65 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
   On many live plant sites, Command-Driven EMs are built from Emerson's reusable <strong>PCSD 32-device template (<code>_EM_CMD32_140</code>)</strong>—like your Process Waste Neutralization Equipment Module (<code>3WT-0001-NEUT</code>, covered in depth in <strong>Chapter 11</strong>). Those sheets still use the exact same <strong>4 Patterns</strong>, but with two visual twists: (1) <strong>zero wires on the Main FBD Diagram</strong> (all bound devices, <code>TP</code> tuning parameters, <code>ACQ_REL</code>, and <code>CND</code>s sit unwired and talk through SFC expressions and the <code>MONITOR</code> composite); and (2) unused template slots (<code>&lt;Ignored&gt;</code> devices, disabled commands, blank timers) stay parked on the sheet as harmless clutter!
 </div>
 
-<h4>2.3.1 Engineering Decision Guide: Picking the Right EM Algorithm for 5 Real Plant Skids</h4>
+<h4>2.3.1 Direct Module-by-Module Crosswalk: Watching the Exact Same 4 Patterns Morph Across 4 Real Designs</h4>
+<p>Before diving into syntax details, lock in this 4-column comparison across all four EM architectures you will explore hands-on in Workshop 2. Every single row is the <em>same</em> 4 Patterns—only the container and wiring style change:</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:16%;">Pattern / Architecture</th>
+      <th style="width:21%;">1. <code>EM_TANK_CHARGE</code><br/><em>(Command + FBD Wires)</em></th>
+      <th style="width:21%;">2. <code>EM_XFER_HDR</code><br/><em>(State Table + Custom FBD)</em></th>
+      <th style="width:21%;">3. <code>EM_2STAGE_VLV</code><br/><em>(Discrete State Table + <code>^/</code>)</em></th>
+      <th style="width:21%;">4. <code>3WT-0001-NEUT</code><br/><em>(PCSD <code>_EM_CMD32_140</code>)</em></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Outer DeltaV Algorithm</strong></td>
+      <td><code>Command-Driven</code> (1 SFC + 9-block wired FBD).</td>
+      <td><code>State-Driven</code> (<code>Items × States</code> + 6-block FBD).</td>
+      <td><code>State-Driven</code> (<code>Items × States</code> + 3-block FBD).</td>
+      <td><code>Command-Driven</code> (6 SFCs + zero-wire Main FBD).</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 1</strong><br/><em>(Step / State)</em></td>
+      <td><code>COMMAND_00001</code> SFC (<code>S0</code>, <code>S10</code>, <code>S20</code>, <code>S30</code>).</td>
+      <td><strong>Folded into Table Columns:</strong> <code>A_COMMAND</code> picks 1 of 4 routes.</td>
+      <td><strong>Folded into Table Columns:</strong> <code>Close</code> / <code>Dribble</code> / <code>Bulk</code> / <code>Auto Mode</code> / <code>Idle (255)</code>.</td>
+      <td><code>IDLE</code>, <code>TRANSFER</code>, <code>TREAT</code> (parallel <code>S0100|S0100R</code>), <code>HOLD</code>, <code>OFF</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 2</strong><br/><em>(Perm &amp; Trip)</em></td>
+      <td><code>CND1 (#1)</code> permissive; <code>CND2 (#2)</code> wired to <code>ACT1 (#3)</code> trip.</td>
+      <td><code>CND_PATH_OK</code> gating pump; <code>CND_HDR_HI</code> forcing <code>HEADER_CLOSED</code>.</td>
+      <td><strong>ONLY thing on FBD:</strong> <code>CND_VLV_HEALTH</code> (<code>^/</code>), <code>CND_TANK_TRIP</code> (<code>//</code>) to <code>ACT_FORCE_CLOSE</code>.</td>
+      <td>Unwired <code>CND1..CND3 (#42-#44)</code> + <code>MONITOR</code> composite (<code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>TMR1</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 3</strong><br/><em>(Mode &amp; Math)</em></td>
+      <td><code>XFR1 (#4)</code>, <code>CALC1 (#5)</code>, <code>CND3 (#6)</code>, <code>ACT2 (#7)</code>.</td>
+      <td><strong>Folded into Table:</strong> 4 <code>MODE.TARGET</code> rows (<code>= Cascade/</code>).</td>
+      <td><strong>Folded into Table:</strong> <code>Auto Mode (4)</code> writes <code>= Auto/</code> while cmds stay <code>(not written)</code>.</td>
+      <td>Unwired <code>ACQ_REL (#1)</code> (<code>HOLD_REQ</code>, <code>OPR_CMD_MASK=47</code>) + <code>TP001–TP008</code> setpoints.</td>
+    </tr>
+    <tr>
+      <td><strong>Pattern 4</strong><br/><em>(Cmd &amp; Proof)</em></td>
+      <td>SFC writes <code>CAS_SP.CV</code>; <code>CND4 (#8)</code> + <code>CND5 (#9)</code> prove <code>PV.CV</code>.</td>
+      <td><strong>Folded into Table + FBD:</strong> Table Write/Readback + <code>CALC_PV_STATE</code> &amp; <code>8 s</code> timeout.</td>
+      <td><strong>Folded into Table:</strong> Write + Readback paths point to Subordinate CMs inside EM.</td>
+      <td>19 unwired Shared CMs (<code>DEV1..DEV19</code>, e.g. <code>FAL001</code>, cross-unit <code>3CIP-3200-XV025</code>) via SFC exprs.</td>
+    </tr>
+    <tr>
+      <td><strong>Total Patterns Active</strong></td>
+      <td><strong>4 of 4</strong> (Full Reference Standard)</td>
+      <td><strong>3 Patterns</strong> (P1+P3 Mode+P4 in Table + P2 &amp; P4 FBD)</td>
+      <td><strong>3 Patterns Folded</strong> (No analog P3 math; P1+P3 Mode+P4 in Table)</td>
+      <td><strong>4 of 4</strong> (Zero FBD wires; heavy template hierarchy)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>2.3.2 Engineering Decision Guide: Picking the Right EM Algorithm for 5 Real Plant Skids</h4>
 <p>Before you write a single line of logic—or when you open an existing EM and wonder <em>"Why did the original engineer build it this way?"</em>—run the equipment through this exact 4-question engineering filter:</p>
 <table>
   <thead>
@@ -2505,7 +2661,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     <ul>
       <li><strong>Left Side = Inputs Coming INTO the Diagram:</strong> The hollow square pin sits on the <strong>right edge</strong> of the rectangular box (<code>[ Parameter □ ]</code>, where a real FBD wire leaves that right-edge <code>□</code> pin and connects rightward into a function block's input pin), feeding live values from other CMs/EMs (<code>CM_TANK_WT/AI1/OUT</code>) or local EM/CM parameters (<code>^/RECIPE_WT.CV</code>) <em>into</em> the blocks.</li>
       <li><strong>Right Side = Outputs LEAVING the Diagram:</strong> The hollow square pin sits on the <strong>left edge</strong> of the rectangular box (<code>[ □ Parameter ]</code>, where a real FBD wire from a block's output pin lands on that left-edge <code>□</code> pin), publishing calculated results <em>out</em> to EM parameters read by the SFC (<code>^/PERM_READY.CV</code>, <code>^/VALVE_SHUT_OK.CV</code>) or out to child Control Modules.</li>
-      <li><strong>Purple Dashed Lines vs. Solid Green / Black Arrows:</strong> Both connect to the <em>exact same</em> Parameter Reference boxes! <strong>Solid arrows</strong> are real hardwired FBD connections to actual block pins (such as <code>XFR1/IN_2</code>, <code>CALC1/IN2</code>, <code>ACT2/IN_D</code>, or <code>CND1/OUT_D</code>): in real Control Studio On-Line, non-zero wires appear <strong>bold black</strong> and zero/False wires appear <strong>thin black</strong> (Visual Explorer tints active bold wires <strong>green</strong> and tripped wires <strong>red</strong> as a study aid). <strong>Purple dashed lines</strong> (no arrowhead) into <code>CND</code> or out of <code>ACT</code> are <strong>Visual Explorer learning-only pointers</strong>—real Control Studio draws no wire there because <code>CND</code> has zero input pins and <code>ACT</code> has zero output pins, while neutral <strong>gray dotted/dashed lines</strong> remain reserved strictly for real DeltaV feedback wires!</li>
+      <li><strong>Purple Dashed Learning Pointers vs. Solid Hardwired FBD Connection Lines:</strong> Both connect visually to Parameter Reference boxes in diagrams, so never confuse them! <strong>Solid FBD connection lines</strong> (solid black lines in real Control Studio, tinted active green or fault red in Visual Explorer as a study aid, with arrowheads showing signal direction into destination pins) are real hardwired FBD connections between actual pins (such as <code>XFR1/OUT</code> connecting into <code>CALC1/IN1</code>, <code>CND2/OUT_D</code> connecting into <code>ACT1/IN_D</code>, or a Parameter Reference box's right-edge <code>□</code> pin connecting into <code>CALC1/IN2</code>): On-Line in Control Studio, non-zero wires draw <strong>bold black</strong> and zero/False wires draw <strong>thin black</strong>. <strong>Purple dashed pointers</strong> (used inside Visual Explorer X-Ray mode) into <code>CND</code> or out of <code>ACT</code> / unwired parameters are <strong>AI Mental Model learning-only guides</strong>—real Control Studio draws zero wire there because <code>CND</code> has zero input pins, <code>ACT</code> has zero output pins, and unwired parameters talk through expressions or property links; neutral <strong>gray dotted/dashed wires</strong> remain reserved strictly for real DeltaV 1-scan feedback wires!</li>
     </ul>
   </li>
   <li><strong>Solid vs. Bold vs. Dashed Wires (<em>CONFIG</em> p. 368 — Critical!):</strong> In DeltaV, solid vs. dashed does <strong>NOT</strong> mean analog vs. discrete! All normal forward wires are solid; On-Line, a wire turns <strong>Bold</strong> when carrying a <strong>non-zero</strong> value, and a wire is drawn <strong>Dashed</strong> <em>only</em> when it is a <strong>feedback wire</strong> (meaning the source block has a higher execution number than the destination block, so the new value does not arrive at the destination block until the <strong>next controller scan</strong>).</li>
@@ -3127,7 +3283,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     <li><strong>Toggle the X-Ray Tunnels ON:</strong> Click the purple/blue <strong><code>🔍 X-Ray Tunnels: OFF</code></strong> button in the Simulation Bar (or the matching <strong><code>🔍 X-Ray: OFF (Click to Reveal Hidden Links)</code></strong> button at the top-right corner of the white diagram box) so it switches to <strong><code>ON</code></strong>. Five purple dashed pointers appear. Four come from the unwired input boxes on the left: <code>Int Ref</code> from <code>MODE</code>, <code>Ext Ref (//LT_101)</code> from <code>EXT_TANK_LVL</code>, <code>Expr Read (^/LIM)</code> from <code>HI_FLOW_LIM</code>, and <code>Shortcut</code> from <code>PID1$GAIN</code>. The fifth, <code>Expr Write</code>, goes into the unwired output box <code>HMI_MODE_TXT</code> on the right. <em>(AI Mental Model: the purple pointers are a Visual Explorer study aid. Real Control Studio draws nothing for an unwired box, so you read the link in Parameter View instead.)</em></li>
     <li><strong>Click Any Box or Its Parameter View Row:</strong> Click <code>MODE</code>, <code>EXT_TANK_LVL</code>, <code>HI_FLOW_LIM</code>, or <code>PID1$GAIN</code> on the diagram. You can also click its row in the <strong><code>CONTROL STUDIO BOTTOM PARAMETER VIEW</code></strong> table drawn under the diagram on the same canvas. The right-hand Inspector then shows its plain-English role, <code>Parameter Type</code>, and the exact expression that uses it (for example, <code>UNWIRED TYPE 1 — INTERNAL REFERENCE</code> for <code>MODE</code>).</li>
     <li><strong>Watch an Unwired Box Drive Logic:</strong> Drag the <strong>Flow PV</strong> slider in the top bar from <code>75</code> to <code>100 gpm</code>. <code>CND_HI_FLOW</code> changes from <code>PV (75) &gt; HI_FLOW_LIM (95)</code> / <code>False</code> to <code>PV (100) &gt; HI_FLOW_LIM (95)</code> / <code>True</code>, and the output box <code>HI_FLOW_ALM</code> changes from <code>Normal</code> to <code>ALARM!</code>, with zero wires into <code>HI_FLOW_LIM</code>.</li>
-    <li><strong>Open the Full 6-Column Dock:</strong> Click <strong><code>📋 Param View</code></strong> in the top-right button row. A Parameter View dock opens under the canvas with columns <code>Parameter (Full Path)</code>, <code>On-Line Value (.CV)</code>, <code>Status (.ST)</code>, <code>Default /DB</code>, <code>Linked / Opts</code>, and <code>Connection &amp; Parameter Type</code>, listing <code>FIC_101</code>'s live rows (<code>MODE</code>, <code>PID1$GAIN</code>, <code>AI1/OUT</code>, and more). In Workshop 2, Lab 2C, the Lab Runner scores the X-Ray, <code>📋 Param View</code>, and Flow PV steps.</li>
+    <li><strong>Open the Full 6-Column Dock:</strong> Click <strong><code>📋 Param View</code></strong> in the top-right button row. A Parameter View dock opens under the canvas with columns <code>Parameter (Full Path)</code>, <code>On-Line Value (.CV)</code>, <code>Status (.ST)</code>, <code>Default /DB</code>, <code>Linked / Opts</code>, and <code>Connection &amp; Parameter Type</code>, listing <code>FIC_101</code>'s live rows (<code>MODE</code>, <code>PID1$GAIN</code>, <code>AI1/OUT</code>, and more). In Workshop 2, Lab 2E, the Lab Runner scores the <code>📋 Param View</code>, X-Ray, unwired-box clicks, and Flow PV steps.</li>
   </ol>
 </div>
 
@@ -3200,34 +3356,47 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
 <!-- WORKSHOP 2 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 2: 4-Pattern Collaboration Timeline, Pin-Side Compass (<code>□</code>), 6-Column <code>Parameter View</code> &amp; All 5 Unwired Box Types</span>
+    <span class="ws-title">Workshop 2: 4-Pattern Collaboration, State Folding, PCSD Cold-Read, Pin-Side Compass (<code>□</code>) &amp; 5 Unwired Box Types</span>
     <a class="ws-launch-btn" href="index.html?ws=ws2" target="_blank" title="Open Workshop 2 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
+    <span class="ws-badge">Deep Engineering Lab • 25 Min (5 Labs)</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Click <strong><code>📋 Param View</code></strong> in the top header (docking the 6-column Control Studio Parameter View below the canvas!) and optionally open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 2</code></strong>. Start on <strong><code>EM_TANK_CHARGE</code></strong> (On-Line), click <strong><code>Reset</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Check left <code>Hierarchy View</code> (outer Algorithm), enable menu <code>View &gt; ☑ Parameter View</code>, and click any unwired box on <code>Diagram View</code> to read <code>Linked</code>, <code>Connection type</code>, and <code>Parameter type</code>.
+      • <strong>Visual Explorer (<code>run</code>):</strong> Open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 2</code></strong> (or launch <code>index.html?ws=ws2</code>). Click <strong><code>⚡ Load Lab</code></strong> before each of Labs <code>2A</code> through <code>2E</code> so every checkpoint tracks cleanly.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Check left <code>Hierarchy View</code> (<code>COMMAND</code> SFC vs. <code>Items × States</code> Table vs. Main FBD), enable menu <code>View &gt; ☑ Parameter View</code>, and click any unwired box on <code>Diagram View</code> to read <code>Linked</code>, <code>Connection type</code>, and <code>Parameter type</code>.
     </div>
     <ol>
-      <li><strong>Lab 2A — Proving Patterns 2, 3 &amp; 4 Solve Every Scan While Pattern 1 Sits Parked:</strong>
+      <li><strong>Lab 2A — Proving Patterns 2, 3 &amp; 4 Solve Every Scan While Pattern 1 Sits Parked (<code>EM_TANK_CHARGE</code> Tab 5):</strong>
         <ul>
-          <li>On Tab <strong><code>1. Step Flow [SFC]</code></strong>, verify <code>S0_IDLE</code>'s double border (Initial Step), Termination bar (<code>═╧═</code>), and right-hand <em>Action View</em>. Click <strong><code>Next Step ▶</code></strong> (<code>S10_CHARGE_OPEN</code>) and drag <strong><code>CM_TANK_WT</code></strong> to <strong><code>350 kg</code></strong> (Moment 3 of Table 2.1.3).</li>
-          <li>Open Tab <strong><code>5. Full Control Studio</code></strong> and toggle <strong><code>🔍 4-Pattern Lens</code></strong> ON/OFF: while Pattern 1 sits parked in <code>S10_CHARGE_OPEN</code>, Pattern 2 (<code>CND2 #2</code>) checks scale <code>.ST &lt;= BAD</code> &amp; <code>HI_HI_LVL</code> every scan, Pattern 3 (<code>CALC1 #5</code>) computes <code>250 kg / 250 kg</code> every scan, and Pattern 4 (<code>CND4 #8 / CND5 #9</code>) verifies <code>CM_FEED_XV/PV.CV</code> every scan! Also verify the <strong><code>□</code> Pin-Side Compass</strong>: <code>□</code> on <strong>right edge</strong> = Input entering diagram; <code>□</code> on <strong>left edge</strong> = Output leaving diagram.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2A to open <code>EM_TANK_CHARGE</code> Tab <strong><code>5. Full Control Studio</code></strong> parked inside Step <code>S10_CHARGE_OPEN</code>. Click <strong><code>4-Pattern Lens: OFF</code></strong> in the top bar (or top-right of the canvas) so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>.</li>
+          <li>While <code>COMMAND_00001</code> remains parked in <code>S10_CHARGE_OPEN</code>, click <strong><code>CND2</code></strong> (Pattern 2), <strong><code>CALC1</code></strong> (Pattern 3), and <strong><code>CND4</code></strong> (Pattern 4) on the Main Diagram FBD sheet to confirm they evaluate continuously every scan underneath the paused SFC. Verify the <strong><code>□</code> Pin-Side Compass</strong>: <code>□</code> on right edge = Input entering diagram; <code>□</code> on left edge = Output leaving diagram.</li>
+          <li>Click <strong><code>HI_HI: Normal</code></strong> so it reads <strong><code>HI_HI: TRIP!</code></strong>: watch Pattern 2's <code>CND2 (#2)</code> fire <code>ACT1 (#3)</code> immediately, executing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and latching <code>'^/FAIL_REQ.CV' := 1;</code> so the Phase holds <code>S10_CHARGE_OPEN</code> before <code>S10 [N]</code> can re-open the valve!</li>
         </ul>
       </li>
-      <li><strong>Lab 2B — Subordinate (<code>'^/'</code>) vs. Standalone (<code>'//'</code>) Paths &amp; State-Driven Bare Syntax:</strong>
+      <li><strong>Lab 2B — State-Driven 3-in-1 Pattern Folding on <code>EM_XFER_HDR</code> (Tab 4):</strong>
         <ul>
-          <li>Select <strong><code>EM_2STAGE_VLV (State-Driven 2-Stage — 7016)</code></strong> and open Tab <strong><code>3. Full Control Studio</code></strong> (or click <strong><code>⚡ Load Lab</code></strong> on Lab 2B). On the right-hand FBD sheet, click <strong><code>CND_VLV_HEALTH</code></strong>. Its On-Line expression reads <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code>. Here <code>'^/'</code> means "start at this EM (<code>EM_2STAGE_VLV</code>), then step down into its nested Subordinate CM <code>CM_DRIB_XV</code>."</li>
-          <li>Click <strong><code>CND_TANK_TRIP</code></strong>. Its expression reads <code>'//CM_TANK_HIHI/PV.CV' = True</code>. Here <code>'//'</code> means "a standalone CM somewhere else in the Plant Area, found by its own tag," the same style <code>EM_TANK_CHARGE</code> uses when it writes <code>'//CM_FEED_XV/CAS_SP.CV'</code>.</li>
-          <li>Click the <strong>Items &amp; State Table</strong> in the center and read the Inspector. Each Item is a bare CM-level path with no quotes and no slashes in front, for example <code>CM_BULK_XV/CAS_SP.CV</code> (write) and <code>CM_BULK_XV/PV.CV</code> (readback). This is the same style as <code>EM_XFER_HDR</code> Tab 1's <code>CM_HDR_XV102/MODE.TARGET</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2B to open <code>EM_XFER_HDR</code> Tab <strong><code>4. Full Studio Combo</code></strong>. Notice <code>Hierarchy View</code> has <strong>zero SFC charts</strong>—just an <code>Items × States</code> grid and custom FBD safety logic. Click <strong><code>4-Pattern Lens: OFF</code></strong> so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>.</li>
+          <li>Click the center <strong>Items × States Table</strong>, then click <strong><code>CND_PATH_OK</code></strong> (Pattern 2 anti-cross-mix gate reading standalone <code>//CM_HDR_XV...</code> tags) and <strong><code>CALC_PV_STATE</code></strong> (Pattern 4 readback verification computing <code>^/A_PV.CV</code>). Finally click <strong><code>ROUTE_TANK_A</code></strong> in the top bar (or Explorer tree) so all 8 table rows snap into alignment.</li>
         </ul>
       </li>
-      <li><strong>Lab 2C — Unwired Parameter Boxes X-Ray &amp; Live 6-Column <code>Parameter View</code> Audit (<code>FIC_101</code> Tab 3):</strong>
+      <li><strong>Lab 2C — Subordinate (<code>'^/'</code>) vs. Standalone (<code>'//'</code>) Paths &amp; <code>(not written)</code> Handoff (<code>EM_2STAGE_VLV</code> Tab 3):</strong>
         <ul>
-          <li>Switch the EM/CM dropdown to <strong><code>FIC_101</code></strong> and open Tab <strong><code>3. Unwired Boxes X-Ray [CH 2.5]</code></strong>. First look at it raw: zero visible wires reach <code>MODE</code>, <code>EXT_TANK_LVL</code>, <code>HI_FLOW_LIM</code>, <code>PID1$GAIN</code>, or <code>HMI_MODE_TXT</code>, exactly like real Control Studio. Then click <strong><code>🔍 X-Ray Tunnels: OFF</code></strong> in the top bar so it reads <strong><code>🔍 X-Ray Tunnels: ON</code></strong>, and five purple dashed study-aid pointers appear (see Section 2.5.3 for what each one means).</li>
-          <li>Click <strong><code>📋 Param View</code></strong> in the top-right button row to open the 6-column Parameter View dock under the canvas. Compare it with the <code>CONTROL STUDIO BOTTOM PARAMETER VIEW</code> table drawn on the canvas, and try the dock's <code>EM/CM Level Only</code> vs. <code>All (EM/CM + Selected)</code> buttons. Then drag <strong><code>Flow PV</code></strong> to <strong><code>105 gpm</code></strong> (<code>&gt; 95.0 gpm</code>) and watch <code>CND_HI_FLOW (#1)</code> read the unwired <code>'^/HI_FLOW_LIM.CV'</code> and switch the <code>HI_FLOW_ALM (Pin □ Left!)</code> box from <code>Normal</code> to <code>ALARM!</code>. Its <code>□</code> pin sits on the box's left edge because the wire comes <em>in</em> from <code>CND_HI_FLOW/OUT_D</code>, so it is a module Output (Section 2.5.2).</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2C to open <code>EM_2STAGE_VLV</code> Tab <strong><code>3. Full Studio Combo</code></strong>, and click <strong><code>4-Pattern Lens: OFF</code></strong> so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>.</li>
+          <li>On the right-hand FBD sheet, click <strong><code>CND_VLV_HEALTH</code></strong> (reads <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code>—notice <code>'^/'</code> means a Subordinate CM nested inside this EM!) and <strong><code>CND_TANK_TRIP</code></strong> (reads <code>'//CM_TANK_HIHI/PV.CV'</code>—notice <code>'//'</code> means a standalone CM in the Plant Area).</li>
+          <li>Click the center <strong>State Table</strong> (bare paths with zero quotes or slashes, e.g. <code>CM_BULK_XV/CAS_SP.CV</code>), then click <strong><code>Auto Mode (4)</code></strong> in the top bar. Verify that <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code> while <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> stay <code>(not written)</code> so the EM hands control to the operator without slamming either valve!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 2D — Cold-Reading a Zero-Wire Real-Plant PCSD Sheet (<code>3WT-0001-NEUT</code> Tab 2):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2D to open <code>3WT-0001-NEUT</code> Tab <strong><code>2. Main FBD (DEV1–19)</code></strong>. First click <strong><code>Stubs: Shown</code></strong> in the top bar so it reads <strong><code>Stubs: HIDDEN ✓</code></strong> to clear 13 unbound <code>&lt;Ignored&gt;</code> template slots and unused tuning placeholders.</li>
+          <li>Next click <strong><code>4-Pattern Lens: OFF</code></strong> in the top bar (or top-right of the canvas) so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong> to reveal how a zero-wire PCSD sheet maps cleanly onto the 4 Patterns. Finally click <strong><code>ARBITRATION &amp; ACQ_REL (#1)</code></strong> (Pattern 3 arbitration), <strong><code>TIMED CONDITIONS (#42–#44)</code></strong> (Pattern 2), <strong><code>#8 DEV7: EQ_FLOW_SW</code></strong> (<code>3WT-0001-FAL001</code>, Pattern 4), and <strong><code>#17 DEV16: CIP_3200_VLV</code></strong> (<code>3CIP-3200-XV025</code>, proving shared CMs cross plant unit boundaries!).</li>
+        </ul>
+      </li>
+      <li><strong>Lab 2E — Unwired Parameter Boxes X-Ray &amp; Live 6-Column <code>Parameter View</code> Audit (<code>FIC_101</code> Tab 3):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2E to open <code>FIC_101</code> Tab <strong><code>3. Unwired Boxes X-Ray [CH 2.5]</code></strong>. Inspect it raw first (zero wires into <code>MODE</code>, <code>EXT_TANK_LVL</code>, <code>HI_FLOW_LIM</code>, or <code>PID1$GAIN</code>). Then click <strong><code>📋 Param View</code></strong> in the top-right header to open the 6-column Parameter View dock below the canvas, and click <strong><code>🔍 X-Ray Tunnels: OFF</code></strong> so it reads <strong><code>🔍 X-Ray Tunnels: ON</code></strong>.</li>
+          <li>Click all four left-edge unwired boxes (<strong><code>MODE</code></strong>, <strong><code>EXT_TANK_LVL</code></strong>, <strong><code>HI_FLOW_LIM</code></strong>, and <strong><code>PID1$GAIN</code></strong>) to confirm their hollow square <code>□</code> sits on the Right edge (Inputs entering the CM) and read their exact <code>Parameter type</code> in the Inspector. Finally drag <strong><code>Flow PV</code></strong> above <strong><code>95 gpm</code></strong> and watch <code>CND_HI_FLOW (#1)</code> drive left-pin output box <strong><code>HI_FLOW_ALM (Pin □ Left!)</code></strong> from <code>Normal</code> to <code>ALARM!</code>.</li>
         </ul>
       </li>
     </ol>
@@ -3270,12 +3439,12 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Class &amp; Path Fix-It:</strong> Someone renamed a tuning parameter inside a CM/EM Module Class (breaking DeltaV Explorer display names) and tried entering <code>CM_FEED_XV/DC1/MODE.TARGET</code> in a State Table.<br/>
-      <strong>Verified Fix:</strong> (1) Open the CM/EM Module Configuration dialog, switch to the <code>Parameters</code> tab, select the renamed parameter, and click <strong><code>Default Name</code></strong> (<em>Tips</em> p. 21)! (2) Add an unwired <code>MODE</code> <code>Internal Reference</code> (configured to point internally to <code>DC1/MODE</code>) inside <code>CM_FEED_XV</code> and enter bare <code>CM_FEED_XV/MODE.TARGET</code> in the State Table!
+      <strong>🔧 Hands-On Class, Path &amp; Override Fix-It:</strong> Someone (1) renamed a tuning parameter inside a CM/EM Module Class, (2) tried entering <code>CM_FEED_XV/DC1/MODE.TARGET</code> in a State Table, and (3) wrote only <code>CAS_SP.CV := CLOSE</code> inside Pattern 2's <code>ACT1</code> without latching <code>FAIL_REQ := 1</code>.<br/>
+      <strong>Verified Fix:</strong> (1) Open Module Configuration, switch to the <code>Parameters</code> tab, select the renamed parameter, and click <strong><code>Default Name</code></strong> (<em>Tips</em> p. 21)! (2) Add an unwired <code>MODE</code> <code>Internal Reference</code> pointing to <code>DC1/MODE</code> inside <code>CM_FEED_XV</code> and enter bare <code>CM_FEED_XV/MODE.TARGET</code> in the State Table! (3) Add <code>'^/FAIL_REQ.CV' := 1;</code> inside <code>ACT1</code> so the Phase holds <code>S10_CHARGE_OPEN</code> instead of letting <code>S10 [N]</code> write <code>OPEN</code> back on the next scan!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Never delete an unwired parameter box—check its <code>□</code> pin side (Right = Input, Left = Output) and its <code>Parameter type</code> in <code>View &gt; ☑ Parameter View</code> first!
+      <strong>Engineering Sign-Off:</strong> Never delete an unwired parameter box—check its <code>□</code> pin side (Right = Input, Left = Output) and its <code>Parameter type</code> in <code>View &gt; ☑ Parameter View</code> first, and remember that on ANY EM algorithm (Command SFC, State Table, or zero-wire PCSD) Pattern 1 sequences while Patterns 2–4 execute every scan!
     </div>
   </div>
 </div>
@@ -3289,17 +3458,21 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg  →  '//CM_TANK_WT/AI1/OU
 </div>
 
 <div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 2 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+  <div class="box-head"><span class="box-tag tag-check">Chapter 2 Mastery Drill</span> 5 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
     <li><strong>Problem 1 (Unwired Box Rescue):</strong> You open <code>CM_FEED_XV</code> in Control Studio and see an unwired box labeled <code>MODE</code> on the left side with its hollow square <code>□</code> on the right edge. A coworker says, <em>"Delete it, nothing is wired to it!"</em> Why would deleting it break the plant?</li>
-    <li><strong>Problem 2 (Exact Path Choice):</strong> Write the exact full syntax to request Cascade mode on <code>CM_FEED_XV</code> in THREE different places: (a) direct path inside an EM SFC Action, (b) short front-door path inside an EM SFC Action, and (c) inside a State-Driven EM's <code>Items | States</code> table!</li>
-    <li><strong>Problem 3 (Pattern Execution):</strong> While <code>EM_TANK_CHARGE</code> is parked waiting in SFC Step <code>S10_CHARGE_OPEN</code> for 30 seconds, High-High tank level trips (<code>'^/HI_HI_LVL.CV' = 1</code>). Does the feed valve wait for <code>T20_PRECLOSE</code> to become True before closing? Explain exactly which blocks fire and in what order!</li>
+    <li><strong>Problem 2 (Exact Path Choice Across 3 Containers):</strong> Write the exact full syntax to request Cascade mode on a valve CM in THREE different contexts: (a) direct path to a standalone CM inside an EM SFC Action, (b) Subordinate nested CM inside <code>EM_2STAGE_VLV</code>'s FBD, and (c) inside a State-Driven EM's <code>Items | States</code> table!</li>
+    <li><strong>Problem 3 (Pattern Execution &amp; Override Race):</strong> While <code>EM_TANK_CHARGE</code> is parked waiting in SFC Step <code>S10_CHARGE_OPEN</code> (with an active <code>[N]</code> action writing <code>CAS_SP := OPEN</code>), High-High tank level trips (<code>'^/HI_HI_LVL.CV' = 1</code>). Does the valve wait for <code>T20_PRECLOSE</code>? What blocks fire immediately, and why must <code>ACT1</code> also set <code>'^/FAIL_REQ.CV' := 1;</code>?</li>
+    <li><strong>Problem 4 (Broken Pattern &amp; Quality Trap):</strong> On <code>EM_TANK_CHARGE</code>, someone deletes <code>'OUT1.ST' := 'IN2.ST';</code> from <code>CALC1 (#5)</code> so the calculation looks shorter. Ten seconds into a fill, the scale weight transmitter loses power (<code>AI1/OUT.ST = Bad</code>). What status does <code>CALC1/OUT1.ST</code> output, what happens in <code>CND3 (#6)</code>, and which Pattern stops this disaster?</li>
+    <li><strong>Problem 5 (Zero-Wire PCSD Cold-Read &amp; State Folding):</strong> You open an unfamiliar PCSD EM at 2:00 AM and see zero wires connecting <code>ACQ_REL</code>, <code>CND1..3</code>, <code>TP001..TP008</code>, and 19 <code>DEV</code> boxes. Meanwhile, in another area, you open <code>EM_2STAGE_VLV</code> and see zero SFCs and <code>(not written)</code> inside the <code>Auto Mode (4)</code> column. For each EM, state which Pattern owns each major object and why neither EM is broken!</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
     • <strong>1:</strong> It is an <strong><code>Internal Reference</code></strong> tunneling invisibly to <code>DC1/MODE</code>. Deleting it destroys CM-level path <code>CM_FEED_XV/MODE</code>, breaking <strong>State-Driven EM tables</strong> (which reject deep <code>/DC1/</code> paths, <em>7016</em> p. 140), generic <strong>DeltaV Live GEM faceplates</strong> (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>), and Cold Restart restoration.<br/>
-    • <strong>2:</strong> (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> &nbsp; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code> &nbsp; (c) State Table Write path = <code>CM_FEED_XV/MODE.TARGET</code>, Readback path = <code>CM_FEED_XV/MODE.ACTUAL</code>, Cell = <code>= Cascade/</code> (bare CM-level path—no quotes, no <code>//</code>, no <code>/DC1/</code>!).<br/>
-    • <strong>3:</strong> <strong>No!</strong> Pattern 2 runs continuously on every scan independently of the SFC: <code>CND2 (#2)</code> evaluates <code>'^/HI_HI_LVL.CV' = 1</code> as <code>TRUE</code> and drives its physical FBD output wire from <code>CND2/OUT_D</code> directly into <code>ACT1/IN_D (#3)</code> during that <em>exact same controller scan</em>, causing <code>ACT1</code> to immediately execute <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code>!
+    • <strong>2:</strong> (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or short front-door <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>) &nbsp; (b) <code>'^/CM_DRIB_XV/MODE.TARGET' := CAS;</code> (relative <code>^/</code> reaches the nested Subordinate CM) &nbsp; (c) State Table Write path = <code>CM_FEED_XV/MODE.TARGET</code>, Readback path = <code>CM_FEED_XV/MODE.ACTUAL</code>, Cell = <code>= Cascade/</code> (bare CM-level path—no quotes, no <code>//</code>, no <code>/DC1/</code>!).<br/>
+    • <strong>3:</strong> <strong>No!</strong> Pattern 2 runs every scan independently of the SFC: <code>CND2 (#2)</code> evaluates <code>'^/HI_HI_LVL.CV' = 1</code> as <code>TRUE</code> and drives <code>ACT1/IN_D (#3)</code> inside that exact scan, immediately writing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code>. Setting <code>FAIL_REQ := 1</code> makes the Phase transition to Holding/Held and stop <code>S10_CHARGE_OPEN</code> so <code>S10</code>'s <code>[N]</code> action cannot re-write <code>OPEN</code> on subsequent scans!<br/>
+    • <strong>4:</strong> Control Studio defaults <code>CALC1/OUT1.ST</code> to <code>GoodNonCascade (128)</code> whenever <code>OUT1.ST</code> is omitted, masking the dead scale! <code>CND3 (#6)</code> then trusts <code>'^/REMAINING_WT.ST' &gt;= GOOD</code> even though the scale is dead (risking either failure to cut off or premature false cutoff). Fortunately, Pattern 2's <code>CND2 (#2)</code> independently reads <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code> straight from the transmitter and trips <code>ACT1</code>!<br/>
+    • <strong>5:</strong> In the zero-wire PCSD EM, all 4 Patterns still run normally: SFC commands own Pattern 1, unwired <code>CND1..3</code> + <code>MONITOR</code> own Pattern 2, <code>ACQ_REL</code> + <code>TP001..8</code> own Pattern 3, and the 19 <code>DEV</code> boxes own Pattern 4 (addressed via SFC Structured Text instead of FBD wires). In <code>EM_2STAGE_VLV</code>, Pattern 1, Pattern 3 (<code>MODE.TARGET</code>), and Pattern 4 (<code>Write + Readback</code>) are folded cleanly into the <code>Items × States</code> grid, and leaving <code>BULK_CMD</code>/<code>DRIBBLE_CMD</code> as <code>(not written)</code> in <code>Auto Mode (4)</code> is intentional so operators can take over valve mode without slamming moving valves!
   </div>
 </div>
 
