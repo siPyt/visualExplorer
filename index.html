@@ -1274,7 +1274,7 @@
     <button class="sim-btn" id="btnDcSdn" title="Active-High (FBR p. 421): 1 = E-STOP trip (always active, not optional!)">SHUTDOWN_D: 0</button>
     <button class="sim-btn ok" id="btnDcPerm" title="Fail-Safe Low Start-Only (FBR p. 419): 0 = blocks Passive start, ZERO effect if already running!">PERMISSIVE_D: 1</button>
     <button class="sim-btn" id="btnDcTrk" title="Active-High (FBR p. 426): 1 = Local Hand switch (LO, OUT_D tracks FV_D)">TRK_IN_D: 0</button>
-    <button class="sim-btn" id="btnDcStrokeTrace" title="Ch. 3.2.3 Lab: Step through 0s → 2s → 3.5s CRACK_TIME → 10.5s CFM_ACT1_TIME (FAIL_ACTIVE = TRUE)!">Stroke: 4s OK</button>
+    <button class="sim-btn" id="btnDcStrokeTrace" title="Ch. 3.2.3 Lab: Step through 0s, 2s, 3.5s CRACK_TIME, and 10.5s CFM_ACT1_TIME (FAIL_ACTIVE = TRUE)!">Stroke: 4s OK</button>
     <button class="sim-btn primary" id="btnDcPulseReset" title="FBR p. 421: Pulse RESET_D = 1 to unlock DC_STATE = Locked">Pulse RESET_D</button>
     <button class="sim-btn" id="btnDcReset">Reset Lab</button>
   </div>
@@ -1320,8 +1320,8 @@
       <select id="selWorkshop" class="lr-select" title="Select any of the 15 Study Guide Workshops">
         <option value="ws1">Workshop 1 (Ch. 1): 3-Tier Handshake &amp; #3→#2 Delay</option>
         <option value="ws2">Workshop 2 (Ch. 2): 4 Patterns, Folding, PCSD &amp; Unwired X-Ray</option>
-        <option value="ws3">Workshop 3 (Ch. 3): DC Modes, &gt;= GOOD &amp; CALC .ST Trap</option>
-        <option value="ws3b">Workshop 3B (Ch. 3.2): CM_PMP_101 4-Row &amp; Confirm Timers</option>
+        <option value="ws3">Workshop 3 (Ch. 3): Modes, &gt;= GOOD, CALC .ST, IMan &amp; FBD Pull</option>
+        <option value="ws3b">Workshop 3B (Ch. 3.2): CM_PMP_101 4-Row, Timers, Masks &amp; BFI</option>
         <option value="ws4">Workshop 4 (Ch. 4): [P] vs [N] Tare, S20 Timer &amp; 9-Block</option>
         <option value="ws5">Workshop 5 (Ch. 5): FAIL_MONITOR, +200kg Re-Tare &amp; STOP</option>
         <option value="ws6">Workshop 6 (Ch. 6): 4 Live 2:00 AM Triage Dispatches</option>
@@ -1517,7 +1517,8 @@ const MODULE_TABS = {
   ],
   dcsafe: [
     { id: "dc1", label: "1. Live DC1 Safety & Auto-Restart Lab", kind: "FBD", defaultSel: "DC_SAFE_BLK" },
-    { id: "dc2", label: "2. 4-Pin Polarity & State Machine X-Ray", kind: "X-RAY", defaultSel: "DC_PIN_TABLE" }
+    { id: "dc2", label: "2. 4-Pin Polarity & State Machine X-Ray", kind: "X-RAY", defaultSel: "DC_PIN_TABLE" },
+    { id: "dc3", label: "3. STATE_MASKS & BFI First-Out", kind: "CH 3.2.4", defaultSel: "DC_STATE_MASKS" }
   ],
   livesafe: [
     { id: "ls1", label: "1. GEM Icon Masking & ALARMS[1]", kind: "HMI & CS", defaultSel: "LS_GEM_CARD" },
@@ -1690,6 +1691,11 @@ const state = {
   dcLocked: false,                // DC_STATE = Locked latch (waiting for RESET_D pulse)
   dcWasTripped: false,            // Remembers trip so clearing detects Unattended Auto-Restart!
   dcAutoRestartAlert: false,      // True when clearing trip or RESET_D restarts pump with SP_D still START!
+  dcRow2TrapSeen: false,          // FBR p. 421 Row 2 Trap: Reset Req=ON without SP Track=ON auto-resumes on RESET_D!
+  dcMaskSw: "01",                 // Ch. 3.2.4 STATE_MASKS 2-switch state: "01"=Closed, "00"=Travel, "10"=Open, "11"=Bogus Dual Fault!
+  dcBfiStage: 0,                  // Ch. 3.2.4 MTR-11_ILOCK BFI1 First-Out: 0=Healthy, 1=Cascade Trip (PSL then FAL), 2=Sensors Cleared (Latched!)
+  dcBfiClearedSeen: false,        // True once student clicks '2. Clear Field Sensors' while FIRST_OUT remains latched
+  dcBfiBypass: false,             // COURSE p. 304: CND1/DISABLE = 1 wired into OR1 -> BYPASSED = 1
   dcStrokeStage: 0,               // Ch. 3.2.3: 0=Healthy 4s | 1=Jammed t=2.0s | 2=Jammed t=3.5s CRACK! | 3=Jammed t=10.5s CFM!
   dcLogSeq: 1,                    // Monotonic step counter for Sequence Log
   dcLog: ["#1 Pump RUNNING (AUTO, SP_D=START). Click INTERLOCK_D!"],
@@ -2290,9 +2296,9 @@ function evalDcSafeAction(reason, isPulseReset = false) {
     state.dcAutoRestartAlert = false;
     if (state.dcSpTrack && state.dcSpD !== "STOP") {
       state.dcSpD = "STOP";
-      pushDcLog(`${reason} → LO Track; SP_D→STOP`);
+      pushDcLog(`${reason}: LO Track; SP_D set to STOP`);
     } else {
-      pushDcLog(`${reason} → LO Tracking FV_D=STOP`);
+      pushDcLog(`${reason}: LO Tracking FV_D=STOP`);
     }
     return;
   }
@@ -2303,9 +2309,9 @@ function evalDcSafeAction(reason, isPulseReset = false) {
     if (state.dcResetReq) state.dcLocked = true;
     if (state.dcSpTrack && state.dcSpD !== "STOP") {
       state.dcSpD = "STOP";
-      pushDcLog(`${reason} → LO! SP Track→STOP${state.dcResetReq ? "+Lock" : ""}`);
+      pushDcLog(`${reason}: LO! SP Track=STOP${state.dcResetReq ? "+Lock" : ""}`);
     } else {
-      pushDcLog(`${reason} → LO! SP_D='${state.dcSpD}'${state.dcResetReq ? " (Lock)" : ""}`);
+      pushDcLog(`${reason}: LO! SP_D='${state.dcSpD}'${state.dcResetReq ? " (Lock)" : ""}`);
     }
     return;
   }
@@ -2319,21 +2325,22 @@ function evalDcSafeAction(reason, isPulseReset = false) {
     if (state.dcSpD === "START" && state.dcPerm) {
       state.dcRunning = true;
       state.dcAutoRestartAlert = true;
+      if (state.dcResetReq && !state.dcSpTrack) state.dcRow2TrapSeen = true;
       state.dcWasTripped = false;
-      pushDcLog(`RESET_D → ⚡ AUTO-RESUMED! (SP_D=START)`);
+      pushDcLog(`RESET_D: AUTO-RESUMED! (SP_D=START)`);
       return;
     } else {
       state.dcRunning = false;
       state.dcAutoRestartAlert = false;
       state.dcWasTripped = false;
-      pushDcLog(`RESET_D → Unlocked SAFE (SP_D=${state.dcSpD})`);
+      pushDcLog(`RESET_D: Unlocked SAFE (SP_D=${state.dcSpD})`);
       return;
     }
   }
   if (state.dcLocked && state.dcResetReq) {
     state.dcRunning = false;
     state.dcAutoRestartAlert = false;
-    pushDcLog(`${reason} → Locked (LO)! Pulse RESET_D`);
+    pushDcLog(`${reason}: Locked (LO)! Pulse RESET_D`);
     return;
   }
   state.dcLocked = false;
@@ -2342,7 +2349,7 @@ function evalDcSafeAction(reason, isPulseReset = false) {
     state.dcRunning = false;
     state.dcAutoRestartAlert = false;
     state.dcWasTripped = false;
-    pushDcLog(`${reason} → PERM=0 Passive → LO Blocked!`);
+    pushDcLog(`${reason}: PERM=0 Passive, LO Blocked!`);
     return;
   }
   if (state.dcSpD === "START") {
@@ -2350,21 +2357,21 @@ function evalDcSafeAction(reason, isPulseReset = false) {
       state.dcRunning = true;
       state.dcAutoRestartAlert = true;
       state.dcWasTripped = false;
-      pushDcLog(`${reason} → ⚡ AUTO-RESTART!! (SP_D=START)`);
+      pushDcLog(`${reason}: ⚡ AUTO-RESTART!! (SP_D=START)`);
     } else {
       const permNote = (!state.dcPerm && state.dcRunning) ? " (PERM=0 ignored!)" : "";
       state.dcRunning = true;
       state.dcAutoRestartAlert = false;
-      pushDcLog(`${reason} → RUNNING (AUTO)${permNote}`);
+      pushDcLog(`${reason}: RUNNING (AUTO)${permNote}`);
     }
   } else {
     state.dcRunning = false;
     state.dcAutoRestartAlert = false;
     state.dcWasTripped = false;
     if (!state.dcPerm) {
-      pushDcLog(`${reason} → Passive + PERM=0 → LO Blocked!`);
+      pushDcLog(`${reason}: Passive + PERM=0, LO Blocked!`);
     } else {
-      pushDcLog(`${reason} → STOPPED (Passive, AUTO)`);
+      pushDcLog(`${reason}: STOPPED (Passive, AUTO)`);
     }
   }
 }
@@ -6099,7 +6106,7 @@ function renderDcSafeTab1(vp, dc) {
   gPmp.appendChild(el("text", { x: 686, y: 118, "font-size": 9.2, "font-weight": 700, fill: dc.isLo ? "#7e22ce" : "#334155", "font-family": "ui-monospace, monospace" }, `MODE.ACTUAL: ${dc.modeActual}`));
   gPmp.appendChild(el("text", { x: 686, y: 136, "font-size": 8.8, fill: "#334155", "font-family": "ui-monospace, monospace" }, `SP_D: ${state.dcSpD} | OUT_D: ${state.dcRunning ? "1" : "0"}`));
   gPmp.appendChild(el("text", { x: 612, y: 170, "font-size": 8.8, "font-weight": 700, fill: state.dcAutoRestartAlert ? "#b91c1c" : "#475569" }, `LO Cause: ${dc.loCause}`));
-  gPmp.appendChild(el("text", { x: 612, y: 190, "font-size": 8.4, fill: "#0369a1", "font-weight": 700 }, dc.lockedNow ? "👉 Click 'Pulse RESET_D' in top bar to unlock!" : (dc.tripActive ? "👉 Now clear the trip (click INTERLOCK_D/SHUTDOWN_D)!" : "👉 Try: Click INTERLOCK_D (1→0), then (0→1)!")));
+  gPmp.appendChild(el("text", { x: 612, y: 190, "font-size": 8.4, fill: "#0369a1", "font-weight": 700 }, dc.lockedNow ? "👉 Click 'Pulse RESET_D' in top bar to unlock!" : (dc.tripActive ? "👉 Now clear the trip (click INTERLOCK_D/SHUTDOWN_D)!" : "👉 Try: Click 'INTERLOCK_D: 1' twice (trip, then clear)!")));
   vp.appendChild(gPmp);
 
   // Right Bottom: Live Event Timeline (Last 4 Clicks!)
@@ -6117,7 +6124,7 @@ function renderDcSafeTab1(vp, dc) {
   // Bottom Strip: LIVE 4-COMBINATION TRUTH MATRIX (SP Track x Reset Required — CLICK ANY ROW TO SELECT!)
   drawSectionStrip(vp, 22, 368, 896, 206, "LIVE 4-COMBINATION MATRIX: SP TRACK × RESET REQUIRED (FBR pp. 419, 421) — CLICK ANY ROW TO APPLY!", "#6b21a8");
   const cols = [42, 148, 256, 594];
-  const hdrs = ["SP Track", "Reset Req", "When INTERLOCK_D Clears (0 → 1)", "When Operator Pulses RESET_D"];
+  const hdrs = ["SP Track", "Reset Req", "When INTERLOCK_D Clears (0 back to 1)", "When Operator Pulses RESET_D"];
   vp.appendChild(el("rect", { x: 34, y: 394, width: 872, height: 22, fill: "#e2e8f0" }));
   hdrs.forEach((h, i) => vp.appendChild(el("text", { x: cols[i], y: 409, "font-size": 8.8, "font-weight": 800, fill: "#0f172a" }, h)));
 
@@ -6192,7 +6199,7 @@ function renderDcSafeTab2(vp, dc) {
   // Safe bypass footer inside card before appending card, then draw wires ON TOP!
   gSm.appendChild(el("rect", { x: 56, y: 500, width: 830, height: 44, rx: 4, fill: "#eff6ff", stroke: "#93c5fd" }));
   gSm.appendChild(el("text", { x: 68, y: 518, "font-size": 9.2, "font-weight": 800, fill: "#1e3a8a" }, "Control Studio Click Path (How to Check This on a Real Plant Motor CM):"));
-  gSm.appendChild(el("text", { x: 68, y: 535, "font-size": 8.9, fill: "#1e293b" }, "Open CM in Control Studio → Click DC1 in Diagram View → Look in Parameter View at bottom → Double-click DEVICE_OPTS → Check ☑ SP Track & ☑ Reset Required!"));
+  gSm.appendChild(el("text", { x: 68, y: 535, "font-size": 8.9, fill: "#1e293b" }, "Open CM in Control Studio; click DC1 in Diagram View; open bottom Parameter View; double-click DEVICE_OPTS; check BOTH ☑ SP Track and ☑ Reset Required!"));
   vp.appendChild(gSm);
 
   // Arrows between states (drawn AFTER gSm so they sit cleanly on top!)
@@ -6204,9 +6211,186 @@ function renderDcSafeTab2(vp, dc) {
   drawWire(vp, [[387, 426], [387, 472], [145, 472], [145, 426]], {
     active: state.dcAutoRestartAlert,
     fault: state.dcAutoRestartAlert || (!state.dcSpTrack && !state.dcResetReq),
-    label: "⚡ SP Track=OFF & Reset=OFF: Trip Clears → INSTANT UNATTENDED AUTO-RESTART!",
+    label: "⚡ SP Track=OFF & Reset=OFF: Trip Clears — INSTANT UNATTENDED AUTO-RESTART!",
     labelPos: [380, 472]
   });
+}
+
+function renderDcSafeTab3(vp, dc) {
+  // LEFT CARD: CH. 3.2.4 DC1/STATE_MASKS Properties Dialog & 2-Switch Truth Table (COURSE pp. 299-300)
+  drawSectionStrip(vp, 22, 14, 426, 546, "LEFT (CH. 3.2.4): DC1/STATE_MASKS & 11 DUAL-SWITCH FAULT", "#166534");
+
+  const gMask = el("g", { class: "clickable", "data-id": "DC_STATE_MASKS" });
+  // Sub-box 1: 4 Official Checkbox Symbols (COURSE p. 300)
+  gMask.appendChild(el("rect", { x: 34, y: 44, width: 402, height: 120, rx: 5, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1.3 }));
+  gMask.appendChild(el("text", { x: 44, y: 61, "font-size": 9.3, "font-weight": 800, fill: "#14532d" }, "OFFICIAL STATE_MASKS PROPERTIES SYMBOLS (COURSE p. 300):"));
+  const symRows = [
+    ["[ ]  Empty Checkbox", "Must equal 0 on I/O channel"],
+    ["[✓]  Solid Check Mark", "Must equal 1 on I/O channel"],
+    ["[▒]  Light-Gray Stippled", "Don't Care (0 or 1 — 1-switch device)"],
+    ["[▓]  Dark-Gray Stippled", "Not Available (unconfigured I/O channel)"]
+  ];
+  symRows.forEach(([s, dsc], idx) => {
+    const sy = 80 + idx * 20.5;
+    gMask.appendChild(el("text", { x: 46, y: sy, "font-size": 8.8, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, s));
+    gMask.appendChild(el("text", { x: 202, y: sy, "font-size": 8.6, fill: "#334155" }, dsc));
+  });
+
+  // Sub-box 2: Authentic STATE_MASKS Properties Grid (Inputs 1..4 on Left, Outputs 1..4 on Right — COURSE p. 300)
+  gMask.appendChild(el("rect", { x: 34, y: 172, width: 402, height: 116, rx: 5, fill: "#f8fafc", stroke: "#94a3b8", "stroke-width": 1.3 }));
+  gMask.appendChild(el("rect", { x: 35, y: 173, width: 400, height: 22, rx: 4, fill: "#1e293b" }));
+  gMask.appendChild(el("text", { x: 43, y: 188, "font-size": 8.5, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" }, "STATE ROW      | IN1(ZSC) | IN2(ZSO) | IN3..4  | OUT1(Sol)"));
+
+  const pMatch = state.dcMaskSw === "01";
+  const aMatch = state.dcMaskSw === "10";
+  gMask.appendChild(el("rect", { x: 40, y: 200, width: 390, height: 30, rx: 4, fill: pMatch ? "#dcfce7" : "#ffffff", stroke: pMatch ? "#16a34a" : "#cbd5e1", "stroke-width": pMatch ? 1.8 : 1 }));
+  gMask.appendChild(el("text", { x: 46, y: 219, "font-size": 8.6, "font-weight": 800, fill: "#14532d", "font-family": "ui-monospace, monospace" }, "Passive (0):   |  [✓] 1   |  [ ] 0   | [▓] N/A |   [ ] 0"));
+
+  gMask.appendChild(el("rect", { x: 40, y: 235, width: 390, height: 30, rx: 4, fill: aMatch ? "#dcfce7" : "#ffffff", stroke: aMatch ? "#16a34a" : "#cbd5e1", "stroke-width": aMatch ? 1.8 : 1 }));
+  gMask.appendChild(el("text", { x: 46, y: 254, "font-size": 8.6, "font-weight": 800, fill: "#1e3a8a", "font-family": "ui-monospace, monospace" }, "Active 1 (1):  |  [ ] 0   |  [✓] 1   | [▓] N/A |   [✓] 1"));
+  gMask.appendChild(el("text", { x: 46, y: 280, "font-size": 8.1, fill: "#64748b", "font-family": "ui-monospace, monospace" }, "Active 2: [▓] disabled unless [ ] Use active 2 is checked"));
+  vp.appendChild(gMask);
+
+  // Sub-box 3: 4 Clickable Physical Limit-Switch Combinations (2x2 Grid)
+  const swBtns = [
+    { code: "01", lbl: "01: ZSC=1, ZSO=0 (CLOSED ✓)", x: 34, y: 298, bad: false },
+    { code: "00", lbl: "00: ZSC=0, ZSO=0 (Mid-Travel)", x: 240, y: 298, bad: false },
+    { code: "10", lbl: "10: ZSC=0, ZSO=1 (OPEN ✓)", x: 34, y: 340, bad: false },
+    { code: "11", lbl: "11: ZSC=1, ZSO=1 (BOGUS FAULT!)", x: 240, y: 340, bad: true }
+  ];
+  swBtns.forEach(b => {
+    const act = state.dcMaskSw === b.code;
+    const bg = act ? (b.bad ? "#dc2626" : "#0284c7") : (b.bad ? "#fef2f2" : "#e2e8f0");
+    const fg = act ? "#ffffff" : (b.bad ? "#991b1b" : "#0f172a");
+    const bd = act ? (b.bad ? "#991b1b" : "#0369a1") : (b.bad ? "#f87171" : "#94a3b8");
+    const btn = el("g", { class: "clickable", "data-id": "DC_STATE_MASKS", "data-dcaction": "sw" + b.code });
+    btn.appendChild(el("rect", { x: b.x, y: b.y, width: 196, height: 34, rx: 5, fill: bg, stroke: bd, "stroke-width": 1.6 }));
+    btn.appendChild(el("text", { x: b.x + 98, y: b.y + 21, "text-anchor": "middle", "font-size": 8.4, "font-weight": 800, fill: fg, "font-family": "ui-monospace, monospace" }, b.lbl));
+    vp.appendChild(btn);
+  });
+
+  // Sub-box 4: Live DC1 Hardware Decode Result Card
+  const isBogus = state.dcMaskSw === "11";
+  const isTravel = state.dcMaskSw === "00";
+  const resCard = el("g", { class: "clickable", "data-id": "DC_STATE_MASKS" });
+  resCard.appendChild(el("rect", {
+    x: 34, y: 388, width: 402, height: 158, rx: 6,
+    fill: isBogus ? "#fef2f2" : (isTravel ? "#fffbeb" : "#f0fdf4"),
+    stroke: isBogus ? "#dc2626" : (isTravel ? "#d97706" : "#16a34a"), "stroke-width": 2
+  }));
+  const swInfo = {
+    "01": ["PV_D = 'vlvnc-pv:CLOSED'", "DC_STATE = Confirmed Passive", "FAIL_ACTIVE.CV = FALSE (Healthy Shut)", "Matches Passive row: IN1(ZSC)=1 and IN2(ZSO)=0."],
+    "00": ["PV_D = 'vlvnc-pv:TRANSITION'", "DC_STATE = Activating 1 (Unconfirmed)", "FAIL_ACTIVE.CV = FALSE (CFM Timer Running)", "Stem between switches; CFM_ACT1_TIME (10 s) watching!"],
+    "10": ["PV_D = 'vlvnc-pv:OPEN'", "DC_STATE = Confirmed Active 1", "FAIL_ACTIVE.CV = FALSE (Healthy Open)", "Matches Active 1 row: IN1(ZSC)=0 and IN2(ZSO)=1."],
+    "11": ["PV_D = UNCONFIRMED (Invalid 11!)", "DC_STATE = Confirm Failure (Dual Switch!)", "FAIL_ACTIVE.CV = TRUE! (ALARM TRIPPED)", "Shorted box/slipped cam violates [ ]=0 on BOTH rows!"]
+  }[state.dcMaskSw];
+  resCard.appendChild(el("text", { x: 46, y: 411, "font-size": 9.6, "font-weight": 800, fill: isBogus ? "#991b1b" : "#0f172a" }, "LIVE DC1 STATE_MASKS DECODE RESULT:"));
+  resCard.appendChild(el("text", { x: 46, y: 435, "font-size": 9.4, "font-weight": 800, fill: isBogus ? "#b91c1c" : "#1e3a8a", "font-family": "ui-monospace, monospace" }, swInfo[0]));
+  resCard.appendChild(el("text", { x: 46, y: 458, "font-size": 9.2, "font-weight": 800, fill: "#1e293b", "font-family": "ui-monospace, monospace" }, swInfo[1]));
+  resCard.appendChild(el("text", { x: 46, y: 482, "font-size": 9.4, "font-weight": 800, fill: isBogus ? "#dc2626" : "#15803d", "font-family": "ui-monospace, monospace" }, swInfo[2]));
+  resCard.appendChild(el("text", { x: 46, y: 508, "font-size": 8.7, fill: "#334155" }, swInfo[3]));
+  resCard.appendChild(el("text", { x: 46, y: 529, "font-size": 8.5, "font-weight": 700, fill: "#475569" }, "Click any of the 4 switch states above to test live!"));
+  vp.appendChild(resCard);
+
+  // RIGHT CARD: AUTHENTIC MTR-11_ILOCK CM SHEET (COURSE p. 304 & FBR pp. 391-393)
+  drawSectionStrip(vp, 458, 14, 460, 546, "RIGHT (CH. 3.2.4): MTR-11_ILOCK SHEET — BFI1 (#9), NOT1 (#10) & OR1", "#991b1b");
+
+  // 3 Interactive Action Buttons matching Study Guide Lab 3B-5 character-for-character
+  const bfiBtns = [
+    { act: "bfitrip",  lbl: "1. ⚡ Trip PSL-101 (+FAL 0.2s Later)", x: 470, y: 44, w: 244, active: state.dcBfiStage === 1, bgAct: "#dc2626" },
+    { act: "bficlear", lbl: "2. Clear Field Sensors",               x: 720, y: 44, w: 186, active: state.dcBfiStage === 2, bgAct: "#d97706" },
+    { act: "bfireset", lbl: "3. ↺ Pulse BFI1/RESET_IN",             x: 470, y: 77, w: 436, active: false,                  bgAct: "#0284c7" }
+  ];
+  bfiBtns.forEach(b => {
+    const g = el("g", { class: "clickable", "data-id": "DC_BFI_ILOCK", "data-dcaction": b.act });
+    const fill = b.active ? b.bgAct : (b.act === "bfireset" && state.dcBfiStage > 0 ? "#0284c7" : "#e2e8f0");
+    const fg = (b.active || (b.act === "bfireset" && state.dcBfiStage > 0)) ? "#ffffff" : "#0f172a";
+    g.appendChild(el("rect", { x: b.x, y: b.y, width: b.w, height: 27, rx: 5, fill, stroke: "#64748b", "stroke-width": 1.4 }));
+    g.appendChild(el("text", { x: b.x + b.w / 2, y: b.y + 17.5, "text-anchor": "middle", "font-size": 8.8, "font-weight": 800, fill: fg, "font-family": "ui-monospace, monospace" }, b.lbl));
+    vp.appendChild(g);
+  });
+
+  // Authentic MTR-11_ILOCK FBD Blocks (COURSE p. 304: Fault CND = 1 when tripped!)
+  const tripNow = state.dcBfiStage === 1;
+  const latchedAny = state.dcBfiStage > 0;
+  drawFlag(vp, { id: "DC_BFI_ILOCK", x: 468, y: 122, w: 132, h: 35, side: "left", label: "#1 CND1 (Wt=1)", sub: state.dcBfiBypass ? "DISABLE=1 (Bypass!)" : "LI-101 < 50 (0=OK)", liveText: state.dcBfiBypass ? "BYP" : "0", status: state.dcBfiBypass ? "warn" : "ok" });
+  drawFlag(vp, { id: "DC_BFI_ILOCK", x: 468, y: 180, w: 132, h: 35, side: "left", label: "#2 PSL (Wt=2!)", sub: tripNow ? "1 = TRIP @ 0.0s!" : "Low Suct (0=OK)", liveText: tripNow ? "1!" : "0", status: tripNow ? "bad" : "ok" });
+  drawFlag(vp, { id: "DC_BFI_ILOCK", x: 468, y: 238, w: 132, h: 35, side: "left", label: "#3 FAL (Wt=4)", sub: tripNow ? "1 = +0.2s Cascade!" : "Low Flow (0=OK)", liveText: tripNow ? "1" : "0", status: tripNow ? "warn" : "ok" });
+
+  // #9 BFI1 (FBR pp. 391-393: OUT_INT binary sum, FIRST_OUT snapshot, OUT_D logical OR)
+  drawFbdBlock(vp, {
+    id: "DC_BFI_ILOCK", x: 616, y: 114, w: 158, h: 168, cls: "BFI", name: "BFI1 (#9)", execNum: 9,
+    inputs: [{ name: "IN_D1", dy: 26 }, { name: "IN_D2", dy: 84 }, { name: "IN_D3", dy: 142 }],
+    outputs: [{ name: "OUT_D", dy: 84 }],
+    bodyLines: [
+      `OUT_INT=${tripNow ? "6 (2+4)" : "0"}`,
+      latchedAny ? "1st_OUT=2 (PSL!)" : "1st_OUT=0 (Clr)",
+      `OUT_D=${tripNow ? "1 (Fault)" : "0 (OK)"}`
+    ],
+    status: tripNow ? "bad" : (state.dcBfiStage === 2 ? "warn" : "ok"),
+    liveBadge: latchedAny ? "1st=2" : "0"
+  });
+
+  // #10 NOT1 Inverter (COURSE p. 304: inverts BFI1/OUT_D 1=Fault -> 0=Trip into DC1/INTERLOCK_D!)
+  const gNot = el("g", { class: "clickable", "data-id": "DC_BFI_ILOCK" });
+  gNot.appendChild(el("rect", { x: 786, y: 174, width: 48, height: 48, rx: 4, fill: tripNow ? "#fef2f2" : "#ffffff", stroke: tripNow ? "#dc2626" : "#475569", "stroke-width": 1.6 }));
+  gNot.appendChild(el("rect", { x: 787, y: 175, width: 46, height: 15, rx: 3, fill: "#334155" }));
+  gNot.appendChild(el("text", { x: 810, y: 186, "text-anchor": "middle", "font-size": 7.8, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" }, "NOT1 #10"));
+  gNot.appendChild(el("text", { x: 810, y: 203, "text-anchor": "middle", "font-size": 8.0, "font-weight": 800, fill: tripNow ? "#b91c1c" : "#15803d", "font-family": "ui-monospace, monospace" }, tripNow ? "1 to 0!" : "0 to 1"));
+  gNot.appendChild(el("text", { x: 810, y: 216, "text-anchor": "middle", "font-size": 7.3, fill: "#475569" }, "Inverts"));
+  vp.appendChild(gNot);
+
+  // Destination #12 DC1/INTERLOCK_D flag
+  drawFlag(vp, { id: "DC_BFI_ILOCK", x: 846, y: 178, w: 62, h: 40, side: "right", label: "ILOCK_D", sub: `#12 (${dc.modeActual})`, liveText: state.dcIlock ? "1" : "0!", status: state.dcIlock ? "ok" : "bad" });
+
+  // Parallel OR1 (CND1..8/DISABLE -> OR1 -> BYPASSED, clickable to test bypass alert!)
+  const gOr = el("g", { class: "clickable", "data-id": "DC_BFI_ILOCK", "data-dcaction": "bfibypass" });
+  gOr.appendChild(el("rect", { x: 468, y: 294, width: 438, height: 50, rx: 5, fill: state.dcBfiBypass ? "#fffbeb" : "#f8fafc", stroke: state.dcBfiBypass ? "#d97706" : "#64748b", "stroke-width": 1.4 }));
+  gOr.appendChild(el("text", { x: 480, y: 313, "font-size": 8.7, "font-weight": 800, fill: state.dcBfiBypass ? "#92400e" : "#1e293b", "font-family": "ui-monospace, monospace" },
+    `OR1 Bypass Monitor (Click to Toggle CND1/DISABLE): BYPASSED = ${state.dcBfiBypass ? "1 (ACTIVE!)" : "0 (None)"}`));
+  gOr.appendChild(el("text", { x: 480, y: 331, "font-size": 8.2, fill: "#475569" },
+    "COURSE p. 304: Each CND/DISABLE pin feeds OR1 (BYPASSED); DC1/PV_D arms BFI1/ARM_TRAP."));
+  vp.appendChild(gOr);
+
+  drawWire(vp, [[600, 140], [616, 140]], { active: false });
+  drawWire(vp, [[600, 198], [616, 198]], { active: tripNow, fault: tripNow });
+  drawWire(vp, [[600, 256], [616, 256]], { active: tripNow, fault: tripNow });
+  drawWire(vp, [[774, 198], [786, 198]], { active: tripNow, fault: tripNow });
+  drawWire(vp, [[834, 198], [846, 198]], { active: state.dcIlock, fault: !state.dcIlock });
+  // Real DeltaV gray dotted feedback wire DC1/PV_D -> BFI1/ARM_TRAP (COURSE p. 304)
+  drawWire(vp, [[877, 218], [877, 287], [695, 287], [695, 282]], { feedback: true, label: "PV_D arms ARM_TRAP", labelPos: [786, 285] });
+
+  // Bottom Diagnostic Card
+  const gDiag = el("g", { class: "clickable", "data-id": "DC_BFI_ILOCK" });
+  gDiag.appendChild(el("rect", {
+    x: 468, y: 356, width: 438, height: 190, rx: 6,
+    fill: tripNow ? "#fef2f2" : (state.dcBfiStage === 2 ? "#fffbeb" : "#f0fdf4"),
+    stroke: tripNow ? "#dc2626" : (state.dcBfiStage === 2 ? "#d97706" : "#16a34a"), "stroke-width": 2
+  }));
+  gDiag.appendChild(el("text", { x: 480, y: 378, "font-size": 9.4, "font-weight": 800, fill: "#0f172a" }, "MTR-11_ILOCK BINARY FIRST-OUT READOUT (COURSE p. 304 • FBR p. 392):"));
+  const bfiLines = state.dcBfiStage === 0 ? [
+    "• Template 'MTR-11_ILOCK' (1st '1' = 1 DO output; 2nd '1' = 1 DI input):",
+    "  Fault CNDs output 1=Trip into BFI1 (#9); NOT1 (#10) inverts 0 to 1!",
+    "• Binary Weights (FBR p. 392): IN_D1=1, IN_D2=2, IN_D3=4, IN_D4=8...",
+    "• Live: OUT_INT = 0 | FIRST_OUT = 0 | NOT1 sets DC1/INTERLOCK_D = 1.",
+    "• Click '1. Trip PSL-101' above to test a +0.2 s cascade trip!"
+  ] : state.dcBfiStage === 1 ? [
+    "• t = 0.0 s: #2 PSL-101 (IN_D2, weight 2) turns 1 FIRST, setting FIRST_OUT := 2!",
+    "• t = 0.2 s: Pump stops, so #3 FAL-101 (IN_D3, weight 4) ALSO turns 1!",
+    "• Live OUT_INT = 6 (2 + 4, both active!), yet FIRST_OUT stays locked at 2!",
+    "• BFI1/OUT_D = 1 passes through NOT1 (#10), forcing DC1/INTERLOCK_D = 0 (LO)!",
+    "• Now click '2. Clear Field Sensors' to verify FIRST_OUT=2 survives!"
+  ] : [
+    "• SENSORS RECOVERED: PSL=0 & FAL=0, so OUT_INT = 0 and NOT1 restores ILOCK_D = 1.",
+    "• FIRST_OUT STILL HOLDS '2' (IN_D2 = PSL-101)! Even hours later,",
+    "  '//CM_PMP_101/BFI1/FIRST_OUT.CV' = 2 proves Low Suction tripped first!",
+    "• Click '3. Pulse BFI1/RESET_IN' above: clears FIRST_OUT := 0 (and BFI1",
+    "  auto-resets RESET_IN back to 0 at end of scan — FBR p. 393!)."
+  ];
+  bfiLines.forEach((ln, idx) => {
+    gDiag.appendChild(el("text", { x: 480, y: 402 + idx * 24, "font-size": 8.6, "font-weight": idx === 0 || idx === 2 ? 700 : 500, fill: "#1e293b" }, ln));
+  });
+  vp.appendChild(gDiag);
 }
 
 // =========================================================================
@@ -7527,6 +7711,22 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       expr: `(* Live Pin States *)\nSHUTDOWN_D=${state.dcSdn?1:0} | INTERLOCK_D=${state.dcIlock?1:0} | PERMISSIVE_D=${state.dcPerm?1:0} | TRK_IN_D=${state.dcTrk?1:0}`,
       live: [["Active LO Cause", dc.loCause, dc.isLo ? "v-warn" : "v-good"]]
     },
+    DC_STATE_MASKS: {
+      type: "OFFICIAL DC1 HARDWARE DECODER (COURSE p. 300 • FBR pp. 422–425)",
+      title: "DC1/STATE_MASKS — 4 Checkbox Symbols & '11' Dual-Switch Fault",
+      role: "Plain-English Job: Translates raw discrete inputs (IN_D1..IN_D4) and outputs (OUT_D1..OUT_D2) into named device states every scan. Empty [ ] = must be 0, Check [✓] = must be 1, Light-gray stippled [▒] = don't care, Dark-gray stippled [▓] = not available. When corroded wiring or a slipped cam makes BOTH Closed (ZSC) and Open (ZSO) read 1 ('11'), both rows are violated and DC1 latches FAIL_ACTIVE.CV = TRUE!",
+      paths: [["Control Studio Click Path", "Open CM, click DC1, open bottom Parameter View, double-click STATE_MASKS"], ["Active Switch Input", `IN_D1(ZSC)=${state.dcMaskSw[0]}, IN_D2(ZSO)=${state.dcMaskSw[1]}`]],
+      expr: `(* Read confirmed PV_D and hardware fault flag in EM CND: *)\n('//CM_FEED_XV/DC1/PV_D.CV' = 'vlvnc-pv:OPEN') AND ('//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = FALSE)`,
+      live: [["Switch Bits (ZSC/ZSO)", state.dcMaskSw, state.dcMaskSw === "11" ? "v-bad" : (state.dcMaskSw === "00" ? "v-warn" : "v-good")], ["FAIL_ACTIVE.CV", state.dcMaskSw === "11" ? "TRUE (Dual-Switch Fault!)" : "FALSE", state.dcMaskSw === "11" ? "v-bad" : "v-good"]]
+    },
+    DC_BFI_ILOCK: {
+      type: "OFFICIAL MTR-11_ILOCK CM TEMPLATE (COURSE pp. 298, 304 • FBR pp. 391–393)",
+      title: "BFI1 (#9), NOT1 (#10) & OR1 — Binary-Weighted FIRST_OUT Latch",
+      role: "Plain-English Job: On Emerson's MTR-11_ILOCK motor CM sheet (1st '1' = 1 DO output; 2nd '1' = 1 DI input), fault CND blocks evaluate trip expressions (1 = Fault) into BFI1 (#9). BFI1 weights inputs in binary (IN_D1=1, IN_D2=2, IN_D3=4, IN_D4=8...). While armed by DC1/PV_D on ARM_TRAP, FIRST_OUT snapshots OUT_INT on the first trip scan (locking 2 for PSL-101 even after +0.2 s FAL-101 pushes OUT_INT to 6!). NOT1 (#10) inverts BFI1/OUT_D (1 to 0) into Fail-Safe-Low DC1/INTERLOCK_D, while each CND/DISABLE pin feeds OR1 to drive BYPASSED!",
+      paths: [["Control Studio Click Path", "Open motor CM (MTR-11_ILOCK), inspect BFI1/OUT_INT vs FIRST_OUT, NOT1, and OR1"], ["Self-Clearing Reset (FBR p393)", "'//CM_PMP_101/BFI1/RESET_IN.CV' := 1; (* auto-resets to 0 end of scan *)"]],
+      expr: `(* Binary-Weighted First-Out Telemetry *)\nOUT_INT = ${state.dcBfiStage === 1 ? "6 (2+4)" : "0"} | FIRST_OUT = ${state.dcBfiStage > 0 ? "2 (* IN_D2: PSL-101 *)" : "0 (* Clear *)"} | BYPASSED = ${state.dcBfiBypass ? "1" : "0"}`,
+      live: [["BFI1/OUT_INT vs FIRST_OUT", state.dcBfiStage === 1 ? "OUT_INT=6 | FIRST_OUT=2!" : (state.dcBfiStage === 2 ? "OUT_INT=0 | FIRST_OUT=2 (Latched!)" : "0 | 0 (Clear)"), state.dcBfiStage > 0 ? "v-bad" : "v-good"], ["NOT1 to DC1/INTERLOCK_D", state.dcIlock ? "1 (Healthy)" : "0 (TRIP — LO!)", state.dcIlock ? "v-good" : "v-bad"]]
+    },
     ISEL1_BLK: {
       type: "INPUT SELECTOR BLOCK (#1 — FBR pp. 201–202)",
       title: "ISEL1 — 2-out-of-3 Redundant Sensor Selector (SELECT_TYPE = MID)",
@@ -7860,7 +8060,8 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     push("mod", "DC1/MODE & DC_STATE", `ACT: ${dc.modeActual} | '${dc.dcState}'`, dc.isLo ? "Local Override" : "GoodNonCascade", "AUTO (No MAN!)", `SP_D=${state.dcSpD} → OUT_D=${dc.outD}`, "Device Control Block (FBR pp. 419–427)", dc.tripActive || state.dcAutoRestartAlert ? "pv-bad" : (dc.isLo ? "pv-warn" : "pv-ok"));
     push("mod", "DC1/DEVICE_OPTS", `SP_Track=${state.dcSpTrack ? "ON✓" : "OFF⚠"} | Reset_Req=${state.dcResetReq ? "ON✓" : "OFF⚠"}`, "GoodNonCascade", "Check BOTH on Motors!", `Row ${dc.comboIdx + 1} of 4`, "Prevents 2:00 AM Unattended Restart", (!state.dcSpTrack || !state.dcResetReq) ? "pv-warn" : "pv-ok");
     push("sel", "DC1 Safety Pins (4 Polarities)", `SDN(1)=${state.dcSdn?1:0} | ILK(0)=${state.dcIlock?1:0} | PRM(0)=${state.dcPerm?1:0} | TRK(1)=${state.dcTrk?1:0}`, "GoodNonCascade", "SDN=Always Active", "PERM=Passive Start-Only", "Hardware/Logic Safety Overrides", dc.tripActive ? "pv-bad" : "");
-    push("sel", "DC1/TRAVEL_TIMER & FAIL_ACTIVE", `Timer=${dc.stroke.t} | CRACK(3s)=${dc.stroke.crack} | FAIL_ACTIVE=${dc.stroke.fail}`, dc.stroke.fail ? "Confirm Timeout!" : "GoodNonCascade", "CFM_ACT1=10s", `FV_D=${dc.stroke.fv}`, "Ch. 3.2.3 Stroke & Jam Confirm Timers", dc.stroke.fail ? "pv-bad" : (dc.stroke.crack ? "pv-warn" : ""));
+    push("sel", "DC1/TRAVEL_TIMER & FAIL_ACTIVE", `Timer=${dc.stroke.t} | CRACK(3s)=${dc.stroke.crack} | FAIL_ACTIVE=${dc.stroke.fail || state.dcMaskSw === "11"}`, (dc.stroke.fail || state.dcMaskSw === "11") ? "Confirm / Mask Fault!" : "GoodNonCascade", "CFM_ACT1=10s", `FV_D=${dc.stroke.fv}`, "Ch. 3.2.3 Stroke & Jam Confirm Timers", (dc.stroke.fail || state.dcMaskSw === "11") ? "pv-bad" : (dc.stroke.crack ? "pv-warn" : ""));
+    push("sel", "STATE_MASKS & BFI1/FIRST_OUT", `Sw=${state.dcMaskSw} | OUT_INT=${state.dcBfiStage === 1 ? 6 : 0} | FIRST_OUT=${state.dcBfiStage > 0 ? "2 (PSL)" : "0"}`, state.dcMaskSw === "11" || state.dcBfiStage === 1 ? "Fault / Latched!" : "GoodNonCascade", "[ ]=0, [✓]=1, [▒]=X", `BYPASSED=${state.dcBfiBypass ? 1 : 0}`, "Ch. 3.2.4 Mask & Binary First-Out (FBR p392)", state.dcMaskSw === "11" || state.dcBfiStage === 1 ? "pv-bad" : (state.dcBfiStage === 2 || state.dcBfiBypass ? "pv-warn" : "pv-ok"));
   } else {
     push("mod", "MSTATUS / BLOCK_ERR / SIMULATE", `Run=${!state.lsNotRunning} | BadIO=${state.lsBadIo} | Sim=${state.lsSimActive}`, state.lsNotRunning || state.lsBadIo ? "Masked Stack!" : "Good", "GEM Icon Priority", `Shown: ${ls.shownIcon}`, "Not Running > Bad IO > Simulate (LIVE p46)", state.lsNotRunning || state.lsBadIo ? "pv-bad" : "");
     push("mod", "ALARMS[1] & ALARMS.F_MACK", `${ls.alm1Winner.tag}`, "GoodNonCascade", "4-Tier Tie-Breaker", ls.alm1Winner.tier, "Unack > Active > Pri(15..4) > Newer", !state.lsAlmXAck ? "pv-warn" : "pv-ok");
@@ -8037,12 +8238,12 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws3: {
       mod: "charge",
-      csClick: "Real Control Studio: Double-click CND1 On-Line (Watch Table) > open CALC1 > Edit Expression > verify 'OUT1.ST' := 'IN2.ST';.",
+      csClick: "Real Control Studio: Double-click CND1 On-Line (Watch Table), open CALC1 Edit Expression to verify 'OUT1.ST' := 'IN2.ST';, inspect AO1 OOS BKCAL shed to IMan, and check left-edge External Reference Pulls.",
       labs: [
         {
           id: "3a", title: "Lab 3A: Why '= GOOD' Fails on Cascade Signals (GoodCascade >= GOOD)",
-          steps: "Click '⚡ Load Lab' (opens Tab 2 with the Parameter View). Click CND1 on the sheet and read its On-Line Expression Tree: a status of 'GoodCascade (192)' passes the '>= GOOD' test, but would fail '= GOOD'. Then click '.ST: GOOD' to make the scale status BAD and watch CND1 go False and block T10.",
-          watch: "Right-hand Inspector Watch Table on CND1 + Parameter View Status (.ST) column.",
+          steps: "Click '⚡ Load Lab' (opens EM_TANK_CHARGE Tab '2. Permissives & Interlocks' with Parameter View open). Click CND1 on the sheet while CM_FEED_XV is in CAS: in the Inspector Watch Table, 'GoodCascade (192)' and 'GoodNonCascade (128)' both pass '>= GOOD' (whereas '= GOOD' rejects 192). Next click '.ST: GOOD' in the top bar so it reads '.ST: BAD' and watch CND1 turn False and block T10_START_OK.",
+          watch: "Right-hand Inspector Watch Table on CND1 + bottom Parameter View Status (.ST) column (192 vs 128 vs 16).",
           focusControls: ["btnScaleSt", "btnParamView"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p2"; state.selectedId = "FLAG_SCALE_ST_P2A"; state.showParamView = true; state.notice = ""; },
           checks: [
@@ -8052,51 +8253,75 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3b", title: "Lab 3B: Separating MODE.TARGET vs MODE.ACTUAL Across CAS, AUTO & LO",
-          steps: "Click '⚡ Load Lab', switch CM_FEED_XV to 'MODE: AUTO (operator)' and then 'MODE: LO (INTERLOCK_D=0!)' — proving MODE.TARGET stays CAS while MODE.ACTUAL changes!",
-          watch: "Parameter View '//CM_FEED_XV/DC1/MODE' row ('TGT: CAS | ACT: AUTO/LO') + CND1 Watch Table.",
+          steps: "Click '⚡ Load Lab'. First switch CM_FEED_XV from 'MODE: CAS' to 'MODE: AUTO (operator)' (remember: standard DC blocks only offer AUTO and CAS, never MAN or OOS) and watch CND1 block start while MODE.TARGET stays CAS. Next switch CM_FEED_XV to 'MODE: LO (INTERLOCK_D=0!)', click Tab '4. CM Command & Feedback', and click 'DC1 (inside CM_FEED_XV)' to inspect MODE.ACTUAL = LO alongside CRACK=3s and CFM=10s.",
+          watch: "Parameter View '//CM_FEED_XV/DC1/MODE' row ('TGT: CAS | ACT: AUTO or LO') + Tab 4 DC1 child CM cutaway.",
           focusControls: ["selValveMode"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p2"; state.selectedId = "CND1"; state.showParamView = true; state.notice = ""; },
           checks: [
             { ok: state.module === "charge" && state.valveMode === "AUTO" && !d.permReady, label: "DC1 in AUTO: CND1 blocks T10 ('MODE.ACTUAL = CAS' is False)" },
-            { ok: state.module === "charge" && state.valveMode === "LO", label: "DC1 in LO (INTERLOCK_D=0): Purple override active while TARGET=CAS" }
+            { ok: state.module === "charge" && state.valveMode === "LO", label: "DC1 in LO (INTERLOCK_D=0): Local Override active while TARGET=CAS" },
+            { ok: state.module === "charge" && state.tab === "p4" && state.valveMode === "LO" && labSeen("DC1_CUTAWAY"), label: "Inspected DC1 on Tab 4: verified LO mode & built-in CRACK/CFM timers" }
           ]
         },
         {
-          id: "3c", title: "Lab 3C: Case 4A Live — Omitting 'OUT1.ST' := 'IN2.ST'; Inside CALC1",
-          steps: "Click '⚡ Load Lab' (590 kg with a BAD scale on Tab 3). Click CND3 (#3) on the sheet: CALC1 copies the input status with 'OUT1.ST' := 'IN2.ST';, so the BAD status reaches CND3 and it holds False. Then click 'CALC .ST: Copied' to delete that line and watch CND3 cut the charge off on a dead scale.",
-          watch: "Tab 3 CALC1 (#2) and CND3 (#3): without 'OUT1.ST' := 'IN2.ST'; the Red ✕ disappears, so CND3 sees Good (128) on a dead scale.",
+          id: "3c", title: "Lab 3C: Missing 'OUT1.ST' := 'IN2.ST'; Inside CALC1 & XFR1 Status Rule",
+          steps: "Click '⚡ Load Lab' (opens Tab '3. Mode & Setpoint Routing' at 590 kg with scale .ST = BAD). Click XFR1 (#1, noting its underscored pins IN_1, IN_2, SELECTOR and worse-status rule) and click CND3 (#3): because 'CALC .ST: Copied' is active, CALC1 forwards BAD (Red ✕) so CND3 holds False. Then click 'CALC .ST: Copied' so it reads 'CALC .ST: OMITTED!' and watch CALC1 output Good (128) on a dead scale, firing a False Cutoff!",
+          watch: "Tab 3 XFR1 (#1), CALC1 (#2) and CND3 (#3): omitting 'OUT1.ST' := 'IN2.ST'; disguises a dead scale as Good (128).",
           focusControls: ["btnCalcStBug", "btnScaleSt"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 590; state.scaleSt = "BAD"; state.calcOmitSt = false; state.tab = "p3"; state.selectedId = "CALC1"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.scaleSt === "BAD" && !state.calcOmitSt && !d.precloseReached && labSeen("CND3"), label: "Clicked CND3: CALC1/OUT1.ST = BAD (Red ✕), so CND3 held False" },
+            { ok: state.module === "charge" && state.scaleSt === "BAD" && !state.calcOmitSt && !d.precloseReached && labSeen("XFR1", "CND3"), label: "Clicked XFR1 & CND3: CALC1/OUT1.ST = BAD (Red ✕), holding CND3 False" },
             { ok: state.module === "charge" && d.falseCutoffOnDeadScale, label: "Bug Reproduced: CALC .ST OMITTED causes a False Cutoff on a BAD Scale!" }
+          ]
+        },
+        {
+          id: "3d", title: "Lab 3D: AI1 MAN Constant (131) Hold & AO1 OOS Shedding PID1 to IMan",
+          steps: "Click '⚡ Load Lab' (opens FIC_101 Tab '1. Main PID Diagram' with Parameter View open). First switch 'AI1:' from 'AUTO (OUT=PV)' to 'MAN (OUT=45 gpm hold!)' and click 'AI1 (FT-101)' on the sheet: verify FIELD_VAL and PV keep tracking live mA while OUT holds 45.0 gpm with status 131 (Constant). Next switch 'AO1 Target:' from 'CAS (from PID1)' to 'OOS (Out of Service)' (ST keyword OS): watch AO1 send BadOutOfService up BKCAL_OUT, shedding PID1 to IMan!",
+          watch: "FIC_101 Tab 1 AI1 (#1), PID1 (#2) and AO1 (#3) + gray dotted BKCAL feedback wire forcing PID1 into IMan.",
+          focusControls: ["selAi1Mode", "selAoMode", "btnParamView"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.showParamView = true; state.selectedId = "PID1_BLK"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.ai1Mode === "MAN" && labSeen("PID_AI1_BLK"), label: "AI1 in MAN + clicked AI1: OUT holds 45 gpm (Constant 131) while PV tracks wire" },
+            { ok: state.module === "pid" && state.aoTarget === "OOS" && pid.pidActual === "IMan", label: "AO1 in OOS (keyword OS): BKCAL_OUT shed upstream PID1 cleanly to IMan" }
+          ]
+        },
+        {
+          id: "3e", title: "Lab 3E: Cross-CM FBD Pull (External Reference + .CST) vs Blind Push",
+          steps: "Click '⚡ Load Lab' (opens FIC_101 Tab '3. Unwired Boxes X-Ray'). Click '🔍 X-Ray Tunnels: OFF' in the top bar so it reads '🔍 X-Ray Tunnels: ON'. Then click 'EXT_TANK_LVL' (left-margin Input Parameter with Parameter type = External Reference pulling //LT_101/AI1/OUT) and click 'CND_HI_FLOW' to verify why an FBD Pull beats a blind FBD Push (visible source, 1,000 to 2,000 reads/s, and BadNoCommNUV + .CST protection on dead links).",
+          watch: "FIC_101 Tab 3 purple dashed X-Ray tunnels + Inspector details on EXT_TANK_LVL and CND_HI_FLOW.",
+          focusControls: ["btnPidXray"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid3"; state.showComboLens = false; state.selectedId = "PID1_BLK"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.tab === "pid3" && state.showComboLens, label: "Toggled '🔍 X-Ray Tunnels: ON' to reveal hidden parameter tunnels" },
+            { ok: state.module === "pid" && state.tab === "pid3" && labSeen("UX_EXT_REF", "UX_CND_HI"), label: "Inspected EXT_TANK_LVL (Ch. 3.4.3 FBD Pull) & CND_HI_FLOW" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 3: Fix all 3 bugs in CND: (//CM_FEED_XV/DC1/MODE.TARGET = CAS) AND ('//FIC_101/PID1/OUT.ST' = GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OOS)",
-        answer: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//FIC_101/PID1/OUT.ST' >= GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OS). The OS test sits on AO1 because AO1 really can be Out of Service (FBR p31); a standard DC block has no OOS mode (FBR p427)."
+        prompt: "Fix-It 3: Fix all 4 bugs in CND: /* Perm Check */ (//CM_FEED_XV/DC1/MODE.TARGET = CAS) AND ('//FIC_101/PID1/OUT.ST' = GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OOS)",
+        answer: "(* Perm Check *) ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//FIC_101/PID1/OUT.ST' >= GOOD) AND ('//FIC_101/AO1/MODE.ACTUAL' != OS). Comments use (* ... *), paths require single quotes and .ACTUAL, cascade status requires >= GOOD, and Out-of-Service is spelled OS (tested on AO1, since standard DC blocks have no OOS)."
       }
     },
     ws3b: {
       mod: "dcsafe",
-      csClick: "Real Control Studio: Open CM_PMP_101 > click DC1 > Parameter View > double-click DEVICE_OPTS & STATE_MASKS.",
+      csClick: "Real Control Studio: Open CM_PMP_101 (MTR-11_ILOCK sheet), click DC1 in Diagram View, double-click DEVICE_OPTS and STATE_MASKS in Parameter View, and inspect BFI1 (OUT_INT, binary FIRST_OUT), NOT1, and OR1 BYPASSED.",
       labs: [
         {
-          id: "3b1", title: "Lab 3B-1: Row 1 & Row 2 Auto-Restart Traps vs Row 4 Gold Standard",
-          steps: "Click '⚡ Load Lab' (pump RUNNING). Click 'INTERLOCK_D: 1' twice: the first click trips it ('INTERLOCK_D: 0 (TRIP!)') and the second clears it back to 1. With Row 1 settings the pump restarts by itself. Then click 'SP Track: OFF' and 'Reset Req: OFF' so both read 'ON ✓' (Row 4), trip and clear INTERLOCK_D again the same way, and click 'Pulse RESET_D': DC1 unlocks but the pump stays STOPPED.",
+          id: "3b1", title: "Lab 3B-1: Row 1 Instant Restart, Row 2 RESET_D Trap & Row 4 Gold Standard",
+          steps: "Click '⚡ Load Lab' (pump RUNNING in Row 1: SP Track OFF, Reset Req OFF). 1) Click 'INTERLOCK_D: 1' twice (trip to '0 (TRIP!)', then restore to 1): the pump restarts unattended! 2) Now test Row 2 (FBR p. 421 trap): click 'Reset Req: OFF' so it reads 'Reset Req: ON ✓' (leave SP Track OFF), click 'INTERLOCK_D: 1' twice so DC_STATE holds 'Locked', and click '⚡ Pulse RESET_D (UNLOCK!)': it STILL auto-resumes because SP_D stayed START! 3) Click 'SP Track: OFF' so BOTH read 'ON ✓' (Row 4), click 'INTERLOCK_D: 1' twice, and click '⚡ Pulse RESET_D (UNLOCK!)': DC1 unlocks and stays safely STOPPED.",
           watch: "Tab 1 4-Row Truth Matrix + Sequence Log + DeltaV Live purple LO faceplate preview.",
-          focusControls: ["btnDcIlock", "btnDcSpTrack", "btnDcResetReq", "btnDcPulseReset"],
+          focusControls: ["btnDcIlock", "btnDcResetReq", "btnDcSpTrack", "btnDcPulseReset"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.notice = ""; },
           checks: [
-            { ok: state.module === "dcsafe" && state.dcAutoRestartAlert, label: "2:00 AM Unattended Auto-Restart Trap reproduced!" },
-            { ok: state.module === "dcsafe" && state.dcSpTrack && state.dcResetReq && !state.dcRunning && !dc.lockedNow && state.dcSpD === "STOP", label: "Row 4 Gold Standard: Unlocked cleanly & stayed STOPPED!" }
+            { ok: state.module === "dcsafe" && state.dcAutoRestartAlert && !state.dcResetReq, label: "Row 1 Trap: Pump auto-restarted unattended the instant INTERLOCK_D cleared!" },
+            { ok: state.module === "dcsafe" && state.dcRow2TrapSeen, label: "Row 2 RESET_D Trap (FBR p. 421): Pulsing RESET_D still auto-resumed with SP Track OFF!" },
+            { ok: state.module === "dcsafe" && state.dcSpTrack && state.dcResetReq && !state.dcRunning && !dc.lockedNow && state.dcSpD === "STOP", label: "Row 4 Gold Standard: Unlocked cleanly & stayed safely STOPPED!" }
           ]
         },
         {
           id: "3b2", title: "Lab 3B-2: Polarity Split & Start-Only Proof (PERMISSIVE_D vs TRK_IN_D)",
-          steps: "Click '⚡ Load Lab' (pump RUNNING). Click 'PERMISSIVE_D: 1' so it reads 'PERMISSIVE_D: 0 (NO PERMIT)': the pump keeps running, because a permissive only blocks starts. Prove it by clicking STOP and then START (the start is refused). Then click 'TRK_IN_D: 0' so it reads 'TRK_IN_D: 1 (LOCAL)' and watch DC1 go to Local Override (LO).",
-          watch: "Tab 1 PERMISSIVE_D (Fail-Safe Low, Passive start-only!) vs TRK_IN_D (Active-High local hand override).",
+          steps: "Click '⚡ Load Lab' (pump RUNNING). Click 'PERMISSIVE_D: 1' so it reads 'PERMISSIVE_D: 0 (NO PERMIT)': the pump keeps running because PERMISSIVE_D only blocks starting from Passive. Click 'STOP' and try 'START' (refused in LO). Then click 'TRK_IN_D: 0' so it reads 'TRK_IN_D: 1 (LOCAL)' to prove Active-High local Hand tracking.",
+          watch: "Tab 1 PERMISSIVE_D (Fail-Safe Low, Passive start-only) vs TRK_IN_D (Active-High local hand override).",
           focusControls: ["btnDcPerm", "btnDcStop", "btnDcStart", "btnDcTrk"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.notice = ""; },
           checks: [
@@ -8106,29 +8331,42 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "3b3", title: "Lab 3B-3: Stepping the 12-Second Jammed-Device Timer Trace Live",
-          steps: "Click '⚡ Load Lab'. Click 'Stroke: 4s OK' once for each stage of the jammed-valve trace: first 'Jam t=2.0s (<3s)', then 'Jam t=3.5s (CRACK!)' (past CRACK_TIME = 3 s, so the stuck limit switch is caught early),           then 'Jam t=10.5s (CFM FAIL!)' (past CFM_ACT1_TIME = 10 s, so '//CM_PMP_101/DC1/FAIL_ACTIVE.CV' latches TRUE).",
-                    watch: "The bottom Parameter View row 'DC1/TRAVEL_TIMER & FAIL_ACTIVE' (timer seconds, CRACK flag and FAIL_ACTIVE), plus the Stroke button label in the sim bar.",
+          steps: "Click '⚡ Load Lab' (opens Parameter View). Click 'Stroke: 4s OK' three times in order: first 'Jam t=2.0s (<3s)', second 'Jam t=3.5s (CRACK!)' (past CRACK_TIME = 3 s, catching a stuck limit switch or broken solenoid early), and third 'Jam t=10.5s (CFM FAIL!)' (past CFM_ACT1_TIME = 10 s, latching '//CM_PMP_101/DC1/FAIL_ACTIVE.CV' = TRUE).",
+          watch: "Bottom Parameter View row 'DC1/TRAVEL_TIMER & FAIL_ACTIVE' + Stroke button label in the sim bar.",
           focusControls: ["btnDcStrokeTrace"],
           setup: () => { state.module = "dcsafe"; state.online = true; state.tab = "dc1"; document.getElementById("btnDcReset").click(); state.showParamView = true; state.notice = ""; },
           checks: [
-            { ok: state.module === "dcsafe" && dc.stroke.crack && !dc.stroke.fail, label: "t = 3.5 s: CRACK_TIME (3 s) caught stuck switch early!" },
-            { ok: state.module === "dcsafe" && dc.stroke.fail, label: "t = 10.5 s: CFM_ACT1_TIME (10 s) latched FAIL_ACTIVE = TRUE!" }
+            { ok: state.module === "dcsafe" && Boolean(dc.stroke && dc.stroke.crack && !dc.stroke.fail), label: "t = 3.5 s: CRACK_TIME (3 s) caught stuck switch early!" },
+            { ok: state.module === "dcsafe" && Boolean(dc.stroke && dc.stroke.fail), label: "t = 10.5 s: CFM_ACT1_TIME (10 s) latched FAIL_ACTIVE = TRUE!" }
           ]
         },
         {
-          id: "3b4", title: "Lab 3B-4: STATE_MASKS Decoder & Tab 2 DC_STATE State Machine",
-          steps: "Click '⚡ Load Lab' (opens Tab 2 with Row 4 armed: 'SP Track: ON ✓' and 'Reset Req: ON ✓'). Click 'SHUTDOWN_D: 0' so it reads 'SHUTDOWN_D: 1 (E-STOP!)' and watch DC_STATE change from 'Confirmed Active 1' to 'Shutdown/Interlocked'. Click it again to clear it back to 0: DC_STATE holds at 'Locked' (MODE stays LO) until you click 'Pulse RESET_D', and then the pump stays STOPPED in 'Confirmed Passive'.",
-          watch: "Tab 2 live DC_STATE transition diagram + 4-Pin Polarity table.",
-          focusControls: ["btnDcSdn", "btnDcPulseReset"],
-          setup: () => { state.module = "dcsafe"; state.online = true; document.getElementById("btnDcReset").click(); state.dcSpTrack = true; state.dcResetReq = true; state.tab = "dc2"; state.selectedId = "DC_PIN_TABLE"; state.notice = ""; },
+          id: "3b4", title: "Lab 3B-4: 4-Pin Polarity Table & Full DC_STATE Locked Cycle (Tab 2)",
+          steps: "Click '⚡ Load Lab' (opens Tab '2. 4-Pin Polarity & State Machine X-Ray' with SP Track OFF and Reset Req OFF). First click the top 'OFFICIAL DELTAV DC SAFETY PINS' table on the canvas to inspect all 5 LO causes. Next arm Row 4 by clicking 'SP Track: OFF' and 'Reset Req: OFF' so both read 'ON ✓'. Click 'SHUTDOWN_D: 0' so it reads 'SHUTDOWN_D: 1 (E-STOP!)', click it again to clear back to 0 (holding DC_STATE = 'Locked'), and click '⚡ Pulse RESET_D (UNLOCK!)' to land stopped in 'Confirmed Passive'.",
+          watch: "Tab 2 4-Pin Polarity table + live DC_STATE state-machine boxes (Confirmed Active 1, Shutdown/Interlocked, Locked, Confirmed Passive).",
+          focusControls: ["btnDcSpTrack", "btnDcResetReq", "btnDcSdn", "btnDcPulseReset"],
+          setup: () => { state.module = "dcsafe"; state.online = true; document.getElementById("btnDcReset").click(); state.dcSpTrack = false; state.dcResetReq = false; state.tab = "dc2"; state.selectedId = "DC_OPT_MATRIX"; state.notice = ""; },
           checks: [
-            { ok: state.module === "dcsafe" && state.tab === "dc2" && dc.lockedNow, label: "Verified DC_STATE = 'Locked' hold on Tab 2 State Machine!" }
+            { ok: state.module === "dcsafe" && state.tab === "dc2" && labSeen("DC_PIN_TABLE") && dc.lockedNow, label: "Clicked 4-Pin Table, armed Row 4 & verified DC_STATE = 'Locked' hold!" },
+            { ok: Boolean(state.wsDoneChecks["ws3b:3b4:0"]) && state.module === "dcsafe" && state.tab === "dc2" && !dc.lockedNow && !state.dcRunning && state.dcSpTrack && state.dcResetReq, label: "Pulsed RESET_D: transitioned cleanly from Locked to Confirmed Passive (STOPPED)" }
+          ]
+        },
+        {
+          id: "3b5", title: "Lab 3B-5: STATE_MASKS '11' Dual-Switch Fault & BFI1 Binary First-Out (Tab 3)",
+          steps: "Click '⚡ Load Lab' (opens Tab '3. STATE_MASKS & BFI First-Out'). 1) On the left STATE_MASKS card, click '11: ZSC=1, ZSO=1 (BOGUS FAULT!)' to prove why shorted dual limit switches violate both rows and trip FAIL_ACTIVE = TRUE. 2) On the right MTR-11_ILOCK card, click '1. ⚡ Trip PSL-101 (+FAL 0.2s Later)': watch #2 PSL (weight 2) trip first and #3 FAL (weight 4) cascade 200 ms later — live OUT_INT reads 6 (2+4) while FIRST_OUT locks at 2 (PSL-101) and NOT1 drops DC1/INTERLOCK_D to 0! 3) Click '2. Clear Field Sensors' (OUT_INT drops to 0 while FIRST_OUT stays 2!), then click '3. ↺ Pulse BFI1/RESET_IN' to clear FIRST_OUT back to 0.",
+          watch: "Tab 3 STATE_MASKS Properties grid + MTR-11_ILOCK BFI1 (#9 OUT_INT=6 vs FIRST_OUT=2), NOT1 (#10) & OR1 BYPASSED.",
+          focusControls: ["btnParamView"],
+          setup: () => { state.module = "dcsafe"; state.online = true; document.getElementById("btnDcReset").click(); state.tab = "dc3"; state.selectedId = "DC_STATE_MASKS"; state.showParamView = true; state.notice = ""; },
+          checks: [
+            { ok: state.module === "dcsafe" && state.tab === "dc3" && state.dcMaskSw === "11", label: "STATE_MASKS '11' Dual-Switch Conflict: latched FAIL_ACTIVE = TRUE!" },
+            { ok: state.module === "dcsafe" && state.tab === "dc3" && state.dcBfiStage === 1 && !state.dcIlock, label: "Cascade Trip: OUT_INT=6 (2+4), BFI1 locked FIRST_OUT=2 (PSL) & NOT1 set ILOCK_D=0" },
+            { ok: Boolean(state.wsDoneChecks["ws3b:3b5:1"]) && state.module === "dcsafe" && state.tab === "dc3" && state.dcBfiClearedSeen && state.dcBfiStage === 0 && state.dcIlock, label: "Verified FIRST_OUT=2 survived sensor recovery, then cleared via BFI1/RESET_IN!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 3B: A running pump has PERMISSIVE_D drop from 1 to 0 (keeps running!), then INTERLOCK_D drops to 0 and returns to 1 with only Reset Required=ON (SP Track=OFF). What happens when operator pulses RESET_D?",
-        answer: "Pump IMMEDIATELY AUTO-STARTS (FBR p. 421) because SP_D stayed 'mtr2-sp:START'! Fix: Check BOTH ☑ SP Track AND ☑ Reset Required in DC1/DEVICE_OPTS."
+        prompt: "Fix-It 3B: On an MTR-11_ILOCK pump sheet, CND2 (IN_D2, PSL-101) trips and 200 ms later CND3 (IN_D3, FAL-101) trips; maintenance clears sensors with Reset Required=ON and SP Track=OFF, then pulses RESET_D. What did BFI1/OUT_INT vs FIRST_OUT read during the trip, and what happens on RESET_D?",
+        answer: "1) During the cascade trip, BFI1/OUT_INT = 6 (2 + 4), while BFI1/FIRST_OUT locked at binary weight 2 (proving IN_D2 PSL-101 tripped first; NOT1 inverted BFI1/OUT_D from 1 to 0 into DC1/INTERLOCK_D). 2) Pulsing RESET_D IMMEDIATELY AUTO-STARTS the pump (FBR p. 421 Row 2 trap) because SP_D stayed 'mtr2-sp:START'! Always check BOTH SP Track AND Reset Required in DC1/DEVICE_OPTS."
       }
     },
     ws4: {
@@ -9203,12 +9441,13 @@ function render() {
         ? "LOCKED IN LO (Reset Required = ON): Trip cleared, but DC_STATE = Locked keeps the pump safely in LO until an operator explicitly clicks 'Pulse RESET_D'!"
         : dc.tripActive
           ? `TRIPPED IN LO (${dc.loCause}): Look at SP_D on DC1 (${state.dcSpD}) — now click the tripped pin back to normal to see what happens 5 minutes later!`
-          : `CM_PMP_101 (${dc.dcState}): Click INTERLOCK_D (1→0), then (0→1) to test the 2:00 AM Auto-Restart Trap — then repeat with SP Track & Reset Required toggled ON!`;
+          : `CM_PMP_101 (${dc.dcState}): Click 'INTERLOCK_D: 1' to trip to 0 and click again to restore 1 to test the 2:00 AM Auto-Restart Trap — then repeat with SP Track and Reset Required toggled ON!`;
     document.getElementById("diagText").textContent = state.notice || defDcMsg;
     document.getElementById("diagMetrics").textContent = `MODE: ${dc.modeActual} | SP_D: ${state.dcSpD} | OUT_D: ${dc.outD} | DC_STATE: ${dc.dcState}`;
 
     if (state.tab === "dc1") renderDcSafeTab1(vp, dc);
-    else renderDcSafeTab2(vp, dc);
+    else if (state.tab === "dc2") renderDcSafeTab2(vp, dc);
+    else renderDcSafeTab3(vp, dc);
   } else if (state.module === "livesafe") {
     // Module 9: LIVE_SAFETY_12 (Ch. 12 GEM Icon Masking, ALARMS[1], Partial Download & Cold Restart NVM)
     const lsPill = document.getElementById("lsGemPill");
@@ -9480,6 +9719,50 @@ document.getElementById("schematic").addEventListener("click", (e) => {
         if (state.dcSpTrack && (state.dcTrk || state.dcSdn || !state.dcIlock)) state.dcSpD = "STOP";
         if (!state.dcResetReq && state.dcLocked) { state.dcLocked = false; evalDcSafeAction("Disabled Reset Req"); }
         else pushDcLog(`Set SP Track=${state.dcSpTrack?"ON":"OFF"}, Reset=${state.dcResetReq?"ON":"OFF"}`);
+        render();
+        return;
+      }
+      const dcActEl = target.closest("[data-dcaction]");
+      if (dcActEl) {
+        const act = dcActEl.getAttribute("data-dcaction");
+        if (act && act.startsWith("sw")) {
+          state.dcMaskSw = act.slice(2);
+          state.selectedId = "DC_STATE_MASKS";
+          state.notice = state.dcMaskSw === "11"
+            ? "BOGUS DUAL-SWITCH FAULT (ZSC=1 & ZSO=1): Violates [ ]=0 on both STATE_MASKS rows, latching '//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE!"
+            : `STATE_MASKS Decode (${state.dcMaskSw}): ZSC=${state.dcMaskSw[0]}, ZSO=${state.dcMaskSw[1]} evaluated cleanly.`;
+          pushDcLog(`STATE_MASKS switches=${state.dcMaskSw}`);
+        } else if (act === "bfitrip") {
+          state.dcBfiStage = 1;
+          state.dcIlock = false;
+          state.selectedId = "DC_BFI_ILOCK";
+          evalDcSafeAction("BFI1 First-Out=2 (PSL)");
+          state.notice = "CASCADE TRIP! #2 PSL-101 (weight 2) tripped at t=0.0 s and #3 FAL-101 (weight 4) cascaded 200 ms later — OUT_INT = 6 (2+4), FIRST_OUT locked at 2 (PSL-101), and NOT1 drove DC1/INTERLOCK_D = 0 (LO)!";
+        } else if (act === "bficlear") {
+          state.selectedId = "DC_BFI_ILOCK";
+          if (state.dcBfiStage === 1) {
+            state.dcBfiStage = 2;
+            state.dcBfiClearedSeen = true;
+            state.dcIlock = true;
+            evalDcSafeAction("Sensors OK (FIRST_OUT=2!)");
+            state.notice = "FIELD SENSORS RECOVERED (OUT_INT = 0, ILOCK_D = 1): Notice BFI1/FIRST_OUT still holds binary weight 2 (IN_D2: PSL-101) until you pulse BFI1/RESET_IN!";
+          } else {
+            state.notice = "Click '1. ⚡ Trip PSL-101 (+FAL 0.2s Later)' first to trigger a cascade trip, then clear field sensors!";
+          }
+        } else if (act === "bfireset") {
+          state.dcBfiStage = 0;
+          state.dcIlock = true;
+          state.selectedId = "DC_BFI_ILOCK";
+          evalDcSafeAction("Pulsed BFI1/RESET_IN");
+          state.notice = "Pulsed '//CM_PMP_101/BFI1/RESET_IN.CV' := 1; — FIRST_OUT cleared to 0 (and BFI1 auto-reset RESET_IN to 0 at end of scan, FBR p. 393)!";
+        } else if (act === "bfibypass") {
+          state.dcBfiBypass = !state.dcBfiBypass;
+          state.selectedId = "DC_BFI_ILOCK";
+          state.notice = state.dcBfiBypass
+            ? "Bypassed CND1 (CND1/DISABLE = 1): Parallel OR1 immediately set BYPASSED = 1 to alert operators (COURSE p. 304)!"
+            : "Cleared CND1/DISABLE back to 0: OR1 set BYPASSED = 0.";
+          pushDcLog(`OR1 BYPASSED = ${state.dcBfiBypass ? 1 : 0}`);
+        }
         render();
         return;
       }
@@ -10133,7 +10416,7 @@ document.getElementById("btnDcSpTrack").addEventListener("click", () => {
   state.dcSpTrack = !state.dcSpTrack; state.dcAutoRestartAlert = false; state.notice = ""; state.selectedId = "DC_OPT_MATRIX";
   if (state.dcSpTrack && (state.dcTrk || state.dcSdn || !state.dcIlock)) {
     state.dcSpD = "STOP";
-    pushDcLog("SP Track ON in LO → SP_D := STOP");
+    pushDcLog("SP Track ON in LO: SP_D := STOP");
   } else {
     pushDcLog(`DEVICE_OPTS: SP Track = ${state.dcSpTrack ? "ON" : "OFF"}`);
   }
@@ -10152,15 +10435,15 @@ document.getElementById("btnDcResetReq").addEventListener("click", () => {
 });
 document.getElementById("btnDcIlock").addEventListener("click", () => {
   state.dcIlock = !state.dcIlock; state.notice = ""; state.selectedId = "DC_PIN_ILOCK";
-  evalDcSafeAction(state.dcIlock ? "INTERLOCK 0→1" : "INTERLOCK 1→0"); render();
+  evalDcSafeAction(state.dcIlock ? "INTERLOCK cleared=1" : "INTERLOCK tripped=0"); render();
 });
 document.getElementById("btnDcSdn").addEventListener("click", () => {
   state.dcSdn = !state.dcSdn; state.notice = ""; state.selectedId = "DC_PIN_SDN";
-  evalDcSafeAction(state.dcSdn ? "SHUTDOWN 0→1" : "SHUTDOWN 1→0"); render();
+  evalDcSafeAction(state.dcSdn ? "SHUTDOWN E-Stop=1" : "SHUTDOWN cleared=0"); render();
 });
 document.getElementById("btnDcPerm").addEventListener("click", () => {
   state.dcPerm = !state.dcPerm; state.notice = ""; state.selectedId = "DC_PIN_PERM";
-  evalDcSafeAction(state.dcPerm ? "PERMISSIVE 0→1" : "PERMISSIVE 1→0"); render();
+  evalDcSafeAction(state.dcPerm ? "PERMISSIVE=1" : "PERMISSIVE=0"); render();
 });
 document.getElementById("btnDcTrk").addEventListener("click", () => {
   state.dcTrk = !state.dcTrk; state.notice = ""; state.selectedId = "DC_PIN_TRK";
@@ -10174,9 +10457,9 @@ document.getElementById("btnDcStrokeTrace").addEventListener("click", () => {
   state.dcStrokeStage = (state.dcStrokeStage + 1) % 4;
   state.selectedId = "DC_SAFE_BLK";
   const msgs = [
-    "Healthy 4.0 s Stroke: Device left Passive before CRACK_TIME (3 s) and confirmed Active before CFM_ACT1_TIME (10 s) → FAIL_ACTIVE = FALSE.",
+    "Healthy 4.0 s Stroke: Device left Passive before CRACK_TIME (3 s) and confirmed Active before CFM_ACT1_TIME (10 s), keeping FAIL_ACTIVE = FALSE.",
     "Jam Trace t = 2.0 s: Solenoid energized (OUT_D=START), stuck on Passive switch (< CRACK_TIME 3.0 s so far).",
-    "Jam Trace t = 3.5 s (> CRACK_TIME 3.0 s!): Never left Passive switch — CRACK_TIME flags stuck air/coil immediately without waiting 10 s!",
+    "Jam Trace t = 3.5 s (> CRACK_TIME 3.0 s!): Never left Passive switch — CRACK_TIME flags stuck air/solenoid immediately without waiting 10 s!",
     "Jam Trace t = 10.5 s (> CFM_ACT1_TIME 10.0 s!): DC1 latches '//CM_PMP_101/DC1/FAIL_ACTIVE.CV' = TRUE!"
   ];
   state.notice = msgs[state.dcStrokeStage];
@@ -10186,10 +10469,12 @@ document.getElementById("btnDcStrokeTrace").addEventListener("click", () => {
 document.getElementById("btnDcReset").addEventListener("click", () => {
   state.dcSpD = "START"; state.dcRunning = true; state.dcSpTrack = false; state.dcResetReq = false;
   state.dcIlock = true; state.dcSdn = false; state.dcPerm = true; state.dcTrk = false;
-  state.dcLocked = false; state.dcWasTripped = false; state.dcAutoRestartAlert = false; state.dcStrokeStage = 0;
+  state.dcLocked = false; state.dcWasTripped = false; state.dcAutoRestartAlert = false;
+  state.dcRow2TrapSeen = false; state.dcMaskSw = "01"; state.dcBfiStage = 0; state.dcBfiClearedSeen = false; state.dcBfiBypass = false;
+  state.dcStrokeStage = 0;
   state.dcLogSeq = 1;
   state.dcLog = ["#1 Pump RUNNING (AUTO, SP_D=START). Click INTERLOCK_D!"];
-  state.selectedId = state.tab === "dc2" ? "DC_PIN_TABLE" : "DC_SAFE_BLK";
+  state.selectedId = state.tab === "dc3" ? "DC_STATE_MASKS" : (state.tab === "dc2" ? "DC_PIN_TABLE" : "DC_SAFE_BLK");
   state.notice = "Reset CM_PMP_101 to RUNNING with SP Track=OFF & Reset Required=OFF (ready to test the 2:00 AM Trap!).";
   render();
 });

@@ -28,7 +28,7 @@ sharpest engineer in the room — with zero made-up syntax and zero guessing.
 HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 ----------------------------------------------------
 1. Visual Explorer (index.html — launch anytime by typing 'run' in terminal):
-   Interactive visual Control Studio trainer with 9 selectable modules (29 views):
+   Interactive visual Control Studio trainer with 9 selectable modules (30 views):
    - EM_TANK_CHARGE (Command-Driven EM — 5 tabs incl. Full Control Studio Combo,
      #1->#3->#2 1-scan delay overshoot toggle, CALC .ST omission trap, Stop &
      RESTART_LOGIC Re-Tare +200 kg overfill lab, and DC1 LO mid-charge trip)
@@ -56,14 +56,16 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      50% vs 0% Track & Slope-Aware BKCAL; Tab 3 3-Module Ecosystem DEV18 AI02AVG +
      DEV19 AI02RMP -> DEV17 AIC002 RCAS w/ _ENABLE_AVG=0 7.84 pH hold & _SP_HI_LIM=10
      BKCAL_OUT=10 clamp!)
-   - CM_PMP_101 (DC Safety Lab — 2 tabs: Live SP Track x Reset Required Auto-
-     Restart Trap + All 4 Safety Pins/RESET_D + STATE_MASKS & BFI notes & Tab 2:
-     Polarity & DC_STATE Flow)
+   - CM_PMP_101 (DC Safety Lab — 3 tabs: Tab 1 Live SP Track x Reset Required
+     4-Row Auto-Restart Trap [incl. FBR p. 421 Row 2 RESET_D trap] + All 4 Safety
+     Pins/RESET_D & 12s Jam Trace; Tab 2 4-Pin Polarity & DC_STATE Flow; Tab 3
+     DC1/STATE_MASKS 4-Checkbox Decoder/'11' Dual-Switch Fault & MTR-11_ILOCK BFI1
+     16-Input First-Out Cascade Trip Latch!)
    - LIVE_SAFETY_12 (Control Studio Live Safety Lab — 2 tabs: Tab 1 DeltaV Live
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 50 labs, 98
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 53 labs, 108
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -425,14 +427,21 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
   including Official DeltaV vs. AI Mental Model labels, full parameter paths,
   zero guessed UI, and zero cryptic arrow chains).
 - Full synchronized codebase & PDFs built and verified (Updated 2026-12-11):
-  * DeltaV_Study_Guide.html (0 raw Markdown, balanced tags) & rebuilt DeltaV_Study_Guide.pdf (154 pages)
+  * DeltaV_Study_Guide.html (0 raw Markdown, balanced tags) & rebuilt DeltaV_Study_Guide.pdf (157 pages)
     - Chapter 2 deeply expanded: Sec. 2.1.1b (4 signal mechanisms + Execution Race FAIL_REQ := 1 priority),
       Sec. 2.1.5 (Broken Pattern Counterfactuals), Sec. 2.1.6 (Cold-Read 4-Tell Rubric + 30s Walkthrough),
       Sec. 2.3.1 (4-Design Crosswalk: EM_TANK_CHARGE, EM_XFER_HDR, EM_2STAGE_VLV, 3WT-0001-NEUT),
       Workshop 2 expanded to 5 deep labs (2A–2E) + Chapter 2 Mastery Drill expanded 3 -> 5 problems!
-  * reference.html & rebuilt reference.pdf (10 pages, Chapters 0–12 + 9-Block table + Ch. 2 Pattern Crosswalk)
-  * index.html (Visual Explorer — 9 modules / 29 views, 15 workshops / 50 labs /
-    98 checkpoints, 175+ selectable SVGs, synced 4-Pattern Lens buttons on charge/header/twostage/pwneut)
+    - Chapter 3 deeply expanded: Sec. 3.1.2 (6-Block Mode Matrix & 4-Tier Override Priority),
+      Sec. 3.2.4 (Unified STATE_MASKS + MTR-11_ILOCK BFI1 First-Out Architecture SVG, 4 Checkbox Symbols,
+      '11' Dual-Switch Fault & Scan-by-Scan Cascade Trip Trace), Sec. 3.3.1 (.ST 0..255 Byte, 131 Constant
+      & XFR/ACT/CALC Propagation Traps), Sec. 3.3.2 (4-Mechanism Memory Retention & Un-Latching Matrix),
+      Sec. 3.3.3 (4-Style Real-Plant Recognition Table), Sec. 3.4.3 prose arrows cleaned, Sec. 3.5 Cases 3A–3D,
+      Workshop 3 expanded 3 -> 5 labs (3A–3E), Workshop 3B expanded 4 -> 5 labs (3B-1–3B-5), and
+      Chapter 3 Mastery Drill expanded to 6 applied problems!
+  * reference.html & rebuilt reference.pdf (10 pages, Chapters 0–12 + 9-Block table + Ch. 2 & Ch. 3 deep sync)
+  * index.html (Visual Explorer — 9 modules / 30 views [added CM_PMP_101 Tab 3 STATE_MASKS & BFI First-Out],
+    15 workshops / 53 labs / 108 checkpoints, 180+ selectable SVGs, synced 4-Pattern Lens buttons)
   * ex.html (Expression Forge — 39 self-tested drills: 13 Decode, 15 Build, 11 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
@@ -457,7 +466,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          Signal Characterizer (e.g., nonlinear pH titration curves)
        - Interactive ISEL 2oo3 Redundant Sensor Voting Lab (MAX/MIN/MID/AVG +
          Bad-sensor auto-skip vs. AI02AVG 2-probe averaging)
-       - Interactive BFI First-Out Interlock & DC STATE_MASKS Lab
+       - [DONE in Ch. 3.2.4 / CM_PMP_101 Tab 3!] Interactive BFI First-Out Interlock & DC STATE_MASKS Lab
        - Real-Plant Cold-Read Drills: bring photos of any other plant EM/CM
          (pump skid, heat exchanger, CIP, boiler, header) to dissect & add!
 ================================================================================

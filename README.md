@@ -4,7 +4,7 @@ Interactive offline Control Studio trainer and running handbook for mastering **
 
 ## Files in This Repository
 
-- **`index.html` ("Visual Explorer")** — Standalone interactive Control Studio trainer (launch with `run`, or open directly in Chrome/Edge). Pick a module in the top-left dropdown (**9 modules, 29 views**):
+- **`index.html` ("Visual Explorer")** — Standalone interactive Control Studio trainer (launch with `run`, or open directly in Chrome/Edge). Pick a module in the top-left dropdown (**9 modules, 30 views**):
   - **`EM_TANK_CHARGE`** (Command-Driven EM, 5 tabs): the Pattern 1 SFC and the Pattern 2–4 FBD sheets, a Full Control Studio view with the 4-Pattern Lens study aid, Hold/Restart/Abort, and live faults (reversed execution order, `CALC` `.ST` omission, re-tare overfill, stuck valve, bad scale).
   - **`EM_XFER_HDR`** (State-Driven EM, 4 tabs): authentic `Items × States` table, pump path gate, overpressure override, and the 8 s alignment alarm.
   - **`EM_2STAGE_VLV`** (State-Driven 2-stage valve from Course 7016, 3 tabs): `(not written)` cells, operator handback, and the subordinate-CM health watchdog `'^/CM_DRIB_XV/PV.ST' <= BAD`.
@@ -12,11 +12,11 @@ Interactive offline Control Studio trainer and running handbook for mastering **
   - **`CASCADE_201`** (2 tabs): master-to-slave cascade with a double `BKCAL` chain, plus the `CTLSL` low-select override.
   - **`3WT-0001-NEUT`** (real-plant PCSD EM, 4 tabs): the photographed P&ID, all 6 SFCs, all 19 bound devices, the `MONITOR` / `OAR` / `TMR1` drill-downs, and `OPR_CMD_MASK = 47`.
   - **`3WT-0001-AIC002`** (split-range pH, 3 tabs): the `SPLTR1` V-curve, 50% safe track vs. 0% acid dump, and the `AI02AVG` + `AI02RMP` `RCAS` ecosystem.
-  - **`CM_PMP_101`** (DC safety lab, 2 tabs): the 4 safety pins, the `SP Track` × `Reset Required` truth matrix, and the `DC_STATE` state machine.
+  - **`CM_PMP_101`** (DC safety lab, 3 tabs): the 4 safety pins, the `SP Track` × `Reset Required` truth matrix (including the *FBR* p. 421 Row 2 `RESET_D` auto-resume trap), the `DC_STATE` state machine, and Tab 3 `DC1/STATE_MASKS` (4 checkbox symbols & `'11'` dual-switch fault) + `MTR-11_ILOCK` `BFI1` First-Out cascade-trip latch.
   - **`LIVE_SAFETY_12`** (2 tabs): DeltaV Live GEM icon masking, `ALARMS[1]` ranking, partial download, cold-restart NVM, and the Dynamic Reference CPU rule.
-  - **Guided Lab Runner (`🎓 Lab Runner`):** 15 workshops, 50 labs, and 98 auto-checked checkpoints, matched click-for-click to the Study Guide workshops. Each workshop's `🚀 Launch in Visual Explorer` link opens it directly (`index.html?ws=ws1` through `ws14`, plus `ws3b`). Click `⚡ Load Lab` before each lab: checkpoints only count for the loaded lab, and inspection checkpoints require clicking the named block. `↺ Reset Checks` clears saved progress.
+  - **Guided Lab Runner (`🎓 Lab Runner`):** 15 workshops, 53 labs, and 108 auto-checked checkpoints, matched click-for-click to the Study Guide workshops. Each workshop's `🚀 Launch in Visual Explorer` link opens it directly (`index.html?ws=ws1` through `ws14`, plus `ws3b`). Click `⚡ Load Lab` before each lab: checkpoints only count for the loaded lab, and inspection checkpoints require clicking the named block. `↺ Reset Checks` clears saved progress.
 - **`ex.html` ("Expression Forge")** — Expression and parameter trainer (launch with `run ex`): 39 self-tested drills (13 Decode Cold, 15 Forge Builder, 11 Fix the Bug) plus the live On-Line Tree evaluator covering core ST, PW Neutralization, Chapter 0.5 parameter paths, Section 3.4.3 Pull/Push/`.CST`/writability, and Section 8.1.3 `AI1`/`AO1` checkpoints.
-- **`DeltaV_Study_Guide.html`** and **`DeltaV_Study_Guide.pdf`** — Editable source and print-ready textbook (edition `v6.5+`, 154 pages): Chapter 0 starter kit, Chapters 1–12, Field Guide, mastery drills and exam, and 15 hands-on workshops that use the exact Visual Explorer button labels.
+- **`DeltaV_Study_Guide.html`** and **`DeltaV_Study_Guide.pdf`** — Editable source and print-ready textbook (edition `v6.5+`, 157 pages): Chapter 0 starter kit, Chapters 1–12, Field Guide, mastery drills and exam, and 15 hands-on workshops that use the exact Visual Explorer button labels.
 - **`reference.html`** and **`reference.pdf`** — 10-page chapter-by-chapter quick-recall sheet.
 - **`DELTAV_VERIFIED_FACTS.md`** — Every DeltaV fact used, cited by source PDF and page (`pdf reference/` and `additionalPDFs/`).
 - **`SESSION_VOCAB.md`** — Quick-reference cheat sheet of DeltaV tiers, function blocks, operating modes, wire endings, and path syntax.
