@@ -1318,13 +1318,13 @@
         <button id="btnCloseLabRunner" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-weight:800;">✕</button>
       </div>
       <select id="selWorkshop" class="lr-select" title="Select any of the 15 Study Guide Workshops">
-        <option value="ws1">Workshop 1 (Ch. 1): 3-Tier Handshake &amp; #3→#2 Delay</option>
+        <option value="ws1">Workshop 1 (Ch. 1): 3-Tier Handshake &amp; #3-to-#2 Delay</option>
         <option value="ws2">Workshop 2 (Ch. 2): 4 Patterns, Folding, PCSD &amp; Unwired X-Ray</option>
         <option value="ws3">Workshop 3 (Ch. 3): Modes, &gt;= GOOD, CALC .ST, IMan &amp; FBD Pull</option>
         <option value="ws3b">Workshop 3B (Ch. 3.2): CM_PMP_101 4-Row, Timers, Masks &amp; BFI</option>
         <option value="ws4">Workshop 4 (Ch. 4): [P] vs [N] Tare, S20 Timer &amp; 9-Block</option>
-        <option value="ws5">Workshop 5 (Ch. 5): FAIL_MONITOR, +200kg Re-Tare &amp; STOP</option>
-        <option value="ws6">Workshop 6 (Ch. 6): 4 Live 2:00 AM Triage Dispatches</option>
+        <option value="ws5">Workshop 5 (Ch. 5): FAIL_MONITOR, Re-Tare, STOP &amp; PCSD HOLD</option>
+        <option value="ws6">Workshop 6 (Ch. 6): 5 Live 2:00 AM Triage Dispatches</option>
         <option value="ws7">Workshop 7 (Ch. 7): EM_XFER_HDR Scan Engine &amp; 8s Alm</option>
         <option value="ws8">Workshop 8 (Ch. 7.4): EM_2STAGE_VLV (not written) Handback</option>
         <option value="ws9">Workshop 9 (Ch. 8): FIC_101 Scaling, IO_IN, DVC &amp; BKCAL</option>
@@ -6681,7 +6681,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     GOLDEN_TARE: {
       type: "ENGINEERING RULE — PHASE HOLD/RESTART & GOLDEN TARE (Ch. 5)",
       title: "Phase Hold / Restart, Double-Latch Reset & Golden Tare Rule",
-      role: "In Official DeltaV Batch (Course 7016 pp. 70, 196, 202–211, 220; FBR p. 393), FAIL_MONITOR (CND1..5 -> BFI1 -> CALC -> FAIL_INDEX 4..254 in phase_failures) drives the Unit Phase to HOLDING when FAIL_INDEX != 0. HOLD_LOGIC closes CM_FEED_XV while keeping the EM acquired (40nn) and preserving START_WT.CV. RESTART_LOGIC sets '/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';, clears BOTH controller latches ('//#CHARGE_EM#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1; — which BFI1 auto-zeroes at end of scan!), and resumes charging WITHOUT overwriting START_WT.CV (guarded by '^/TARE_CAPTURED.CV')!",
+      role: "In Official DeltaV Batch (Course 7016 pp. 70, 196, 202–211, 220; FBR p. 393), FAIL_MONITOR (step-enabled CND1..5 wired to BFI1 and CALC setting FAIL_INDEX 4..254 in phase_failures) drives the Unit Phase to HOLDING when FAIL_INDEX != 0. HOLD_LOGIC closes CM_FEED_XV while keeping the EM acquired (40nn) and preserving START_WT.CV. RESTART_LOGIC sets '/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';, clears BOTH controller latches ('//#CHARGE_EM#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1; — which BFI1 auto-zeroes at end of scan!), and resumes charging WITHOUT overwriting START_WT.CV (guarded by '^/TARE_CAPTURED.CV')!",
       paths: [["^/START_WT.CV", "Captured ONCE via [P] + TARE_CAPTURED latch on S10_CHARGE_OPEN"], ["/+/RESTART_TYPE.CV", "'$phase_restart_types:Continue' vs 'From_Start' (7016 p220)"], ["/+/FAIL_INDEX.CV", "4..254 user failures in phase_failures (0..3 & 255 reserved)"]],
       expr: `(* S10_CHARGE_OPEN [P] Action — guarded by TARE_CAPTURED, NEVER in RESTART_LOGIC! *)\nIF ('^/TARE_CAPTURED.CV' = FALSE) THEN\n  '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';\n  '^/TARE_CAPTURED.CV' := TRUE;\nEND_IF;`,
       live: [["START_WT.CV", `${state.startWt.toFixed(1)} kg`, "v-info"], ["Tare Locked?", state.tareLocked ? "YES" : "NO", "v-good"]]
@@ -8520,8 +8520,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "6b", title: "Dispatch #2: Frozen at 280 kg Mid-Charge (Purple LO Interlock)",
-          steps: "Click '⚡ Load Lab' (280 kg mid-fill, valve in LO on Tab 4).           Click the 'DC1 (inside CM_FEED_XV)' block on the sheet: the EM is still writing CAS_SP = OPEN, but INTERLOCK_D = 0 has forced DC1 into LO (purple), so DC1 drives OUT_D = CLOSE.",
-                    watch: "Tab 4 'DC1 (inside CM_FEED_XV)' block: purple LO border + INTERLOCK_D = 0 forces OUT_D = CLOSE even though the EM writes CAS_SP = OPEN.",
+          steps: "Click '⚡ Load Lab' (280 kg mid-fill, valve in LO on Tab 4). Click the 'DC1 (inside CM_FEED_XV)' block on the sheet: the EM is still writing CAS_SP = OPEN, but INTERLOCK_D = 0 has forced DC1 into LO (purple), so DC1 drives OUT_D = CLOSE.",
+          watch: "Tab 4 'DC1 (inside CM_FEED_XV)' block: purple LO border + INTERLOCK_D = 0 forces OUT_D = CLOSE even though the EM writes CAS_SP = OPEN.",
           focusControls: ["selValveMode"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 280; state.valveMode = "LO"; state.tab = "p4"; state.selectedId = "CND4"; state.notice = ""; },
           checks: [
@@ -8530,8 +8530,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "6c", title: "Dispatch #3: Stuck in S20_TRIM_CLOSE (Field Hardware Stuck Open)",
-          steps: "Click '⚡ Load Lab' (S20 with the valve stuck open on Tab 4).           Click CND5: its 10 s TIME_DURATION has expired, so its OUT_D wire sets '^/VALVE_MISMATCH_ALM.CV' = True. Then click the 'DC1 (inside CM_FEED_XV)' block: DC1 is in CAS and driving OUT_D = CLOSE, so the software is healthy and the fault is in the field hardware.",
-                    watch: "Tab 4 CND5 (TIME_DURATION = 10 s expired) sets '^/VALVE_MISMATCH_ALM.CV' = True while DC1/OUT_D = CLOSE.",
+          steps: "Click '⚡ Load Lab' (S20 with the valve stuck open on Tab 4). Click CND5: its 10 s TIME_DURATION has expired, so its OUT_D wire sets '^/VALVE_MISMATCH_ALM.CV' = True. Then click the 'DC1 (inside CM_FEED_XV)' block: DC1 is in CAS and driving OUT_D = CLOSE with FAIL_ACTIVE = True, so software is innocent and the fault is in the field hardware.",
+          watch: "Tab 4 CND5 (TIME_DURATION = 10 s expired) sets '^/VALVE_MISMATCH_ALM.CV' = True while DC1/OUT_D = CLOSE and FAIL_ACTIVE = True.",
           focusControls: ["btnStuck"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.valveStuck = true; state.tab = "p4"; state.selectedId = "CND4"; state.notice = ""; },
           checks: [
@@ -8548,11 +8548,22 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
             { ok: state.module === "header" && h.valvesAligned && state.xv102Mode === "AUTO" && h.aPv === "Idle" && labSeen("ST_ROUTE_TANK_A"), label: "Dispatch #4 Isolated: clicked ROUTE_TANK_A, valve PVs match but XV102 = AUTO holds A_PV = Idle" },
             { ok: state.module === "header" && state.hdrCmdState === "ROUTE_TANK_A" && state.xv102Mode === "CAS" && h.aPv === "ROUTE_TANK_A", label: "Dispatch #4 Resolved: XV102=CAS confirmed A_PV = ROUTE_TANK_A!" }
           ]
+        },
+        {
+          id: "6e", title: "Dispatch #5: Course 7017 p. 27 PID Split — Output-Side IMan vs Input-Side MAN Shed",
+          steps: "Click '⚡ Load Lab' (opens FIC_101 Tab 1 with PID1/MODE.TARGET = AUTO while MODE.ACTUAL = IMan). First click 'PID1 (FIC-101)', then follow the gray dashed BKCAL_IN wire downstream by clicking 'AO1 (FV-101)' (left in MAN!) and set 'AO1: MAN' back to 'AO1: CAS' so PID1 returns to AUTO. Next click 'AI1 .ST: GOOD' so it reads 'AI1 .ST: BAD' and click 'AI1 (FT-101)' upstream to prove TARGET = AUTO + ACTUAL = MAN points to the input!",
+          watch: "FIC_101 Tab 1: TARGET = AUTO + ACTUAL = IMan points downstream along BKCAL_IN to AO1; TARGET = AUTO + ACTUAL = MAN points upstream to AI1/OUT.ST.",
+          focusControls: ["selAoMode", "btnPidAiSt"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.aoTarget = "MAN"; state.tab = "pid1"; state.selectedId = "PID_AI1_BLK"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.aoTarget === "CAS" && pid.pidActual === "AUTO" && labSeen("PID1_BLK", "PID_AO1_BLK"), label: "Output-Side IMan Resolved: Traced BKCAL_IN to AO1 & restored AO1 = CAS (PID1 = AUTO)" },
+            { ok: Boolean(state.wsDoneChecks["ws6:6e:0"]) && state.module === "pid" && state.pidTarget === "AUTO" && pid.pidActual === "MAN" && state.pidAiSt === "BAD" && labSeen("PID_AI1_BLK"), label: "Input-Side MAN Shed Proven: AI1 .ST = BAD shed PID1 from TARGET=AUTO to ACTUAL=MAN" }
+          ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 6: CAS_SP = CLOSE, PV = OPEN, DC1/MODE.ACTUAL = CAS, DC1/OUT_D = CLOSE, DC1/FAIL_ACTIVE = TRUE. Software bug or field hardware?",
-        answer: "100% Field Hardware! Software is in CAS and driving OUT_D = CLOSE, and CFM_PASS_TIME expired without FV_D closing. Dispatch tech to check air/solenoid/stem/limit switch."
+        prompt: "Fix-It 6: (A) CM_FEED_XV shows CAS_SP = CLOSE, PV = OPEN, DC1/MODE.ACTUAL = CAS, OUT_D = CLOSE, FAIL_ACTIVE = TRUE. (B) FIC_101/PID1 shows MODE.TARGET = AUTO, MODE.ACTUAL = IMan.",
+        answer: "(A) 100% Field Hardware — DC1 accepted CAS and drove OUT_D = CLOSE, and CFM_PASS_TIME expired without FV_D closing (check air, 24V solenoid, stem, limit switch). (B) Output-side mode fault (Course 7017 p27) — trace gray dashed BKCAL_IN downstream to AO1 and restore AO1/MODE.TARGET := CAS;!"
       }
     },
     ws7: {

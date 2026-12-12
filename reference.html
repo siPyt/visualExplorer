@@ -6,7 +6,7 @@
 <style>
   @page {
     size: letter;
-    margin: 0.45in 0.48in 0.48in 0.48in;
+    margin: 0.44in 0.48in 0.34in 0.48in;
   }
 
   :root {
@@ -93,9 +93,12 @@
   }
 
   .ch-block {
-    margin-bottom: 12px;
+    margin-bottom: 11.5px;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .ch-block:last-of-type {
+    margin-bottom: 3px;
   }
   .ch-head {
     background: var(--navy);
@@ -134,7 +137,7 @@
     border-bottom: 1.5px solid #94a3b8;
   }
   td {
-    padding: 5px 7px;
+    padding: 4.85px 7px;
     border-bottom: 1px solid var(--slate-200);
     vertical-align: top;
   }
@@ -173,10 +176,10 @@
   }
 
   .footer-note {
-    margin-top: 12px;
-    padding-top: 6px;
+    margin-top: 4px;
+    padding-top: 4px;
     border-top: 1px solid #cbd5e1;
-    font-size: 7.8pt;
+    font-size: 7.6pt;
     color: var(--slate-600);
     display: flex;
     justify-content: space-between;
@@ -465,7 +468,7 @@
 <div class="ch-block">
   <div class="ch-head">
     <span>Chapter 6: The 60-Second Control Room Triage Playbook</span>
-    <span class="ch-sub">Zero-Guesswork On-Line Diagnosis</span>
+    <span class="ch-sub">4-Click Backward Trace, On-Line Glyphs &amp; Mode Splits</span>
   </div>
   <table>
     <thead>
@@ -477,9 +480,19 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>5-Checkpoint On-Line Triage Order</strong><br/><span class="pill pill-ai">AI Mental Model</span></td>
-        <td><strong>1. SFC Step &amp; Transition:</strong> Find green-bordered active step + open <code>False</code> transition's <code>✓/✗</code> tree.<br/><strong>2. Interlocks &amp; Modes:</strong> Check Red <code>✕</code> (<code>.ST &lt;= BAD</code>) and <code>DC1/MODE.ACTUAL</code> (<code>AUTO</code> or <code>LO</code>?).<br/><strong>3. Command vs. Proof:</strong> Compare <code>CAS_SP</code> vs. <code>PV</code> + check <code>DC1/FAIL_ACTIVE</code>.<br/><strong>4. Analog &amp; BKCAL:</strong> Check <code>AI1/OUT.ST</code> directly; if <code>PID = IMan</code>, trace gray dotted <code>BKCAL_IN</code> <strong>downstream</strong>!<br/><strong>5. PCSD Fast-Track:</strong> Skip stubs &amp; <code>S0000–S0020</code> → jump to <code>S0100</code> + <code>MONITOR</code>.</td>
-        <td><strong>Mode vs. Mechanical Split:</strong> <code>AUTO</code> + <code>FAIL_ACTIVE=False</code> = operator control; <code>CAS</code> + <code>FAIL_ACTIVE=True</code> = jammed field device!</td>
+        <td><strong>4-Click Backward Triage Order</strong><br/><span class="pill pill-ai">AI Mental Model</span></td>
+        <td><strong>Click 1 (Waiting Gate):</strong> Green-bordered SFC step + double-click <code>False</code> transition/<code>═╧═</code> tree (<code>✓</code>/<code>✗</code>/<code>?</code>), State Table active column vs. Readbacks (<code>A_PV = Idle</code>), or Phase <code>'/+/FAIL_INDEX.CV'</code> (<code>4..254</code>).<br/><strong>Click 2 (Main FBD):</strong> Check <code>CND</code> (<code>PRE_OUT_D</code> vs. <code>OUT_D</code>, <code>DISABLE</code>), <code>CALC</code> <code>OUT1.ST</code>, and On-Line glyphs.<br/><strong>Click 3 (Cmd vs. Proof):</strong> Compare <code>CAS_SP.CV</code> vs. <code>PV.CV</code> (<code>OUT_D</code> vs. <code>FV_D</code>) or <code>PID1/OUT</code> vs. <code>BKCAL_IN</code>.<br/><strong>Click 4 (Child Block):</strong> Inspect <code>DC1</code> / <code>PID1</code> / <code>AI1</code> in <code>Parameter View</code> (<code>MODE.ACTUAL</code>, <code>FAIL_ACTIVE</code>, <code>BLOCK_ERR</code>, <code>MSTATUS</code>).</td>
+        <td><strong>Discrete Split:</strong> <code>AUTO</code> + <code>FAIL_ACTIVE=False</code> = operator mode; <code>LO</code> = safety pin; <code>CAS</code> + <code>FAIL_ACTIVE=True</code> = jammed field hardware!</td>
+      </tr>
+      <tr>
+        <td><strong>5 Official On-Line Glyphs &amp; <code>BLOCK_ERR</code> Rollup</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong>Bold solid wire</strong> = non-zero value; <strong>Dashed wire</strong> = <code>#3</code>-to-<code>#2</code> 1-scan feedback lag; <strong>Red <code>✕</code></strong> = <code>.ST &lt;= BAD</code> (<code>0..63</code>); <strong>Blue <code>?</code></strong> = <code>UNC</code> (<code>64..127</code>); <strong>Yellow highlighted <code>?</code></strong> = <code>BLOCK_ERR != 0</code> (<em>CONFIG</em> p. 368). Default unchecked <code>BAD_MASK</code> sends <code>Simulate Active</code> to <code>ABNORM_ACTIVE</code> (and <code>MSTATUS</code>), NOT <code>BAD_ACTIVE</code> (<em>7017</em> pp. 28–34)!</td>
+        <td><span class="trap">Live Safety:</span> Never click <code>Debug &gt; Stop</code> or set Breakpoints on a live unit! <code>Force Input</code> works on block inputs ONLY; disabled SFC steps skip <code>[P]</code> actions.</td>
+      </tr>
+      <tr>
+        <td><strong><code>PID</code> <code>MAN</code> vs. <code>IMan</code> Split &amp; PCSD Fast-Track</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Per <em>Course 7017</em> p. 27: <code>PID1/MODE.TARGET = AUTO</code> + <strong><code>ACTUAL = MAN</code></strong> means the fault is upstream on the <strong>INPUT</strong> (<code>AI1/OUT.ST</code> Bad/Uncertain); <code>TARGET = AUTO</code> + <strong><code>ACTUAL = IMan</code></strong> means the fault is downstream on the <strong>OUTPUT</strong> (trace gray dashed <code>BKCAL_IN</code> to <code>AO1</code>/Slave <code>PID</code> not in <code>CAS</code>!). On PCSD <code>3WT-0001-NEUT</code>, skip <code>&lt;Ignored&gt;</code> stubs and <code>S0000–S0020</code>; jump straight to <code>S0100</code> and <code>MONITOR</code> (<code>SENTINEL</code> device vs. <code>HOLD_MONITOR</code> process).</td>
+        <td>Shortcuts: <code>F3</code> Find, <code>F6</code> pane, <code>Alt+Enter</code> Properties, <code>Keypad *</code> expand. Explorer <code>References</code> misses <code>'//#ALIAS#/'</code> &amp; <code>'.$REF'</code>!</td>
       </tr>
     </tbody>
   </table>
@@ -705,12 +718,12 @@
 </div>
 
 <!-- MASTER BLOCK PIN CHEAT SHEET -->
-<div class="ch-block">
+<div class="ch-block" style="margin-bottom:2px;">
   <div class="ch-head">
     <span>Bonus Quick-Recall: The 9 Most-Seen Control Studio Function Blocks</span>
     <span class="ch-sub">Official Emerson FBR Facts</span>
   </div>
-  <table>
+  <table style="font-size:8.1pt; line-height:1.32;">
     <thead>
       <tr>
         <th style="width:12%;">Block</th>
@@ -780,7 +793,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 29 Views + 39-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 58 Labs + 48-Drill Expression Forge)</span>
 </div>
 
 </body>

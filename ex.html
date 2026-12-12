@@ -951,6 +951,25 @@ const DECODE_DRILLS = [
       { text: "'/+/RECIPE_WT.CV' reads a subordinate Control Module one block level up ('^/').", ok: false }
     ],
     takeaway: "Unit Class Aliases use '//#ALIAS#/' (except '/aliasname.IGN'!) and do NOT appear in DeltaV Explorer right-click References — while '/+/' always resolves straight to the owning Phase Logic Module root!"
+  },
+  {
+    id: "d16",
+    level: "Decode 16 • Software vs. Field Hardware Triage Proof (Ch. 6.0)",
+    title: "Separating Operator AUTO From a Physical Valve Jam in 10 Seconds",
+    context: "Found inside a 2:00 AM Control Room diagnostic CND block monitoring CM_FEED_XV (FBR pp. 421–427)",
+    tokens: [
+      { t: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS)", cls: "tok-path", tip: "Proves DC1 actually owns the valve in Cascade mode (ruling out an operator AUTO override or a purple LO safety-pin override!)." },
+      { t: "AND", cls: "tok-kw", tip: "Requires BOTH Cascade ownership AND expired confirm feedback before blaming field hardware." },
+      { t: "('//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE)", cls: "tok-path", tip: "Set automatically by DC1 when CFM_PASS_TIME / CFM_ACT1_TIME expires without field limit-switch feedback FV_D matching the commanded state (FBR p. 422)!" }
+    ],
+    question: "When this condition evaluates TRUE On-Line during S20_TRIM_CLOSE, what have you proven with 100% certainty?",
+    options: [
+      { text: "Software is innocent and the fault is physical field hardware (air, 24V solenoid, jammed stem, or limit switch) — because DC1 is in CAS driving OUT_D, yet FV_D failed to confirm within confirm time!", ok: true },
+      { text: "An operator placed CM_FEED_XV into local AUTO mode and forgot to return it to Cascade.", ok: false },
+      { text: "DC1/INTERLOCK_D = 0 forced the valve into purple Local Override (LO).", ok: false },
+      { text: "Someone left a Breakpoint active inside an embedded SFC composite.", ok: false }
+    ],
+    takeaway: "AUTO + FAIL_ACTIVE=False = operator override; LO = safety pin; CAS + FAIL_ACTIVE=True = 100% physical field hardware!"
   }
 ];
 
@@ -1146,6 +1165,20 @@ const BUILD_DRILLS = [
     chips: ["'/SAMPLE_VLV.IGN'", "'//#SAMPLE_VLV#.IGN'", ":=", "=", "TRUE", "FALSE", ";"],
     canon: "'/SAMPLE_VLV.IGN' := TRUE;",
     validate: (norm) => norm === "'/sample_vlv.ign':=true" || norm === "'/sample_vlv.ign':=1"
+  },
+  {
+    id: "b18",
+    level: "Forge 18 • Course 7017 p. 27 Output-Side PID IMan Check (Ch. 6.0)",
+    kind: "cond",
+    title: "Detect Output-Side Initializing Manual (IMan) on FIC_101/PID1",
+    prompt: "Per Course 7017 p. 27 (Ch. 6.0), when PID1's target mode is AUTO while its actual mode is Initializing Manual (IMAN), the problem is downstream on the OUTPUT side (along BKCAL_IN to AO1)! Write the CND expression testing '//FIC_101/PID1/MODE.TARGET' = AUTO AND '//FIC_101/PID1/MODE.ACTUAL' = IMAN.",
+    hint: "('//FIC_101/PID1/MODE.TARGET' = AUTO) AND ('//FIC_101/PID1/MODE.ACTUAL' = IMAN)",
+    chips: ["'//FIC_101/PID1/MODE.TARGET'", "=", "AUTO", "AND", "'//FIC_101/PID1/MODE.ACTUAL'", "IMAN", "MAN"],
+    canon: "('//FIC_101/PID1/MODE.TARGET' = AUTO) AND ('//FIC_101/PID1/MODE.ACTUAL' = IMAN)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//fic_101/pid1/mode.target'=autoand'//fic_101/pid1/mode.actual'=iman";
+    }
   }
 ];
 
@@ -1306,6 +1339,22 @@ const DEBUG_DRILLS = [
     chips: ["'//#CHARGE_EM#/FAIL_REQ.CV'", "'//#CHARGE_EM#/START_WT.CV'", ":=", "0", "1", ";"],
     canon: "'//#CHARGE_EM#/FAIL_REQ.CV' := 0;",
     validate: (norm) => norm === "'//#charge_em#/fail_req.cv':=0" || norm === "'//#charge_em#/fail_req.cv':=false"
+  },
+  {
+    id: "x14",
+    level: "Bug Hunt 14 • Cascade Hardware-Jam Watchdog Checking Wrong Mode (Ch. 6.1)",
+    kind: "cond",
+    title: "Feed-Valve Jam Watchdog Misses Every Real Mid-Batch Valve Jam!",
+    symptom: "An engineer built this watchdog to detect when CM_FEED_XV is under Equipment Module Cascade control and physically fails to reach its commanded position — yet because they tested AUTO instead of CAS, it stays False during every real mid-batch Cascade valve jam!",
+    buggy: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = AUTO) AND ('//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE)",
+    whyBug: "During Equipment Module sequencing, CM_FEED_XV/DC1 runs in Cascade (CAS), not operator AUTO! Testing MODE.ACTUAL = CAS AND FAIL_ACTIVE.CV = TRUE isolates a true mid-sequence physical hardware jam.",
+    chips: ["'//CM_FEED_XV/DC1/MODE.ACTUAL'", "=", "CAS", "AUTO", "AND", "'//CM_FEED_XV/DC1/FAIL_ACTIVE.CV'", "TRUE"],
+    canon: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//cm_feed_xv/dc1/mode.actual'=casand'//cm_feed_xv/dc1/fail_active.cv'=true"
+          || stripped === "'//cm_feed_xv/dc1/mode.actual'=casand'//cm_feed_xv/dc1/fail_active.cv'=1";
+    }
   }
 ];
 

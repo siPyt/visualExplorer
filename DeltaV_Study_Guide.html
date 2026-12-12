@@ -610,7 +610,7 @@
     <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 15 Deep Lab Worksheets Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
     <span class="meta-pill">9 Lab EMs &amp; CMs / 30 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (45-Drill Expression Forge)</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (48-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -630,27 +630,27 @@
 
 <div class="roadmap" style="gap:7px; margin-top:6px;">
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Start Here!</span><br />
+    <span class="tag done">Start Here • 2 WS / 8 Labs</span><br />
     <strong>Ch. 0–2:</strong> 4-Pane Screen, 6 Building Blocks, Tiers, Scan Order &amp; 4 Patterns
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Complete + 2 Labs</span><br />
+    <span class="tag done">2 Workshops • 10 Labs</span><br />
     <strong>Ch. 3:</strong> 6-Block Modes, DC Safety/Masks/BFI, .ST Byte &amp; FBD Pulls
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Complete + Lab</span><br />
+    <span class="tag done">1 Workshop • 5 Labs</span><br />
     <strong>Ch. 4:</strong> Pin-by-Pin EM_TANK_CHARGE (XFR, CALC .ST, SFC &amp; DC1)
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Complete + Lab</span><br />
+    <span class="tag done">2 Workshops • 10 Labs</span><br />
     <strong>Ch. 5–6:</strong> Phase Hold/Restart, Golden Tare Math &amp; 60s Triage
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Complete + 2 Labs</span><br />
+    <span class="tag done">2 Workshops • 6 Labs</span><br />
     <strong>Ch. 7:</strong> State-Driven EMs (Items × States, 4-Pattern Folding &amp; 2-Stage Valve)
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">Complete + 6 Labs</span><br />
+    <span class="tag done">6 Workshops • 19 Labs</span><br />
     <strong>Ch. 8–12:</strong> PID/BKCAL, Cascade/CTLSL, Tracking/ISEL/Composites, Real Plant <code>3WT-0001-NEUT</code> &amp; Live Safety Lab
   </div>
 </div>
@@ -6755,334 +6755,475 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
      ===================================================================== -->
 <h2 class="page-break">Chapter 6: The 60-Second Control Room Triage Playbook</h2>
 
+<h3>6.0 End-to-End Diagnostic Architecture: The 4-Click Backward Trace &amp; Official Control Studio On-Line Engine</h3>
 <div class="why-box">
-  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Tracing Backwards From the Waiting Gate Beats Random Clicking Every Time</div>
-  At 2:00 AM when a batch stalls, guessing and opening ten random Control Modules wastes critical minutes. In DeltaV, <strong>every stalled sequence tells you the exact parameter it is waiting on</strong> inside its active SFC Transition (Command-Driven) or red State Table row (State-Driven). Tracing <em>backwards</em> in 4 deterministic clicks isolates Operator Mode vs. Safety Interlock vs. Software Logic vs. Field Hardware in under 60 seconds!
+  <div class="box-head"><span class="box-tag tag-why">Official DeltaV vs. AI Mental Model</span> Why Tracing Backward From the Active Waiting Gate Beats Random Clicking Every Time</div>
+  At 2:00 AM when a batch reactor stalls or a flow loop freezes, opening ten random Control Modules wastes critical minutes. In <strong>Official DeltaV Control Studio On-Line</strong> (<em>CONFIG</em> pp. 368–373; <em>Control Studio On-Line PDS</em> pp. 2–5; <em>Course 7017</em> pp. 20–36), every executing object reports its exact live block state without behind-the-scenes code translation: active SFC steps highlight green, waiting Transitions open a live boolean evaluation tree, State-Driven tables compare command columns against live readback rows, and Function Block pins display status glyphs (Red <code>✕</code>, Blue <code>?</code>, Yellow <code>?</code>).
+  <br/>Our <strong>4-Click Backward Triage Playbook</strong> (an <strong>AI Mental Model</strong> built strictly on Official Control Studio On-Line panes) traces <em>backward</em> from the stalled gate to the physical I/O channel—separating <strong>Operator Mode Overrides</strong>, <strong>Safety/Phase Interlocks</strong>, <strong>Jammed Field Hardware</strong>, and <strong>Sensor/Status/Config Bugs</strong> in under 60 seconds.
 </div>
 
 <div class="diagram-box">
-  <svg viewBox="0 0 700 214" width="100%" height="205" xmlns="http://www.w3.org/2000/svg">
-    <rect width="700" height="214" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+  <svg viewBox="0 0 720 264" width="100%" height="254" xmlns="http://www.w3.org/2000/svg">
+    <rect width="720" height="264" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
     <!-- Top 4-Click Chain -->
-    <rect x="10" y="10" width="156" height="58" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-    <rect x="11" y="11" width="154" height="16" rx="3" fill="#1d4ed8"/>
-    <text x="88" y="22" text-anchor="middle" fill="#fff" font-size="7.8" font-weight="800">CLICK 1: ACTIVE GATE</text>
-    <text x="88" y="38" text-anchor="middle" font-size="7.0" fill="#0f172a" font-weight="700">SFC Green Step + False ┼</text>
-    <text x="88" y="49" text-anchor="middle" font-size="6.7" fill="#334155">(or State Table Red Row)</text>
-    <text x="88" y="61" text-anchor="middle" font-size="6.7" fill="#1e3a8a" font-family="Consolas, monospace">Read red ✗ clause!</text>
+    <rect x="10" y="10" width="164" height="72" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <rect x="11" y="11" width="162" height="17" rx="3" fill="#1d4ed8"/>
+    <text x="92" y="23" text-anchor="middle" fill="#ffffff" font-size="7.7" font-weight="800" font-family="Consolas, monospace">CLICK 1: WAITING GATE</text>
+    <text x="92" y="38" text-anchor="middle" font-size="6.9" fill="#0f172a" font-weight="700">SFC Green Step + False ┼ / ═╧═</text>
+    <text x="92" y="49" text-anchor="middle" font-size="6.6" fill="#334155">State Table Red Row (A_PV=Idle)</text>
+    <text x="92" y="60" text-anchor="middle" font-size="6.6" fill="#334155">or Phase FAIL_INDEX (4..254)</text>
+    <text x="92" y="73" text-anchor="middle" font-size="6.7" fill="#1e3a8a" font-weight="700" font-family="Consolas, monospace">Double-click: read red ✗ / ?!</text>
 
-    <line x1="166" y1="39" x2="184" y2="39" stroke="#1e293b" stroke-width="1.6"/>
-    <polygon points="181,35 188,39 181,43" fill="#1e293b"/>
+    <line x1="174" y1="46" x2="190" y2="46" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="186,42 193,46 186,50" fill="#1e293b"/>
 
-    <rect x="188" y="10" width="158" height="58" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-    <rect x="189" y="11" width="156" height="16" rx="3" fill="#15803d"/>
-    <text x="267" y="22" text-anchor="middle" fill="#fff" font-size="7.8" font-weight="800">CLICK 2: MAIN FBD</text>
-    <text x="267" y="38" text-anchor="middle" font-size="7.0" fill="#0f172a" font-weight="700">Inspect CND / ACT / CALC</text>
-    <text x="267" y="49" text-anchor="middle" font-size="6.7" fill="#334155">Check Red ✕ (.ST &lt;= BAD)</text>
-    <text x="267" y="61" text-anchor="middle" font-size="6.7" fill="#14532d" font-family="Consolas, monospace">PRE_OUT_D vs OUT_D</text>
+    <rect x="193" y="10" width="164" height="72" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+    <rect x="194" y="11" width="162" height="17" rx="3" fill="#15803d"/>
+    <text x="275" y="23" text-anchor="middle" fill="#ffffff" font-size="7.7" font-weight="800" font-family="Consolas, monospace">CLICK 2: MAIN FBD SHEET</text>
+    <text x="275" y="38" text-anchor="middle" font-size="6.9" fill="#0f172a" font-weight="700">CND • ACT • CALC • BFI1</text>
+    <text x="275" y="49" text-anchor="middle" font-size="6.6" fill="#b91c1c" font-family="Consolas, monospace">Red ✕ (Bad) | Blue ? (Unc)</text>
+    <text x="275" y="60" text-anchor="middle" font-size="6.6" fill="#a16207" font-family="Consolas, monospace">Yellow ? (BLOCK_ERR!=0)</text>
+    <text x="275" y="73" text-anchor="middle" font-size="6.6" fill="#14532d" font-family="Consolas, monospace">PRE_OUT_D vs OUT_D | Bold/Dash</text>
 
-    <line x1="346" y1="39" x2="364" y2="39" stroke="#1e293b" stroke-width="1.6"/>
-    <polygon points="361,35 368,39 361,43" fill="#1e293b"/>
+    <line x1="357" y1="46" x2="373" y2="46" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="369,42 376,46 369,50" fill="#1e293b"/>
 
-    <rect x="368" y="10" width="154" height="58" rx="4" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
-    <rect x="369" y="11" width="152" height="16" rx="3" fill="#a16207"/>
-    <text x="445" y="22" text-anchor="middle" fill="#fff" font-size="7.8" font-weight="800">CLICK 3: CMD vs PROOF</text>
-    <text x="445" y="38" text-anchor="middle" font-size="7.0" fill="#0f172a" font-weight="700">Compare Out vs Back</text>
-    <text x="445" y="49" text-anchor="middle" font-size="6.7" fill="#334155" font-family="Consolas, monospace">CAS_SP.CV vs PV.CV</text>
-    <text x="445" y="61" text-anchor="middle" font-size="6.7" fill="#713f12" font-family="Consolas, monospace">(or OUT vs BKCAL_IN)</text>
+    <rect x="376" y="10" width="162" height="72" rx="4" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+    <rect x="377" y="11" width="160" height="17" rx="3" fill="#a16207"/>
+    <text x="457" y="23" text-anchor="middle" fill="#ffffff" font-size="7.7" font-weight="800" font-family="Consolas, monospace">CLICK 3: CMD vs. PROOF</text>
+    <text x="457" y="38" text-anchor="middle" font-size="6.9" fill="#0f172a" font-weight="700">Compare Outbound vs. Back</text>
+    <text x="457" y="49" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">Discrete: CAS_SP.CV vs PV.CV</text>
+    <text x="457" y="60" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">Device: DC1/OUT_D vs FV_D</text>
+    <text x="457" y="73" text-anchor="middle" font-size="6.6" fill="#713f12" font-family="Consolas, monospace">Analog: PID1/OUT vs BKCAL_IN</text>
 
-    <line x1="522" y1="39" x2="540" y2="39" stroke="#1e293b" stroke-width="1.6"/>
-    <polygon points="537,35 544,39 537,43" fill="#1e293b"/>
+    <line x1="538" y1="46" x2="554" y2="46" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="550,42 557,46 550,50" fill="#1e293b"/>
 
-    <rect x="544" y="10" width="146" height="58" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
-    <rect x="545" y="11" width="144" height="16" rx="3" fill="#6d28d9"/>
-    <text x="617" y="22" text-anchor="middle" fill="#fff" font-size="7.8" font-weight="800">CLICK 4: CHILD CM</text>
-    <text x="617" y="38" text-anchor="middle" font-size="7.0" fill="#0f172a" font-weight="700">DC1 / PID1 Param View</text>
-    <text x="617" y="49" text-anchor="middle" font-size="6.7" fill="#334155" font-family="Consolas, monospace">MODE.ACTUAL • DC_STATE</text>
-    <text x="617" y="61" text-anchor="middle" font-size="6.7" fill="#5b21b6" font-family="Consolas, monospace">FAIL_ACTIVE • Safety Pins</text>
+    <rect x="557" y="10" width="153" height="72" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <rect x="558" y="11" width="151" height="17" rx="3" fill="#6d28d9"/>
+    <text x="633" y="23" text-anchor="middle" fill="#ffffff" font-size="7.7" font-weight="800" font-family="Consolas, monospace">CLICK 4: CHILD CM BLOCK</text>
+    <text x="633" y="38" text-anchor="middle" font-size="6.9" fill="#0f172a" font-weight="700">DC1 / PID1 / AI1 Param View</text>
+    <text x="633" y="49" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">MODE.TARGET vs MODE.ACTUAL</text>
+    <text x="633" y="60" text-anchor="middle" font-size="6.6" fill="#5b21b6" font-family="Consolas, monospace">FAIL_ACTIVE • DC_STATE • Pins</text>
+    <text x="633" y="73" text-anchor="middle" font-size="6.6" fill="#5b21b6" font-family="Consolas, monospace">BLOCK_ERR • MERROR • MSTATUS</text>
 
-    <!-- Branching Bus to 4 Verdicts -->
-    <line x1="617" y1="68" x2="617" y2="86" stroke="#475569" stroke-width="1.5"/>
-    <line x1="92" y1="86" x2="617" y2="86" stroke="#475569" stroke-width="1.5"/>
-    <line x1="92" y1="86" x2="92" y2="102" stroke="#475569" stroke-width="1.5"/>
-    <line x1="264" y1="86" x2="264" y2="102" stroke="#475569" stroke-width="1.5"/>
-    <line x1="438" y1="86" x2="438" y2="102" stroke="#475569" stroke-width="1.5"/>
-    <line x1="610" y1="86" x2="610" y2="102" stroke="#475569" stroke-width="1.5"/>
+    <!-- Solid Decision Bus -->
+    <line x1="633" y1="82" x2="633" y2="100" stroke="#475569" stroke-width="1.6"/>
+    <line x1="94" y1="100" x2="633" y2="100" stroke="#475569" stroke-width="1.6"/>
+    <line x1="94" y1="100" x2="94" y2="114" stroke="#475569" stroke-width="1.6"/>
+    <line x1="271" y1="100" x2="271" y2="114" stroke="#475569" stroke-width="1.6"/>
+    <line x1="449" y1="100" x2="449" y2="114" stroke="#475569" stroke-width="1.6"/>
+    <line x1="626" y1="100" x2="626" y2="114" stroke="#475569" stroke-width="1.6"/>
 
-    <!-- Verdict 1 -->
-    <rect x="10" y="102" width="164" height="102" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
-    <text x="92" y="116" text-anchor="middle" font-size="7.7" font-weight="800" fill="#92400e">VERDICT 1: OPERATOR MODE</text>
-    <text x="18" y="131" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• DC1/MODE.ACTUAL = AUTO</text>
-    <text x="18" y="143" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• PID1/MODE.ACTUAL = MAN</text>
-    <text x="18" y="155" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• Upstream PID = IMan</text>
-    <text x="18" y="167" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• FAIL_ACTIVE = FALSE</text>
-    <text x="18" y="183" font-size="6.9" font-weight="700" fill="#15803d">Fix: Return child CM</text>
-    <text x="18" y="194" font-size="6.9" font-weight="700" fill="#15803d">MODE.TARGET := CAS;</text>
+    <!-- Verdict 1: Operator / Downstream Mode -->
+    <rect x="10" y="114" width="168" height="114" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <text x="94" y="128" text-anchor="middle" font-size="7.5" font-weight="800" fill="#92400e">VERDICT 1: MODE OVERRIDE</text>
+    <text x="17" y="142" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• DC1: TGT=CAS, ACT=AUTO</text>
+    <text x="17" y="153" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">  with FAIL_ACTIVE = FALSE</text>
+    <text x="17" y="165" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• PID1: TGT=AUTO, ACT=IMan</text>
+    <text x="17" y="176" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">  (Output side: AO1!=CAS!)</text>
+    <text x="17" y="188" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• AI1: MODE.ACTUAL = OS/MAN</text>
+    <text x="17" y="205" font-size="6.7" font-weight="700" fill="#15803d">Fix: Restore child block</text>
+    <text x="17" y="216" font-size="6.7" font-weight="700" fill="#15803d">MODE.TARGET := CAS / AUTO;</text>
 
-    <!-- Verdict 2 -->
-    <rect x="182" y="102" width="164" height="102" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.4"/>
-    <text x="264" y="116" text-anchor="middle" font-size="7.7" font-weight="800" fill="#6d28d9">VERDICT 2: PURPLE LO TRIP</text>
-    <text x="190" y="131" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• MODE.ACTUAL = LO</text>
-    <text x="190" y="143" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• SDN=1 | ILK=0 | PRM=0</text>
-    <text x="190" y="155" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• TRK_IN_D = 1 (@ TRK_VAL)</text>
-    <text x="190" y="167" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• Or DC_STATE = Locked</text>
-    <text x="190" y="183" font-size="6.9" font-weight="700" fill="#6d28d9">Fix: Clear physical condition</text>
-    <text x="190" y="194" font-size="6.9" font-weight="700" fill="#6d28d9">then pulse RESET_D := 1;</text>
+    <!-- Verdict 2: Safety Pin / LO / Phase Trip -->
+    <rect x="186" y="114" width="170" height="114" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="271" y="128" text-anchor="middle" font-size="7.5" font-weight="800" fill="#6d28d9">VERDICT 2: INTERLOCK / LO</text>
+    <text x="193" y="142" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• DC1/MODE.ACTUAL = LO</text>
+    <text x="193" y="153" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• SDN=1 | ILK=0 | PRM=0</text>
+    <text x="193" y="165" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• TRK_IN_D=1 | DC_STATE=Lock</text>
+    <text x="193" y="176" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• Phase FAIL_INDEX (4..254)</text>
+    <text x="193" y="188" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• PCSD SENTINEL vs HOLD_MON</text>
+    <text x="193" y="205" font-size="6.7" font-weight="700" fill="#6d28d9">Fix: Clear cause, then pulse</text>
+    <text x="193" y="216" font-size="6.7" font-weight="700" fill="#6d28d9">RESET_D:=1 / Clear Failures</text>
 
-    <!-- Verdict 3 -->
-    <rect x="354" y="102" width="168" height="102" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
-    <text x="438" y="116" text-anchor="middle" font-size="7.7" font-weight="800" fill="#991b1b">VERDICT 3: FIELD HARDWARE</text>
-    <text x="362" y="131" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• DC1/MODE.ACTUAL = CAS</text>
-    <text x="362" y="143" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• DC1/OUT_D = Commanded</text>
-    <text x="362" y="155" font-size="6.9" fill="#b91c1c" font-family="Consolas, monospace">• FV_D disagrees!</text>
-    <text x="362" y="167" font-size="6.9" fill="#b91c1c" font-family="Consolas, monospace">• DC1/FAIL_ACTIVE = TRUE</text>
-    <text x="362" y="183" font-size="6.9" font-weight="700" fill="#991b1b">Fix: 100% Field — check air,</text>
-    <text x="362" y="194" font-size="6.9" font-weight="700" fill="#991b1b">solenoid, stem, limit switch!</text>
+    <!-- Verdict 3: Physical Field Hardware -->
+    <rect x="364" y="114" width="170" height="114" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+    <text x="449" y="128" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b">VERDICT 3: FIELD HARDWARE</text>
+    <text x="371" y="142" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• DC1/MODE.ACTUAL = CAS</text>
+    <text x="371" y="153" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• DC1/OUT_D = Commanded</text>
+    <text x="371" y="165" font-size="6.7" fill="#b91c1c" font-family="Consolas, monospace">• FV_D / PV_D disagrees!</text>
+    <text x="371" y="176" font-size="6.7" fill="#b91c1c" font-family="Consolas, monospace">• DC1/FAIL_ACTIVE = TRUE</text>
+    <text x="371" y="188" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• Or '11' Dual-Switch Fault</text>
+    <text x="371" y="205" font-size="6.7" font-weight="700" fill="#991b1b">Fix: 100% Field — check air,</text>
+    <text x="371" y="216" font-size="6.7" font-weight="700" fill="#991b1b">24V solenoid, stem, switches!</text>
 
-    <!-- Verdict 4 -->
-    <rect x="530" y="102" width="160" height="102" rx="4" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
-    <text x="610" y="116" text-anchor="middle" font-size="7.7" font-weight="800" fill="#0369a1">VERDICT 4: SENSOR / LOGIC</text>
-    <text x="538" y="131" font-size="6.9" fill="#b91c1c" font-family="Consolas, monospace">• Red ✕ (.ST &lt;= BAD)</text>
-    <text x="538" y="143" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• DVC 4-20mA ConfigErr</text>
-    <text x="538" y="155" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• CALC missing OUT1.ST</text>
-    <text x="538" y="167" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">• #3 to #2 1-scan wire lag</text>
-    <text x="538" y="183" font-size="6.9" font-weight="700" fill="#0369a1">Fix: Repair I/O/AMS range or</text>
-    <text x="538" y="194" font-size="6.9" font-weight="700" fill="#0369a1">fix Exec Order / ST copy!</text>
+    <!-- Verdict 4: Sensor / Status / Config / Debug -->
+    <rect x="542" y="114" width="168" height="114" rx="4" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+    <text x="626" y="128" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0369a1">VERDICT 4: SENSOR / LOGIC</text>
+    <text x="549" y="142" font-size="6.7" fill="#b91c1c" font-family="Consolas, monospace">• PID1: TGT=AUTO, ACT=MAN</text>
+    <text x="549" y="153" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">  (Input side: AI1 Bad/Unc!)</text>
+    <text x="549" y="165" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• CALC missing OUT1.ST copy</text>
+    <text x="549" y="176" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• Dashed #3 to #2 1-scan lag</text>
+    <text x="549" y="188" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">• SIMULATE / Debug (MSTATUS)</text>
+    <text x="549" y="205" font-size="6.7" font-weight="700" fill="#0369a1">Fix: Repair transmitter/AMS,</text>
+    <text x="549" y="216" font-size="6.7" font-weight="700" fill="#0369a1">clear SIM/Force, fix Exec #!</text>
+
+    <!-- Live Safety Caution Footer -->
+    <rect x="10" y="235" width="700" height="21" rx="3" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="18" y="249" font-size="6.8" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">LIVE-PLANT RULE (CONFIG p. 369): Use On-Line View (passive read) at 2 AM — NEVER click Debug &gt; Stop or set Breakpoints on a running plant!</text>
   </svg>
-  <div class="diagram-caption">Figure 6.1: Study-Aid 4-Click Triage Decision Tree Built on Official Control Studio Panes — Separating Operator Overrides, Safety Interlocks, Field Hardware Jams, and Sensor/Config Bugs in 60 Seconds.</div>
+  <div class="diagram-caption">Figure 6.0: The 4-Click Control Studio Triage Architecture — Combining Official Control Studio On-Line panes, status glyphs, and <em>Course 7017</em> p. 27 input/output mode rules to reach one of four deterministic verdicts in 60 seconds.</div>
 </div>
 
-<p><strong>AI Mental Model Built on Official Control Studio Tools:</strong> When an operator calls you over because an Equipment Module or Phase is stuck mid-batch, follow this exact five-checkpoint discipline instead of clicking around randomly:</p>
-<ol>
-  <li><strong>Checkpoint 1 — Pattern 1 Active Step &amp; Transition Drill-Down:</strong> Open the SFC first. Identify the green-bordered active step, check its elapsed seconds, and open the <code>False</code> transition's On-Line <strong>Expression tree</strong> (green <code>✓</code> vs. red <code>✗</code>, <em>CONFIG</em> p. 371) right below it.</li>
-  <li><strong>Checkpoint 2 — Active Interlocks &amp; Mode Overrides (Pattern 2 &amp; DC1):</strong> Check <code>CND2 / ACT1</code> for Bad status (<code>.ST &lt;= BAD</code>, Red <code>✕</code>) or process trips, and check whether <code>DC1/MODE.ACTUAL</code> dropped out of <code>CAS</code> into <code>AUTO</code> (operator) or <code>LO</code> (local interlock override).</li>
-  <li><strong>Checkpoint 3 — Outbound Command vs. Inbound Proof (Pattern 4 &amp; DC1/FAIL_ACTIVE):</strong> Compare <code>CAS_SP.CV</code> (<code>DC1/CAS_IN_D</code>) against physical limit-switch readback <code>PV.CV</code> (<code>DC1/PV_D</code>). Remember: every <code>DC</code> block has built-in confirm timers (<strong><code>CFM_PASS_TIME</code></strong>, <strong><code>CFM_ACT1_TIME</code></strong>, <strong><code>TRAVEL_TIMER</code></strong>) that set <strong><code>DC1/FAIL_ACTIVE = True</code></strong> automatically on travel timeout (<em>FBR</em> p. 422), alongside any EM-level <code>CND</code> block using <strong><code>TIME_DURATION</code></strong>!</li>
-  <li><strong>Checkpoint 4 — Analog Value Movement &amp; CALC Status (Pattern 3):</strong> Confirm sensor <code>.CV</code> is moving physically and check <code>AI1/OUT.ST</code> directly (remember a <code>CALC</code> block won't show Red <code>✕</code> unless the author coded <code>'OUT1.ST' := 'IN2.ST'</code>!). On analog PID loops (Ch. 8–9), if <code>PID/MODE.ACTUAL = IMan</code>, follow the gray dotted <code>BKCAL_IN</code> wire <em>downstream</em> to find which <code>AO</code> or Slave <code>PID</code> left <code>CAS</code>!</li>
-  <li><strong>Checkpoint 5 — Real-Plant PCSD Fast-Track (Ch. 11):</strong> If you open a 32-device PCSD EM (<code>_EM_CMD32_140</code>), ignore greyed-out <code>&lt;Ignored&gt;</code> device stubs and disabled commands, jump straight past boilerplate <code>S0000–S0020</code> to <strong><code>S0100</code></strong> for the real process logic, and check <strong><code>MONITOR</code></strong> to see whether a trip came from <code>SENTINEL_MONITOR</code> (a failed device) or <code>HOLD_MONITOR</code> (a process condition like a timer timeout)!</li>
-</ol>
+<p>Before practicing live 2:00 AM dispatches, master every official Control Studio On-Line diagnostic indicator, pane, and debug command—and <strong>what exact plant blind spot or live-process hazard occurs if you misread or misuse it</strong>:</p>
 
-<div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> A Real 45-Second 2:00 AM Call: "Tank Charge Has Been Stuck in Step 20 for 2 Minutes!" (Full Paths)</div>
-  Watch how the 5 Checkpoints find the exact root cause in under a minute without guessing:
-  <ul style="margin:4px 0 0;">
-    <li><strong>Second 0–10 (Checkpoint 1 — Pattern 1 SFC):</strong> Open <code>EM_TANK_CHARGE</code> On-Line and click <code>COMMAND_00001</code>. Green border is on <strong><code>S20_TRIM_CLOSE</code></strong> (elapsed timer <code>'S20_TRIM_CLOSE/TIME.CV' = 124 s</code>!). Double-click transition <strong><code>T30_SHUT_OK</code></strong> right below it: <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> shows a green <code>✓</code>, but <strong><code>'^/VALVE_SHUT_OK.CV' = TRUE</code> shows a red <code>✗</code>!</strong></li>
-    <li><strong>Second 10–25 (Checkpoint 3 — Pattern 4 Command vs. Proof):</strong> Jump to the Main FBD sheet and trace the wire feeding <code>'^/VALVE_SHUT_OK.CV'</code> back to <code>CND4 (#1)</code>, which checks <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>. Compare outbound vs. inbound: <code>'//CM_FEED_XV/CAS_SP.CV'</code> reads <strong><code>'vlvnc-sp:CLOSE'</code></strong>, yet <code>'//CM_FEED_XV/PV.CV'</code> still reads <strong><code>'vlvnc-pv:OPEN'</code></strong>!</li>
-    <li><strong>Second 25–45 (Checkpoint 2 — Open Child CM <code>CM_FEED_XV</code>):</strong> Open <code>CM_FEED_XV</code> On-Line, click <code>DC1</code>, and inspect bottom <code>Parameter View</code>:
-      <br/>• If <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = AUTO</code> and <code>'//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = FALSE</code>, that proves an operator took the valve to <code>AUTO</code> and left it open! (Fix: return <code>DC1/MODE.TARGET</code> to <code>CAS</code>.)
-      <br/>• If <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> and <strong><code>'//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE</code></strong>, that proves DeltaV <em>did</em> command the solenoid closed, and field feedback <code>DC1/FV_D</code> never arrived before <code>CFM_PASS_TIME</code> expired! (Field fix: check instrument air or jammed valve stem!)</li>
-  </ul>
-</div>
-
-<h4>6.1 Complete 2:00 AM Control Room Triage Decision Matrix (10 Real Plant Symptoms Mapped to Exact Control Studio Parameters)</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
-      <th style="width:24%;">What You See / Hear at 2:00 AM</th>
-      <th style="width:36%;">Exact Control Studio Parameters to Inspect First</th>
+      <th style="width:19%;">Control Studio On-Line Tool / Visual Glyph</th>
+      <th style="width:20%;">Plain-English Diagnostic Meaning</th>
+      <th style="width:33%;">Exact Control Studio Path &amp; Official DeltaV Mechanics</th>
+      <th style="width:28%;">Exact Plant Blind Spot or Failure If Misread or Abused</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. On-Line View vs. Debug View (<code>Stop</code> / <code>Breakpoint</code>)</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> pp. 368–370; <em>PDS</em> pp. 2–5)</td>
+      <td>On-Line View monitors live values passively; Debug View pauses execution, steps block-by-block, or stops at a red-circle Breakpoint.</td>
+      <td>Toolbar <strong><code>On-Line</code></strong> icon (or DeltaV Live faceplate <code>Control Studio On-Line</code> button) vs. menu <code>On-line/Debug &gt; Stop</code> (shows a <strong>yellow arrow</strong> on the next block to execute) and red-circle <code>Breakpoint</code>.</td>
+      <td>Clicking <code>On-line/Debug &gt; Stop</code> or setting a Breakpoint on a live unit <strong>freezes that Equipment Module or Control Module in the controller</strong> while the physical plant keeps moving! Also, breakpoints inside an embedded composite inside an SFC never trigger (<em>CONFIG</em> p. 372).</td>
+    </tr>
+    <tr>
+      <td><strong>2. SFC Green Step &amp; Expression Dialog Tree</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> pp. 86, 371–372)</td>
+      <td>Shows which step is currently active and which exact clause inside the waiting transition is blocking progression.</td>
+      <td><code>Hierarchy View &gt; COMMAND_00001</code>: active step has a bright green border. Double-click the <code>False</code> transition (or <code>═╧═</code> Termination bar) to open its live tree: <strong>Green <code>✓</code></strong> = True, <strong>Red <code>✗</code></strong> = False, <strong><code>?</code></strong> = parameter error.</td>
+      <td>Checking only <code>PENDING_CONFIRMS.CV = 0</code> without checking <code>'STEP/CONFIRM_FAIL.CV' = False</code> hides a timed-out <code>[P]</code> confirm; forgetting to check the <code>═╧═</code> Termination Condition leaves <code>A_PV</code> stuck at <code>'Idle'</code> even after the final step runs!</td>
+    </tr>
+    <tr>
+      <td><strong>3. FBD Wire Strokes (Bold vs. Thin vs. Dashed)</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> p. 368)</td>
+      <td>Reveals whether a signal is currently non-zero and whether it arrives on the same scan or one scan late.</td>
+      <td><strong>Bold solid line</strong> = live value is non-zero (<code>True</code> or <code>!= 0.0</code>); <strong>Thin solid line</strong> = live value is zero (<code>False</code> or <code>0.0</code>); <strong>Dashed line</strong> = feedback wire (source block executes <em>after</em> destination block).</td>
+      <td>Assuming a dashed FBD wire means "discrete signal" misses an accidental reversed Execution Order (<code>#3</code> wired into <code>#2</code>), which injects one full scan of dead-time overshoot on every batch cutoff!</td>
+    </tr>
+    <tr>
+      <td><strong>4. Pin Status Glyphs (Red <code>✕</code> vs. Blue <code>?</code>)</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> pp. 81, 368; <em>7017</em> pp. 20–26)</td>
+      <td>Flags Bad (<code>0..63</code>) or Uncertain (<code>64..127</code>) signal quality right next to the live white value box on the pin.</td>
+      <td><strong>Red <code>✕</code></strong> = <code>.ST &lt;= BAD</code> (broken 4–20 mA wire, <code>OS</code> mode, Fisher DVC <code>Bad ConfigErr</code>); <strong>Blue <code>?</code></strong> = <code>UNC</code> (overrange with <code>Uncertain if Limited</code> checked on <code>AI1/STATUS_OPTS</code>).</td>
+      <td>Looking only at <code>CALC1/OUT1</code> for a Red <code>✕</code> fools you when <code>AI1/OUT.ST</code> is <code>Bad</code> if the author forgot <code>'OUT1.ST' := 'IN2.ST';</code> (single-input/custom <code>CALC</code> outputs default to <code>Good</code> <code>128</code>!). Always inspect <code>AI1/OUT.ST</code> directly.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Yellow Highlighted <code>?</code> (<code>BLOCK_ERR</code>) &amp; <code>MERROR</code> / <code>MSTATUS</code> Rollup</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> p. 368; <em>7017</em> pp. 28–36)</td>
+      <td>Alerts you that a block has an active abnormal condition (such as <code>Out of Service</code>, <code>Simulate Active</code>, or <code>Input Failure</code>).</td>
+      <td>Block <code>BLOCK_ERR</code> routes to <code>ABNORM_ACTIVE</code> when <code>BAD_MASK</code> is unchecked (default), or to <code>BAD_ACTIVE</code> when <code>BAD_MASK</code> is checked. Control Module <code>MERROR_MASK</code> rolls <code>FB Bad Active</code> into <code>MERROR</code> (<code>OINTEG</code>); <code>MSTATUS</code> flags <code>Breakpoint</code>, <code>Debug</code>, and <code>FB Abnormal Act</code>.</td>
+      <td>Because default <code>BAD_MASK</code> is unchecked, a transmitter left in <code>SIMULATE</code> shows <code>Good</code> status and zero <code>BAD_ACTIVE</code> alarm—only the block's <strong>yellow highlighted <code>?</code> (<code>BLOCK_ERR = Simulate Active</code>)</strong> and <code>ABNORM_ACTIVE</code> / <code>MSTATUS</code> betray the fake frozen reading!</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>DC1</code> 4-Tag Hardware vs. Software Split</strong><br/>(<em>Official DeltaV</em>, <em>FBR</em> pp. 421–427)</td>
+      <td>Proves in 10 seconds whether a stuck valve/motor is an operator override, a safety pin trip, or jammed field hardware.</td>
+      <td>Open device Control Module On-Line, click <code>DC1</code>, open <code>View &gt; ☑ Parameter View</code>: inspect <code>MODE.ACTUAL</code>, <code>CAS_IN_D</code> (or <code>OUT_D</code>), <code>PV_D</code> (<code>FV_D</code>), and <code>FAIL_ACTIVE</code> (driven by <code>CFM_PASS_TIME</code> / <code>CFM_ACT1_TIME</code>).</td>
+      <td>Dispatching an instrument tech into the unit at 2:00 AM when <code>DC1/MODE.ACTUAL = AUTO</code> and <code>FAIL_ACTIVE = FALSE</code> wastes an hour chasing healthy hardware that was simply left in operator <code>AUTO</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>PID1</code> Input-vs.-Output Mode Rule (<code>MAN</code> vs. <code>IMan</code>)</strong><br/>(<em>Official DeltaV</em>, <em>Course 7017</em> p. 27)</td>
+      <td>Tells you instantly whether to trace <em>upstream</em> toward the transmitter or <em>downstream</em> toward the final valve.</td>
+      <td>Compare <code>PID1/MODE.TARGET</code> vs. <code>PID1/MODE.ACTUAL</code>:<br/>• <code>TARGET = AUTO</code> + <strong><code>ACTUAL = MAN</code></strong>: fault is on the <strong>INPUT</strong> (<code>AI1/OUT.ST</code> Bad/Uncertain).<br/>• <code>TARGET = AUTO</code> + <strong><code>ACTUAL = IMan</code></strong>: fault is on the <strong>OUTPUT</strong> (trace gray dashed <code>BKCAL_IN</code> downstream!).</td>
+      <td>Re-tuning <code>PID1</code> or checking <code>AI1</code> when <code>PID1/MODE.ACTUAL = IMan</code> looks in the completely wrong direction—<code>IMan</code> (<code>Initializing Manual</code>) strictly means the downstream <code>AO1</code> or Slave <code>PID</code> left <code>CAS</code>/<code>RCAS</code> (or went <code>Bad</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong>8. Online Disable &amp; <code>Force Input</code> Rules</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> pp. 370–373)</td>
+      <td>Temporarily suppresses SFC steps/actions/transitions or forces an input pin during commissioning checkout.</td>
+      <td>Disabled SFC step = large red <code>X</code> across step; disabled action = small red <code>X</code> in step's lower-right corner; disabled transition = forces <code>False</code>. <code>On-line/Debug &gt; Force Input</code> forces block <strong>inputs only</strong> (never block outputs!).</td>
+      <td>Disabling an SFC step <em>before</em> entry causes any <code>[P]</code> Pulse action (like <code>[P] START_WT</code> tare!) to be permanently skipped! Also, re-enabling a step does <strong>not</strong> re-enable individually disabled actions, and unremoved Forced Inputs blind live sensors.</td>
+    </tr>
+    <tr>
+      <td><strong>9. Keyboard Shortcuts &amp; <code>References</code> Blind Spot</strong><br/>(<em>Official DeltaV</em>, <em>CONFIG</em> pp. 360, 362; <em>7016</em> p. 74)</td>
+      <td>Speeds up On-Line navigation and cross-reference searches across Control Modules and Equipment Modules.</td>
+      <td>Control Studio: <strong><code>F3</code></strong> = Find, <strong><code>F6</code></strong> = switch pane, <strong><code>Alt + Enter</code></strong> = Properties, <strong><code>Backspace</code></strong> = parent folder, <strong><code>Keypad *</code></strong> = expand hierarchy. DeltaV Explorer right-click <strong><code>References</code></strong> lists static <code>'//'</code> paths.</td>
+      <td>Trusting DeltaV Explorer <code>References</code> alone misses <strong>Batch Unit Aliases (<code>'//#ALIAS#/'</code>)</strong> and <strong>Dynamic References (<code>'.$REF'</code>)</strong>—causing engineers to assume a parameter is unused when a Unit Phase actively writes to it!</td>
+    </tr>
+    <tr>
+      <td><strong>10. Phase <code>FAIL_INDEX</code> &amp; PCSD <code>MONITOR</code> Fast-Track</strong><br/>(<em>Official DeltaV</em>, <em>7016</em> pp. 202–211; Ch. 11)</td>
+      <td>Pinpoints why a Unit Phase or 32-device PCSD Equipment Module jumped into <code>HOLD</code> automatically.</td>
+      <td>Unit Phase: read <code>'/+/FAIL_INDEX.CV'</code> (<code>1..3</code> system vs. <code>4..254</code> <code>phase_failures</code>) and <code>/FAIL_MONITOR/BFI1/FIRST_OUT.CV</code>. PCSD EM: right-click <code>MONITOR &gt; Drill Down</code> and compare <code>SENTINEL_MONITOR</code> vs. <code>HOLD_MONITOR</code>.</td>
+      <td>Reading <code>BFI1/OUT_INT</code> instead of <code>BFI1/FIRST_OUT</code> chases secondary sympathy alarms instead of the true first fault; reading <code>S0000–S0020</code> PCSD boilerplate wastes minutes before checking <code>S0100</code> and <code>MONITOR</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>6.1 Complete 12-Symptom 2:00 AM Control Room Triage Decision Matrix</h3>
+<p>Use this symptom-to-parameter lookup whenever an operator calls you to a console with a stalled sequence, tripped device, or frozen analog loop:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:23%;">What You See / Hear at 2:00 AM</th>
+      <th style="width:37%;">Exact Control Studio Parameters to Inspect First</th>
       <th style="width:40%;">Exact Root Cause &amp; Verified Fix</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong>1. EM stuck in <code>S0_IDLE</code>, won't start</strong></td>
-      <td>Double-click <code>T10_START_OK</code>, then open <code>CND1</code>'s On-Line Expression tree (green <code>✓</code> vs. red <code>✗</code>).</td>
-      <td>Check which of the 4 clauses is red <code>✗</code>: <code>MODE.ACTUAL = CAS</code>, <code>TARGET_WT &gt; 0</code>, <code>AI1/OUT.ST &gt;= GOOD</code>, or <code>HI_HI_LVL = 0</code>.</td>
+      <td><strong>1. Command-Driven EM stuck in <code>S0_IDLE</code>, won't start</strong></td>
+      <td>Double-click <code>T10_START_OK</code>, then double-click <code>CND1 (#1)</code> on the Main FBD sheet to read its 5-clause On-Line Expression tree (green <code>✓</code> vs. red <code>✗</code>).</td>
+      <td>Whichever of the <strong>5 clauses</strong> is red <code>✗</code> is your blocker: <code>AI1/MODE.ACTUAL != OS</code>, <code>DC1/MODE.ACTUAL = CAS</code>, <code>TARGET_WT &gt; 0.0</code>, <code>AI1/OUT.ST &gt;= GOOD</code>, or <code>HI_HI_LVL = 0</code>.</td>
     </tr>
     <tr>
       <td><strong>2. Valve commanded <code>CLOSE</code>, still reads <code>OPEN</code></strong></td>
-      <td>Open the valve CM, click <code>DC1</code>, and inspect <code>MODE.ACTUAL</code>, <code>CAS_IN_D</code>, <code>SP_D</code>, <code>PV_D</code>, and <code>FAIL_ACTIVE</code>.</td>
-      <td><code>AUTO</code> + <code>FAIL_ACTIVE=False</code> = operator override; <code>CAS</code> + <code>FAIL_ACTIVE=True</code> = jammed valve or dead limit switch!</td>
+      <td>Open the valve Control Module On-Line, click <code>DC1</code>, and inspect <code>MODE.ACTUAL</code>, <code>CAS_IN_D</code>, <code>OUT_D</code>, <code>PV_D</code> (<code>FV_D</code>), and <code>FAIL_ACTIVE</code> in Parameter View.</td>
+      <td><code>MODE.ACTUAL = AUTO</code> + <code>FAIL_ACTIVE = False</code> = operator override (restore <code>CAS</code>); <code>MODE.ACTUAL = CAS</code> + <code>FAIL_ACTIVE = True</code> = physical jam, lost air, bad 24V solenoid, or dead limit switch!</td>
     </tr>
     <tr>
-      <td><strong>3. Valve/motor has purple <code>LO</code> border on HMI</strong></td>
-      <td>Open the device CM, click <code>DC1</code>, and check <code>SHUTDOWN_D</code>(1), <code>INTERLOCK_D</code>(0), <code>PERMISSIVE_D</code>(0), <code>TRK_IN_D</code>(1), and <code>DC_STATE</code>.</td>
-      <td>Find which pin forced <code>LO</code>; if all pins are clear and <code>DC_STATE = Locked</code>, pulse <code>DC1/RESET_D := 1</code>!</td>
+      <td><strong>3. Valve/motor has purple <code>LO</code> border on DeltaV Live</strong></td>
+      <td>Open the device Control Module On-Line, click <code>DC1</code>, and check <code>SHUTDOWN_D</code> (<code>1</code>), <code>INTERLOCK_D</code> (<code>0</code>), <code>PERMISSIVE_D</code> (<code>0</code>), <code>TRK_IN_D</code> (<code>1</code>), and <code>DC_STATE</code>.</td>
+      <td>Identify which safety pin forced <code>LO</code> (check upstream <code>BFI1/FIRST_OUT</code> on <code>MTR-11_ILOCK</code>!); once pins are healthy and <code>DC_STATE = Locked</code>, pulse <code>DC1/RESET_D.CV := 1;</code>.</td>
     </tr>
     <tr>
       <td><strong>4. Red <code>✕</code> on live white pin box</strong></td>
-      <td>Hover or click the pin to inspect <code>.ST</code> (<code>0..63 = BAD</code>) and any yellow <code>?</code> (<code>BLOCK_ERR</code>).</td>
-      <td>Could be broken 4–20 mA wire, block placed in <code>OOS</code>, or Fisher DVC <code>Bad ConfigErr</code> (4–20 mA vs. % in AMS!).</td>
+      <td>Click the block and inspect <code>.ST</code> (<code>0..63 = BAD</code>) plus <code>BLOCK_ERR</code> (yellow highlighted <code>?</code>) in Parameter View.</td>
+      <td>Open 4–20 mA loop (<code>Bad: SensorFailure</code>), block in <code>OS</code> (<code>Bad: OutOfService</code>), or Fisher DVC mismatch (<code>Bad: ConfigErr</code> when AMS units are <code>4–20 mA</code> instead of <code>%</code>!).</td>
     </tr>
     <tr>
       <td><strong>5. Blue <code>?</code> on live white pin box</strong></td>
-      <td>Inspect <code>.ST</code> (<code>64..127 = Uncertain</code>).</td>
-      <td>Sensor degraded, substitute value, or upstream block initializing—note <code>.ST &gt;= GOOD</code> rejects <code>UNC</code>!</td>
+      <td>Inspect <code>.ST</code> (<code>64..127 = Uncertain</code>) and check <code>AI1/STATUS_OPTS</code> and downstream <code>PID1/STATUS_OPTS</code>.</td>
+      <td>Signal limited/overrange with <code>Uncertain if Limited</code> enabled, or substitute value active—note <code>.ST &gt;= GOOD</code> rejects <code>UNC</code>, and <code>PID1</code> sheds unless <code>Use Uncertain as Good</code> is checked!</td>
     </tr>
     <tr>
-      <td><strong>6. State-Driven EM shows <code>A_PV = Idle</code></strong></td>
-      <td>Open the <code>Items | States</code> table and compare the active <code>A_COMMAND</code> column against the On-Line Readback column.</td>
-      <td>Whichever single row disagrees (<code>MODE.ACTUAL = AUTO</code> or jammed <code>PV.CV</code>) drops <code>A_PV</code> to <code>Idle (255)</code>!</td>
+      <td><strong>6. State-Driven EM stuck at <code>A_PV = Idle (255)</code></strong></td>
+      <td>Click the <code>State Table</code> in Hierarchy View and compare every row of the active <code>A_COMMAND</code> column against the live On-Line Readback column.</td>
+      <td>Even if all physical valve PVs match, a single row where <code>MODE.ACTUAL = AUTO</code> instead of <code>= Cascade/</code> (or a slow travel readback) holds <code>'^/A_PV.CV'</code> at <code>Idle (255)</code>!</td>
     </tr>
     <tr>
-      <td><strong>7. Analog <code>PID1</code> stuck in <code>IMan</code></strong></td>
-      <td>Follow the <strong>gray dotted <code>BKCAL_IN</code> wire downstream</strong> to <code>AO1</code> or Slave <code>PID</code>.</td>
-      <td>Downstream block is in <code>MAN</code>, <code>AUTO</code>, or <code>OOS</code> (sending <code>Not Invited</code>/<code>Bad</code>). Return downstream block to <code>CAS</code>!</td>
+      <td><strong>7. Analog <code>PID1</code> stuck in <code>IMan</code> while <code>TARGET = AUTO</code></strong></td>
+      <td>Per <em>Course 7017</em> p. 27 (<strong>output-side fault</strong>!), follow the <strong>gray dashed <code>BKCAL_IN</code> wire downstream</strong> to <code>AO1</code> or Slave <code>PID</code>.</td>
+      <td>Downstream <code>AO1</code> or Slave <code>PID</code> is in <code>MAN</code>, <code>AUTO</code>, or <code>OS</code> (sending <code>GoodCascade: NotInvited</code> or <code>Bad</code> back up <code>BKCAL_OUT</code>). Return downstream block <code>MODE.TARGET := CAS;</code>!</td>
     </tr>
     <tr>
-      <td><strong>8. Analog <code>PID1</code> shed from <code>AUTO</code> to <code>MAN</code></strong></td>
-      <td>Look <strong>upstream</strong> at <code>AI1/OUT.ST</code> (Red <code>✕</code>) and check <code>PID1/STATUS_OPTS</code>.</td>
-      <td>Bad sensor input automatically sheds <code>PID</code> to <code>MAN</code> (<em>FBR</em> p. 240); fix transmitter, then return <code>PID1</code> to <code>AUTO</code>!</td>
+      <td><strong>8. Analog <code>PID1</code> shed to <code>MAN</code> while <code>TARGET = AUTO</code></strong></td>
+      <td>Per <em>Course 7017</em> p. 27 (<strong>input-side fault</strong>!), look <strong>upstream</strong> at <code>AI1/OUT.ST</code> (Red <code>✕</code> or Blue <code>?</code>) and <code>PID1/STATUS_OPTS</code>.</td>
+      <td>Bad (or unaccepted Uncertain) sensor status shed <code>PID1/MODE.ACTUAL</code> to <code>MAN</code> (<em>FBR</em> p. 240); repair <code>AI1</code> signal quality so <code>PID1</code> resumes <code>AUTO</code> (or restore <code>AUTO</code> if target was changed).</td>
     </tr>
     <tr>
-      <td><strong>9. Batch overfills by exact 1-scan flow amount</strong></td>
-      <td>Inspect FBD wires between <code>XFR1</code>, <code>CALC1</code>, and <code>CND3</code> for a <strong>dashed feedback wire</strong>!</td>
-      <td>Reversed Execution Order (block <code>#3</code> wired backward into block <code>#2</code>) forces 1 full scan of dead-time before cutoff fires; fix via menu <code>Edit &gt; Execution Order</code>!</td>
+      <td><strong>9. Batch consistently overfills by 1 scan of flow</strong></td>
+      <td>Inspect FBD wires connecting <code>XFR1</code>, <code>CALC1</code>, and <code>CND3</code> for a <strong>gray dashed feedback wire</strong>, or check Held-batch history.</td>
+      <td>If every batch overshoots by ~<code>10 kg</code>, fix reversed Execution Order via Off-Line <code>Edit &gt; Execution Order</code> (<code>#1 XFR1</code>, <code>#2 CALC1</code>, <code>#3 CND3</code>). If <em>only Held</em> batches overfill by <code>150–300 kg</code>, fix Ch. 5 Re-Tare Traps #1/#2!</td>
     </tr>
     <tr>
-      <td><strong>10. PCSD EM (<code>3WT-0001-NEUT</code>) tripped to <code>HOLD</code></strong></td>
-      <td>Right-click <code>MONITOR</code>, select <code>Drill Down</code>, and compare <code>SENTINEL_MONITOR</code> vs. <code>HOLD_MONITOR</code>.</td>
-      <td><code>SENTINEL</code> = failed field device (<code>SM_01..17</code>); <code>HOLD_MONITOR</code> = process condition (e.g., <code>TMR1</code> 90-min timeout or <code>CND3</code> pH out of spec!).</td>
+      <td><strong>10. Unit Phase or PCSD EM snapped into <code>HOLD</code> untouched</strong></td>
+      <td>Unit Phase: check <code>'/+/FAIL_INDEX.CV'</code> &amp; <code>/FAIL_MONITOR/BFI1/FIRST_OUT.CV</code>. PCSD EM: drill into <code>MONITOR</code> (<code>SENTINEL_MONITOR</code> vs. <code>HOLD_MONITOR</code>).</td>
+      <td>Phase <code>FAIL_INDEX</code> <code>1..3</code> = system Watchdog/Write/Switchover; <code>4..254</code> = user process condition in <code>phase_failures</code>. PCSD <code>SENTINEL</code> = device fault; <code>HOLD_MONITOR</code> = timer/pH process trip.</td>
+    </tr>
+    <tr>
+      <td><strong>11. SFC reaches final step, yet <code>A_PV</code> never completes (or <code>[P]</code> confirm hangs)</strong></td>
+      <td>Double-click the <strong><code>═╧═</code> Termination crossbar</strong> below the final step, and inspect <code>'STEP/PENDING_CONFIRMS.CV'</code> + <code>'STEP/CONFIRM_FAIL.CV'</code>.</td>
+      <td>Either the Termination Condition above <code>═╧═</code> is <code>False</code> (e.g., <code>CM_AGIT_MTR/PV.CV != 'mtr2-pv:RUNNING'</code>, Case 1B!), or a <code>[P]</code> Pulse Confirm timed out (<code>PENDING_CONFIRMS = 0</code> while <code>CONFIRM_FAIL = True</code>!).</td>
+    </tr>
+    <tr>
+      <td><strong>12. Sensor reads flatline "Good" while tank level rises (Yellow <code>?</code>)</strong></td>
+      <td>Check the block for a <strong>yellow highlighted <code>?</code></strong> (<code>BLOCK_ERR</code>), inspect <code>AI1/SIMULATE</code>, <code>AI1/MODE.ACTUAL</code>, and module-level <code>MSTATUS</code>.</td>
+      <td>Either <code>AI1/SIMULATE</code> was left enabled (<code>BLOCK_ERR = Simulate Active</code>), <code>AI1</code> was left in <code>MAN</code> (<code>.ST = 131 Constant</code>; check live <code>AI1/FIELD_VAL.CV</code>!), or a Debug Breakpoint/Force was left active (<code>MSTATUS != 0</code>).</td>
     </tr>
   </tbody>
 </table>
 
-<div class="click-box">
-  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> The Exact 4-Click Triage Sequence in Live Control Studio</div>
-  <strong>Click 1:</strong> Open the stuck EM and click the <strong><code>On-Line</code></strong> toolbar icon. &nbsp;
-  <strong>Click 2:</strong> In <strong>Hierarchy View</strong>, click the active SFC (e.g., <code>COMMAND_00001</code>) and double-click the <code>False</code> transition directly below the green-bordered step to see its green <code>✓</code> / red <code>✗</code> tree. &nbsp;
-  <strong>Click 3:</strong> Click the EM's FBD sheet in <strong>Hierarchy View</strong> to check <code>CND</code>/<code>ACT</code> blocks and <code>.ST</code> Red <code>✕</code> icons. &nbsp;
-  <strong>Click 4:</strong> Open the blamed child CM (<code>CM_FEED_XV</code>) in Control Studio On-Line, click <code>DC1</code>, and inspect <code>MODE.ACTUAL</code>, <code>CAS_IN_D</code>, <code>PV_D</code>, and <code>FAIL_ACTIVE</code> in <strong>Parameter View</strong>!
-</div>
+<h3>6.2 Synchronized Second-by-Second Live Dispatches &amp; 4-Architecture Triage Crosswalk</h3>
 
-<h3>6.2 Three Full "Sit at the Screen &amp; Diagnose It" Live Plant Walkthroughs</h3>
-<p>Memorizing a checklist is not enough—practice applying all 4 clicks on three realistic 2:00 AM calls where the operator only tells you <em>one vague sentence</em>:</p>
+<h4>6.2.1 Four Full "Sit at the Console &amp; Diagnose It" Live Plant Walkthroughs</h4>
+<p>Walk through all four classic 2:00 AM control-room calls where the operator gives you only one sentence—tracking the exact clock time, Control Studio clicks, and full parameter strings:</p>
 
 <div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Live Call #1</span> Operator says: "Batch won't start charging! EM_TANK_CHARGE just sits there doing nothing!"</div>
+  <div class="box-head"><span class="box-tag tag-story">Live Call #1 (0–35 s)</span> "Batch won't start charging! <code>EM_TANK_CHARGE</code> just sits in Idle doing nothing!"</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Open <code>EM_TANK_CHARGE</code>, click <code>On-Line</code>, and click <code>COMMAND_00001</code> in Hierarchy View:</strong> You see the bright green border parked on <strong><code>S0_IDLE</code></strong> (elapsed time <code>184 s</code>). Right below it, Transition <code>T10_START_OK</code> reads <strong><code>False</code></strong>.</li>
-    <li><strong>Double-click <code>T10_START_OK</code>:</strong> Expression tree shows red <code>✗</code> on <code>'^/PERM_READY.CV' = TRUE</code> (live value = <code>FALSE</code>).</li>
-    <li><strong>Click the Main FBD Sheet and double-click <code>CND1 (#1)</code> (wired to <code>PERM_READY</code>):</strong> Control Studio opens the 4-line live Expression Tree:
-      <br/>• <code>✓ ('^/TARGET_WT.CV' &gt; 0.0)</code>: live watch reads <code>500.0 &gt; 0.0</code> (Green ✓)
-      <br/>• <code>✓ ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD)</code>: live watch reads <code>GoodNonCascade</code> (Green ✓)
-      <br/>• <code>✓ ('^/HI_HI_LVL.CV' = 0)</code>: live watch reads <code>0 = 0</code> (Green ✓)
-      <br/>• <code>✗ ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS)</code>: live watch reads <strong><code>AUTO</code></strong> (Red ✗!)</li>
-    <li><strong>Root Cause &amp; 10-Second Fix:</strong> During shift changeover, an operator opened and closed <code>CM_FEED_XV</code> manually from DeltaV Live and forgot to switch <code>CM_FEED_XV/DC1/MODE.TARGET</code> back from <code>AUTO</code> to <code>CAS</code>! Returning <code>CM_FEED_XV</code> to <code>CAS</code> drives wired output <code>CND1/OUT_D</code> True, satisfying <code>T10_START_OK</code> so the batch launches immediately!</li>
+    <li><strong>0–10 s (Click 1 — Active SFC Gate):</strong> Open <code>EM_TANK_CHARGE</code>, click <strong><code>On-Line</code></strong>, and click <code>COMMAND_00001</code> in <code>Hierarchy View</code>. Bright green border sits on <strong><code>S0_IDLE</code></strong> (<code>'S0_IDLE/TIME.CV' = 184 s</code>). Double-click <code>False</code> transition <strong><code>T10_START_OK</code></strong> right below it: expression tree flags red <code>✗</code> on <code>'^/PERM_READY.CV' = TRUE</code>.</li>
+    <li><strong>10–25 s (Click 2 — Main FBD <code>CND1</code> 5-Clause Tree):</strong> Click the Main FBD sheet in <code>Hierarchy View</code> and double-click <strong><code>CND1 (#1)</code></strong> (whose solid wire feeds <code>PERM_READY</code>). Control Studio opens the 5-clause On-Line Expression tree:
+      <br/>• <code>✓ ('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS)</code> — watch reads <code>AUTO</code> (Green <code>✓</code>)
+      <br/>• <code>✗ ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS)</code> — watch reads <strong><code>AUTO</code> (Red <code>✗</code>!)</strong>
+      <br/>• <code>✓ ('^/TARGET_WT.CV' &gt; 0.0)</code> — watch reads <code>500.0</code> (Green <code>✓</code>)
+      <br/>• <code>✓ ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD)</code> — watch reads <code>GoodNonCascade (128)</code> (Green <code>✓</code>)
+      <br/>• <code>✓ ('^/HI_HI_LVL.CV' = 0)</code> — watch reads <code>0</code> (Green <code>✓</code>)</li>
+    <li><strong>25–35 s (Verdict 1 — Operator Mode Override):</strong> Open <code>CM_FEED_XV</code> Parameter View: <code>DC1/MODE.ACTUAL = AUTO</code> and <code>DC1/FAIL_ACTIVE.CV = FALSE</code>. An operator cycled the valve manually in DeltaV Live and forgot to restore Cascade. Writing <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> turns <code>CND1/OUT_D</code> True and launches <code>S10_CHARGE_OPEN</code> on the very next scan!</li>
   </ol>
 </div>
 
 <div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Live Call #2</span> Operator says: "We were at 280 kg of a 500 kg fill and the feed valve slammed shut with a purple border!"</div>
+  <div class="box-head"><span class="box-tag tag-story">Live Call #2 (0–45 s)</span> "Valve slammed shut at 280 kg with a purple border!" vs. "Stuck for 2 minutes in <code>S20_TRIM_CLOSE</code>!"</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Look at the purple border clue FIRST:</strong> On DeltaV Live, a purple border + <code>LO</code> badge on <code>CM_FEED_XV</code> means a <strong><code>DC1</code> safety pin</strong> (NOT the EM's <code>CAS_SP</code>!) overrode the valve.</li>
-    <li><strong>Open <code>CM_FEED_XV</code> On-Line, click <code>DC1</code>, and check bottom <code>Parameter View</code>:</strong> You see <code>MODE.TARGET = CAS</code>, <code>MODE.ACTUAL = LO</code>, <code>DC_STATE = Shutdown/Interlocked</code>, <code>CAS_IN_D = 'vlvnc-sp:OPEN'</code>, <code>OUT_D = 'vlvnc-sp:CLOSE'</code>. Now scan the 4 safety pins: <code>SHUTDOWN_D = 0</code> (OK), <code>TRK_IN_D = 0</code> (OK), <code>PERMISSIVE_D = 1</code> (OK), <strong><code>INTERLOCK_D = 0</code> (TRIPPED — Fail-Safe Low!)</strong>.</li>
-    <li><strong>Trace the wire into <code>DC1/INTERLOCK_D</code>:</strong> It comes from the tank High-High level switch (<code>LSHH_101</code>) wired at the CM level! Even though <code>EM_TANK_CHARGE</code> was still commanding <code>CAS_SP = OPEN</code>, <code>DC1</code>'s hard interlock overrode <code>CAS</code> into purple <code>LO</code> and protected the tank from overflowing.</li>
-    <li><strong>Recovery Check:</strong> Before resetting anything, inspect the physical tank level and verify <code>DEVICE_OPTS</code> (<code>SP Track</code> + <code>Reset Required</code>). Once <code>INTERLOCK_D</code> returns to <code>1</code>, <code>DC_STATE</code> enters <code>Locked</code> until the operator pulses <code>CM_FEED_XV/DC1/RESET_D := 1</code>!</li>
+    <li><strong>Scenario A — Mid-Fill Purple <code>LO</code> Border at <code>280.0 kg</code> (Verdict 2 — Safety Pin Override):</strong> On DeltaV Live, a purple border + <code>LO</code> badge on <code>CM_FEED_XV</code> tells you before touching the EM that a <strong><code>DC1</code> safety pin</strong> overrode Cascade. Open <code>CM_FEED_XV</code> On-Line, click <code>DC1</code>, and read <code>Parameter View</code>: <code>CAS_IN_D.CV = 'vlvnc-sp:OPEN'</code> (the Equipment Module is <em>still</em> asking for OPEN!), yet <code>MODE.ACTUAL = LO</code>, <code>OUT_D.CV = 'vlvnc-sp:CLOSE'</code>, <code>SHUTDOWN_D = 0</code>, <code>TRK_IN_D = 0</code>, <code>PERMISSIVE_D = 1</code>, and <strong><code>INTERLOCK_D = 0</code> (Tripped — Fail-Safe Low!)</strong>. Clear the physical tank condition first; once <code>INTERLOCK_D</code> returns to <code>1</code> and <code>DC_STATE = Locked</code>, pulse <code>'//CM_FEED_XV/DC1/RESET_D.CV' := 1;</code>.</li>
+    <li><strong>Scenario B — Stuck in <code>S20_TRIM_CLOSE</code> at <code>124 s</code> (Verdict 3 — Physical Field Hardware Jam):</strong> Double-clicking <code>T30_SHUT_OK</code> shows <code>✓ 'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code>, while <code>✗ '^/VALVE_SHUT_OK.CV' = TRUE</code> is False (and on the FBD sheet, <code>CND5</code>'s <code>10 s</code> <code>TIME_DURATION</code> has expired, driving bold wire <code>'^/VALVE_MISMATCH_ALM.CV' = TRUE</code>!). Comparing Click 3 &amp; Click 4 inside <code>CM_FEED_XV/DC1</code> shows <code>MODE.ACTUAL = CAS</code>, <code>CAS_IN_D = 'vlvnc-sp:CLOSE'</code>, <code>OUT_D = 'vlvnc-sp:CLOSE'</code>, <code>PV_D = 'vlvnc-pv:OPEN'</code>, and <strong><code>FAIL_ACTIVE.CV = TRUE</code></strong>. Software did 100% of its job—dispatch field maintenance to check air supply, 24 VDC solenoid, jammed stem, or stuck open limit switch!</li>
   </ol>
 </div>
 
 <div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Live Call #3</span> Operator says: "I commanded EM_XFER_HDR to TANK1_TO_TANK2 two minutes ago — valves look open, so why won't the pump start?"</div>
+  <div class="box-head"><span class="box-tag tag-story">Live Call #3 (0–40 s)</span> "I commanded <code>EM_XFER_HDR</code> to <code>ROUTE_TANK_A</code> — all 3 header valves match on the graphic, so why won't the pump start?"</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Open <code>EM_XFER_HDR</code> On-Line and check bottom <code>Parameter View</code>:</strong> <code>A_COMMAND = TANK1_TO_TANK2</code>, <code>A_TARGET = TANK1_TO_TANK2</code>, but <strong><code>A_PV = Idle (255)</code></strong>! Because <code>A_PV</code> is still <code>Idle</code>, the pump permissive <code>'^/A_PV.CV' = 'hdr_state:TANK1_TO_TANK2'</code> stays <code>FALSE</code>.</li>
-    <li><strong>Click the <code>Items | States</code> Table in Hierarchy View:</strong> Scan down the <code>TANK1_TO_TANK2</code> column vs. the live On-Line Readback column row-by-row:
-      <br/>• Row 1 (<code>XV101_CMD</code>): Command <code>= OPEN</code> | Readback <code>PV.CV = OPEN</code> ✓
-      <br/>• Row 2 (<code>XV102_CMD</code>): Command <code>= CLOSE</code> | Readback <code>PV.CV = CLOSED</code> ✓
-      <br/>• Row 3 (<code>XV103_CMD</code>): Command <code>= OPEN</code> | Readback <code>PV.CV = OPEN</code> ✓
-      <br/>• Row 4 (<code>XV102_MODE</code>): Command <code>= Cascade/</code> | Readback <strong><code>MODE.ACTUAL = AUTO</code> ✗!</strong></li>
-    <li><strong>Root Cause &amp; Fix:</strong> Every valve happened to be in the right physical position, so the operator thought the header was aligned—but <code>XV102</code> was still in <code>AUTO</code> instead of <code>CAS</code>, causing Row 4's readback to disagree and holding <code>A_PV = Idle</code>! Returning <code>XV102/MODE.TARGET</code> to <code>CAS</code> satisfies Row 4's readback check, causing the State Table engine to set <code>A_PV = TANK1_TO_TANK2</code> so the pump starts cleanly!</li>
+    <li><strong>0–15 s (Click 1 — State-Driven EM Parameter View):</strong> Open <code>EM_XFER_HDR</code> On-Line (remember: State-Driven Equipment Modules have <strong>zero SFCs</strong>!). Bottom <code>Parameter View</code> shows <code>'^/A_COMMAND.CV' = 'em_hdr:ROUTE_TANK_A'</code> and <code>'^/A_TARGET.CV' = 'em_hdr:ROUTE_TANK_A'</code>, yet <strong><code>'^/A_PV.CV' = 'em_hdr:Idle'</code> (<code>255</code>)</strong>! Because <code>CND_PATH_OK</code> requires <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code> before starting <code>CM_XFER_PMP</code>, the pump stays safely inhibited.</li>
+    <li><strong>15–35 s (Click 2 — Scan the <code>ROUTE_TANK_A</code> Column in the <code>Items | States</code> Table):</strong> Click <code>State Table</code> in <code>Hierarchy View</code> and compare the active <code>ROUTE_TANK_A</code> column against the live On-Line Readback column row by row:
+      <br/>• Rows 4–6 (Valve Position Rows: <code>CM_HDR_XV101/PV.CV = OPEN</code> ✓, <code>CM_HDR_XV102/PV.CV = CLOSED</code> ✓, <code>CM_HDR_XV103/PV.CV = CLOSED</code> ✓) — all three physical positions match!
+      <br/>• Row 2 (<code>CM_HDR_XV102/MODE.TARGET</code>): State cell writes <code>= Cascade/</code>, yet Readback <code>CM_HDR_XV102/MODE.ACTUAL</code> reads <strong><code>AUTO</code> (Red <code>✗</code>!)</strong>.</li>
+    <li><strong>35–40 s (Verdict 1 — Unconfirmed Mode Row):</strong> Even though <code>XV102</code> happened to be closed in <code>AUTO</code>, the State Table engine requires <strong>every</strong> configured readback row (both positions <em>and</em> <code>MODE.ACTUAL = Cascade</code>) to match before setting <code>A_PV</code>! Restoring <code>'//CM_HDR_XV102/MODE.TARGET' := CAS;</code> immediately snaps <code>'^/A_PV.CV'</code> to <code>'em_hdr:ROUTE_TANK_A'</code> and starts the transfer pump.</li>
   </ol>
 </div>
+
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Live Call #4 (0–45 s)</span> "Flow loop <code>FIC_101</code> refuses to control in <code>AUTO</code>!" (<em>Course 7017</em> p. 27 Input-vs.-Output Split)</div>
+  <ol style="margin:3px 0 0;">
+    <li><strong>0–10 s (Click 1 — Read <code>PID1/MODE.TARGET</code> vs. <code>PID1/MODE.ACTUAL</code> First!):</strong> Open <code>FIC_101</code> On-Line, click <code>PID1</code>, and read <code>MODE.TARGET</code> and <code>MODE.ACTUAL</code> in <code>Parameter View</code>. Per <em>Course 7017</em> p. 27, do <strong>not</strong> guess—branch immediately on <code>MODE.ACTUAL</code>:</li>
+    <li><strong>Branch A — <code>MODE.TARGET = AUTO</code> and <code>MODE.ACTUAL = IMan</code> (Output-Side Fault!):</strong> Follow the <strong>gray dashed <code>BKCAL_IN</code> feedback wire downstream</strong> to <code>AO1 (FV-101)</code>. Clicking <code>AO1</code> reveals an operator placed <code>AO1/MODE.ACTUAL = MAN</code> (or a Fisher DVC unit mismatch drove <code>AO1</code> into <code>Bad: ConfigErr</code> / <code>OS</code>), sending <code>GoodCascade: NotInvited</code> back into <code>PID1/BKCAL_IN</code>! Returning <code>AO1/MODE.TARGET := CAS;</code> clears <code>IMan</code> and restores <code>PID1/MODE.ACTUAL = AUTO</code> on the next scan.</li>
+    <li><strong>Branch B — <code>MODE.TARGET = AUTO</code> and <code>MODE.ACTUAL = MAN</code> (Input-Side Fault!):</strong> Look <strong>upstream</strong> at <code>AI1 (FT-101)</code>! You spot a Red <code>✕</code> on <code>AI1/OUT</code> (<code>Bad: SensorFailure</code> from an open 4–20 mA loop, or Blue <code>?</code> <code>Uncertain</code> without <code>Use Uncertain as Good</code> checked in <code>PID1/STATUS_OPTS</code>), which automatically shed <code>PID1</code> to <code>MAN</code> so the valve would not slam wildly on a dead transmitter!</li>
+  </ol>
+</div>
+
+<h4>6.2.2 Real-Plant Recognition: 60-Second Triage Crosswalk Across 4 DeltaV Architectures</h4>
+<p>Whether you walk up to a Command-Driven Equipment Module, a State-Driven header, a Batch Unit Phase, or a 32-device PCSD neutralization skid, the exact same 4-click backward logic applies—only the top-level gate changes:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:20%;">DeltaV Strategy Style</th>
+      <th style="width:26%;">Click 1: Where to Read the Active Waiting Gate</th>
+      <th style="width:27%;">Click 2: Where Hidden Interlocks &amp; Timers Live</th>
+      <th style="width:27%;">Clicks 3 &amp; 4: Classic 2:00 AM "Gotcha" to Check First</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Command-Driven EM</strong><br/>(<code>EM_TANK_CHARGE</code>)</td>
+      <td><code>Hierarchy View &gt; COMMAND_00001</code>: green-bordered active step + double-click <code>False</code> transition (or <code>═╧═</code> Termination bar!).</td>
+      <td>Main FBD sheet: <code>CND1..CND5</code> (check <code>PRE_OUT_D</code> vs. <code>OUT_D</code> &amp; <code>DISABLE</code>), <code>ACT1</code>, and <code>CALC1</code> (<code>OUT1.ST</code> + Execution Order).</td>
+      <td>Step-scoped <code>'STEP/CONFIRM_FAIL.CV' = True</code> after <code>[P]</code> timeout; or child <code>DC1/MODE.ACTUAL = AUTO</code> vs. <code>CAS</code> + <code>FAIL_ACTIVE = True</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>2. State-Driven EM</strong><br/>(<code>EM_XFER_HDR</code> &amp; <code>EM_2STAGE_VLV</code>)</td>
+      <td>Zero SFCs! Check <code>'^/A_TARGET.CV'</code> vs. <code>'^/A_PV.CV'</code>, then open <code>State Table</code> and scan the active state column vs. On-Line Readbacks.</td>
+      <td>Companion Main FBD sheet: pressure/trip overrides (<code>CND_HI_PRESS</code>), Subordinate health (<code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code>), and 8 s mismatch <code>CND</code>.</td>
+      <td>All physical valve PVs match on the graphic, yet one <code>MODE.TARGET = Cascade/</code> row still reads <code>AUTO</code> (holding <code>A_PV = Idle</code>)—or <code>Auto_Mode</code> cells are <code>(not written)</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Batch Unit Phase</strong><br/>(<code>UNIT_PHASE_CHARGE</code>, <em>Course 7016</em>)</td>
+      <td>Phase Command faceplate state (<code>RUNNING</code>, <code>HOLDING</code>, <code>HELD</code>) + <code>'/+/FAIL_INDEX.CV'</code> (<code>4..254</code> in <code>phase_failures</code>, <code>1..3</code> system) + <code>'/+/STEP_INDEX.CV'</code>.</td>
+      <td><code>Hierarchy View &gt; FAIL_MONITOR</code> continuous FBD: inspect <code>BFI1/FIRST_OUT.CV</code> (<code>1, 2, 4, 8, 16</code>) and step-enabled <code>CND</code> <code>DISABLE</code> pins.</td>
+      <td>Infinite <code>RUNNING</code> to <code>HOLDING</code> bounce on Restart because <code>FAIL_REQ.CV := 0</code> or <code>Clear Failures</code> was skipped; or Phase stuck waiting on <code>'/+/REQUEST.CV' = 0</code> arbitration!</td>
+    </tr>
+    <tr>
+      <td><strong>4. PCSD 32-Device EM &amp; Analog PID</strong><br/>(<code>3WT-0001-NEUT</code> &amp; <code>FIC_101</code>)</td>
+      <td>PCSD: skip <code>&lt;Ignored&gt;</code> stubs and <code>S0000–S0020</code>, jump straight to <code>S0100</code> / <code>S0100R</code> (or active <code>HOLD</code> branch <code>H1000..H5000</code> / <code>H3000R</code>).</td>
+      <td>Right-click <code>MONITOR &gt; Drill Down</code>: split <code>SENTINEL_MONITOR</code> (<code>SM_01..17</code> device fault) vs. <code>HOLD_MONITOR</code> (<code>HM_01</code> <code>TMR1</code> 90-min timeout / pH spec).</td>
+      <td>Analog PID (<code>AIC002</code> / <code>FIC_101</code>): <code>TARGET = AUTO/RCAS</code> with <code>ACTUAL = IMan</code> = downstream <code>AO</code>/<code>SPLTR</code> output not in <code>CAS</code>; <code>ACTUAL = MAN</code> = upstream <code>AI</code> input Bad!</td>
+    </tr>
+  </tbody>
+</table>
 
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> The Four Diagnostic Parameter Pairs That Prove Software vs. Field Faults</div>
-  1. <strong><code>'//CM_FEED_XV/DC1/MODE.TARGET'</code> vs. <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code>:</strong> Proves what software <em>requested</em> (<code>CAS</code>) versus what actually owns the block right now (<code>AUTO</code> operator or <code>LO</code> interlock).<br/>
-  2. <strong><code>'//CM_FEED_XV/CAS_SP.CV'</code> vs. <code>'//CM_FEED_XV/PV.CV'</code> (plus <code>DC1/OUT_D</code> vs. <code>DC1/FV_D</code>):</strong> If <code>MODE.ACTUAL = CAS</code> and <code>OUT_D</code> drives the solenoid while <code>FV_D</code> never arrives (<code>FAIL_ACTIVE = TRUE</code>), software is 100% innocent—dispatch field maintenance!<br/>
-  3. <strong><code>CND/PRE_OUT_D</code> vs. <code>CND/OUT_D</code>:</strong> If <code>PRE_OUT_D = TRUE</code> while <code>OUT_D = FALSE</code>, the condition is already active and counting down its <code>TIME_DURATION</code> delay.<br/>
-  4. <strong><code>MONITOR/SENTINEL_MONITOR</code> vs. <code>MONITOR/HOLD_MONITOR</code> (PCSD):</strong> Instantly separates a field device mode/feedback drop (<code>SM_01..17</code>) from a process condition or timeout (<code>HM_01</code> / <code>TMR1</code>).
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Diagnostic Breakdown</span> Five Parameter Pairs That Settle Any Control-Room Argument in 15 Seconds</div>
+  1. <strong><code>'//CM_FEED_XV/DC1/MODE.TARGET'</code> vs. <code>'//CM_FEED_XV/DC1/MODE.ACTUAL'</code>:</strong> Separates what the Equipment Module requested (<code>CAS</code>) from who actually owns the valve right now (<code>AUTO</code> operator vs. <code>LO</code> safety pin).<br/>
+  2. <strong><code>'//CM_FEED_XV/DC1/OUT_D.CV'</code> vs. <code>'//CM_FEED_XV/DC1/FV_D.CV'</code> + <code>FAIL_ACTIVE.CV</code>:</strong> When <code>MODE.ACTUAL = CAS</code>, <code>OUT_D</code> commands the 24 VDC solenoid, and <code>FAIL_ACTIVE = TRUE</code>, software is 100% innocent—call field instrument maintenance.<br/>
+  3. <strong><code>'//FIC_101/PID1/MODE.TARGET'</code> vs. <code>'//FIC_101/PID1/MODE.ACTUAL'</code> (<code>MAN</code> vs. <code>IMan</code>, <em>Course 7017</em> p. 27):</strong> <code>ACTUAL = MAN</code> points <strong>upstream</strong> to <code>AI1/OUT.ST</code>; <code>ACTUAL = IMan</code> points <strong>downstream</strong> along gray dashed <code>BKCAL_IN</code> to <code>AO1</code>!<br/>
+  4. <strong><code>'//CM_TANK_WT/AI1/FIELD_VAL.CV'</code> vs. <code>'//CM_TANK_WT/AI1/OUT.CV'</code> + Yellow <code>?</code> (<code>BLOCK_ERR</code>):</strong> Catches a forgotten <code>MAN</code> override (<code>.ST = 131 Constant</code>) or <code>SIMULATE</code> flag (<code>BLOCK_ERR = Simulate Active</code>) hiding real wire changes.<br/>
+  5. <strong><code>CND/PRE_OUT_D.CV</code> vs. <code>CND/OUT_D.CV</code> (+ <code>DISABLE.CV</code>):</strong> <code>PRE_OUT_D = TRUE</code> with <code>OUT_D = FALSE</code> proves either a <code>TIME_DURATION</code> timer is actively counting down or <code>DISABLE.CV = 1</code> is masking the condition!
 </div>
 
 <!-- WORKSHOP 6 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 6: Four Live 2:00 AM Control Room Triage Dispatches Using the 4-Click Workstation Sequence</span>
+    <span class="ws-title">Workshop 6: Five Live 2:00 AM Control Room Triage Dispatches (SFC Permissive, Purple <code>LO</code>, Field Jam, State Table <code>Idle</code> &amp; <code>PID</code> <code>IMan</code> vs. <code>MAN</code>)</span>
     <a class="ws-launch-btn" href="index.html?ws=ws6" target="_blank" title="Open Workshop 6 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Triage Lab • 18 Min</span>
+    <span class="ws-badge">5 Live Triage Labs • 25 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Open <strong><code>📋 Param View</code></strong> and load <strong><code>Workshop 6</code></strong> inside <strong><code>🎓 Lab Runner</code></strong>, starting on <strong><code>EM_TANK_CHARGE</code></strong> (On-Line).<br/>
-      • <strong>Official 4-Click Triage Discipline:</strong> First check <code>[Click 1]</code> Active SFC step + <code>False</code> transition tree; second check <code>[Click 2]</code> Main FBD <code>CND</code>/<code>ACT</code> &amp; <code>.ST</code> icons; third compare <code>[Click 3]</code> Outbound <code>CAS_SP.CV</code> vs. Inbound <code>PV.CV</code>; fourth inspect <code>[Click 4]</code> Child CM <code>DC1</code> in <code>Parameter View</code> (<code>MODE.ACTUAL</code>, <code>FAIL_ACTIVE</code>, safety pins)!
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong> and select <strong><code>Workshop 6</code></strong> (click <strong><code>⚡ Load Lab</code></strong> before each dispatch so the simulator sets up the exact 2:00 AM fault!).<br/>
+      • <strong>Official 4-Click Triage Discipline:</strong> [Click 1] Active waiting gate (SFC <code>False</code> transition tree, State Table column, or <code>PID1</code> mode); [Click 2] Main FBD <code>CND</code>/<code>ACT</code> &amp; status glyphs; [Click 3] Outbound command vs. inbound proof (<code>CAS_SP</code> vs. <code>PV</code>, or <code>OUT</code> vs. <code>BKCAL_IN</code>); [Click 4] Child block <code>Parameter View</code> (<code>MODE.ACTUAL</code>, <code>FAIL_ACTIVE</code>, safety pins, <code>BLOCK_ERR</code>)!
     </div>
     <ol>
-      <li><strong>Dispatch #1 — "Batch Stuck in <code>S0_IDLE</code>!" (Operator Left <code>CM_FEED_XV</code> in <code>AUTO</code>):</strong>
+      <li><strong>Dispatch #1 (Lab 6A) — "Batch Stuck in <code>S0_IDLE</code>!" (Operator Left <code>CM_FEED_XV</code> in <code>AUTO</code>):</strong>
         <ul>
-          <li>Set <code>CM_FEED_XV = MODE: AUTO</code> and click <strong><code>Next Step ▶</code></strong>. Walk the 4 clicks: (1) on Tab 1, click transition <strong><code>T10_START_OK</code></strong> (<code>False</code>, because <code>✗ '^/PERM_READY.CV' = TRUE</code>); (2) on Tab 2, click <strong><code>CND1 (#1)</code></strong>, whose tree flags <code>✗ '//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> (watch = <code>AUTO</code>); (3) <code>📋 Param View</code> confirms <code>TGT: CAS | ACT: AUTO</code> (<code>FAIL_ACTIVE = False</code>). Fix: <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong>. On Tab <strong><code>1</code></strong>, click transition <strong><code>T10_START_OK</code></strong> (<code>False</code> because <code>'^/PERM_READY.CV' = FALSE</code>). Switch to Tab <strong><code>2</code></strong> and click <strong><code>CND1 (#1)</code></strong>: its 5-clause On-Line Expression tree flags red <code>✗</code> on <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> (watch = <code>AUTO</code>, <code>FAIL_ACTIVE = False</code>).</li>
+          <li>Restore <code>CM_FEED_XV</code> to <strong><code>MODE: CAS</code></strong> and click <strong><code>Next Step ▶</code></strong> to verify the batch launches into <code>S10_CHARGE_OPEN</code>!</li>
         </ul>
       </li>
-      <li><strong>Dispatch #2 — "At 280 kg Mid-Fill, Feed Valve Slammed Shut With a Purple <code>LO</code> Border!" (CM Hard Interlock):</strong>
+      <li><strong>Dispatch #2 (Lab 6B) — "At <code>280 kg</code> Mid-Fill, Feed Valve Slammed Shut With a Purple <code>LO</code> Border!" (CM Safety Pin):</strong>
         <ul>
-          <li>Click <strong><code>Reset</code></strong>, click <strong><code>Next Step ▶</code></strong>, drag weight to <strong><code>280 kg</code></strong>, set <code>CM_FEED_XV</code> to <strong><code>MODE: LO (INTERLOCK_D=0!)</code></strong>, open Tab <strong><code>4</code></strong>, and click the <strong><code>DC1 (inside CM_FEED_XV)</code></strong> block. Verify: <code>EM_TANK_CHARGE</code> STILL writes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, yet inside <code>CM_FEED_XV</code>, <code>DC1/INTERLOCK_D = 0</code> forced <code>MODE.ACTUAL = LO</code> and slammed <code>PV = CLOSED</code>!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>4</code></strong> at <code>280.0 kg</code> mid-charge with <code>CM_FEED_XV</code> forced into purple <code>LO</code>). Click the <strong><code>DC1 (inside CM_FEED_XV)</code></strong> block on the sheet: verify <code>EM_TANK_CHARGE</code> is <em>still</em> writing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, yet <code>DC1/INTERLOCK_D = 0</code> overrode <code>CAS</code> into purple <code>LO</code> and drove <code>OUT_D = CLOSE</code>!</li>
         </ul>
       </li>
-      <li><strong>Dispatch #3 — "Stuck in <code>S20_TRIM_CLOSE</code>!" (Proving Jammed Field Hardware vs. Settle Timer):</strong>
+      <li><strong>Dispatch #3 (Lab 6C) — "Stuck in <code>S20_TRIM_CLOSE</code>!" (Proving Jammed Field Hardware vs. Software):</strong>
         <ul>
-          <li>Click <strong><code>Reset</code></strong>, click <strong><code>Next Step ▶</code></strong>, click <strong><code>Fill to Cutoff</code></strong>, click <strong><code>Valve: Normal</code></strong> so it reads <strong><code>Valve: STUCK OPEN</code></strong>, and click <strong><code>Next Step ▶</code></strong> (<code>S20_TRIM_CLOSE</code>). On Tab <strong><code>4</code></strong>, click <strong><code>CND5</code></strong>: once its <code>TIME_DURATION = 10 s</code> expires, its <code>OUT_D</code> wire sets <code>'^/VALVE_MISMATCH_ALM.CV' = True</code>. Then click the <strong><code>DC1 (inside CM_FEED_XV)</code></strong> block and compare <code>CAS_SP = CLOSE</code> vs. <code>PV = OPEN</code> there and in <strong><code>📋 Param View</code></strong>. Because <code>DC1/MODE.ACTUAL = CAS</code> AND <code>FAIL_ACTIVE = True</code>, the software is 100% innocent: dispatch the field instrument tech!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>4</code></strong> parked in <code>S20_TRIM_CLOSE</code> with the valve mechanically stuck open). Click <strong><code>CND5</code></strong> (whose <code>10 s</code> <code>TIME_DURATION</code> expired, setting <code>'^/VALVE_MISMATCH_ALM.CV' = True</code>), then click <strong><code>DC1 (inside CM_FEED_XV)</code></strong>: because <code>DC1/MODE.ACTUAL = CAS</code>, <code>OUT_D = CLOSE</code>, <code>PV = OPEN</code>, and <strong><code>FAIL_ACTIVE = True</code></strong>, software is 100% innocent—dispatch the field tech!</li>
         </ul>
       </li>
-      <li><strong>Dispatch #4 — "All 3 Header Valves Match on the P&amp;ID, So Why Won't the Transfer Pump Start?" (Live Call #3):</strong>
+      <li><strong>Dispatch #4 (Lab 6D) — "All 3 Header Valves Match on the Graphic, Yet <code>A_PV = Idle</code>!" (State Table Mode Row):</strong>
         <ul>
-          <li>Switch the EM/CM dropdown to <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, click <strong><code>Reset Header</code></strong>, set <code>CM_HDR_XV102 = MODE: AUTO</code>, and click <strong><code>ROUTE_TANK_A</code></strong>. On Tab <strong><code>1</code></strong>, click the <strong><code>ROUTE_TANK_A</code></strong> column header of the State Table and verify all 3 physical valve PVs are GREEN (<code>OPEN / CLOSED / CLOSED</code>), <strong>yet Row 2 (<code>XV102_MODE</code>) is RED (<code>✗ AUTO != Cascade/</code>), holding <code>'^/A_PV.CV' = 'em_hdr:Idle'</code></strong>! Return <code>XV102</code> to <code>CAS</code> to satisfy Row 2 and confirm <code>A_PV = ROUTE_TANK_A</code>!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens State-Driven <strong><code>EM_XFER_HDR</code></strong> Tab <strong><code>1</code></strong> commanded to <code>ROUTE_TANK_A</code> while <code>CM_HDR_XV102</code> is in <code>AUTO</code>). Click the <strong><code>ROUTE_TANK_A</code></strong> column header of the State Table: all 3 physical valve positions match (<code>OPEN / CLOSED / CLOSED</code>), yet Row 2 (<code>XV102_MODE</code>) is red because <code>AUTO != Cascade</code>, holding <code>'^/A_PV.CV' = 'em_hdr:Idle'</code>!</li>
+          <li>Switch <code>CM_HDR_XV102</code> back to <strong><code>MODE: CAS</code></strong> and watch <code>'^/A_PV.CV'</code> confirm <strong><code>ROUTE_TANK_A</code></strong> immediately.</li>
+        </ul>
+      </li>
+      <li><strong>Dispatch #5 (Lab 6E) — "Flow Loop <code>FIC_101</code> Won't Control in <code>AUTO</code>!" (<em>Course 7017</em> p. 27 Output <code>IMan</code> vs. Input <code>MAN</code> Shed):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens <strong><code>FIC_101</code></strong> Tab <strong><code>1. Main PID Diagram</code></strong> where <code>PID1/MODE.TARGET = AUTO</code> while <code>PID1/MODE.ACTUAL = IMan</code>). Click <strong><code>PID1 (FIC-101)</code></strong>, trace the gray dashed <code>BKCAL_IN</code> feedback wire downstream by clicking <strong><code>AO1 (FV-101)</code></strong> (left in <code>MAN</code>, sending <code>NotInvited</code>!), and switch <strong><code>AO1: MAN</code></strong> back to <strong><code>AO1: CAS</code></strong> so <code>PID1/MODE.ACTUAL</code> returns to <strong><code>AUTO</code></strong>!</li>
+          <li>Now test the input-side half of <em>Course 7017</em> p. 27: click <strong><code>AI1 .ST: GOOD</code></strong> so it reads <strong><code>AI1 .ST: BAD</code></strong>, then click <strong><code>AI1 (FT-101)</code></strong> upstream: confirm <code>PID1/MODE.TARGET</code> stays <code>AUTO</code> while <code>PID1/MODE.ACTUAL</code> automatically sheds to <strong><code>MAN</code></strong>!</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.45pt;">
+    <table class="ch4-tbl" style="margin:6px 0 8px; font-size:8.45pt;">
       <thead>
         <tr>
           <th style="width:22%;">2:00 AM Dispatch</th>
-          <th style="width:26%;"><code>CAS_SP</code> vs. <code>PV</code></th>
-          <th style="width:25%;"><code>DC1/MODE.ACTUAL</code> &amp; <code>FAIL_ACTIVE</code></th>
-          <th style="width:27%;">Root Cause &amp; Verified Action</th>
+          <th style="width:26%;">Command vs. Readback / Feedback</th>
+          <th style="width:25%;"><code>MODE.ACTUAL</code> &amp; Key Diagnostic Flag</th>
+          <th style="width:27%;">Verified Root Cause &amp; Fix</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>#1 Stuck <code>S0_IDLE</code></strong></td>
+          <td><strong>#1 Stuck <code>S0_IDLE</code> (6A)</strong></td>
           <td><code>CLOSE</code> / <code>CLOSED</code></td>
-          <td><code>AUTO</code> | <code>FAIL_ACTIVE = False</code></td>
-          <td>Operator left faceplate in <code>AUTO</code>; restore <code>CAS</code></td>
+          <td><code>DC1 = AUTO</code> | <code>FAIL_ACTIVE = False</code></td>
+          <td>Operator left valve in <code>AUTO</code>; restore <code>CAS</code></td>
         </tr>
         <tr>
-          <td><strong>#2 Mid-Fill Slam</strong></td>
+          <td><strong>#2 Mid-Fill Slam (6B)</strong></td>
           <td><code>OPEN</code> / <code>CLOSED</code> ⚠️</td>
-          <td><strong><code>LO</code> (Purple)</strong> | <code>Mismatch=True</code></td>
-          <td>CM <code>DC1/INTERLOCK_D = 0</code> tripped valve shut</td>
+          <td><code>DC1 = LO</code> (Purple) | <code>INTERLOCK_D = 0</code></td>
+          <td>CM safety pin tripped valve; clear cause + <code>RESET_D</code></td>
         </tr>
         <tr>
-          <td><strong>#3 Stuck <code>S20</code></strong></td>
+          <td><strong>#3 Stuck <code>S20</code> (6C)</strong></td>
           <td><code>CLOSE</code> / <code>OPEN</code> ⚠️</td>
-          <td><code>CAS</code> | <strong><code>FAIL_ACTIVE = True</code></strong></td>
-          <td>Physical jam / air / limit switch (field tech!)</td>
+          <td><code>DC1 = CAS</code> | <strong><code>FAIL_ACTIVE = True</code></strong></td>
+          <td>Physical jam / air / 24V solenoid / limit switch</td>
         </tr>
         <tr>
-          <td><strong>#4 Header <code>Idle</code></strong></td>
+          <td><strong>#4 Header <code>Idle</code> (6D)</strong></td>
           <td>All 3 Valve PVs Match ✓</td>
-          <td><code>XV102_MODE = AUTO</code> ✗</td>
-          <td>State Table mode row failed; restore <code>XV102 = CAS</code></td>
+          <td><code>XV102 = AUTO</code> | <code>A_PV = Idle (255)</code></td>
+          <td>State Table mode row unconfirmed; set <code>XV102 = CAS</code></td>
+        </tr>
+        <tr>
+          <td><strong>#5 <code>FIC_101</code> Loop (6E)</strong></td>
+          <td><code>BKCAL_IN</code> vs. <code>AI1/OUT.ST</code></td>
+          <td><code>IMan</code> (Output) vs. <code>MAN</code> (Input)</td>
+          <td><code>IMan</code>: set <code>AO1 = CAS</code> | <code>MAN</code>: fix <code>AI1</code> Bad wire</td>
         </tr>
       </tbody>
     </table>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Four tags (<code>CAS_SP.CV</code>, <code>PV.CV</code>, <code>DC1/MODE.ACTUAL</code>, <code>DC1/FAIL_ACTIVE</code>) isolate operator overrides, CM safety interlocks, and jammed field hardware in under 45 seconds without guessing!
+      <strong>Engineering Sign-Off:</strong> Never guess between software and hardware—<code>DC1</code> (<code>MODE.ACTUAL</code> + <code>FAIL_ACTIVE</code>) settles discrete faults in 15 seconds, and <code>PID1</code> (<code>IMan</code> downstream vs. <code>MAN</code> upstream, <em>Course 7017</em> p. 27) settles analog loop faults just as fast!
     </div>
   </div>
 </div>
 
-<div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 6 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+<div class="check-box" style="break-inside:auto;">
+  <div class="box-head"><span class="box-tag tag-check">Chapter 6 Mastery Drill</span> 6 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
-    <li><strong>Problem 1 (Jammed Valve vs. Operator Mode):</strong> On a stuck step, <code>'//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE'</code> and <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code>. Opening <code>CM_FEED_XV/DC1</code> shows <code>MODE.ACTUAL = AUTO</code> and <code>FAIL_ACTIVE = FALSE</code>. Is the valve jammed in the field?</li>
-    <li><strong>Problem 2 (Reading On-Line Icons Cold):</strong> You open an FBD sheet On-Line and spot: (a) a wire drawn <strong>bold</strong>, (b) a Red <strong><code>✕</code></strong> beside <code>AI1/OUT</code>, (c) a Blue <strong><code>?</code></strong> beside a transmitter pin, and (d) a Yellow highlighted <strong><code>?</code></strong> on a block. Name the exact official DeltaV meaning of all four!</li>
-    <li><strong>Problem 3 (2:00 AM Triage Speed Run):</strong> A valve shows <code>CAS_IN_D = 'vlvnc-sp:CLOSE'</code>, <code>MODE.ACTUAL = CAS</code>, <code>OUT_D = 'vlvnc-sp:CLOSE'</code>, <code>PV_D = 'vlvnc-pv:OPEN'</code>, and <code>FAIL_ACTIVE = TRUE</code>. Is the bug in the EM software, the operator HMI mode, or the field hardware? What do you tell the field tech to check first?</li>
+    <li><strong>Problem 1 (Jammed Valve vs. Operator Mode):</strong> On a stuck SFC step, <code>'//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE'</code> while <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code>. Opening <code>CM_FEED_XV/DC1</code> shows <code>MODE.ACTUAL = AUTO</code> and <code>FAIL_ACTIVE.CV = FALSE</code>. Is the valve jammed in the field, and what single write resolves it?</li>
+    <li><strong>Problem 2 (Reading All 5 Official On-Line Visual Glyphs Cold):</strong> You open an FBD sheet On-Line in Control Studio and spot: (a) a solid wire drawn <strong>bold</strong>, (b) a <strong>dashed</strong> wire, (c) a Red <strong><code>✕</code></strong> beside a pin, (d) a Blue <strong><code>?</code></strong> beside a pin, and (e) a Yellow highlighted <strong><code>?</code></strong> on a block. State the exact official DeltaV meaning of all five (<em>CONFIG</em> p. 368).</li>
+    <li><strong>Problem 3 (2:00 AM Hardware Proof):</strong> A block valve shows <code>CAS_IN_D.CV = 'vlvnc-sp:CLOSE'</code>, <code>MODE.ACTUAL = CAS</code>, <code>OUT_D.CV = 'vlvnc-sp:CLOSE'</code>, <code>PV_D.CV = 'vlvnc-pv:OPEN'</code>, and <code>FAIL_ACTIVE.CV = TRUE</code>. Prove why the Equipment Module software is innocent and list the four physical items field maintenance must inspect.</li>
+    <li><strong>Problem 4 (<em>Course 7017</em> p. 27 <code>PID</code> Mode Split):</strong> Flow loop <code>FIC-102/PID1</code> has <code>MODE.TARGET = AUTO</code>. On Loop A, <code>PID1/MODE.ACTUAL = IMan</code>; on Loop B, <code>PID1/MODE.ACTUAL = MAN</code>. Without opening a single trend, state which side of <code>PID1</code> holds the root cause on Loop A vs. Loop B and which exact wire/parameter you check next on each.</li>
+    <li><strong>Problem 5 (Hidden <code>SIMULATE</code> &amp; <code>BAD_MASK</code> / <code>MSTATUS</code> Rollup):</strong> During startup, a tech enabled <code>SIMULATE</code> on <code>CM_TANK_WT/AI1</code> at <code>250.0 kg</code> and went home. Why doesn't <code>AI1/OUT.ST</code> show a Red <code>✕</code> or trip <code>AI1/BAD_ACTIVE</code> under default DeltaV masks (<em>Course 7017</em> pp. 28–34)—and which three On-Line indicators expose the simulated reading immediately?</li>
+    <li><strong>Problem 6 (Live-Plant Debug &amp; Online-Disable Hazards):</strong> Why must you never click <code>On-line/Debug &gt; Stop</code>, set a Breakpoint, or try to "force a block output" on a running reactor—and what happens to <code>S10_CHARGE_OPEN</code>'s <code>[P]</code> Golden Tare action if someone disables step <code>S10_CHARGE_OPEN</code> online before the batch enters it (<em>CONFIG</em> pp. 369–372)?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> <strong>Not jammed — operator mode!</strong> Because <code>MODE.ACTUAL = AUTO</code>, <code>DC1</code> ignores <code>CAS_IN_D</code> and obeys the operator's <code>SP_D = OPEN</code> (which matches <code>PV_D = OPEN</code>, so <code>FAIL_ACTIVE</code> stays <code>FALSE</code>). Return <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>.<br/>
-    • <strong>2:</strong> (a) Bold wire = carrying a <strong>non-zero value</strong>; (b) Red <code>✕</code> = <strong>Bad status</strong> (<code>0..63</code>); (c) Blue <code>?</code> = <strong>Uncertain status</strong> (<code>64..127</code>); (d) Yellow highlighted <code>?</code> = block's <strong><code>BLOCK_ERR</code> is non-zero</strong> (<em>CONFIG</em> p. 368).<br/>
-    • <strong>3:</strong> <strong>Field hardware!</strong> DeltaV software did its entire job (<code>CAS</code> mode active, <code>OUT_D = CLOSE</code> energized/de-energized), yet field feedback <code>FV_D/PV_D</code> never confirmed closed before <code>CFM_PASS_TIME</code> expired (setting <code>FAIL_ACTIVE = TRUE</code>). Have the field tech check instrument air, solenoid coil, stuck valve stem, and the closed limit switch!
+    • <strong>1:</strong> <strong>Not jammed — 100% operator mode!</strong> Because <code>MODE.ACTUAL = AUTO</code>, <code>DC1</code> ignores <code>CAS_IN_D</code> and obeys the operator's local <code>SP_D = OPEN</code> (which matches <code>PV_D = OPEN</code>, keeping <code>FAIL_ACTIVE = FALSE</code>). Fix: <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>.<br/>
+    • <strong>2:</strong> Per <em>CONFIG</em> p. 368: (a) <strong>Bold solid wire</strong> = carrying a <strong>non-zero value</strong>; (b) <strong>Dashed wire</strong> = <strong>feedback wire</strong> (source block executes after destination block in Execution Order, arriving next scan); (c) <strong>Red <code>✕</code></strong> = parameter status is <strong>Bad</strong> (<code>0..63</code>); (d) <strong>Blue <code>?</code></strong> = parameter status is <strong>Uncertain</strong> (<code>64..127</code>); (e) <strong>Yellow highlighted <code>?</code></strong> = block's <strong><code>BLOCK_ERR</code> is non-zero</strong>.<br/>
+    • <strong>3:</strong> <strong>100% field hardware!</strong> <code>MODE.ACTUAL = CAS</code> proves <code>DC1</code> accepted the Equipment Module's command, <code>OUT_D = 'vlvnc-sp:CLOSE'</code> proves the controller drove the physical DO channel, and <code>FAIL_ACTIVE = TRUE</code> proves <code>CFM_PASS_TIME</code> expired before field feedback <code>FV_D</code> confirmed closed. Have field maintenance check: (1) instrument air supply/exhaust, (2) 24 VDC valve solenoid, (3) mechanically bound valve stem/actuator, and (4) misadjusted or failed closed limit switch.<br/>
+    • <strong>4:</strong> Per <em>Course 7017</em> p. 27: on <strong>Loop A (<code>TARGET = AUTO</code>, <code>ACTUAL = IMan</code>)</strong>, the fault is on the <strong>output side</strong>—follow the gray dashed <code>BKCAL_IN</code> wire downstream to <code>AO1</code> (or Slave <code>PID</code>) whose mode left <code>CAS</code> (or went <code>Bad</code>). On <strong>Loop B (<code>TARGET = AUTO</code>, <code>ACTUAL = MAN</code>)</strong>, the fault is on the <strong>input side</strong>—inspect upstream <code>AI1/OUT.ST</code> (Red <code>✕</code> Bad wire, or Blue <code>?</code> Uncertain without <code>Use Uncertain as Good</code> in <code>PID1/STATUS_OPTS</code>).<br/>
+    • <strong>5:</strong> Under default <code>AI1/BAD_MASK</code> (unchecked), <code>Simulate Active</code> routes to <code>ABNORM_ACTIVE</code> rather than <code>BAD_ACTIVE</code>, while <code>AI1/OUT.ST</code> remains <code>Good</code>! You catch it immediately via: (1) the <strong>yellow highlighted <code>?</code></strong> on <code>AI1</code> (<code>BLOCK_ERR = Simulate Active</code>), (2) block <code>ABNORM_ACTIVE = True</code> / Control Module <code>MSTATUS</code> (<code>FB Abnormal Act</code>), and (3) comparing live wire percentage <code>'//CM_TANK_WT/AI1/FIELD_VAL.CV'</code> against frozen <code>'//CM_TANK_WT/AI1/OUT.CV'</code>.<br/>
+    • <strong>6:</strong> <code>On-line/Debug &gt; Stop</code> and Breakpoints halt controller execution of that strategy while live chemicals keep flowing; furthermore, Control Studio <strong>cannot force a block output</strong>—<code>Force Input</code> works on block inputs only (<em>CONFIG</em> p. 370). If step <code>S10_CHARGE_OPEN</code> is Disabled (large red <code>X</code>) before becoming active, its <code>[P]</code> Pulse tare action is <strong>never evaluated</strong> because <code>[P]</code> runs strictly on Scan 1 of step activation (<em>CONFIG</em> p. 372)!
   </div>
 </div>
 
@@ -10750,7 +10891,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 42-Drill Expression Forge)</span>
+  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 48-Drill Expression Forge)</span>
 </div>
 
 </body>

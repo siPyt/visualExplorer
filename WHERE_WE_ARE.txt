@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-07 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
-                          Sec. 3.4.3 Pull/Push & Writability, Sec. 8.1.3 AI1/AO1;
-                          Visual Explorer FIC_101 Checkpoints & Increase-to-Close;
-                          Expression Forge 39 Drills; reference.pdf Ch. 0–12 Sync)
+Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
+                          Ch. 2–6 Full 4-Pillar Engineering Upgrade, Sec. 8.1.3 AI1/AO1;
+                          Visual Explorer 15 Workshops / 58 Labs / 119 Checkpoints;
+                          Expression Forge 48 Drills; reference.pdf Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -65,7 +65,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 57 labs, 117
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 58 labs, 119
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -77,17 +77,20 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 45 self-tested drills across 4 modes + live Section Progress
+   trainer with 48 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (15 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+   - Mode 1: Decode Cold (16 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
      vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
-     Stored Assignment ACTIVE:=False, & Unit Alias '//#CHARGE_EM#/' + '/+/')
-   - Mode 2: Forge Builder (17 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+     Stored Assignment ACTIVE:=False, Unit Alias '//#CHARGE_EM#/' + '/+/', &
+     DC1 CAS + FAIL_ACTIVE hardware-jam proof)
+   - Mode 2: Forge Builder (18 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
      AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
-     PENDING_CONFIRMS/CONFIRM_FAIL, & official '/SAMPLE_VLV.IGN' := TRUE;)
-   - Mode 3: Fix the Bug (13 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+     PENDING_CONFIRMS/CONFIRM_FAIL, official '/SAMPLE_VLV.IGN' := TRUE;, &
+     Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check)
+   - Mode 3: Fix the Bug (14 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
      DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
-     STEP/TIME.CV >= 5 jitter rule, & RESTART_LOGIC FAIL_REQ:=0 vs re-tare)
+     STEP/TIME.CV >= 5 jitter rule, RESTART_LOGIC FAIL_REQ:=0 vs re-tare, &
+     DC1 Cascade hardware-jam mode check)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
@@ -463,11 +466,19 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       (Synchronized Scan-by-Scan Trace: Safe 620 kg vs +200 kg Overfill vs Latch Bounce), Sec. 5.1.4
       (4-Architecture Crosswalk incl. Official Integrator INT RESET_IN & PCSD RET TMR1), Sec. 5.2 Cases
       5A–5D, Workshop 5 expanded 3 -> 5 labs (5A–5E), and Chapter 5 Mastery Drill expanded 3 -> 6 problems!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2, Ch. 3, Ch. 4 & Ch. 5 deep sync)
+    - Chapter 6 deeply expanded: Sec. 6.0 (4-Click Backward Triage Architecture SVG + 10-Row Official Control
+      Studio On-Line Tool/Glyph & Hazard Table covering On-Line vs Debug Stop/Breakpoint, SFC Expression tree
+      & step/action disables skipping [P], Bold/Thin/Dashed FBD wires, Red X/Blue ?/Yellow ? BLOCK_ERR ->
+      BAD_MASK -> ABNORM_ACTIVE/BAD_ACTIVE -> MERROR/MSTATUS rollup, DC1 4-tag hardware proof, Course 7017
+      p. 27 PID1 MAN [input] vs IMan [output] split, Force Input input-only rule, F3/F6/Keypad * shortcuts &
+      References blind spot), Sec. 6.1 (12-Symptom 2 AM Triage Matrix w/ 5-clause CND1, ═╧═ Termination &
+      SIMULATE detection), Sec. 6.2 (4 Synchronized Live Calls aligned to ROUTE_TANK_A + 4-Architecture Triage
+      Crosswalk), Workshop 6 expanded 4 -> 5 dispatches (6A–6E), and Chapter 6 Mastery Drill 3 -> 6 problems!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–6 deep sync)
   * index.html (Visual Explorer — 9 modules / 30 views [incl. CM_PMP_101 Tab 3, EM_TANK_CHARGE 5-clause
     CND1 + Termination Condition crossbar + A_ABT_ON_NEW_CMD note + CND5 PRE_OUT_D fix + btnRestart
-    permReady-first tare protection], 15 workshops / 57 labs / 117 checkpoints)
-  * ex.html (Expression Forge — 45 self-tested drills: 15 Decode, 17 Build, 13 Bug Hunt + Mode 4)
+    permReady-first tare protection], 15 workshops / 58 labs / 119 checkpoints)
+  * ex.html (Expression Forge — 48 self-tested drills: 16 Decode, 18 Build, 14 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 

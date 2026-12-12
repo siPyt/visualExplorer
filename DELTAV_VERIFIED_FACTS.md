@@ -78,10 +78,11 @@ ACTUAL = current mode, PERMITTED, NORMAL. IMan and LO are never selectable targe
   block: "The statuses of all output parameters are set to Bad: Out of Service" (FBR p188). So a status check such as
   `'//CM_TANK_WT/AI1/OUT.ST' >= GOOD` already goes False when that AI block is OOS.
 
-**Control Studio On-Line block check (CONFIG p272; 7017 pp26–27):** select a block in Diagram View and Parameter View
-lists that block's full parameter list; double-click a parameter to open its Parameter Properties dialog. The 7017
-workshops record `FIC-102/PID1/MODE.TARGET` and `MODE.ACTUAL`; target Auto + actual IMan means the problem is on the
-output side (7017 p27).
+**Control Studio On-Line & Debug diagnostics (CONFIG PDF pp360, 368–373 / book pp352, 360–365; PDS pp2–5; 7017 pp20–36):**
+- Select a block in Diagram View and Parameter View lists its full parameter list; double-click a parameter for Parameter Properties (`F3` = Find, `F6` = switch panes, `Alt+Enter` / `Alt+double-click` = Properties, `Backspace` = parent folder, `Keypad *` = expand all in Hierarchy View, CONFIG book p352).
+- **Five On-Line visual indicators (CONFIG book p360):** **Bold connection line** = non-zero value; **Dashed connection line** = feedback wire (source block executes after destination block in execution order, arriving next scan); **Yellow highlighted `?`** = non-zero `BLOCK_ERR`; **Red `X`** = parameter status is `Bad` (`0..63`); **Blue `?`** = parameter status is `Uncertain` (`64..127`). Double-clicking an On-Line SFC transition opens its graphical Expression dialog (`✓` = True, red `X` = False, `?` = parameter error, CONFIG book p363).
+- **Debug hazards & rules (CONFIG book pp361–365):** `On-line/Debug | Stop` halts live module execution (displaying a **yellow arrow** on the next block to execute); **red circle** = Breakpoint (breakpoints inside an embedded composite inside an SFC are not reached). `On-line/Debug | Force Input` can force **block inputs only — never block outputs**. A **disabled SFC step** shows a large red `X` through the step (and skips any `[P]` Pulse action if disabled before step entry!); a step with **disabled individual actions** shows a small red `X` in the lower-right corner (timers keep incrementing, and re-enabling the step does not re-enable individually disabled actions).
+- **PID `MAN` vs. `IMan` rule & `BLOCK_ERR` mask rollup (7017 pp27–36):** On `PID1`, **`MODE.TARGET = Auto` + `MODE.ACTUAL = Manual` means the problem is on the INPUT** (`AI1` status / `STATUS_OPTS`); **`MODE.TARGET = Auto` + `MODE.ACTUAL = Initializing Manual (IMan)` means the problem is on the OUTPUT** (downstream `AO1`/Slave `PID` via `BKCAL_IN`, 7017 p27). Block `BLOCK_ERR` routes to `ABNORM_ACTIVE` when `BAD_MASK` is unchecked (default — including `Simulate Active`!) or to `BAD_ACTIVE` when checked; module `MERROR_MASK` elevates `FB Bad Active` to `MERROR` (`OINTEG`), while `MSTATUS` (`MSTATUS_MASK`) tracks `Breakpoint`, `Debug`, and `FB Abnormal Act`.
 
 ## 3. Expression syntax — CONFIG p61–83
 
