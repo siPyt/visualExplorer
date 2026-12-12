@@ -32,9 +32,13 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    - EM_TANK_CHARGE (Command-Driven EM — 5 tabs incl. Full Control Studio Combo,
      #1->#3->#2 1-scan delay overshoot toggle, CALC .ST omission trap, Stop &
      RESTART_LOGIC Re-Tare +200 kg overfill lab, and DC1 LO mid-charge trip)
-   - EM_XFER_HDR (State-Driven EM — 4 tabs incl. Items x States & Combo, plus
-     mode-readback A_PV = Idle gate when physical valves match in AUTO)
-   - EM_2STAGE_VLV (State-Driven 2-Stage Valve, 7016 — 3 tabs, '(not written)' cells)
+   - EM_XFER_HDR (State-Driven EM — 4 tabs incl. 8-Row Items x States & Combo #1..#6,
+     1.5s valve-travel anti-dead-head pump gate, operator AUTO mode lockout,
+     overpressure/Bad-.ST trip + Case 7D [N] vs [P] write-contention toggle, and
+     8.0s CND_ALIGN_ALM TIMER vs PRE_OUT_D/OUT_D)
+   - EM_2STAGE_VLV (State-Driven 2-Stage Valve, 7016 — 3 tabs, '(not written)' cells,
+     manual operator stroke in Auto Mode, stuck-bulk staging jam, and Case 7C
+     Subordinate '^/' vs hardcoded '//BL_500...' EM Class watchdog bug toggle)
    - FIC_101 (Analog PID + BKCAL, Tracking, ISEL & Composites — 4 tabs:
      Tab 1 Main PID w/ 4-20 mA L_TYPE=Indirect, Action Reverse/Direct, IO_IN trap,
      Track-in-Manual override, AI1 AUTO/MAN/SIMULATE checkpoints (FIELD_VAL/PV/OUT),
@@ -479,11 +483,13 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       Deletion-Failure Table), Sec. 7.1–7.1.2 (Explicit 8-Row EM_XFER_HDR State Table with zero shorthand,
       Official A_* Command-Driven vs State-Driven live every-scan A_PV table + HMI Data Entry=None rule,
       Subordinate '^/' contained CMs vs Standalone '//' Plant-Area CMs, 4 mandatory child-CM preparations &
-      Unit Class Private/Shared/Variant Ownership), Sec. 7.2–7.2.2 (5-Block FBD Safety Sheet SVG, complete
-      3-route CND_PATH_OK expression, and Two Write-Contention Traps: Course 7016 p. 169 pump interlock vs
-      table scan & Unit Phase [P] vs [N] against ACT_SAFE_CLOSE), Sec. 7.4.1–7.4.3 (10-Row Synchronized
-      Scan-by-Scan Numerical Trace, 4-Architecture Crosswalk & Cases 7A–7D), Workshops 7 & 8 expanded
-      3 -> 5 labs each (7A–7E & 8A–8E), and Chapter 7 Mastery Drill expanded 3 -> 6 problems!
+      Unit Class Private/Shared/Variant Ownership), Sec. 7.2–7.2.2 (#1..#6 FBD Safety Sheet SVG matched
+      across Tabs 2–4, complete 3-route CND_PATH_OK expression, FBR PDF pp. 414–415 CND TIMER vs PRE_OUT_D,
+      and Two Write-Contention Traps: Course 7016 p. 169 pump interlock vs table scan & Unit Phase [P] vs
+      [N] against ACT_SAFE_CLOSE), Sec. 7.4.1–7.4.3 (10-Row Synchronized Scan-by-Scan Numerical Trace,
+      4-Architecture Crosswalk & Cases 7A–7D), Workshops 7 & 8 deeply expanded to 5 lesson-grade labs each
+      (7A–7E & 8A–8E w/ live Traveling, [N] Fight & '//BL500' Class Bug toggles + 10/9-row Param View),
+      and Chapter 7 Mastery Drill expanded 3 -> 6 problems!
   * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–7 deep sync)
   * index.html (Visual Explorer — 9 modules / 30 views [incl. CM_PMP_101 Tab 3, EM_TANK_CHARGE 5-clause
     CND1 + Termination Condition crossbar + A_ABT_ON_NEW_CMD note + CND5 PRE_OUT_D fix + btnRestart

@@ -1017,6 +1017,7 @@
       <option value="AUTO">MODE: AUTO (operator)</option>
     </select>
     <button class="sim-btn" id="btnXv102Stuck" title="Simulate Tank B valve stuck open (cross-contamination hazard!)">XV102: Normal</button>
+    <button class="sim-btn" id="btnHdrTraveling" title="Ch. 7.1 &amp; 7.2.2 (7016 p. 169): Pause mid-stroke at t = 1.5 s while valves are traveling — proves CND_PATH_OK holds CM_XFER_PMP at STOP so it never dead-heads!">Stroke: Aligned ✓</button>
   </div>
 
   <div class="sim-group">
@@ -1024,7 +1025,8 @@
     <input type="range" id="hdrPressSlider" class="wt-slider" min="1.0" max="7.5" step="0.5" value="2.5" />
     <span id="hdrPressLabel" style="font-family:monospace; font-weight:700;">2.5 bar</span>
     <button class="sim-btn" id="btnHdrPtSt" title="Ch. 7.2.1 Lab: Toggle CM_HDR_PT/AI1/OUT.ST <= BAD — proves CND_HDR_HI trips ACT_SAFE_CLOSE even at 2.5 bar!">PT .ST: GOOD</button>
-    <button class="sim-btn" id="btnHdrAlignTmr" title="Ch. 7.2.1 Lab: Toggle CND_ALIGN_ALM TIME_DURATION = 8s between <8s (suppressed during stroke) and >=8s (ALIGN_ALM = True!)">8s Alm: &lt;8s</button>
+    <button class="sim-btn" id="btnHdrAlignTmr" title="Ch. 7.2.1 Lab: Toggle CND_ALIGN_ALM TIME_DURATION = 8s between <8s (PRE_OUT_D=0, OUT_D=0) and >=8s (PRE_OUT_D=1, ALIGN_ALM=True!)">8s Alm: &lt;8s</button>
+    <button class="sim-btn" id="btnHdrPhaseN" title="Case 7D &amp; Sec. 7.2.2 Trap 2: Toggle upstream Unit Phase command between [P] Pulse (safe) and [N] Continuous (fights ACT_SAFE_CLOSE during overpressure!)">Phase Cmd: [P] ✓</button>
   </div>
 
   <div class="sim-group">
@@ -1059,6 +1061,7 @@
   <div class="sim-group">
     <span class="sim-label">CM_DRIB_XV</span>
     <button class="sim-btn" id="btnTsDribSt" title="Toggle Dribble valve feedback status (.ST)">.ST: GOOD</button>
+    <button class="sim-btn" id="btnTsClassBug" title="Case 7C &amp; Sec. 7.1.2: Toggle CND_VLV_HEALTH between Subordinate '^/CM_DRIB_XV/PV.ST' (correct) and hardcoded '//BL_500_DRIB_XV/PV.ST' (misses Unit 600's Bad .ST!)">Path: '^/' ✓</button>
   </div>
 
   <div class="sim-group">
@@ -1609,12 +1612,15 @@ const state = {
   hdrPressLimit: 6.0,
   hdrPtBad: false,                // CM_HDR_PT/AI1/OUT.ST = BAD -> CND_HDR_HI trips ACT_SAFE_CLOSE!
   hdrTimerExpired: false,         // CND_ALIGN_ALM TIME_DURATION = 8s (<8s suppressed vs >=8s ALIGN_ALM=True!)
+  hdrTraveling: false,            // Ch. 7.1 & 7016 p169: Pause mid-stroke at t = 1.5s (valves traveling, CND_PATH_OK holds Pump STOP!)
+  hdrPhaseN: false,               // Case 7D: Upstream Unit Phase uses [N] instead of [P], fighting ACT_SAFE_CLOSE!
 
   // Module 3: EM_2STAGE_VLV (State-Driven 2-Stage Valve — Course 7016)
   tsCmdState: "Close",            // Close | Dribble | Bulk | Auto_Mode | Idle
   tsBulkMode: "CAS",              // Operator override on CM_BULK_XV (CAS | AUTO)
   tsBulkStuck: false,             // Mechanical stuck-open fault on CM_BULK_XV
   tsDribSt: "GOOD",               // Feedback .ST quality on CM_DRIB_XV (GOOD | BAD)
+  tsClassBug: false,              // Case 7C: Hardcoded '//BL_500_DRIB_XV/PV.ST' inside EM Class misses Unit 600's Bad .ST!
   tsInterlock: false,             // Tank safety interlock forcing A_COMMAND := Close
   tsLastBulkPv: "CLOSED",         // Retained valve state when Auto_Mode/Idle leaves CAS_SP (not written)
   tsLastDribPv: "CLOSED",
@@ -1796,6 +1802,7 @@ function computeChargeDerived() {
 
 function computeHeaderDerived() {
   const highPressTrip = (state.hdrPress > state.hdrPressLimit) || state.hdrPtBad;
+  const writeContention = highPressTrip && state.hdrPhaseN && state.hdrCmdState !== "HEADER_CLOSED";
   const effectiveTarget = highPressTrip ? "HEADER_CLOSED" : state.hdrCmdState;
   const mask = HDR_MASK[effectiveTarget];
 
@@ -1803,10 +1810,11 @@ function computeHeaderDerived() {
   const xv102Cmd = mask.xv102;
   const xv103Cmd = mask.xv103;
 
-  const xv101Pv = xv101Cmd === "OPEN" ? "OPEN" : "CLOSED";
-  const xv103Pv = xv103Cmd === "OPEN" ? "OPEN" : "CLOSED";
+  const inTransit = state.hdrTraveling && effectiveTarget !== "HEADER_CLOSED";
+  const xv101Pv = (xv101Cmd === "OPEN" && !inTransit) ? "OPEN" : "CLOSED";
+  const xv103Pv = (xv103Cmd === "OPEN" && !inTransit) ? "OPEN" : "CLOSED";
 
-  let xv102Pv = xv102Cmd === "OPEN" ? "OPEN" : "CLOSED";
+  let xv102Pv = (xv102Cmd === "OPEN" && !inTransit) ? "OPEN" : "CLOSED";
   if (state.xv102StuckOpen) {
     xv102Pv = "OPEN";
   } else if (state.xv102Mode !== "CAS") {
@@ -1835,23 +1843,25 @@ function computeHeaderDerived() {
   });
 
   const modesAligned = (state.xv102Mode === "CAS");
-  const stateAligned = (pvState === state.hdrCmdState) && modesAligned && !highPressTrip;
+  const stateAligned = (pvState === state.hdrCmdState) && modesAligned && !highPressTrip && !writeContention;
   const alignMismatch = !stateAligned && state.hdrCmdState !== "Idle";
-  const alignTimerSec = alignMismatch ? (state.hdrTimerExpired ? 8.5 : 3.0) : 0.0;
+  const alignTimerSec = alignMismatch ? (state.hdrTimerExpired ? 8.5 : (inTransit ? 1.5 : 3.0)) : 0.0;
   const failActive = alignMismatch && state.hdrTimerExpired;
   const alignPreOut = failActive; // Official FBR PDF pp. 414-415: PRE_OUT_D sets only after TIME_DURATION (ignoring DISABLE)!
 
   let bannerPill = "ALIGNED";
-  if (highPressTrip) bannerPill = state.hdrPtBad ? "SAFE CLOSE (PT BAD!)" : "SAFE CLOSE";
+  if (writeContention) bannerPill = "WRITE CONTENTION!";
+  else if (highPressTrip) bannerPill = state.hdrPtBad ? "SAFE CLOSE (PT BAD!)" : "SAFE CLOSE";
   else if (failActive) bannerPill = "8s ALIGN ALARM!";
+  else if (inTransit) bannerPill = "TRAVELING (1.5s)";
   else if (!stateAligned) bannerPill = "MISMATCH (<8s)";
 
-  const aCommand = state.hdrCmdState;
-  const aTarget = effectiveTarget;
-  const aPv = stateAligned ? state.hdrCmdState : "Idle";
+  const aCommand = writeContention ? `${state.hdrCmdState} vs CLOSED!` : state.hdrCmdState;
+  const aTarget = writeContention ? "CHATTER!" : effectiveTarget;
+  const aPv = stateAligned ? state.hdrCmdState : (highPressTrip && !writeContention && modesAligned && !state.xv102StuckOpen ? "HEADER_CLOSED" : "Idle");
 
   return {
-    highPressTrip, effectiveTarget, mask,
+    highPressTrip, writeContention, inTransit, effectiveTarget, mask,
     xv101Cmd, xv102Cmd, xv103Cmd, pmpCmd,
     xv101Pv, xv102Pv, xv103Pv, pmpPv,
     xv101Match, xv102Match, xv103Match, pmpMatch,
@@ -1889,32 +1899,35 @@ function computeTwoStageDerived() {
     dribPv = "OPEN";
   }
 
+  const dribBadSt = state.tsDribSt === "BAD";
+  const dribStDetected = dribBadSt && !state.tsClassBug; // Case 7C: '//BL_500...' misses Unit 600's Bad .ST!
+
   const bulkCmdMatch = (mask.bulkCmd === null) ? true : ((mask.bulkCmd === "OPEN") === (bulkPv === "OPEN"));
-  const dribCmdMatch = (mask.dribCmd === null) ? true : ((mask.dribCmd === "OPEN") === (dribPv === "OPEN") && state.tsDribSt === "GOOD");
+  const dribCmdMatch = (mask.dribCmd === null) ? true : ((mask.dribCmd === "OPEN") === (dribPv === "OPEN"));
   const bulkModeMatch = (mask.bulkMode === null) ? true : (bulkModeActual === mask.bulkMode);
   const dribModeMatch = (mask.dribMode === null) ? true : (dribModeActual === mask.dribMode);
 
   const allWrittenMatch = bulkCmdMatch && dribCmdMatch && bulkModeMatch && dribModeMatch;
   const isIdle = effectiveTarget === "Idle";
 
-  const dribBadSt = state.tsDribSt === "BAD";
-  const healthFault = dribBadSt || (!isIdle && !allWrittenMatch) || tripActive;
+  const healthFault = dribStDetected || (!isIdle && !allWrittenMatch) || tripActive;
 
   const aCommand = TS_MASK[state.tsCmdState].label;
   const aTarget = mask.label;
-  const aligned = !isIdle && !tripActive && allWrittenMatch;
-  const aPv = aligned ? mask.label : "Idle (255)";
+  const aligned = !isIdle && !tripActive && allWrittenMatch && !dribBadSt;
+  const aPv = (!isIdle && !tripActive && allWrittenMatch) ? mask.label : "Idle (255)";
 
   let bannerPill = "ALIGNED";
   if (tripActive) bannerPill = "SAFE CLOSE";
   else if (isIdle) bannerPill = "IDLE (255)";
+  else if (dribBadSt && state.tsClassBug) bannerPill = "MISSED BAD .ST ('//' BUG!)";
   else if (!allWrittenMatch || dribBadSt) bannerPill = "MISMATCH";
 
   return {
     tripActive, effectiveTarget, mask,
     bulkModeActual, dribModeActual, bulkPv, dribPv,
     bulkCmdMatch, dribCmdMatch, bulkModeMatch, dribModeMatch,
-    allWrittenMatch, isIdle, dribBadSt, healthFault,
+    allWrittenMatch, isIdle, dribBadSt, dribStDetected, healthFault,
     aCommand, aTarget, aPv, aligned, bannerPill
   };
 }
@@ -3617,7 +3630,7 @@ function renderHeaderTab3(vp, h) {
   drawFlag(vp, { id: "FLAG_T3_CMD",   x: 45, y: 395, w: 225, side: "left", label: "^/A_COMMAND", sub: "Requested State ($em_hdr)", liveText: h.aCommand, status: "normal" });
 
   drawFbdBlock(vp, {
-    id: "CALC_PV_STATE", x: 330, y: 105, w: 228, h: 195, cls: "CALC", name: "CALC_PV_STATE", execNum: 1,
+    id: "CALC_PV_STATE", x: 330, y: 105, w: 228, h: 195, cls: "CALC", name: "CALC_PV_STATE", execNum: 5,
     inputs: [{ name: "IN1", dy: 38 }, { name: "IN2", dy: 80 }, { name: "IN3", dy: 122 }, { name: "IN4", dy: 164 }],
     outputs: [{ name: "OUT1", dy: 96 }],
     bodyLines: ["Mirrors State Table", "Readback Proof for", "EM A_PV (7009 p462)"],
@@ -3625,7 +3638,7 @@ function renderHeaderTab3(vp, h) {
   });
 
   drawFbdBlock(vp, {
-    id: "CND_FAIL_ALM", x: 604, y: 290, w: 195, h: 138, cls: "CND", name: "CND_ALIGN_ALM", execNum: 2,
+    id: "CND_FAIL_ALM", x: 604, y: 290, w: 195, h: 138, cls: "CND", name: "CND_ALIGN_ALM", execNum: 6,
     inputs: [],
     outputs: [{ name: "OUT_D", dy: 70 }],
     bodyLines: [
@@ -3683,7 +3696,7 @@ function renderHeaderTab4Combo(vp, h) {
     { id: "CND_PATH_OK",   txt: "  ├─ #1 CND_PATH_OK", y: 228, col: "#334155" },
     { id: "ACT_PMP_GATE",  txt: "  ├─ #2 ACT_PMP_GATE", y: 250, col: "#334155" },
     { id: "CND_HDR_HI",    txt: "  ├─ #3 CND_HDR_HI", y: 272, col: "#334155" },
-    { id: "ACT_FAIL_STATE",txt: "  ├─ #4 ACT_SAFE_CLS", y: 294, col: "#334155" },
+    { id: "ACT_FAIL_STATE",txt: "  ├─ #4 ACT_SAFE_CLOSE", y: 294, col: "#334155" },
     { id: "CALC_PV_STATE", txt: "  ├─ #5 CALC_PV_STATE", y: 316, col: "#334155" },
     { id: "CND_FAIL_ALM",  txt: "  └─ #6 CND_ALIGN_ALM", y: 338, col: "#334155" }
   ];
@@ -4030,16 +4043,16 @@ function renderTwoStageTab2(vp, ts) {
   // Strip A: Pattern 2 Every-Scan Health Watchdog
   drawSectionStrip(vp, 25, 22, 890, 248, "STRIP A (PATTERN 2 — FBD SHEET): EVERY-SCAN VALVE HEALTH & MODE WATCHDOG", "#1e3a8a");
 
-  drawFlag(vp, { id: "TS_FLAG_BULK_MODE", x: 45, y: 66, w: 235, side: "left", label: "CM_BULK_XV/MODE.ACTUAL", sub: "Expr Ref (Matches target mode?)", liveText: ts.bulkModeActual, status: ts.bulkModeMatch ? "ok" : "bad" });
-  drawFlag(vp, { id: "TS_FLAG_DRIB_ST",   x: 45, y: 124, w: 235, side: "left", label: "CM_DRIB_XV/PV.ST", sub: "Expr Ref (Must be >= GOOD)", liveText: state.tsDribSt, status: ts.dribBadSt ? "bad" : "ok" });
+  drawFlag(vp, { id: "TS_FLAG_BULK_MODE", x: 45, y: 66, w: 235, side: "left", label: "^/CM_BULK_XV/MODE.ACTUAL", sub: "Subordinate '^/' Expr Ref", liveText: ts.bulkModeActual, status: ts.bulkModeMatch ? "ok" : "bad" });
+  drawFlag(vp, { id: "TS_FLAG_DRIB_ST",   x: 45, y: 124, w: 235, side: "left", label: state.tsClassBug ? "//BL_500_DRIB_XV/PV.ST (BUG!)" : "^/CM_DRIB_XV/PV.ST", sub: state.tsClassBug ? "Checking Unit 500 — misses BAD!" : "Subordinate '^/' (.ST >= GOOD)", liveText: state.tsDribSt, status: ts.dribBadSt ? "bad" : "ok", badSt: ts.dribBadSt });
   drawFlag(vp, { id: "TS_FLAG_APV",       x: 45, y: 182, w: 235, side: "left", label: "^/A_PV.CV != ^/A_COMMAND.CV", sub: "Readback mismatch check", liveText: ts.allWrittenMatch ? "MATCH" : "MISMATCH", status: ts.allWrittenMatch ? "ok" : "bad" });
 
   drawFbdBlock(vp, {
     id: "TS_CND_HEALTH", x: 350, y: 78, w: 235, h: 136, cls: "CND", name: "CND_VLV_HEALTH", execNum: 1,
     inputs: [],
     outputs: [{ name: "OUT_D", dy: 74 }],
-    bodyLines: ["No input pins (FBR p415)", "Bad .ST OR Mode Wrong", "OR Readback Mismatch"],
-    status: ts.healthFault ? "bad" : "ok", liveBadge: ts.healthFault ? "True" : "False"
+    bodyLines: ["No input pins (FBR p415)", state.tsClassBug ? "⚠ '//BL_500...' BUG!" : "'^/CM_DRIB_XV/PV.ST'<=BAD", "OR Readback Mismatch"],
+    status: ts.healthFault ? "bad" : (ts.dribBadSt && state.tsClassBug ? "warn" : "ok"), liveBadge: ts.healthFault ? "True" : "False"
   });
 
   drawFlag(vp, { id: "TS_FLAG_HEALTH_ALM", x: 645, y: 135, w: 245, side: "right", label: "^/VLV_HEALTH_ALM.CV", sub: "Wired OUT_D to Operator & Phase FAIL_MONITOR", liveText: ts.healthFault ? "True (1)" : "False (0)", status: ts.healthFault ? "bad" : "ok" });
@@ -4204,9 +4217,9 @@ function renderTwoStageTab3Combo(vp, ts) {
     "FBD Sheet [Pattern 2 Only — Watchdog & Interlock Solved Continuously #1 to #3]"));
 
   // Strip A inside Combo
-  drawFlag(vp, { id: "TS_FLAG_BULK_MODE", x: 606, y: 112, w: 200, h: 30, side: "left", label: "CM_BULK_XV/MODE.ACTUAL", sub: "", liveText: ts.bulkModeActual, status: ts.bulkModeMatch ? "ok" : "bad" });
-  drawFlag(vp, { id: "TS_FLAG_DRIB_ST",   x: 606, y: 156, w: 200, h: 30, side: "left", label: "CM_DRIB_XV/PV.ST", sub: "", liveText: state.tsDribSt, status: ts.dribBadSt ? "bad" : "ok" });
-  drawFlag(vp, { id: "TS_FLAG_APV",       x: 606, y: 200, w: 200, h: 30, side: "left", label: "^/A_PV != ^/A_COMMAND", sub: "", liveText: ts.allWrittenMatch ? "MATCH" : "FAIL", status: ts.allWrittenMatch ? "ok" : "bad" });
+  drawFlag(vp, { id: "TS_FLAG_BULK_MODE", x: 606, y: 112, w: 200, h: 30, side: "left", label: "^/CM_BULK_XV/MODE.ACTUAL", sub: "", liveText: ts.bulkModeActual, status: ts.bulkModeMatch ? "ok" : "bad" });
+  drawFlag(vp, { id: "TS_FLAG_DRIB_ST",   x: 606, y: 156, w: 200, h: 30, side: "left", label: state.tsClassBug ? "//BL_500_DRIB_XV/PV.ST!" : "^/CM_DRIB_XV/PV.ST", sub: "", liveText: state.tsDribSt, status: ts.dribBadSt ? "bad" : "ok", badSt: ts.dribBadSt });
+  drawFlag(vp, { id: "TS_FLAG_APV",       x: 606, y: 200, w: 200, h: 30, side: "left", label: "^/A_PV.CV != ^/A_COMMAND.CV", sub: "", liveText: ts.allWrittenMatch ? "MATCH" : "FAIL", status: ts.allWrittenMatch ? "ok" : "bad" });
 
   drawFbdBlock(vp, {
     id: "TS_CND_HEALTH", x: 848, y: 112, w: 215, h: 122, cls: "CND", name: "CND_VLV_HEALTH", execNum: 1,
@@ -7007,23 +7020,23 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["Header Pressure", `${state.hdrPress.toFixed(1)} bar`, state.hdrPress > state.hdrPressLimit ? "v-bad" : "v-good"], ["PT .ST", state.hdrPtBad ? "BAD ✕" : "GOOD", state.hdrPtBad ? "v-bad" : "v-good"], ["OUT_D", h.highPressTrip ? "True (SAFE CLOSE!)" : "False", h.highPressTrip ? "v-bad" : "v-good"]]
     },
     ACT_FAIL_STATE: {
-      type: "HDR TAB 2 — CUSTOM FBD ACTION BLOCK (#4)",
+      type: "HDR TAB 2 — CUSTOM FBD ACTION BLOCK (#4, FBR PDF p. 400)",
       title: "ACT_SAFE_CLOSE — Force HEADER_CLOSED",
-      role: "Custom safety override: when CND_HDR_HI (#3) sets IN_D = True, writes 'em_hdr:HEADER_CLOSED' to '^/A_COMMAND.CV' and 'mtr2-sp:STOP' to CM_XFER_PMP/CAS_SP.CV.",
-      paths: [["^/A_COMMAND.CV", "Driven := 'em_hdr:HEADER_CLOSED'"]],
+      role: "Safety override: while CND_HDR_HI (#3) drives IN_D = True, writes 'em_hdr:HEADER_CLOSED' to '^/A_COMMAND.CV'. Case 7D Warning: Upstream Unit Phases MUST command A_COMMAND with [P] Pulse + FAIL_MONITOR — a continuous [N] write fights ACT_SAFE_CLOSE every scan!",
+      paths: [["^/A_COMMAND.CV", h.writeContention ? "⚠ CHATTER: Unit Phase [N] fighting ACT_SAFE_CLOSE!" : "Driven := 'em_hdr:HEADER_CLOSED'"]],
       expr: `'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';\n'//CM_XFER_PMP/CAS_SP.CV' := 'mtr2-sp:STOP';`,
-      live: [["Override Active?", h.highPressTrip ? "YES — HEADER_CLOSED" : "Standby", h.highPressTrip ? "v-bad" : "v-good"]]
+      live: [["Execution Order", "#4", "v-info"], ["Override Active?", h.writeContention ? "CHATTER ([N] FIGHT!)" : (h.highPressTrip ? "YES — HEADER_CLOSED" : "Standby"), h.highPressTrip ? "v-bad" : "v-good"]]
     },
     CALC_PV_STATE: {
-      type: "HDR READBACK VISUALIZER (#1 on Tab 3; #5 on Tab 4 Main FBD)",
-      title: "CALC_PV_STATE — State Table Readback Mirror",
-      role: "Illustrates how the State-Driven EM verifies every row's Readback parameter path (7016 p140) before updating A_PV from Idle (255) to the confirmed state name (7009 p462).",
-      paths: [["^/A_PV", "Standard EM confirmed state parameter (255 = Idle until aligned)"]],
-      expr: `(* Native State-Driven EM sets A_PV automatically when all Items match;\n   CALC1 mirrors that check on the FBD sheet for visibility *)`,
-      live: [["Execution Order", "#1 (Tab 3) / #5 (Tab 4)", "v-info"], ["Confirmed A_PV", h.aPv, h.stateAligned ? "v-good" : "v-warn"]]
+      type: "HDR READBACK VISUALIZER (#5 on Tabs 3 & 4 — Study Aid)",
+      title: "CALC_PV_STATE — State Table Phase B Readback Mirror",
+      role: "Study-aid FBD mirror illustrating how Official DeltaV's State-Driven scan engine (Phase B) checks all 8 Readback parameter paths every scan (7016 p140) before promoting '^/A_PV.CV' from Idle (255) to the confirmed state name (7009 p462).",
+      paths: [["^/A_PV.CV", "Standard EM confirmed state parameter (255 = Idle until all 8 rows match)"]],
+      expr: `(* Native State-Driven EM sets '^/A_PV.CV' automatically when all checked Items match;\n   CALC_PV_STATE (#5) visualizes that 8-row AND-Gate on the FBD sheet *)`,
+      live: [["Execution Order", "#5", "v-info"], ["Confirmed A_PV", h.aPv, h.stateAligned ? "v-good" : "v-warn"]]
     },
     CND_FAIL_ALM: {
-      type: "HDR ALIGNMENT TIMEOUT (#2 on Tab 3; #6 on Tab 4 Main FBD, FBR PDF pp. 414–415)",
+      type: "HDR ALIGNMENT TIMEOUT (#6 on Tabs 3 & 4, FBR PDF pp. 414–415)",
       title: "CND_ALIGN_ALM — TIME_DURATION = 8.0 s",
       role: "Verified FBR PDF pp. 414–415 (book pp. 398–399): while valves are stroking (< 8.0 s), TIMER counts elapsed mismatch seconds while BOTH PRE_OUT_D and OUT_D stay False to suppress nuisance alarms! Only when '^/A_PV.CV' != '^/A_COMMAND.CV' continuously for >= 8.0 s do PRE_OUT_D and OUT_D set True, driving '^/ALIGN_ALM.CV' = True (PRE_OUT_D ignores DISABLE; OUT_D obeys DISABLE).",
       paths: [["TIME_DURATION / TIMER", `8.0 s delay / ${h.alignTimerSec.toFixed(1)} s elapsed (FBR PDF pp. 414–415)`], ["PRE_OUT_D & OUT_D", `PRE_OUT_D=${h.alignPreOut} | OUT_D=${h.failActive}`], ["^/A_COMMAND.CV vs ^/A_PV.CV", `${h.aCommand} vs ${h.aPv}`]],
@@ -7139,17 +7152,19 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
         ["'^/CM_DRIB_XV/...'", "'^/' = start at this EM (EM_2STAGE_VLV), then step into its Subordinate contained CM. A standalone Plant-Area CM uses '//' instead (7017 p. 237)."],
         ["<= BAD", "BAD covers every Bad status from 0 to 63 (CONFIG p81). A HEALTHY test is the opposite rule: use >= GOOD so GoodCascade (192..255) is included."]
       ],
-      expr: `('^/CM_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD)\nOR (('^/A_COMMAND.CV' != 'em_2stage:Idle') AND ('^/A_PV.CV' != '^/A_COMMAND.CV'))`,
+      expr: state.tsClassBug
+        ? `(* ⚠ CASE 7C BUG: Hardcoded '//' monitors Unit 500 instead of Unit 600! *)\n('//BL_500_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD)\nOR (('^/A_COMMAND.CV' != 'em_2stage:Idle') AND ('^/A_PV.CV' != '^/A_COMMAND.CV'))`
+        : `('^/CM_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD)\nOR (('^/A_COMMAND.CV' != 'em_2stage:Idle') AND ('^/A_PV.CV' != '^/A_COMMAND.CV'))`,
       csExpr: {
         winTitle: "CND_VLV_HEALTH: Expression [On-Line]",
         tree: [
           { indent: 0, ok: ts.healthFault, text: "OR  (Pattern 2 Every-Scan Watchdog)" },
-          { indent: 1, ok: ts.dribBadSt, text: "'^/CM_DRIB_XV/PV.ST' <= BAD" },
+          { indent: 1, ok: ts.dribStDetected, text: state.tsClassBug ? "'//BL_500_DRIB_XV/PV.ST' <= BAD  (Unit 500 = Good — MISSED Unit 600 BAD!)" : "'^/CM_DRIB_XV/PV.ST' <= BAD" },
           { indent: 1, ok: false, text: "'^/CM_BULK_XV/PV.ST' <= BAD" },
           { indent: 1, ok: !ts.isIdle && !ts.allWrittenMatch, text: "('^/A_COMMAND.CV' != 'em_2stage:Idle') AND ('^/A_PV.CV' != '^/A_COMMAND.CV')" }
         ],
         watch: [
-          ["^/CM_DRIB_XV/PV.ST", state.tsDribSt === "GOOD" ? "GoodCascade (192)" : "Bad (0)", state.tsDribSt === "GOOD" ? "GoodCascade" : "Bad"],
+          [state.tsClassBug ? "//BL_500_DRIB_XV/PV.ST (Wrong Tag!)" : "^/CM_DRIB_XV/PV.ST", state.tsClassBug ? "GoodCascade (192)" : (state.tsDribSt === "GOOD" ? "GoodCascade (192)" : "Bad (0)"), state.tsClassBug || state.tsDribSt === "GOOD" ? "GoodCascade" : "Bad"],
           ["^/CM_BULK_XV/MODE.ACTUAL", ts.bulkModeActual, "Good"],
           ["^/A_PV.CV", ts.aPv, "Good"]
         ]
@@ -8019,17 +8034,26 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     push("sel", "S20_TRIM_CLOSE/TIME.CV", `${d.s20TimeSec.toFixed(1)} s`, "GoodNonCascade (128)", "0.0 s", "Req >= 5.0 s", "SFC Step Elapsed Timer", !d.s20TimerOk ? "pv-warn" : "");
     push("sel", "//CM_AGIT_MTR/CAS_SP.CV → PV.CV", `${d.agitCmdText} → ${d.agitPvText}`, "GoodNonCascade (128)", "STOP", `FAIL_ACTIVE=${d.agitFailActive}`, "External CM • mtr2-sp/pv", d.agitFailActive ? "pv-bad" : "");
   } else if (m === "header") {
-    push("mod", "^/A_COMMAND.CV", `'em_hdr:${h.aCommand}'`, "GoodNonCascade (128)", "HEADER_CLOSED", "NamedSet: em_hdr", "State Table Column Selector");
-    push("mod", "^/A_PV.CV", `'em_hdr:${h.aPv}'`, "GoodNonCascade (128)", "Idle (255)", "8-Row Readback AND", "State-Driven Confirmed State", h.stateAligned ? "pv-ok" : "pv-bad");
-    push("mod", "CM_HDR_XV102/MODE", `TGT: CAS | ACT: ${state.xv102Mode}`, state.xv102Mode === "CAS" ? "GoodCascade" : "GoodNonCascade", "CAS", "Row: = Cascade/", "Internal Reference to DC1/MODE", state.xv102Mode !== "CAS" ? "pv-bad" : "pv-ok");
-    push("sel", "//CM_HDR_XV102/PV.CV", `'vlvnc-pv:${h.xv102Pv}'`, "GoodNonCascade", "CLOSED", `Match=${h.xv102Match}`, "State Table Readback + CND_PATH_OK", !h.xv102Match ? "pv-bad" : "");
-    push("sel", "//CM_HDR_PT/AI1/OUT", `${state.hdrPress.toFixed(1)} bar`, state.hdrPtBad ? "BadSensorFailure (16)" : "GoodNonCascade (128)", "2.5 bar", "Limit > 6.0 bar", "External AI read by CND_HDR_HI (#3)", h.highPressTrip ? "pv-bad" : "");
-    push("sel", "CND_ALIGN_ALM/TIMER & OUT_D", `TMR=${h.alignTimerSec.toFixed(1)}s/8.0s | OUT_D=${h.failActive}`, "GoodNonCascade", "TIME_DURATION=8s", `PRE_OUT_D=${h.alignPreOut}`, "CND Delay Timer (FBR PDF pp. 414–415)", h.failActive ? "pv-bad" : (h.alignMismatch ? "pv-warn" : ""));
+    push("mod", "^/A_COMMAND.CV", h.writeContention ? `CHATTER (${state.hdrCmdState} vs CLOSED!)` : `'em_hdr:${h.aCommand}'`, "GoodNonCascade (128)", "'em_hdr:HEADER_CLOSED'", state.hdrPhaseN ? "⚠ Unit Phase [N] Fight!" : "Unit Phase [P] ✓", "EM Input • NamedSet: em_hdr (255=Idle)", h.writeContention ? "pv-bad" : "");
+    push("mod", "^/A_TARGET.CV", `'em_hdr:${h.aTarget}'`, "GoodNonCascade (128)", "'em_hdr:HEADER_CLOSED'", h.highPressTrip ? "Forced by ACT_SAFE_CLOSE" : "Active Table Column", "EM Internal • Executing State", h.writeContention || h.highPressTrip ? "pv-bad" : "");
+    push("mod", "^/A_PV.CV", `'em_hdr:${h.aPv}'`, "GoodNonCascade (128)", "'em_hdr:Idle' (255)", "8-Row Phase B AND-Gate", "EM Output • Live Every-Scan Proof", h.stateAligned ? "pv-ok" : "pv-bad");
+    push("mod", "^/ALIGN_ALM.CV", h.failActive ? "True (1 — 8.0s TRIP!)" : "False (0)", "GoodNonCascade (128)", "False", "Wired from CND_ALIGN_ALM (#6)", "EM Output • Monitored by FAIL_MONITOR", h.failActive ? "pv-bad" : "pv-ok");
+    push("sel", "CM_HDR_XV101 & XV103 (CAS_SP | PV)", `XV101:${h.xv101Cmd}|${h.xv101Pv}  XV103:${h.xv103Cmd}|${h.xv103Pv}`, "GoodCascade (192)", "CLOSE | CLOSED", h.inTransit ? "⏳ Traveling (1.5s / 2.5s)" : "MODE.ACT=CAS", "Rows 1,3,5,7 • Bare CM-Level Paths", h.inTransit ? "pv-warn" : "");
+    push("sel", "CM_HDR_XV102/MODE (Row 2)", `TGT: CAS | ACT: ${state.xv102Mode}`, state.xv102Mode === "CAS" ? "GoodCascade (192)" : "GoodNonCascade (128)", "CAS", "Cell: = Cascade/", "Unwired Internal Ref to DC1/MODE", state.xv102Mode !== "CAS" ? "pv-bad" : "pv-ok");
+    push("sel", "//CM_HDR_XV102/PV.CV (Row 6)", `'vlvnc-pv:${h.xv102Pv}' (Req: ${h.xv102Cmd})`, "GoodCascade (192)", "CLOSED", `Match=${h.xv102Match}`, "State Table Readback + CND_PATH_OK (#1)", !h.xv102Match ? "pv-bad" : "pv-ok");
+    push("sel", "//CM_XFER_PMP (CND_PATH_OK #1 to #2)", `PATH_OK=${h.valvesAligned} | CMD=${h.pmpCmd} | PV=${h.pmpPv}`, "GoodCascade (192)", "STOP | STOPPED", "7016 p.169 Anti-Dead-Head", "Gated by CND_PATH_OK (#1) & ACT_PMP_GATE (#2)", h.pmpCmd === "START" ? "pv-ok" : (h.pmpWantRun ? "pv-warn" : ""));
+    push("sel", "//CM_HDR_PT/AI1/OUT (#3 to #4)", `${state.hdrPress.toFixed(1)} bar`, state.hdrPtBad ? "BadSensorFailure (16)" : "GoodNonCascade (128)", "2.5 bar", "Trips >6.0 OR <=BAD", "CND_HDR_HI (#3) wired to ACT_SAFE_CLOSE (#4)", h.highPressTrip ? "pv-bad" : "pv-ok");
+    push("sel", "CND_ALIGN_ALM (#6 • 8.0s Delay)", `TMR=${h.alignTimerSec.toFixed(1)}s | PRE=${h.alignPreOut} | OUT=${h.failActive}`, "GoodNonCascade (128)", "TIME_DURATION=8.0s", "DISABLE=False", "FBR PDF pp.414–415 (PRE & OUT set >=8.0s)", h.failActive ? "pv-bad" : (h.alignMismatch ? "pv-warn" : "pv-ok"));
   } else if (m === "twostage") {
-    push("mod", "^/A_COMMAND.CV & ^/A_PV.CV", `CMD=${ts.aCommand} | PV=${ts.aPv}`, "GoodNonCascade", "Close (1)", "NamedSet: em_2stage", "State-Driven EM (255 = Idle)", ts.aligned ? "pv-ok" : (ts.isIdle ? "" : "pv-bad"));
-    push("mod", "^/CM_BULK_XV (Write | Readback)", `CAS_SP=${ts.mask.bulkCmd ?? "(not written)"} | PV=${ts.bulkPv}`, "GoodNonCascade", "CLOSE", `MODE.ACT=${ts.bulkModeActual}`, "Subordinate CM ('^/' Path)", !ts.bulkCmdMatch || !ts.bulkModeMatch ? "pv-bad" : "");
-    push("sel", "^/CM_DRIB_XV (Write | Readback)", `CAS_SP=${ts.mask.dribCmd ?? "(not written)"} | PV=${ts.dribPv}`, state.tsDribSt === "BAD" ? "Bad (16)" : "GoodNonCascade", "CLOSE", `MODE.ACT=${ts.dribModeActual}`, "Subordinate CM ('^/' Path)", !ts.dribCmdMatch || ts.dribBadSt ? "pv-bad" : "");
-    push("sel", "CND_VLV_HEALTH/OUT_D", String(ts.healthFault), "GoodNonCascade", "False", "Every-Scan FBD", "Pattern 2 Health Watchdog", ts.healthFault ? "pv-bad" : "pv-ok");
+    push("mod", "^/A_COMMAND.CV", `'em_2stage:${state.tsCmdState}' (${ts.aCommand})`, "GoodNonCascade (128)", "'em_2stage:Close'", "NamedSet: em_2stage", "EM Input • Column Selector (255=Idle)");
+    push("mod", "^/A_TARGET.CV", `${ts.aTarget}`, "GoodNonCascade (128)", "Close (1)", ts.tripActive ? "Forced by ACT_FORCE_CLOSE" : "Active Column", "EM Internal • Executing State", ts.tripActive ? "pv-bad" : "");
+    push("mod", "^/A_PV.CV", `${ts.aPv}`, "GoodNonCascade (128)", "Idle (255)", state.tsCmdState === "Auto_Mode" ? "2 Mode Rows Checked" : "Checked-Row AND-Gate", "EM Output • Live Every-Scan Proof", ts.aligned ? "pv-ok" : (ts.isIdle ? "" : "pv-bad"));
+    push("mod", "^/VLV_HEALTH_ALM.CV", ts.healthFault ? "True (1 — FAULT!)" : (ts.dribBadSt && state.tsClassBug ? "False (0 — MISSED BY '//'!)" : "False (0)"), "GoodNonCascade (128)", "False", "Wired from CND_VLV_HEALTH (#1)", "EM Output • To Unit Phase FAIL_MONITOR", ts.healthFault || (ts.dribBadSt && state.tsClassBug) ? "pv-bad" : "pv-ok");
+    push("sel", "^/CM_BULK_XV/CAS_SP.CV & PV.CV", `Write=${ts.mask.bulkCmd ?? "(not written)"} | PV=${ts.bulkPv}`, "GoodCascade (192)", "CLOSE | CLOSED", state.tsBulkStuck ? "⚠ STUCK OPEN!" : "Row 1: BULK_CMD", "Subordinate Contained CM (7016 p.137)", !ts.bulkCmdMatch ? "pv-bad" : "pv-ok");
+    push("sel", "^/CM_DRIB_XV/CAS_SP.CV & PV.CV", `Write=${ts.mask.dribCmd ?? "(not written)"} | PV=${ts.dribPv}`, state.tsDribSt === "BAD" ? "BadSensorFailure (16)" : "GoodCascade (192)", "CLOSE | CLOSED", "Row 2: DRIBBLE_CMD", "Subordinate Contained CM ('^/' on FBD)", !ts.dribCmdMatch || ts.dribBadSt ? "pv-bad" : "pv-ok");
+    push("sel", "^/CM_BULK_XV & DRIB_XV MODE", `BULK=${ts.bulkModeActual} | DRIB=${ts.dribModeActual}`, "GoodCascade (192)", "CAS | CAS", state.tsCmdState === "Auto_Mode" ? "Rows 3–4: = Auto/" : "Rows 3–4: = Cascade/", "Unwired Internal Refs to DC1/MODE (7017 p.244)", !ts.bulkModeMatch || !ts.dribModeMatch ? "pv-bad" : "pv-ok");
+    push("sel", "CND_VLV_HEALTH (#1 • Class Path)", state.tsClassBug ? "⚠ '//BL_500_DRIB_XV/PV.ST' (Wrong Unit!)" : "'^/CM_DRIB_XV/PV.ST' <= BAD ✓", "GoodNonCascade (128)", "Container '^/'", `OUT_D=${ts.healthFault}`, "Case 7C: EM Class Must Use '^/' (7017 p.237)", state.tsClassBug || ts.healthFault ? "pv-bad" : "pv-ok");
+    push("sel", "//CM_TANK_HIHI (#2 to #3 Trip)", ts.tripActive ? "PV=1 (ACT_FORCE_CLOSE Active!)" : "PV=0 (Clear)", "GoodNonCascade (128)", "0 (Clear)", "Standalone '//' CM", "CND_TANK_TRIP (#2) wired to ACT_FORCE_CLOSE (#3)", ts.tripActive ? "pv-bad" : "pv-ok");
   } else if (m === "pid") {
     push("mod", "MODE (→ PID1/MODE)", `TGT: ${state.pidTarget} | ACT: ${pid.pidActual}`, "GoodNonCascade", "AUTO", "Internal Reference", "Unwired Box Type #1 (Front Door!)", pid.pidActual === "LO" || pid.trkDefeatedByMan ? "pv-bad" : (pid.pidActual === "IMan" ? "pv-warn" : "pv-ok"));
     push("mod", "EXT_TANK_LVL (FBD Pull)", "64.2%", "GoodNonCascade (.CST✓)", "External Ref", "Input Param (□ Right)", "Ch. 3.4.3 Pull (Visible on Left Margin)");
@@ -8570,132 +8594,132 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws7: {
       mod: "header",
-      csClick: "Real Control Studio: Expand EM_XFER_HDR > State Table (Items Area + State Values Table) vs Diagram View FBD watchdogs.",
+      csClick: "Real Control Studio: Expand EM_XFER_HDR > State Table (Items Area + State Values Table) vs Diagram View FBD blocks #1 CND_PATH_OK to #6 CND_ALIGN_ALM.",
       labs: [
         {
-          id: "7a", title: "Lab 7A: Two-Phase 8-Row State Table Engine & Bare-vs-Quoted Syntax",
-          steps: "Click '⚡ Load Lab' (Tab 1 State Table). Command 'ROUTE_TANK_A' and click any row in the Items × States grid to inspect bare CM-level Write/Readback paths, then command 'CIP_FLUSH' and verify XV101 closes while XV103 opens.",
-          watch: "Tab 1 Items × States grid: Phase A writes all 8 checked column cells; Phase B ANDs all 8 readback rows into '^/A_PV.CV'!",
-          focusControls: ['.hdr-cmd-btn[data-hstate="ROUTE_TANK_A"]', '.hdr-cmd-btn[data-hstate="CIP_FLUSH"]'],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.tab = "h1"; state.selectedId = "HDR_HANDSHAKE"; state.notice = ""; },
+          id: "7a", title: "Lab 7A: 2.5s Valve-Travel Anti-Dead-Head Gate (7016 p.169) & Bare-vs-Quoted Syntax",
+          steps: "Click '⚡ Load Lab' (Tab 1 State Table with Param View open). Click 'Stroke: Aligned ✓' so it reads 'Stroke: Traveling (1.5s)', command 'ROUTE_TANK_A', and click any row in the Items × States grid: at t = 1.5 s while XV101 is stroking (PV = CLOSED), CND_PATH_OK (#1) holds CM_XFER_PMP at STOP (no dead-head!), A_PV stays 'Idle', and TIMER = 1.5 s < 8.0 s. Next click 'Stroke: Traveling (1.5s)' back to 'Stroke: Aligned ✓' so ROUTE_TANK_A confirms, then command 'CIP_FLUSH'.",
+          watch: "Tab 1 Items × States grid + bottom Param View: CND_PATH_OK (#1) blocks CM_XFER_PMP until valve PVs align; compare bare CM paths in Tab 1 vs quoted '//' ST on Tab 2.",
+          focusControls: ["btnHdrTraveling", '.hdr-cmd-btn[data-hstate="ROUTE_TANK_A"]', '.hdr-cmd-btn[data-hstate="CIP_FLUSH"]'],
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.tab = "h1"; state.showParamView = true; state.selectedId = "HDR_HANDSHAKE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && state.hdrCmdState === "ROUTE_TANK_A" && h.stateAligned && labSeen("HDR_DEVICE_MASK"), label: "ROUTE_TANK_A Confirmed: Inspected 8-row State Table Phase A Write + Phase B Readback" },
-            { ok: Boolean(state.wsDoneChecks["ws7:7a:0"]) && state.module === "header" && state.hdrCmdState === "CIP_FLUSH" && h.stateAligned, label: "CIP_FLUSH Confirmed: XV101 closed, XV103 opened & A_PV confirmed CIP_FLUSH" }
+            { ok: state.module === "header" && state.hdrTraveling && state.hdrCmdState === "ROUTE_TANK_A" && h.pmpCmd === "STOP" && h.aPv === "Idle" && labSeen("HDR_DEVICE_MASK"), label: "Mid-Stroke (1.5s) Audited: CND_PATH_OK held Pump STOP while XV101 traveled (A_PV = Idle)" },
+            { ok: Boolean(state.wsDoneChecks["ws7:7a:0"]) && state.module === "header" && !state.hdrTraveling && state.hdrCmdState === "CIP_FLUSH" && h.stateAligned, label: "Stroke Finished & CIP_FLUSH Confirmed: All 8 rows matched & Pump RUNNING!" }
           ]
         },
         {
-          id: "7b", title: "Lab 7B: Operator AUTO Mode Lockout Blocking ROUTE_TANK_B (Case 7A)",
-          steps: "Click '⚡ Load Lab' (CM_HDR_XV102 left in MODE: AUTO). Command 'ROUTE_TANK_B': watch XV102_MODE and XV102_SP fail readback on Tab 1 while CM_XFER_PMP stays STOPPED and '^/A_PV.CV' stays 'Idle'. Then switch CM_HDR_XV102 back to 'MODE: CAS' to clear the lockout.",
-          watch: "Tab 1 rows XV102_MODE ('= Cascade/' vs '✗ AUTO') and XV102_SP ('= OPEN' vs '✗ CLOSED') — zero extra FBD mode blocks needed!",
+          id: "7b", title: "Lab 7B: Case 7A Live — Operator AUTO Mode Lockout Blocking ROUTE_TANK_B",
+          steps: "Click '⚡ Load Lab' (CM_HDR_XV102 left in 'MODE: AUTO (operator)'). Command 'ROUTE_TANK_B' and click column header 'ROUTE_TANK_B (3)': watch BOTH XV102_MODE ('= Cascade/' vs '✗ AUTO') and XV102_SP ('= OPEN' vs '✗ CLOSED') fail readback, holding CM_XFER_PMP at STOP and '^/A_PV.CV' at 'Idle'. Then switch CM_HDR_XV102 back to 'MODE: CAS'.",
+          watch: "Tab 1 rows XV102_MODE & XV102_SP + Param View 'CM_HDR_XV102/MODE' (unwired Internal Reference tunneling CAS into DC1/MODE.TARGET).",
           focusControls: ['.hdr-cmd-btn[data-hstate="ROUTE_TANK_B"]', "selXv102Mode"],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.xv102Mode = "AUTO"; state.tab = "h1"; state.selectedId = "HDR_DEVICE_MASK"; state.notice = ""; },
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.xv102Mode = "AUTO"; state.tab = "h1"; state.showParamView = true; state.selectedId = "HDR_DEVICE_MASK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && state.hdrCmdState === "ROUTE_TANK_B" && state.xv102Mode === "AUTO" && h.aPv === "Idle" && h.pmpCmd === "STOP", label: "Mode Lockout Caught: XV102 in AUTO held Pump at STOP and '^/A_PV.CV' at Idle" },
+            { ok: state.module === "header" && state.hdrCmdState === "ROUTE_TANK_B" && state.xv102Mode === "AUTO" && h.aPv === "Idle" && h.pmpCmd === "STOP" && labSeen("ST_ROUTE_TANK_B"), label: "Case 7A Isolated: XV102 in AUTO failed 2 rows, held Pump STOP & A_PV = Idle" },
             { ok: Boolean(state.wsDoneChecks["ws7:7b:0"]) && state.module === "header" && state.hdrCmdState === "ROUTE_TANK_B" && state.xv102Mode === "CAS" && h.stateAligned && h.pmpPv === "RUNNING", label: "Restored XV102 = CAS: Valve opened, CND_PATH_OK started Pump & A_PV confirmed ROUTE_TANK_B" }
           ]
         },
         {
-          id: "7c", title: "Lab 7C: Cross-Contamination Jam & CND_ALIGN_ALM 8.0s Delay Timer",
-          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A on Tab 3). Click 'XV102: Normal' so it reads 'XV102: STUCK OPEN!': CND_PATH_OK stops the pump at once, while TIMER = 3.0 s < 8.0 s keeps PRE_OUT_D = 0 and OUT_D = 0. Then click '8s Alm: <8s' so it reads '8s Alm: >=8s TRIP!' (8.5 s) to set PRE_OUT_D = 1, OUT_D = 1, and '^/ALIGN_ALM.CV' = True.",
-          watch: "Tab 3 CND_ALIGN_ALM block face: TIMER counts from 3.0 s to 8.5 s (PRE_OUT_D and OUT_D set only at >= 8.0 s per FBR PDF pp. 414–415). Tab 2: CND_PATH_OK stops CM_XFER_PMP immediately.",
+          id: "7c", title: "Lab 7C: Cross-Contamination Jam & CND_ALIGN_ALM (#6) 8.0s TIMER vs PRE_OUT_D / OUT_D",
+          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A on Tab 3). Click 'XV102: Normal' so it reads 'XV102: STUCK OPEN!' and click block 'CND_ALIGN_ALM (#6)': CND_PATH_OK stops the pump on Scan 1, while TIMER = 3.0 s < 8.0 s keeps BOTH PRE_OUT_D = 0 and OUT_D = 0. Then click '8s Alm: <8s' so it reads '8s Alm: >=8s TRIP!' (8.5 s) to set PRE_OUT_D = 1, OUT_D = 1, and '^/ALIGN_ALM.CV' = True.",
+          watch: "Tab 3 CND_ALIGN_ALM (#6) On-Line Watch + Param View: PRE_OUT_D and OUT_D set True only after TIMER >= 8.0 s (FBR PDF pp. 414–415).",
           focusControls: ["btnXv102Stuck", "btnHdrAlignTmr"],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h3"; state.selectedId = "CND_FAIL_ALM"; state.notice = ""; },
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h3"; state.showParamView = true; state.selectedId = "CALC_PV_STATE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && state.xv102StuckOpen && h.pmpCmd === "STOP" && !h.failActive, label: "t < 8s: CND_PATH_OK stopped pump immediately while suppressing nuisance alarm" },
-            { ok: state.module === "header" && h.failActive, label: "TIME_DURATION = 8.0 s expired, so '^/ALIGN_ALM.CV' = True!" }
+            { ok: state.module === "header" && state.xv102StuckOpen && h.pmpCmd === "STOP" && !h.alignPreOut && !h.failActive && labSeen("CND_FAIL_ALM"), label: "t = 3.0s (< 8s): Pump stopped on Scan 1; inspected CND_ALIGN_ALM (PRE_OUT_D=0, OUT_D=0)" },
+            { ok: Boolean(state.wsDoneChecks["ws7:7c:0"]) && state.module === "header" && h.alignPreOut && h.failActive, label: "t = 8.5s (>= 8s): TIME_DURATION expired, setting PRE_OUT_D = 1 & '^/ALIGN_ALM.CV' = True!" }
           ]
         },
         {
-          id: "7d", title: "Lab 7D: Testing BOTH Halves of CND_HDR_HI (> 6.0 bar & PT .ST <= BAD)",
-          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A at 2.5 bar on Tab 2). Click 'PT .ST: GOOD' so it reads 'PT .ST: BAD ✕': a Bad sensor alone forces HEADER_CLOSED. Click it again to restore GOOD, then drag 'CM_HDR_PT (Line Press)' above 6.0 bar.",
-          watch: "Tab 2 CND_HDR_HI (#3) On-Line Expression Tree and the red ✕ on '//CM_HDR_PT/AI1/OUT.ST'. When CND_HDR_HI goes True, its output wire fires ACT_SAFE_CLOSE (#4), which writes HEADER_CLOSED.",
-          focusControls: ["btnHdrPtSt", "hdrPressSlider"],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h2"; state.selectedId = "CND_HDR_HI"; state.notice = ""; },
+          id: "7d", title: "Lab 7D: Both Halves of CND_HDR_HI (#3) & Case 7D [N] vs [P] Write-Contention Chatter",
+          steps: "Click '⚡ Load Lab' (ROUTE_TANK_A at 2.5 bar on Tab 2). First click 'PT .ST: GOOD' ('PT .ST: BAD ✕') and click 'CND_HDR_HI (#3)' to prove Bad .ST forces HEADER_CLOSED at 2.5 bar. Next click 'PT .ST: BAD ✕' back to 'PT .ST: GOOD', drag 'CM_HDR_PT' above 6.0 bar, and click 'Phase Cmd: [P] ✓' ('Phase Cmd: [N] Fight!') to see Case 7D's [N] write contention in Param View — then restore 'Phase Cmd: [P] ✓' and click 'ACT_SAFE_CLOSE (#4)'.",
+          watch: "Tab 2 CND_HDR_HI (#3) & ACT_SAFE_CLOSE (#4) + Param View '^/A_COMMAND.CV' flagging CHATTER when Unit Phase [N] fights ACT_SAFE_CLOSE!",
+          focusControls: ["btnHdrPtSt", "hdrPressSlider", "btnHdrPhaseN"],
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h2"; state.showParamView = true; state.selectedId = "CND_PATH_OK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && state.hdrPtBad && state.hdrPress <= 6.0 && h.effectiveTarget === "HEADER_CLOSED", label: "Bad PT Sensor @ 2.5 bar: 'OUT.ST <= BAD' forced HEADER_CLOSED!" },
-            { ok: state.module === "header" && !state.hdrPtBad && state.hdrPress > 6.0 && h.effectiveTarget === "HEADER_CLOSED", label: "Overpressure > 6.0 bar (with GOOD .ST): CND_HDR_HI forced HEADER_CLOSED!" }
+            { ok: state.module === "header" && state.hdrPtBad && state.hdrPress <= 6.0 && h.effectiveTarget === "HEADER_CLOSED" && labSeen("CND_HDR_HI"), label: "Bad PT Sensor @ 2.5 bar: Inspected CND_HDR_HI (#3) forcing HEADER_CLOSED via 'OUT.ST <= BAD'" },
+            { ok: Boolean(state.wsDoneChecks["ws7:7d:0"]) && state.module === "header" && !state.hdrPtBad && state.hdrPress > 6.0 && !state.hdrPhaseN && !h.writeContention && h.effectiveTarget === "HEADER_CLOSED" && labSeen("ACT_FAIL_STATE"), label: "Overpressure > 6.0 bar & [P] Contention-Free Isolation Verified on ACT_SAFE_CLOSE (#4)" }
           ]
         },
         {
-          id: "7e", title: "Lab 7E: Tab 4 Full Control Studio 4-Pattern Lens & Multi-Window Audit",
-          steps: "Click '⚡ Load Lab' (Tab 4 Full Control Studio). Turn '4-Pattern Lens: ON', click '#1 CND_PATH_OK' and '#6 CND_ALIGN_ALM' on the sheet or Explorer tree to inspect them, then command 'CIP_FLUSH'.",
+          id: "7e", title: "Lab 7E: Full 6-Block Cold-Read on Tab 4 (4-Pattern Lens: ON ✓) & CIP_FLUSH Audit",
+          steps: "Click '⚡ Load Lab' (Tab 4 Full Control Studio). Click all 6 FBD blocks (#1 CND_PATH_OK, #2 ACT_PMP_GATE, #3 CND_HDR_HI, #4 ACT_SAFE_CLOSE, #5 CALC_PV_STATE, #6 CND_ALIGN_ALM) plus the center Items | States table, turn '4-Pattern Lens: ON ✓', and command 'CIP_FLUSH'.",
           watch: "Tab 4 side-by-side MDI layout: Hierarchy Tree + Watch Pane (left), Items × States Table (center), and Continuous FBD Safety Sheet #1 to #6 (right).",
           focusControls: ["btnHdrComboLens", '.hdr-cmd-btn[data-hstate="CIP_FLUSH"]'],
-          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.showComboLens = false; state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h4"; state.selectedId = "HDR_HANDSHAKE"; state.notice = ""; },
+          setup: () => { state.module = "header"; state.online = true; document.getElementById("btnHdrReset").click(); state.showComboLens = false; state.hdrCmdState = "ROUTE_TANK_A"; state.tab = "h4"; state.showParamView = true; state.selectedId = "HDR_HANDSHAKE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "header" && state.tab === "h4" && state.showComboLens && labSeen("CND_PATH_OK", "CND_FAIL_ALM"), label: "4-Pattern Lens ON: Audited CND_PATH_OK (#1) & CND_ALIGN_ALM (#6) in Full Control Studio" },
+            { ok: state.module === "header" && state.tab === "h4" && state.showComboLens && labSeen("HDR_DEVICE_MASK", "CND_PATH_OK", "ACT_PMP_GATE", "CND_HDR_HI", "ACT_FAIL_STATE", "CALC_PV_STATE", "CND_FAIL_ALM"), label: "Cold-Read All 6 FBD Blocks (#1 to #6) + State Table with 4-Pattern Lens: ON ✓" },
             { ok: Boolean(state.wsDoneChecks["ws7:7e:0"]) && state.module === "header" && state.hdrCmdState === "CIP_FLUSH" && h.stateAligned, label: "Commanded & Confirmed CIP_FLUSH across all 3 Control Studio MDI panes!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 7: Someone typed '//CM_HDR_XV101/DC1/MODE.TARGET' inside the State Table Items Area, wrote ':=' inside CND_PATH_OK, and drove EM_XFER_HDR/A_COMMAND from a Unit Phase using [N].",
-        answer: "(1) State Table Items use BARE CM-level paths: CM_HDR_XV101/MODE.TARGET (backed by an unwired Internal Reference to DC1/MODE). (2) CND blocks allow '=' tests only (':=' is illegal). (3) Use [P] Pulse + FAIL_MONITOR in the Unit Phase so it never fights ACT_SAFE_CLOSE!"
+        prompt: "Fix-It 7: Someone typed '//CM_HDR_XV101/DC1/MODE.TARGET' inside the State Table Items Area, wrote ':=' inside CND_ALIGN_ALM (#6), and drove EM_XFER_HDR/A_COMMAND.CV from a Unit Phase using [N].",
+        answer: "(1) State Table Items use BARE CM-level paths: CM_HDR_XV101/MODE.TARGET (backed by an unwired Internal Reference to DC1/MODE, 7017 p.244). (2) CND blocks allow '=' / '!=' tests only (':=' is illegal). (3) Use [P] Pulse + FAIL_MONITOR in the Unit Phase so it never fights ACT_SAFE_CLOSE (#4)!"
       }
     },
     ws8: {
       mod: "twostage",
-      csClick: "Real Control Studio: Open EM_2STAGE_VLV > State Table (inspect unchecked '(not written)' cells in Auto Mode & Idle) + Subordinate '^/' CMs.",
+      csClick: "Real Control Studio: Open EM_2STAGE_VLV > State Table (inspect unchecked '(not written)' cells in Auto Mode & Idle) + FBD #1 to #3 & Subordinate '^/' CMs.",
       labs: [
         {
-          id: "8a", title: "Lab 8A: Zero-SFC Snap Lineup & Phase B 4-Clause Readback Gate",
-          steps: "Click '⚡ Load Lab' (Tab 1). Command 'Bulk (3)', then switch CM_BULK_XV to 'MODE: AUTO (operator)' to watch BULK_MODE turn RED and drop '^/A_PV.CV' to 'Idle (255)'!",
-          watch: "Tab 1 State Table: 4 rows (BULK_CMD, DRIBBLE_CMD, BULK_MODE, DRIBBLE_MODE) — zero SFC steps needed!",
+          id: "8a", title: "Lab 8A: Zero-SFC Snap Lineup & Live Every-Scan Phase B 4-Clause Readback Gate",
+          steps: "Click '⚡ Load Lab' (Tab 1 in Close (1) with Param View open). Command 'Bulk (3)' and click the Items × States grid to verify all 4 checked rows match ('^/A_PV.CV' = Bulk). Then switch CM_BULK_XV to 'MODE: AUTO (operator)' to watch BULK_MODE break Phase B's every-scan AND-gate and drop '^/A_PV.CV' to 'Idle (255)'!",
+          watch: "Tab 1 State Table + Param View: unlike Command-Driven A_PV after SFC termination, State-Driven Phase B drops A_PV to Idle (255) on the exact scan any checked row mismatches!",
           focusControls: ['.ts-cmd-btn[data-tsstate="Bulk"]', "selTsBulkMode"],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.tab = "ts1"; state.selectedId = "TS_STATE_TABLE"; state.notice = ""; },
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.tab = "ts1"; state.showParamView = true; state.selectedId = "TS_HANDSHAKE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && ts.aligned, label: "Bulk (3) snapped both valves OPEN & confirmed A_PV = Bulk" },
-            { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && state.tsBulkMode === "AUTO" && ts.aPv.startsWith("Idle"), label: "CM_BULK_XV in AUTO broke BULK_MODE readback, so A_PV = Idle (255)" }
+            { ok: state.module === "twostage" && state.tsCmdState === "Bulk" && ts.aligned && labSeen("TS_STATE_TABLE"), label: "Bulk (3) snapped both valves OPEN, inspected State Table & confirmed A_PV = Bulk" },
+            { ok: Boolean(state.wsDoneChecks["ws8:8a:0"]) && state.module === "twostage" && state.tsCmdState === "Bulk" && state.tsBulkMode === "AUTO" && ts.aPv.startsWith("Idle"), label: "CM_BULK_XV in AUTO broke BULK_MODE readback on that scan, dropping A_PV to Idle (255)" }
           ]
         },
         {
-          id: "8b", title: "Lab 8B: '(not written)' Operator Handback & Stroke in Auto Mode (4)",
-          steps: "Click '⚡ Load Lab' (EM in Dribble (2), Dribble valve OPEN). Click 'Auto Mode (4)' and confirm the Dribble valve stays OPEN: the valve cells in that column are '(not written)', so nothing is slammed shut. Then click 'Op Faceplate: Hold' to stroke both valves OPEN from the faceplate while '^/A_PV.CV' stays 'Auto Mode'.",
-          watch: "Tab 1 column 'Auto Mode (4)': BULK_CMD and DRIBBLE_CMD are '(not written)', so they are skipped in BOTH the write and the readback phases.",
+          id: "8b", title: "Lab 8B: '(not written)' Bumpless Operator Handback & Manual Stroke in Auto Mode (4)",
+          steps: "Click '⚡ Load Lab' (running in Dribble (2), CM_DRIB_XV = OPEN). Click 'Auto Mode (4)': verify CM_DRIB_XV stays OPEN without slamming shut because BULK_CMD & DRIBBLE_CMD are '(not written)', while '^/A_PV.CV' confirms 'Auto Mode (4)'. Then click 'Op Faceplate: Hold' ('Op Faceplate: OPEN!') to stroke both valves OPEN in AUTO while A_PV stays confirmed!",
+          watch: "Tab 1 Column 'Auto Mode (4)' + Param View: unchecked '(not written)' cells skip BOTH Phase A write and Phase B readback (Course 7016 pp. 140, 166).",
           focusControls: ['.ts-cmd-btn[data-tsstate="Auto_Mode"]', "btnTsOpToggle"],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Dribble"); state.tab = "ts1"; state.selectedId = "TS_ST_AUTO"; state.notice = ""; },
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Dribble"); state.tab = "ts1"; state.showParamView = true; state.selectedId = "TS_ST_AUTO"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tsCmdState === "Auto_Mode" && ts.dribPv === "OPEN" && ts.aligned, label: "Auto Mode (4) confirmed: Dribble stayed OPEN without slamming!" },
-            { ok: state.module === "twostage" && state.tsCmdState === "Auto_Mode" && state.tsOpOpen && ts.bulkPv === "OPEN" && ts.aligned, label: "Operator stroked valves in AUTO while A_PV stayed confirmed!" }
+            { ok: state.module === "twostage" && state.tsCmdState === "Auto_Mode" && ts.dribPv === "OPEN" && ts.aligned, label: "Auto Mode (4) confirmed: CM_DRIB_XV stayed OPEN without slamming shut!" },
+            { ok: Boolean(state.wsDoneChecks["ws8:8b:0"]) && state.module === "twostage" && state.tsCmdState === "Auto_Mode" && state.tsOpOpen && ts.bulkPv === "OPEN" && ts.aligned, label: "Operator stroked both valves OPEN in AUTO while '^/A_PV.CV' stayed Auto Mode (4)!" }
           ]
         },
         {
-          id: "8c", title: "Lab 8C: Mechanical Stuck-Bulk Fault During Bulk-to-Dribble Staging",
-          steps: "Click '⚡ Load Lab' (running in Bulk (3) on Tab 1). Click 'Bulk XV: Normal' so it reads 'Bulk XV: STUCK OPEN!', then command 'Dribble (2)': watch BULK_CMD fail readback ('= CLOSE' vs '✗ OPEN'), dropping '^/A_PV.CV' to 'Idle (255)' and raising VLV_HEALTH_ALM. Click 'Bulk XV: STUCK OPEN!' again to free the valve and confirm Dribble.",
-          watch: "Tab 1 BULK_CMD row & top handshake strip: Phase B catches the jammed bulk stem immediately when staging from Bulk down to Dribble!",
+          id: "8c", title: "Lab 8C: Mechanical Stuck-Bulk Fault During Bulk-to-Dribble Staging & Dual Detection",
+          steps: "Click '⚡ Load Lab' (Bulk (3) on Tab 1). Click 'Bulk XV: Normal' ('Bulk XV: STUCK OPEN!'), command 'Dribble (2)', then switch to Tab '2. Watchdog & Trip [FBD]' and click 'CND_VLV_HEALTH (#1)' to inspect how BOTH Phase B (A_PV = Idle) and FBD Pattern 2 (VLV_HEALTH_ALM = True) catch the jam. Click 'Bulk XV: STUCK OPEN!' again to free the stem and confirm Dribble (2).",
+          watch: "Tab 1 Row 1 BULK_CMD ('= CLOSE' vs '✗ OPEN') + Tab 2 CND_VLV_HEALTH (#1) On-Line Expression Tree.",
           focusControls: ["btnTsBulkStuck", '.ts-cmd-btn[data-tsstate="Dribble"]'],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Bulk"); state.tab = "ts1"; state.selectedId = "TS_STATE_TABLE"; state.notice = ""; },
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Bulk"); state.tab = "ts1"; state.showParamView = true; state.selectedId = "TS_STATE_TABLE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tsBulkStuck && state.tsCmdState === "Dribble" && !ts.bulkCmdMatch && ts.aPv.startsWith("Idle") && ts.healthFault, label: "Bulk Jam Caught on Dribble Stage: A_PV dropped to Idle (255) & VLV_HEALTH_ALM tripped" },
-            { ok: Boolean(state.wsDoneChecks["ws8:8c:0"]) && state.module === "twostage" && !state.tsBulkStuck && state.tsCmdState === "Dribble" && ts.aligned && !ts.healthFault, label: "Freed Bulk Stem: BULK_CMD closed & '^/A_PV.CV' confirmed Dribble (2)!" }
+            { ok: state.module === "twostage" && state.tsBulkStuck && state.tsCmdState === "Dribble" && !ts.bulkCmdMatch && ts.aPv.startsWith("Idle") && ts.healthFault && labSeen("TS_CND_HEALTH"), label: "Bulk Jam Caught on Dribble Stage & Inspected on CND_VLV_HEALTH (#1)" },
+            { ok: Boolean(state.wsDoneChecks["ws8:8c:0"]) && state.module === "twostage" && !state.tsBulkStuck && state.tsCmdState === "Dribble" && ts.aligned && !ts.healthFault, label: "Freed Bulk Stem: BULK_CMD closed, VLV_HEALTH_ALM cleared & A_PV confirmed Dribble (2)!" }
           ]
         },
         {
-          id: "8d", title: "Lab 8D: Subordinate CM '^/' Watchdog & Tank Trip Safe-Close (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Bulk on Tab 2). Click CM_DRIB_XV '.ST: GOOD' so it reads '.ST: BAD ✕' and click block 'CND_VLV_HEALTH (#1)' to inspect '^/CM_DRIB_XV/PV.ST' <= BAD. Then click 'Tank Trip: Clear' so it reads 'Tank Trip: TRIPPED!' and click 'ACT_FORCE_CLOSE (#3)' to verify it forces Close (1).",
-          watch: "Tab 2 continuous FBD: CND_VLV_HEALTH tests '^/CM_DRIB_XV/PV.ST' <= BAD (Subordinate CM path), while CND_TANK_TRIP tests '//CM_TANK_HIHI/PV.CV' = 1 (Plant-Area CM path).",
-          focusControls: ["btnTsDribSt", "btnTsInterlock"],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Bulk"); state.tab = "ts2"; state.selectedId = "TS_HANDSHAKE"; state.notice = ""; },
+          id: "8d", title: "Lab 8D: Case 7C Hardcoded '//' vs Subordinate '^/' Class Bug & CND_TANK_TRIP Safe-Close",
+          steps: "Click '⚡ Load Lab' (Bulk (3) on Tab 2). First click \"Path: '^/' ✓\" (\"Bug: '//BL500'!\"), click CM_DRIB_XV '.ST: GOOD' ('.ST: BAD ✕'), and click 'CND_VLV_HEALTH (#1)' to see how hardcoded '//' misses Unit 600's Bad .ST! Next click \"Bug: '//BL500'!\" back to \"Path: '^/' ✓\" so '^/CM_DRIB_XV/PV.ST <= BAD' trips VLV_HEALTH_ALM. Finally click 'Tank Trip: Clear' ('Tank Trip: TRIPPED!') and click 'ACT_FORCE_CLOSE (#3)'.",
+          watch: "Tab 2 Strip A ('^/CM_DRIB_XV/PV.ST' Subordinate CM) vs Strip B ('//CM_TANK_HIHI/PV.CV' Standalone Plant-Area CM) + Param View row 'CND_VLV_HEALTH (#1 • Class Path)'.",
+          focusControls: ["btnTsClassBug", "btnTsDribSt", "btnTsInterlock"],
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); applyTwoStageCommand("Bulk"); state.tab = "ts2"; state.showParamView = true; state.selectedId = "TS_HANDSHAKE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tsDribSt === "BAD" && ts.healthFault && labSeen("TS_CND_HEALTH"), label: "Subordinate '^/CM_DRIB_XV/PV.ST <= BAD' tripped & inspected on CND_VLV_HEALTH (#1)" },
-            { ok: state.module === "twostage" && state.tsInterlock && ts.effectiveTarget === "Close" && labSeen("TS_ACT_CLOSE"), label: "CND_TANK_TRIP fired ACT_FORCE_CLOSE (#3) & forced Close (1)!" }
+            { ok: state.module === "twostage" && !state.tsClassBug && state.tsDribSt === "BAD" && ts.dribStDetected && ts.healthFault && labSeen("TS_CND_HEALTH"), label: "Verified Container-Relative '^/CM_DRIB_XV/PV.ST <= BAD' Caught Bad .ST on CND_VLV_HEALTH (#1)" },
+            { ok: Boolean(state.wsDoneChecks["ws8:8d:0"]) && state.module === "twostage" && state.tsInterlock && ts.effectiveTarget === "Close" && labSeen("TS_ACT_CLOSE"), label: "Standalone '//CM_TANK_HIHI/PV.CV = 1' Fired ACT_FORCE_CLOSE (#3) & Forced Close (1)!" }
           ]
         },
         {
-          id: "8e", title: "Lab 8E: Mandatory Idle (255) Column & Tab 3 4-Pattern Lens Audit",
-          steps: "Click '⚡ Load Lab' (Dribble (2) on Tab 1). Click 'Idle (255)' and verify all 4 cells are '(not written)' so CM_DRIB_XV holds OPEN while A_PV = Idle (255). Then switch to Tab '3. Full Control Studio', turn '4-Pattern Lens: ON', and command 'Bulk (3)'.",
+          id: "8e", title: "Lab 8E: Mandatory Idle (255) All-Skipped Column & Tab 3 4-Pattern Lens: ON ✓ Audit",
+          steps: "Click '⚡ Load Lab' (Dribble (2) on Tab 1). Click 'Idle (255)' and verify all 4 cells are '(not written)' so CM_DRIB_XV holds OPEN while A_PV = Idle (255). Then switch to Tab '3. Full Control Studio [COMBO]', turn '4-Pattern Lens: ON ✓', click '#1 CND_VLV_HEALTH' and '#2 CND_TANK_TRIP', and command 'Bulk (3)'.",
           watch: "Tab 1 Column 'Idle (255)' (mandatory Named Set entry) + Tab 3 nested Subordinate Control Module blocks CM_BULK_XV and CM_DRIB_XV at bottom right.",
           focusControls: ['.ts-cmd-btn[data-tsstate="Idle"]', "btnTsComboLens", '.ts-cmd-btn[data-tsstate="Bulk"]'],
-          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.showComboLens = false; applyTwoStageCommand("Dribble"); state.tab = "ts1"; state.selectedId = "TS_ST_IDLE"; state.notice = ""; },
+          setup: () => { state.module = "twostage"; state.online = true; document.getElementById("btnTsReset").click(); state.showComboLens = false; applyTwoStageCommand("Dribble"); state.tab = "ts1"; state.showParamView = true; state.selectedId = "TS_ST_IDLE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "twostage" && state.tsCmdState === "Idle" && ts.isIdle && ts.dribPv === "OPEN", label: "Idle (255) Verified: All 4 rows '(not written)', valve held position & A_PV = Idle (255)" },
-            { ok: Boolean(state.wsDoneChecks["ws8:8e:0"]) && state.module === "twostage" && state.tab === "ts3" && state.showComboLens && state.tsCmdState === "Bulk" && ts.aligned, label: "Tab 3 Full Control Studio: 4-Pattern Lens ON + Bulk (3) confirmed across Subordinate CMs!" }
+            { ok: state.module === "twostage" && state.tsCmdState === "Idle" && ts.isIdle && ts.dribPv === "OPEN", label: "Idle (255) Verified: All 4 rows '(not written)', valve held OPEN & A_PV = Idle (255)" },
+            { ok: Boolean(state.wsDoneChecks["ws8:8e:0"]) && state.module === "twostage" && state.tab === "ts3" && state.showComboLens && state.tsCmdState === "Bulk" && ts.aligned && labSeen("TS_CND_HEALTH", "TS_CND_TRIP"), label: "Tab 3 Full Control Studio: 4-Pattern Lens ON ✓ + Inspected '#1/#2' & Confirmed Bulk (3)!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 8: Why does CND_VLV_HEALTH in EM_2STAGE_VLV test '^/CM_DRIB_XV/PV.ST' <= BAD with '^/', whereas CND_TANK_TRIP right below it tests '//CM_TANK_HIHI/PV.CV' = 1 with '//'?",
-        answer: "CM_DRIB_XV is a Subordinate (contained) Control Module inside EM_2STAGE_VLV's hierarchy ('^/' starts at the owning EM and steps into its contained child CM, so every EM Class instance monitors its own valve!), whereas CM_TANK_HIHI is a Standalone Plant-Area Control Module addressed by root tag '//'."
+        prompt: "Fix-It 8: Three bugs on EM_2STAGE_VLV: (1) checked BULK_CMD = CLOSE in Auto Mode (4); (2) wrote '//BL_500_DRIB_XV/PV.ST' <= BAD inside CND_VLV_HEALTH (#1); (3) left CAS unchecked in CM_BULK_XV/DC1 Permitted Modes.",
+        answer: "(1) Uncheck BULK_CMD & DRIBBLE_CMD in Auto Mode (4) so '(not written)' hands back bumplessly without slamming active valves shut (7016 p.166). (2) Use Subordinate container-relative '^/CM_DRIB_XV/PV.ST' <= BAD so every EM Class instance monitors its own contained valve (7017 p.237), keeping '//' for standalone Plant-Area CMs like '//CM_TANK_HIHI/PV.CV'. (3) Enable CAS in DC1 Permitted Modes (7017 p.244)!"
       }
     },
     ws9: {
@@ -9204,6 +9228,9 @@ function render() {
     const btn102 = document.getElementById("btnXv102Stuck");
     btn102.textContent = state.xv102StuckOpen ? "XV102: STUCK OPEN!" : "XV102: Normal";
     btn102.className = state.xv102StuckOpen ? "sim-btn active-toggle" : "sim-btn";
+    const btnHtrv = document.getElementById("btnHdrTraveling");
+    btnHtrv.textContent = state.hdrTraveling ? "Stroke: Traveling (1.5s)" : "Stroke: Aligned ✓";
+    btnHtrv.className = state.hdrTraveling ? "sim-btn active-toggle" : "sim-btn";
     document.getElementById("hdrPressSlider").value = state.hdrPress;
     document.getElementById("hdrPressLabel").textContent = `${state.hdrPress.toFixed(1)} bar`;
     const btnHpt = document.getElementById("btnHdrPtSt");
@@ -9212,18 +9239,25 @@ function render() {
     const btnHtm = document.getElementById("btnHdrAlignTmr");
     btnHtm.textContent = state.hdrTimerExpired ? "8s Alm: >=8s TRIP!" : "8s Alm: <8s";
     btnHtm.className = state.hdrTimerExpired ? "sim-btn active-toggle" : "sim-btn";
+    const btnHpn = document.getElementById("btnHdrPhaseN");
+    btnHpn.textContent = state.hdrPhaseN ? "Phase Cmd: [N] Fight!" : "Phase Cmd: [P] ✓";
+    btnHpn.className = state.hdrPhaseN ? "sim-btn active-toggle" : "sim-btn";
     syncComboLensBtn("btnHdrComboLens", "h4");
 
     const banner = document.getElementById("diagBanner");
     let lvl = h.stateAligned ? "ok" : "alert";
     banner.className = "diag-banner " + lvl;
-    let defaultHdrMsg = h.highPressTrip
-      ? (state.hdrPtBad
-          ? `BAD PRESSURE SENSOR TRIP (CM_HDR_PT/AI1/OUT.ST <= BAD)! CND_HDR_HI (#3) fired ACT_SAFE_CLOSE (#4) and forced A_COMMAND := HEADER_CLOSED!`
-          : `OVERPRESSURE TRIP (${state.hdrPress.toFixed(1)} > 6.0 bar)! CND_HDR_HI (#3) fired ACT_SAFE_CLOSE (#4) and forced A_COMMAND := HEADER_CLOSED!`)
-      : h.stateAligned
-        ? `ALIGNED: A_COMMAND = ${h.aCommand} matches confirmed A_PV = ${h.aPv} (all 8 Items × States readbacks match — 7016 p140).`
-        : `STATE MISMATCH (A_PV = Idle): A_COMMAND = ${h.aCommand}, but readbacks fail (${h.pvState}). Check red rows in Tab 1 or Tab 4!`;
+    let defaultHdrMsg = h.writeContention
+      ? `WRITE CONTENTION (Case 7D)! Upstream Unit Phase [N] write ('${state.hdrCmdState}') is fighting ACT_SAFE_CLOSE (#4) ('HEADER_CLOSED') every scan — switch to [P] Pulse + FAIL_MONITOR!`
+      : h.highPressTrip
+        ? (state.hdrPtBad
+            ? `BAD PRESSURE SENSOR TRIP (CM_HDR_PT/AI1/OUT.ST <= BAD)! CND_HDR_HI (#3) fired ACT_SAFE_CLOSE (#4) and forced A_COMMAND := HEADER_CLOSED!`
+            : `OVERPRESSURE TRIP (${state.hdrPress.toFixed(1)} > 6.0 bar)! CND_HDR_HI (#3) fired ACT_SAFE_CLOSE (#4) and forced A_COMMAND := HEADER_CLOSED!`)
+        : h.inTransit
+          ? `VALVES TRAVELING (t = 1.5 s < 2.5 s): CND_PATH_OK (#1) = False holds CM_XFER_PMP at STOP (7016 p. 169 anti-dead-head!), A_PV = Idle, and TIMER = 1.5 s < 8.0 s.`
+          : h.stateAligned
+            ? `ALIGNED: A_COMMAND = ${h.aCommand} matches confirmed A_PV = ${h.aPv} (all 8 Items × States readbacks match — 7016 p140).`
+            : `STATE MISMATCH (A_PV = Idle): A_COMMAND = ${h.aCommand}, but readbacks fail (${h.pvState}). Check red rows in Tab 1 or Tab 4!`;
     document.getElementById("diagText").textContent = state.notice || defaultHdrMsg;
     document.getElementById("diagMetrics").textContent =
       `A_COMMAND: ${h.aCommand} | A_PV: ${h.aPv} | PT: ${state.hdrPress.toFixed(1)} bar`;
@@ -9250,8 +9284,11 @@ function render() {
     btnTsOp.className = state.tsOpOpen ? "sim-btn ok" : "sim-btn";
 
     const btnDribSt = document.getElementById("btnTsDribSt");
-    btnDribSt.textContent = `.ST: ${state.tsDribSt}`;
+    btnDribSt.textContent = state.tsDribSt === "BAD" ? ".ST: BAD ✕" : ".ST: GOOD";
     btnDribSt.className = state.tsDribSt === "BAD" ? "sim-btn active-toggle" : "sim-btn";
+    const btnTsCls = document.getElementById("btnTsClassBug");
+    btnTsCls.textContent = state.tsClassBug ? "Bug: '//BL500'!" : "Path: '^/' ✓";
+    btnTsCls.className = state.tsClassBug ? "sim-btn active-toggle" : "sim-btn";
 
     const btnTrip = document.getElementById("btnTsInterlock");
     btnTrip.textContent = state.tsInterlock ? "Tank Trip: TRIPPED!" : "Tank Trip: Clear";
@@ -10200,6 +10237,21 @@ document.getElementById("btnHdrAlignTmr").addEventListener("click", () => {
     : "CND_ALIGN_ALM timer < 8.0 s (3.0 s elapsed) — normal valve travel suppressed so no nuisance alarm fires!";
   render();
 });
+document.getElementById("btnHdrTraveling").addEventListener("click", () => {
+  state.hdrTraveling = !state.hdrTraveling;
+  state.notice = state.hdrTraveling
+    ? "Paused mid-stroke at t = 1.5 s (< 2.5 s pneumatic travel): active route valve PV is still CLOSED, so CND_PATH_OK (#1) holds CM_XFER_PMP at STOP (7016 p. 169 anti-dead-head!) and A_PV stays Idle!"
+    : "Valve stroke completed (t = 3.0 s): limit switches confirmed, CND_PATH_OK (#1) started CM_XFER_PMP, and A_PV confirmed the route!";
+  render();
+});
+document.getElementById("btnHdrPhaseN").addEventListener("click", () => {
+  state.hdrPhaseN = !state.hdrPhaseN;
+  state.selectedId = "ACT_FAIL_STATE";
+  state.notice = state.hdrPhaseN
+    ? "Armed Case 7D Bug: Upstream Unit Phase is using [N] continuous write on A_COMMAND.CV! Trigger > 6.0 bar or PT .ST = BAD to see [N] fight ACT_SAFE_CLOSE (#4)!"
+    : "Restored Unit Phase [P] Pulse command + FAIL_MONITOR — ACT_SAFE_CLOSE (#4) owns fail-safe HEADER_CLOSED cleanly with zero write contention!";
+  render();
+});
 document.getElementById("btnHdrReset").addEventListener("click", () => {
   state.hdrCmdState = "HEADER_CLOSED";
   state.xv102Mode = "CAS";
@@ -10207,8 +10259,10 @@ document.getElementById("btnHdrReset").addEventListener("click", () => {
   state.hdrPress = 2.5;
   state.hdrPtBad = false;
   state.hdrTimerExpired = false;
+  state.hdrTraveling = false;
+  state.hdrPhaseN = false;
   state.selectedId = "HDR_DEVICE_MASK";
-  state.notice = "Reset EM_XFER_HDR to HEADER_CLOSED with all valves in CAS and 2.5 bar line pressure.";
+  state.notice = "Reset EM_XFER_HDR to HEADER_CLOSED with all valves in CAS, Stroke Aligned, [P] Phase command, and 2.5 bar line pressure.";
   render();
 });
 
@@ -10273,17 +10327,26 @@ document.getElementById("btnTsOpToggle").addEventListener("click", () => {
     : "Switch A_COMMAND to 'Auto Mode (4)' first so the EM hands both valves back to Operator AUTO!";
   render();
 });
+document.getElementById("btnTsClassBug").addEventListener("click", () => {
+  state.tsClassBug = !state.tsClassBug;
+  state.selectedId = "TS_CND_HEALTH";
+  state.notice = state.tsClassBug
+    ? "Armed Case 7C EM Class Bug: CND_VLV_HEALTH (#1) now checks hardcoded '//BL_500_DRIB_XV/PV.ST <= BAD' (Unit 500) instead of Subordinate '^/CM_DRIB_XV/PV.ST' — it will MISS Unit 600's Bad .ST!"
+    : "Fixed EM Class Watchdog to container-relative '^/CM_DRIB_XV/PV.ST <= BAD' (Course 7017 p. 237) — every instantiated unit monitors its own contained valve!";
+  render();
+});
 document.getElementById("btnTsReset").addEventListener("click", () => {
   state.tsCmdState = "Close";
   state.tsBulkMode = "CAS";
   state.tsBulkStuck = false;
   state.tsDribSt = "GOOD";
+  state.tsClassBug = false;
   state.tsInterlock = false;
   state.tsLastBulkPv = "CLOSED";
   state.tsLastDribPv = "CLOSED";
   state.tsOpOpen = false;
   state.selectedId = "TS_STATE_TABLE";
-  state.notice = "Reset EM_2STAGE_VLV to Close (1) with both valves in CAS and GOOD status.";
+  state.notice = "Reset EM_2STAGE_VLV to Close (1) with Subordinate '^/' watchdog path, both valves in CAS, and GOOD status.";
   render();
 });
 

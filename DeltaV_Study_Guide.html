@@ -7273,7 +7273,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 
     <!-- Engine 2: Companion FBD Sheet -->
     <rect x="366" y="103" width="352" height="108" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
-    <text x="374" y="116" font-size="8.0" font-weight="800" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif">ENGINE 2: Companion Continuous FBD Sheet (Solved #1 to #5 Every Scan)</text>
+    <text x="374" y="116" font-size="7.9" font-weight="800" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif">ENGINE 2: Companion Continuous FBD Sheet (Solved #1 to #6 Every Scan)</text>
     <!-- Row 1: #1 -> #2 -->
     <rect x="374" y="123" width="128" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
     <text x="438" y="133" text-anchor="middle" font-size="7.1" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND_PATH_OK (#1)</text>
@@ -7283,16 +7283,16 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     <text x="619" y="133" text-anchor="middle" font-size="7.1" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">ACT_PMP_GATE (#2, IN_D)</text>
     <text x="619" y="143" text-anchor="middle" font-size="6.8" fill="#334155">Gates CM_XFER_PMP/CAS_SP.CV</text>
     <!-- Row 2: #3 -> #4 -->
-    <rect x="374" y="152" width="128" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="374" y="152" width="128" height="24" rx="2" fill="#ffffff" stroke="#475566" stroke-width="1.2"/>
     <text x="438" y="162" text-anchor="middle" font-size="7.1" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">CND_HDR_HI (#3)</text>
     <text x="438" y="172" text-anchor="middle" font-size="6.8" fill="#334155">&gt;6.0 bar OR .ST&lt;=BAD</text>
     <line x1="502" y1="164" x2="530" y2="164" stroke="#dc2626" stroke-width="2.3"/>
     <rect x="530" y="152" width="178" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
     <text x="619" y="162" text-anchor="middle" font-size="7.1" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">ACT_SAFE_CLOSE (#4, IN_D)</text>
     <text x="619" y="172" text-anchor="middle" font-size="6.8" fill="#334155">'^/A_COMMAND.CV':=HEADER_CLOSED</text>
-    <!-- Row 3: #5 -> ALIGN_ALM -->
+    <!-- Row 3: #5 mirror + #6 -> ALIGN_ALM -->
     <rect x="374" y="181" width="194" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
-    <text x="471" y="191" text-anchor="middle" font-size="7.1" font-weight="700" fill="#0f766e" font-family="Consolas, monospace">CND_ALIGN_ALM (#5, 8.0s)</text>
+    <text x="471" y="191" text-anchor="middle" font-size="7.0" font-weight="700" fill="#0f766e" font-family="Consolas, monospace">CND_ALIGN_ALM (#6, 8.0s; #5=Mirror)</text>
     <text x="471" y="201" text-anchor="middle" font-size="6.8" fill="#334155">'^/A_PV.CV' != '^/A_COMMAND.CV'</text>
     <line x1="568" y1="193" x2="596" y2="193" stroke="#0f766e" stroke-width="2.3"/>
     <rect x="596" y="183" width="112" height="20" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
@@ -7505,11 +7505,11 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 </ol>
 
 <h3>7.2 Native State Table Behavior vs. Companion FBD Safety Sheet &amp; Write-Contention Safeguards</h3>
-<p>A native State Table excels at multi-device setpoint/mode alignment and <code>A_PV</code> readback proof, but it deliberately does <em>not</em> perform conditional timing, analog threshold math, or sequenced pump gating. On <code>EM_XFER_HDR</code>, five continuous blocks on the Equipment Module's companion <strong><code>Diagram View</code> (<code>FBD</code> sheet)</strong> execute every scan alongside the State Table:</p>
+<p>A native State Table excels at multi-device setpoint/mode alignment and <code>A_PV</code> readback proof, but it deliberately does <em>not</em> perform conditional timing, analog threshold math, or sequenced pump gating. On <code>EM_XFER_HDR</code>, continuous FBD blocks on the Equipment Module's companion <strong><code>Diagram View</code> (<code>FBD</code> sheet)</strong> execute every scan alongside the State Table (matched block-for-block to Tabs 2–4 in Visual Explorer, where <code>CALC_PV_STATE #5</code> is included as a study-aid visualizer mirroring Phase B's automatic <code>^/A_PV.CV</code> computation):</p>
 <ol>
   <li><strong>Anti-Cross-Mix Pump Gate (<code>CND_PATH_OK #1</code> Wired to <code>ACT_PMP_GATE #2</code>):</strong> Holds <code>CM_XFER_PMP</code> at <code>'mtr2-sp:STOP'</code> while block valves are traveling or misaligned, and writes <code>'mtr2-sp:START'</code> only when <code>CND_PATH_OK (#1)</code> proves via physical <code>PV.CV</code> limit switches that the active route's target valve is <code>OPEN</code> <em>and</em> both opposing route valves are physically <code>CLOSED</code>.</li>
   <li><strong>Fail-Safe Overpressure &amp; Bad-Sensor Override (<code>CND_HDR_HI #3</code> Wired to <code>ACT_SAFE_CLOSE #4</code>):</strong> Checks <code>('//CM_HDR_PT/AI1/OUT.CV' &gt; 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' &lt;= BAD)</code> every scan and forces <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code> so the manifold isolates immediately on either high line pressure or a dead pressure transmitter wire.</li>
-  <li><strong>Travel-Filtered Alignment Watchdog (<code>CND_ALIGN_ALM #5</code>, <code>TIME_DURATION = 8.0 s</code>):</strong> Monitors <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code> (<em>FBR</em> PDF pp. 414–415 / book pp. 398–399). During a normal <code>2.5 s</code> valve stroke, <code>TIMER.CV</code> counts elapsed mismatch seconds while both <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> remain <code>FALSE</code>; only if a valve sticks or stays in <code>AUTO</code> for <code>8.0 s</code> continuously do <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> set <code>TRUE</code>, driving wired output <code>^/ALIGN_ALM.CV</code> to <code>TRUE</code>!</li>
+  <li><strong>Travel-Filtered Alignment Watchdog (<code>CND_ALIGN_ALM #6</code>, <code>TIME_DURATION = 8.0 s</code>):</strong> Monitors <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code> (<em>FBR</em> PDF pp. 414–415 / book pp. 398–399). During a normal <code>2.5 s</code> valve stroke, <code>TIMER.CV</code> counts elapsed mismatch seconds while both <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> remain <code>FALSE</code>; only if a valve sticks or stays in <code>AUTO</code> for <code>8.0 s</code> continuously do <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> set <code>TRUE</code>, driving wired output <code>^/ALIGN_ALM.CV</code> to <code>TRUE</code>!</li>
 </ol>
 
 <div class="diagram-box">
@@ -7574,7 +7574,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 
     <rect x="238" y="152" width="240" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
     <rect x="239" y="153" width="238" height="14" fill="#ccfbf1"/>
-    <text x="358" y="163" text-anchor="middle" fill="#115e59" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CND_ALIGN_ALM (#5, TIME_DURATION = 8.0 s)</text>
+    <text x="358" y="163" text-anchor="middle" fill="#115e59" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CND_ALIGN_ALM (#6, TIME_DURATION = 8.0 s)</text>
     <text x="358" y="178" text-anchor="middle" fill="#334155" font-size="7.1">TIMER counts mismatch (&lt; 8.0 s: PRE_OUT_D=0, OUT_D=0);</text>
     <text x="358" y="191" text-anchor="middle" fill="#115e59" font-size="7.1" font-weight="700">&gt;= 8.0 s sets PRE_OUT_D = 1 &amp; OUT_D = 1 (FBR PDF p. 414)</text>
 
@@ -7586,7 +7586,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     <!-- Legend strip -->
     <text x="16" y="220" font-size="7.1" fill="#334155" font-family="Segoe UI, Arial, sans-serif"><tspan font-weight="700" fill="#0f172a">Wire Legend (Official CONFIG p. 360):</tspan> Solid green/red/teal lines = real pin-to-pin FBD wires (OUT_D to IN_D or Output Param); purple dashed callouts = internal ST expression reads/writes (not graphical FBD pins).</text>
   </svg>
-  <div class="diagram-caption">Figure 7.1: Complete 5-Block Companion FBD Safety Sheet on <code>EM_XFER_HDR</code> — Anti-cross-mix pump gate (<code>#1</code> wired to <code>#2</code>), overpressure &amp; Bad-sensor override (<code>#3</code> wired to <code>#4</code>), and <code>8.0 s</code> alignment timeout alarm (<code>#5</code> wired to <code>^/ALIGN_ALM.CV</code>).</div>
+  <div class="diagram-caption">Figure 7.1: Companion FBD Safety Sheet on <code>EM_XFER_HDR</code> — Anti-cross-mix pump gate (<code>#1</code> wired to <code>#2</code>), overpressure &amp; Bad-sensor override (<code>#3</code> wired to <code>#4</code>), and <code>8.0 s</code> alignment timeout alarm (<code>#6</code> wired to <code>^/ALIGN_ALM.CV</code>; Visual Explorer Tab 3/4 also draws study-aid readback mirror <code>CALC_PV_STATE #5</code>).</div>
 </div>
 
 <h4>7.2.1 Complete Non-Abbreviated FBD Expressions on <code>EM_XFER_HDR</code> (vs. Bare State-Table Paths)</h4>
@@ -7618,7 +7618,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 <span class="cmt">(* CND_HDR_HI expression: *)</span>   (<span class="str">'//CM_HDR_PT/AI1/OUT.CV'</span> &gt; 6.0) <span class="kw">OR</span> (<span class="str">'//CM_HDR_PT/AI1/OUT.ST'</span> &lt;= <span class="kw">BAD</span>)
 <span class="cmt">(* ACT_SAFE_CLOSE expression: *)</span>  <span class="str">'^/A_COMMAND.CV'</span> <span class="kw">:=</span> <span class="str">'em_hdr:HEADER_CLOSED'</span>;
 
-<span class="cmt">(* 4. CND_ALIGN_ALM (#5, TIME_DURATION = 8.0 s) — Travel-Filtered Alignment Timeout Alarm *)</span>
+<span class="cmt">(* 4. CND_ALIGN_ALM (#6, TIME_DURATION = 8.0 s; #5 CALC_PV_STATE = Study-Aid Readback Mirror) *)</span>
 (<span class="str">'^/A_PV.CV'</span> != <span class="str">'^/A_COMMAND.CV'</span>) <span class="kw">AND</span> (<span class="str">'^/A_COMMAND.CV'</span> != <span class="str">'em_hdr:Idle'</span>)</div>
 
 <h4>7.2.2 Two Critical Write-Contention Traps on State-Driven EMs (and How Senior Engineers Solve Both!)</h4>
@@ -7643,40 +7643,45 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 <!-- WORKSHOP 7 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 7: 8-Row State Table Engine, Mode Lockout, Anti-Cross-Mix Pump Gate, <code>8.0 s</code> Timeout, Bad-PT Override &amp; 4-Pattern Studio Audit in <code>EM_XFER_HDR</code></span>
+    <span class="ws-title">Workshop 7: Valve-Travel Anti-Dead-Head Gate, Operator <code>AUTO</code> Lockout, <code>8.0 s</code> Timeout, Overpressure + <code>[N]</code> Write Contention &amp; 6-Block Studio Audit in <code>EM_XFER_HDR</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws7" target="_blank" title="Open Workshop 7 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">5 Guided Labs • 22 Min</span>
+    <span class="ws-badge">5 Guided Labs • 25 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer:</strong> Select <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, open <strong><code>🎓 Lab Runner</code></strong> (<strong><code>Workshop 7</code></strong>) alongside <strong><code>📋 Param View</code></strong>, and click <strong><code>Reset Header</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_XFER_HDR</code> in <code>Hierarchy View</code> and toggle between <code>State Table</code> (<code>Items</code> area + <code>State Values</code> grid — zero SFCs!) and <code>Diagram View</code> (<code>#1..#6</code> continuous FBD safety sheet).
+      • <strong>Visual Explorer (<code>run</code>):</strong> Open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 7</code></strong> (or launch <code>index.html?ws=ws7</code>). Click <strong><code>⚡ Load Lab</code></strong> on each lab card (<code>7A</code> through <code>7E</code>) before starting—it automatically opens bottom <strong><code>📋 Param View</code></strong> and arms the exact plant scenario.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_XFER_HDR</code> in left <code>Hierarchy View</code> and toggle between <code>State Table</code> (left <code>Items</code> area + right <code>State Values</code> grid — zero SFCs!) and <code>Diagram View</code> (continuous FBD blocks <code>#1 CND_PATH_OK</code> through <code>#6 CND_ALIGN_ALM</code>).
     </div>
     <ol>
-      <li><strong>Lab 7A — Two-Phase 8-Row State Table Engine &amp; Bare-Table vs. Quoted-FBD Syntax Audit:</strong>
+      <li><strong>Lab 7A — Closed-Loop <code>2.5 s</code> Valve Travel, <em>Course 7016</em> p. 169 Anti-Dead-Head Pump Gate &amp; Bare-vs.-Quoted Syntax Audit (Secs. 7.1 &amp; 7.2.2 Trap 1; Scan Trace Rows 2–4):</strong>
         <ul>
-          <li>Load <strong><code>Lab 7A</code></strong> on Tab <strong><code>1. Items × States Table</code></strong>. Click <strong><code>ROUTE_TANK_A</code></strong>, inspect all 8 green readback rows confirming <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code>, then click <strong><code>CIP_FLUSH</code></strong> and verify <code>XV101_SP</code> closes while <code>XV103_SP</code> opens. Contrast Tab 1's bare CM-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>) against Tab 2's quoted Structured Text inside <code>CND_PATH_OK (#1)</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 7A (opens Tab <strong><code>1. Items × States Table [STATE TABLE]</code></strong> in <code>HEADER_CLOSED</code> with <strong><code>📋 Param View</code></strong> open). Click <strong><code>Stroke: Aligned ✓</code></strong> so it reads <strong><code>Stroke: Traveling (1.5s)</code></strong>, command <strong><code>ROUTE_TANK_A</code></strong>, and click any row in the <code>Items × States</code> grid: inspect the mid-stroke scan (<code>t = 1.5 s</code>) where Phase A writes <code>CM_HDR_XV101/CAS_SP.CV = OPEN</code> while physical limit-switch readback <code>PV.CV</code> is still <code>CLOSED</code>—proving why <code>CND_PATH_OK (#1) = False</code> holds <code>CM_XFER_PMP = STOP</code> (preventing pump dead-heading per <em>Course 7016</em> p. 169!), Phase B holds <code>^/A_PV.CV = 'em_hdr:Idle'</code> (<code>255</code>), and <code>CND_ALIGN_ALM/TIMER.CV = 1.5 s &lt; 8.0 s</code> keeps <code>ALIGN_ALM = False</code>!</li>
+          <li>Now click <strong><code>Stroke: Traveling (1.5s)</code></strong> back to <strong><code>Stroke: Aligned ✓</code></strong> to finish the valve stroke (<code>t = 3.0 s</code>): watch <code>CND_PATH_OK (#1)</code> start <code>CM_XFER_PMP</code>, all 8 rows turn green, and <code>^/A_PV.CV</code> confirm <strong><code>'em_hdr:ROUTE_TANK_A'</code></strong>! Next command <strong><code>CIP_FLUSH</code></strong> and contrast Tab 1's bare CM-level paths (<code>CM_HDR_XV103/CAS_SP.CV</code>, no quotes, no <code>//</code>) against Tab 2's quoted Structured Text inside <code>CND_PATH_OK (#1)</code>.</li>
         </ul>
       </li>
-      <li><strong>Lab 7B — Operator <code>AUTO</code> Mode Lockout on <code>CM_HDR_XV102</code> Blocking <code>ROUTE_TANK_B</code> (Case 7A Live):</strong>
+      <li><strong>Lab 7B — Reproducing Case 7A Live: Operator <code>AUTO</code> Mode Lockout on <code>CM_HDR_XV102</code> Blocking <code>ROUTE_TANK_B</code> (Secs. 7.1.2 &amp; 7.3; Case 7A):</strong>
         <ul>
-          <li>Load <strong><code>Lab 7B</code></strong> (<code>CM_HDR_XV102</code> left in <code>MODE: AUTO (operator)</code>). Command <strong><code>ROUTE_TANK_B</code></strong> and inspect Tab 1: <strong>two</strong> rows fail readback (<code>XV102_MODE</code> reads <code>✗ AUTO</code> and <code>XV102_SP</code> stays <code>✗ CLOSED</code>), holding <code>CM_XFER_PMP</code> at <code>STOP</code> and <code>'^/A_PV.CV'</code> at <code>Idle</code>! Switch <code>CM_HDR_XV102</code> back to <strong><code>MODE: CAS</code></strong> and watch <code>XV102</code> open, <code>CND_PATH_OK</code> start the pump, and <code>'^/A_PV.CV'</code> confirm <code>ROUTE_TANK_B</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 7B (opens Tab <strong><code>1. Items × States Table [STATE TABLE]</code></strong> with <code>CM_HDR_XV102</code> left in <code>MODE: AUTO (operator)</code>). Command <strong><code>ROUTE_TANK_B</code></strong> and click column header <strong><code>ROUTE_TANK_B (3)</code></strong>: verify in Tab 1 and <strong><code>📋 Param View</code></strong> that <strong>two</strong> rows fail readback—<code>XV102_MODE</code> expects <code>= Cascade/</code> but reads <code>✗ AUTO</code>, and <code>XV102_SP</code> expects <code>= OPEN</code> but reads <code>✗ CLOSED</code> (because <code>DC1</code> in <code>AUTO</code> ignores <code>CAS_IN_D</code>!), holding <code>CM_XFER_PMP</code> at <code>STOP</code> and <code>^/A_PV.CV</code> at <code>Idle (255)</code> with zero extra FBD mode blocks!</li>
+          <li>Switch <code>CM_HDR_XV102</code> back to <strong><code>MODE: CAS</code></strong>: verify the unwired CM-level <code>MODE</code> <code>Internal Reference</code> tunnels <code>CAS</code> into <code>DC1/MODE.TARGET</code>, opening <code>XV102</code>, energizing <code>CND_PATH_OK (#1)</code> to start <code>CM_XFER_PMP</code>, and promoting <code>^/A_PV.CV</code> to <strong><code>'em_hdr:ROUTE_TANK_B'</code></strong>.</li>
         </ul>
       </li>
-      <li><strong>Lab 7C — Cross-Contamination Jam &amp; Stepping <code>CND_ALIGN_ALM</code>'s <code>8.0 s</code> Delay Timer (<code>TIMER</code> vs. <code>PRE_OUT_D</code> / <code>OUT_D</code>):</strong>
+      <li><strong>Lab 7C — Mid-Transfer Cross-Contamination Jam (<code>XV102: STUCK OPEN!</code>) &amp; Official <code>CND</code> <code>TIMER</code> vs. <code>PRE_OUT_D</code> / <code>OUT_D</code> (<code>8.0 s</code>) Audit (Sec. 7.2, Scan Trace Rows 5–6 &amp; Mastery Problem 5):</strong>
         <ul>
-          <li>Load <strong><code>Lab 7C</code></strong> (<code>ROUTE_TANK_A</code> on Tab 3). Click <strong><code>XV102: Normal</code></strong> so it reads <strong><code>XV102: STUCK OPEN!</code></strong>: <code>'^/A_PV.CV'</code> drops to <code>Idle</code> immediately and <code>CND_PATH_OK (#1)</code> stops <code>CM_XFER_PMP</code> on Scan 1 so Tank B is never cross-contaminated, yet <code>'^/ALIGN_ALM.CV'</code> stays <code>False</code> while <code>TIMER.CV = 3.0 s &lt; 8.0 s</code> (both <code>PRE_OUT_D.CV = 0</code> and <code>OUT_D.CV = 0</code> per <em>FBR</em> PDF pp. 414–415!). Now click <strong><code>8s Alm: &lt;8s</code></strong> so it reads <strong><code>8s Alm: &gt;=8s TRIP!</code></strong> (<code>8.5 s</code>) and confirm <code>PRE_OUT_D.CV = 1</code>, <code>OUT_D.CV = 1</code>, and <code>'^/ALIGN_ALM.CV' = True</code>!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 7C (running confirmed in <code>ROUTE_TANK_A</code> on Tab <strong><code>3. A_PV &amp; Alignment Timeout [FBD]</code></strong>). Click <strong><code>XV102: Normal</code></strong> so it reads <strong><code>XV102: STUCK OPEN!</code></strong> and click block <strong><code>CND_ALIGN_ALM (#6)</code></strong> on the sheet: verify <code>^/A_PV.CV</code> drops from <code>ROUTE_TANK_A</code> to <code>Idle (255)</code> on Scan 1 and <code>CND_PATH_OK (#1)</code> immediately stops <code>CM_XFER_PMP</code> so Tank B is never cross-contaminated!</li>
+          <li>Inspect <code>CND_ALIGN_ALM</code> in the right-hand On-Line Expression Watch table and bottom <strong><code>📋 Param View</code></strong>: at <code>TIMER.CV = 3.0 s &lt; 8.0 s</code>, <strong>both <code>PRE_OUT_D.CV = False</code> and <code>OUT_D.CV = False</code></strong> (<em>FBR</em> PDF pp. 414–415). Now click <strong><code>8s Alm: &lt;8s</code></strong> so it reads <strong><code>8s Alm: &gt;=8s TRIP!</code></strong> (<code>8.5 s &gt;= 8.0 s</code>): confirm <code>PRE_OUT_D.CV = True</code>, <code>OUT_D.CV = True</code>, and <strong><code>^/ALIGN_ALM.CV = True</code></strong>!</li>
         </ul>
       </li>
-      <li><strong>Lab 7D — Testing BOTH Halves of <code>CND_HDR_HI (#3)</code> (<code>PT .ST &lt;= BAD</code> at <code>2.5 bar</code> AND Overpressure <code>&gt; 6.0 bar</code>):</strong>
+      <li><strong>Lab 7D — Both Halves of <code>CND_HDR_HI (#3)</code> (<code>PT .ST &lt;= BAD</code> &amp; <code>&gt; 6.0 bar</code>) + Reproducing Case 7D's <code>[N]</code> vs. <code>[P]</code> Write-Contention Chatter Live (Secs. 7.2.1–7.2.2 Trap 2, Case 7D &amp; Problem 6a):</strong>
         <ul>
-          <li>Load <strong><code>Lab 7D</code></strong> (<code>ROUTE_TANK_A</code> at <code>2.5 bar</code> on Tab 2). First click <strong><code>PT .ST: GOOD</code></strong> so it reads <strong><code>PT .ST: BAD ✕</code></strong>: prove a dead transmitter wire alone forces <code>HEADER_CLOSED</code> even at <code>2.5 bar</code>! Click it again to restore <code>GOOD</code>, then drag <strong><code>CM_HDR_PT (Line Press)</code></strong> above <code>6.0 bar</code> and verify <code>ACT_SAFE_CLOSE (#4)</code> forces <code>HEADER_CLOSED</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 7D (<code>ROUTE_TANK_A</code> at <code>2.5 bar</code> on Tab <strong><code>2. Path Gate &amp; Interlock [FBD]</code></strong>). First click <strong><code>PT .ST: GOOD</code></strong> so it reads <strong><code>PT .ST: BAD ✕</code></strong> and click <strong><code>CND_HDR_HI (#3)</code></strong>: verify <code>'//CM_HDR_PT/AI1/OUT.ST' &lt;= BAD</code> turns the <code>OR</code> tree <code>True</code> and fires <code>ACT_SAFE_CLOSE (#4)</code> to force <code>HEADER_CLOSED</code> even at <code>2.5 bar</code>!</li>
+          <li>Click <strong><code>PT .ST: BAD ✕</code></strong> back to <strong><code>PT .ST: GOOD</code></strong>, drag <strong><code>CM_HDR_PT (Line Press)</code></strong> up to <strong><code>6.5 bar</code></strong> (<code>&gt; 6.0 bar</code>), and click <strong><code>Phase Cmd: [P] ✓</code></strong> so it reads <strong><code>Phase Cmd: [N] Fight!</code></strong>: watch <strong><code>📋 Param View</code></strong> flag live <strong>Write Contention (<code>CHATTER!</code>)</strong> as the Unit Phase's buggy <code>[N]</code> write fights <code>ACT_SAFE_CLOSE (#4)</code> on <code>^/A_COMMAND.CV</code>! Click <strong><code>Phase Cmd: [N] Fight!</code></strong> back to <strong><code>Phase Cmd: [P] ✓</code></strong> and click <strong><code>ACT_SAFE_CLOSE (#4)</code></strong> to confirm clean isolation in <code>HEADER_CLOSED</code>.</li>
         </ul>
       </li>
-      <li><strong>Lab 7E — Tab 4 Full Control Studio <code>4-Pattern Lens</code> &amp; Multi-Window On-Line Audit:</strong>
+      <li><strong>Lab 7E — Full 6-Block Workstation Cold-Read on Tab 4 (<code>Raw Studio</code> vs. <code>4-Pattern Lens: ON ✓</code>) &amp; Multi-Pane <code>CIP_FLUSH</code> Audit (Sec. 7.3):</strong>
         <ul>
-          <li>Load <strong><code>Lab 7E</code></strong> on Tab <strong><code>4. Full Control Studio</code></strong>. Click <strong><code>4-Pattern Lens: OFF</code></strong> (or the title-bar lens badge) to turn <strong><code>4-Pattern Lens: ON</code></strong>, click <code>#1 CND_PATH_OK</code> and <code>#6 CND_ALIGN_ALM</code> in the left Explorer tree to inspect their Parameter View properties, and command <strong><code>CIP_FLUSH</code></strong> while tracing all 4 patterns side-by-side.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 7E (opens Tab <strong><code>4. Full Control Studio [COMBO]</code></strong> with <code>4-Pattern Lens: OFF</code>). Click all 6 FBD blocks in scan order—<code>#1 CND_PATH_OK</code>, <code>#2 ACT_PMP_GATE</code>, <code>#3 CND_HDR_HI</code>, <code>#4 ACT_SAFE_CLOSE</code>, <code>#5 CALC_PV_STATE</code>, and <code>#6 CND_ALIGN_ALM</code>—plus the center <code>Items | States</code> grid, then click <strong><code>4-Pattern Lens: OFF</code></strong> so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>.</li>
+          <li>Command <strong><code>CIP_FLUSH</code></strong> (top toolbar or left Explorer tree <code>(4) CIP_FLUSH</code>) and verify simultaneously across the Hierarchy Watch pane, center State Table, right FBD sheet, and bottom <strong><code>📋 Param View</code></strong> that <code>XV101</code> &amp; <code>XV102</code> isolate, <code>XV103</code> opens, <code>CM_XFER_PMP</code> runs, and <code>^/A_PV.CV</code> confirms <code>'em_hdr:CIP_FLUSH'</code>.</li>
         </ul>
       </li>
     </ol>
@@ -7684,47 +7689,47 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     <table class="ch4-tbl" style="margin:6px 0 8px;">
       <thead>
         <tr>
-          <th style="width:24%;">Header Scenario</th>
-          <th style="width:24%;">State Table <code>^/A_PV.CV</code></th>
-          <th style="width:26%;">Companion FBD Reaction</th>
-          <th style="width:26%;"><code>CND_ALIGN_ALM</code> (<code>8.0 s</code>)</th>
+          <th style="width:23%;">Mechanism Tested</th>
+          <th style="width:26%;">Plant Condition / Misconfiguration</th>
+          <th style="width:25%;">Live Symptom in <code>Param View</code></th>
+          <th style="width:26%;">Verified DeltaV Rule</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>XV102</code> in <code>AUTO</code> (<code>ROUTE_TANK_B</code>)</strong></td>
-          <td>Held at <code>Idle (255)</code></td>
-          <td><code>XV102</code> stays <code>CLOSED</code>; Pump held <code>STOP</code></td>
-          <td>Alarms if not returned to <code>CAS</code> within <code>8.0 s</code></td>
+          <td><strong>Valve Travel Gate (7A)</strong></td>
+          <td><code>XV101</code> stroking at <code>t = 1.5 s</code> (<code>PV = CLOSED</code>)</td>
+          <td><code>CND_PATH_OK = 0</code> holds Pump <code>STOP</code>; <code>A_PV = Idle</code></td>
+          <td>Gate pump on valve <code>PV.CV</code> (<em>Course 7016</em> p. 169) so it never dead-heads!</td>
         </tr>
         <tr>
-          <td><strong><code>XV102</code> Stuck Open (<code>t = 3.0 s</code>)</strong></td>
-          <td>Drops to <code>Idle (255)</code> on Scan 1</td>
-          <td><code>CND_PATH_OK = 0</code> forces Pump <code>STOP</code></td>
-          <td><code>TIMER = 3.0 s</code>; <strong><code>PRE_OUT_D = 0</code>, <code>OUT_D = 0</code></strong></td>
+          <td><strong>Mode Row Proof (7B)</strong></td>
+          <td><code>CM_HDR_XV102</code> left in <code>AUTO</code> on <code>ROUTE_TANK_B</code></td>
+          <td><code>XV102_MODE</code> &amp; <code>XV102_SP</code> red; <code>A_PV = Idle (255)</code></td>
+          <td><code>= Cascade/</code> checks <code>MODE.ACTUAL = CAS</code> via unwired <code>MODE</code> Internal Ref!</td>
         </tr>
         <tr>
-          <td><strong><code>XV102</code> Stuck Open (<code>t = 8.5 s</code>)</strong></td>
-          <td>Stays <code>Idle (255)</code></td>
-          <td>Pump held at <code>STOP</code></td>
-          <td><code>TIMER &gt;= 8.0 s</code> sets <strong><code>PRE_OUT_D = 1</code> &amp; <code>ALIGN_ALM = True</code></strong></td>
+          <td><strong><code>CND</code> <code>8.0 s</code> Delay (7C)</strong></td>
+          <td><code>XV102</code> leaks <code>OPEN</code> at <code>3.0 s</code> vs. <code>8.5 s</code></td>
+          <td><code>3.0 s</code>: Pump <code>STOP</code>, <code>PRE/OUT = 0</code>; <code>8.5 s</code>: <code>PRE/OUT = 1</code></td>
+          <td>Both <code>PRE_OUT_D</code> &amp; <code>OUT_D</code> set only after <code>TIME_DURATION</code> (<em>FBR</em> PDF p. 414)!</td>
         </tr>
         <tr>
-          <td><strong><code>PT &gt; 6.0 bar</code> OR <code>PT .ST &lt;= BAD</code></strong></td>
-          <td>Confirms <code>HEADER_CLOSED</code></td>
-          <td><code>ACT_SAFE_CLOSE</code> forces <code>HEADER_CLOSED</code></td>
-          <td>All 3 valves isolated; Pump held <code>STOP</code></td>
+          <td><strong>PT Trip &amp; <code>[N]</code> Fight (7D)</strong></td>
+          <td><code>PT .ST &lt;= BAD</code> or <code>&gt; 6.0 bar</code> with Unit Phase <code>[N]</code></td>
+          <td><code>A_COMMAND</code> chatters between <code>ROUTE_TANK_A</code> &amp; <code>CLOSED</code>!</td>
+          <td>Always command EMs from Unit Phases with <strong><code>[P]</code></strong> + <code>FAIL_MONITOR</code>!</td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Syntax Fix-It:</strong> Someone typed <code>'//CM_HDR_XV101/DC1/MODE.TARGET'</code> inside the State Table's Write Path box and wrote <code>'^/A_PV.CV' := '^/A_COMMAND.CV'</code> inside <code>CND_ALIGN_ALM</code>.<br/>
-      <strong>Verified Fix:</strong> (1) State Tables require bare <strong>CM-level</strong> paths (<code>CM_HDR_XV101/MODE.TARGET</code>, backed by an unwired <code>Internal Reference</code> to <code>DC1/MODE</code> inside <code>CM_HDR_XV101</code>). (2) <code>CND</code> blocks forbid <code>:=</code>—write <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code>.
+      <strong>🔧 Hands-On Fix-It Challenge (3 Bugs in One State-Driven Header!):</strong> During checkout of <code>EM_XFER_HDR</code>, you find: (1) someone typed <code>'//CM_HDR_XV101/DC1/MODE.TARGET'</code> inside the State Table's Write Path box; (2) wrote <code>'^/A_PV.CV' := '^/A_COMMAND.CV'</code> inside <code>CND_ALIGN_ALM (#6)</code>; and (3) commanded <code>EM_XFER_HDR</code> from the Unit Phase using <code>[N] '//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</code>.<br/>
+      <strong>Verified Fix:</strong> (1) State Tables accept bare <strong>CM-level</strong> paths only (<code>CM_HDR_XV101/MODE.TARGET</code>, backed by an unwired <code>Internal Reference</code> to <code>DC1/MODE</code> inside <code>CM_HDR_XV101</code>, <em>Course 7016</em> p. 140 &amp; <em>7017</em> p. 244). (2) <code>CND</code> blocks forbid <code>:=</code>—write <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code>. (3) Change <code>[N]</code> to <strong><code>[P]</code></strong> and wire <code>ALIGN_ALM</code> / <code>HI_PRESS_TRIP</code> into the Unit Phase's <code>FAIL_MONITOR</code> so it never fights <code>ACT_SAFE_CLOSE (#4)</code>!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Native State Tables handle simultaneous multi-device writes and every-scan <code>A_PV</code> readback proof with zero SFCs, while hardwired FBD <code>CND</code>-to-<code>ACT</code> pairs add anti-cross-mix pump gating, <code>8.0 s</code> travel filtering, and fail-safe transmitter overrides!
+      <strong>Engineering Sign-Off:</strong> Native State Tables handle simultaneous multi-device writes and every-scan <code>A_PV</code> readback proof with zero SFCs, while companion FBD <code>CND</code>-to-<code>ACT</code> pairs add anti-dead-head / anti-cross-mix pump gating, <code>8.0 s</code> travel filtering, and contention-free fail-safe overrides!
     </div>
   </div>
 </div>
@@ -8014,40 +8019,45 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 <!-- WORKSHOP 8 -->
 <div class="workshop page-break">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 8: Zero-SFC Snap Lineups, <code>(not written)</code> Handback, Mechanical Stuck-Bulk Fault, Subordinate <code>'^/'</code> Watchdog &amp; <code>Idle (255)</code> Audit on <code>EM_2STAGE_VLV</code></span>
+    <span class="ws-title">Workshop 8: Zero-SFC Snap Lineups, <code>(not written)</code> Bumpless Handback, Stuck-Bulk Staging Fault, Case 7C <code>'^/'</code> vs. <code>'//'</code> Class Bug &amp; <code>Idle (255)</code> Audit on <code>EM_2STAGE_VLV</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws8" target="_blank" title="Open Workshop 8 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">5 Guided Labs • 20 Min</span>
+    <span class="ws-badge">5 Guided Labs • 24 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer:</strong> Select <strong><code>EM_2STAGE_VLV (State-Driven 2-Stage — 7016)</code></strong>, open <strong><code>🎓 Lab Runner</code></strong> (<strong><code>Workshop 8</code></strong>) alongside <strong><code>📋 Param View</code></strong>, and click <strong><code>Reset 2-Stage</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Open <code>EM_2STAGE_VLV</code> and inspect its <code>State Table</code> (unchecked <code>(not written)</code> cells in <code>Auto Mode</code> &amp; <code>Idle</code>) alongside Subordinate Control Modules <code>CM_BULK_XV</code> &amp; <code>CM_DRIB_XV</code> on the FBD sheet (<em>Course 7016</em> pp. 137–140, 164–166).
+      • <strong>Visual Explorer (<code>run</code>):</strong> Open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 8</code></strong> (or launch <code>index.html?ws=ws8</code>). Click <strong><code>⚡ Load Lab</code></strong> on each lab card (<code>8A</code> through <code>8E</code>) before starting so bottom <strong><code>📋 Param View</code></strong> opens and checkpoints track cleanly.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>EM_2STAGE_VLV</code> and inspect its <code>State Table</code> (unchecked <code>(not written)</code> cells in <code>Auto Mode</code> &amp; <code>Idle</code>) alongside continuous FBD blocks <code>#1 CND_VLV_HEALTH</code>, <code>#2 CND_TANK_TRIP</code>, <code>#3 ACT_FORCE_CLOSE</code> and Subordinate Control Modules <code>CM_BULK_XV</code> &amp; <code>CM_DRIB_XV</code> (<em>Course 7016</em> pp. 137–140, 164–166; <em>Course 7017</em> p. 237).
     </div>
     <ol>
-      <li><strong>Lab 8A — Zero-SFC Snap Lineup &amp; Phase B 4-Clause Readback AND-Gate:</strong>
+      <li><strong>Lab 8A — Zero-SFC Snap Lineup &amp; Live Every-Scan Phase B 4-Clause Readback AND-Gate (Sec. 7.1.1, Sec. 7.4 &amp; Mastery Problem 3):</strong>
         <ul>
-          <li>Load <strong><code>Lab 8A</code></strong> on Tab <strong><code>1. Items &amp; State Table</code></strong>. Command <strong><code>Bulk (3)</code></strong> (all 4 rows turn green and <code>'^/A_PV.CV'</code> confirms <code>Bulk (3)</code>), then switch <code>CM_BULK_XV</code> to <strong><code>MODE: AUTO (operator)</code></strong> and watch <code>BULK_MODE</code> fail readback and immediately drop <code>'^/A_PV.CV'</code> to <code>Idle (255)</code>!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 8A (opens Tab <strong><code>1. Items &amp; State Table [STATE TABLE]</code></strong> in <code>Close (1)</code> with <strong><code>📋 Param View</code></strong> open). Command <strong><code>Bulk (3)</code></strong> and click the <code>Items × States</code> grid: confirm Phase A writes <code>= OPEN</code> to both <code>CAS_SP.CV</code> rows and <code>= Cascade/</code> to both <code>MODE.TARGET</code> rows while Phase B confirms <strong><code>^/A_PV.CV = 'em_2stage:Bulk'</code></strong> with zero SFC steps!</li>
+          <li>Now switch <code>CM_BULK_XV</code> to <strong><code>MODE: AUTO (operator)</code></strong>: verify in Tab 1 and <strong><code>📋 Param View</code></strong> that Row 3 (<code>BULK_MODE</code>: <code>AUTO != Cascade/</code>) breaks Phase B's 4-row AND-gate on that <strong>exact same scan</strong>, immediately dropping <code>^/A_PV.CV</code> back to <strong><code>Idle (255)</code></strong> (whereas a Command-Driven EM latches <code>A_PV</code> after SFC termination!).</li>
         </ul>
       </li>
-      <li><strong>Lab 8B — Proving <code>(not written)</code> Operator Handback &amp; Live Manual Stroke in <code>Auto Mode (4)</code>:</strong>
+      <li><strong>Lab 8B — Unchecked <code>(not written)</code> Bumpless Operator Handback &amp; Live Manual Stroke in <code>Auto Mode (4)</code> (Sec. 7.4, Scan Trace Rows 8–10, Case 7B &amp; Mastery Problem 1):</strong>
         <ul>
-          <li>Load <strong><code>Lab 8B</code></strong> (running in <code>Dribble (2)</code> with <code>CM_DRIB_XV = OPEN</code>). Click <strong><code>Auto Mode (4)</code></strong>: verify <code>CM_DRIB_XV</code> <strong>stays OPEN without slamming shut</strong> because <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> are <code>(not written)</code>, while <code>'^/A_PV.CV'</code> confirms <code>Auto Mode (4)</code>. Next click <strong><code>Op Faceplate: Hold</code></strong> so it reads <strong><code>Op Faceplate: OPEN!</code></strong>—proving the operator can stroke both valves in <code>AUTO</code> while <code>'^/A_PV.CV'</code> stays confirmed!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 8B (running confirmed in <code>Dribble (2)</code> with <code>CM_BULK_XV = CLOSED</code> and <code>CM_DRIB_XV = OPEN</code>). Click <strong><code>Auto Mode (4)</code></strong> and click Column 4 (<code>Auto Mode</code>): verify <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code> while <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> show <strong><code>(not written)</code></strong>—so <code>CM_DRIB_XV</code> <strong>stays OPEN without slamming shut</strong> and <code>^/A_PV.CV</code> confirms <strong><code>Auto Mode (4)</code></strong>!</li>
+          <li>Next click <strong><code>Op Faceplate: Hold</code></strong> so it reads <strong><code>Op Faceplate: OPEN!</code></strong>: verify in <strong><code>📋 Param View</code></strong> that the operator strokes both valves <code>OPEN</code> in <code>AUTO</code> while <strong><code>^/A_PV.CV</code> stays confirmed at <code>Auto Mode (4)</code></strong> because unchecked <code>(not written)</code> rows are skipped in BOTH Phase A and Phase B!</li>
         </ul>
       </li>
-      <li><strong>Lab 8C — Mechanical Valve Jam During Bulk-to-Dribble Transition (<code>Bulk XV: STUCK OPEN!</code>):</strong>
+      <li><strong>Lab 8C — Mechanical Valve Jam During Bulk-to-Dribble Staging (<code>Bulk XV: STUCK OPEN!</code>) &amp; Dual Table + FBD Detection (Sec. 7.4):</strong>
         <ul>
-          <li>Load <strong><code>Lab 8C</code></strong> (running in <code>Bulk (3)</code>). Click <strong><code>Bulk XV: Normal</code></strong> so it reads <strong><code>Bulk XV: STUCK OPEN!</code></strong>, then command <strong><code>Dribble (2)</code></strong>: inspect Tab 1 where <code>BULK_CMD</code> expects <code>= CLOSE</code> but reads <code>✗ OPEN</code>, dropping <code>'^/A_PV.CV'</code> to <code>Idle (255)</code> and tripping <code>CND_VLV_HEALTH (#1)</code> on Tab 2! Click <strong><code>Bulk XV: STUCK OPEN!</code></strong> again to free the stem and watch <code>Dribble (2)</code> confirm.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 8C (running confirmed in <code>Bulk (3)</code> on Tab <strong><code>1. Items &amp; State Table [STATE TABLE]</code></strong>). Click <strong><code>Bulk XV: Normal</code></strong> so it reads <strong><code>Bulk XV: STUCK OPEN!</code></strong>, then command <strong><code>Dribble (2)</code></strong>: inspect Tab 1 Row 1 (<code>BULK_CMD</code> expects <code>= CLOSE</code> yet reads <code>✗ OPEN</code>), dropping <code>^/A_PV.CV</code> to <code>Idle (255)</code>!</li>
+          <li>Switch to Tab <strong><code>2. Watchdog &amp; Trip [FBD]</code></strong> and click <strong><code>CND_VLV_HEALTH (#1)</code></strong> to inspect the active mismatch branch in its On-Line Expression Tree (<code>^/VLV_HEALTH_ALM.CV = True</code>). Finally click <strong><code>Bulk XV: STUCK OPEN!</code></strong> back to <strong><code>Bulk XV: Normal</code></strong> and verify <code>CM_BULK_XV</code> closes, <code>VLV_HEALTH_ALM</code> clears to <code>False</code>, and <code>^/A_PV.CV</code> confirms <strong><code>Dribble (2)</code></strong>.</li>
         </ul>
       </li>
-      <li><strong>Lab 8D — Subordinate Control Module <code>'^/CM_DRIB_XV/PV.ST &lt;= BAD'</code> Watchdog &amp; Tank Trip Safe-Close:</strong>
+      <li><strong>Lab 8D — Reproducing Case 7C's Hardcoded <code>'//'</code> vs. Subordinate <code>'^/'</code> Class Bug Live &amp; <code>CND_TANK_TRIP</code> Safe-Close (Sec. 7.1.2, Case 7C &amp; Mastery Problem 4):</strong>
         <ul>
-          <li>Load <strong><code>Lab 8D</code></strong> (<code>Bulk (3)</code> on Tab 2). Click <code>CM_DRIB_XV</code> <strong><code>.ST: GOOD</code></strong> so it reads <strong><code>.ST: BAD ✕</code></strong>: <code>CND_VLV_HEALTH (#1)</code> evaluates container-relative <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> and drives <code>'^/VLV_HEALTH_ALM.CV' = True</code>. Then click <strong><code>Tank Trip: Clear</code></strong> so it reads <strong><code>Tank Trip: TRIPPED!</code></strong> and watch <code>CND_TANK_TRIP (#2)</code> fire <code>ACT_FORCE_CLOSE (#3)</code> to force <code>Close (1)</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 8D (<code>Bulk (3)</code> on Tab <strong><code>2. Watchdog &amp; Trip [FBD]</code></strong>). First click <strong><code>Path: '^/' ✓</code></strong> so it reads <strong><code>Bug: '//BL500'!</code></strong> (simulating hardcoded <code>'//BL_500_DRIB_XV/PV.ST' &lt;= BAD</code> inside the Equipment Module Class), then click <code>CM_DRIB_XV</code> <strong><code>.ST: GOOD</code></strong> so it reads <strong><code>.ST: BAD ✕</code></strong> and click <strong><code>CND_VLV_HEALTH (#1)</code></strong>: watch the buggy global <code>'//'</code> path <strong>completely miss Unit 600's dead valve feedback</strong> (<code>VLV_HEALTH_ALM = False</code>)! Now click <strong><code>Bug: '//BL500'!</code></strong> back to <strong><code>Path: '^/' ✓</code></strong> and watch container-relative <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> immediately trip <strong><code>^/VLV_HEALTH_ALM.CV = True</code></strong>!</li>
+          <li>Next test Strip B's Standalone Plant-Area safety trip (<code>'//CM_TANK_HIHI/PV.CV' = 1</code>): click <strong><code>Tank Trip: Clear</code></strong> so it reads <strong><code>Tank Trip: TRIPPED!</code></strong> and click <strong><code>ACT_FORCE_CLOSE (#3)</code></strong> to verify <code>'^/A_COMMAND.CV' := 'em_2stage:Close';</code> forces both Subordinate valves closed!</li>
         </ul>
       </li>
-      <li><strong>Lab 8E — Mandatory <code>Idle (255)</code> All-Skipped Column &amp; Tab 3 Full Control Studio <code>4-Pattern Lens</code>:</strong>
+      <li><strong>Lab 8E — Mandatory <code>Idle (255)</code> All-Skipped Column &amp; Tab 3 Full Control Studio <code>4-Pattern Lens: ON ✓</code> Audit (Secs. 7.1.2 &amp; 7.3):</strong>
         <ul>
-          <li>Load <strong><code>Lab 8E</code></strong> (<code>Dribble (2)</code> on Tab 1). Command <strong><code>Idle (255)</code></strong> and verify all 4 rows display <code>(not written)</code> so <code>CM_DRIB_XV</code> holds its last position while <code>'^/A_PV.CV'</code> reports <code>Idle (255)</code>. Then switch to Tab <strong><code>3. Full Control Studio</code></strong>, turn <strong><code>4-Pattern Lens: ON</code></strong>, and command <strong><code>Bulk (3)</code></strong> while inspecting the two nested Subordinate Control Module boxes at bottom right.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 8E (<code>Dribble (2)</code> on Tab <strong><code>1. Items &amp; State Table [STATE TABLE]</code></strong>). Command <strong><code>Idle (255)</code></strong> and click Column 5 (<code>255: Idle</code>): verify all 4 rows display <code>(not written)</code> so <code>CM_DRIB_XV</code> holds its last <code>OPEN</code> position while <code>^/A_PV.CV</code> reports mandatory fallback <code>Idle (255)</code>.</li>
+          <li>Switch to Tab <strong><code>3. Full Control Studio [COMBO]</code></strong>, click <strong><code>4-Pattern Lens: OFF</code></strong> so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>, click <strong><code>#1 CND_VLV_HEALTH</code></strong> and <strong><code>#2 CND_TANK_TRIP</code></strong> alongside the two Subordinate Control Module blocks (<code>CM_BULK_XV</code> and <code>CM_DRIB_XV</code>) at bottom right, and command <strong><code>Bulk (3)</code></strong> to confirm alignment across all 3 panes.</li>
         </ul>
       </li>
     </ol>
@@ -8055,41 +8065,47 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     <table class="ch4-tbl" style="margin:6px 0 8px;">
       <thead>
         <tr>
-          <th style="width:21%;">State Column</th>
-          <th style="width:27%;">Checked Rows Written (Phase A)</th>
-          <th style="width:25%;">Unchecked <code>(not written)</code> Rows</th>
-          <th style="width:27%;">Phase B <code>^/A_PV.CV</code> Proof Rule</th>
+          <th style="width:22%;">Mechanism Tested</th>
+          <th style="width:26%;">State / Fault Condition</th>
+          <th style="width:25%;">Live Symptom in <code>Param View</code></th>
+          <th style="width:27%;">Verified DeltaV Rule</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>2: Dribble</code> / <code>3: Bulk</code></strong></td>
-          <td><code>BULK_CMD</code>, <code>DRIBBLE_CMD</code> + both <code>MODE = Cascade/</code></td>
-          <td>None (all 4 rows checked)</td>
-          <td>Confirms only while all 4 Readback paths match &amp; <code>.ST</code> is Good</td>
+          <td><strong>4-Row Phase B Gate (8A)</strong></td>
+          <td><code>Bulk (3)</code> then <code>CM_BULK_XV = AUTO</code></td>
+          <td><code>BULK_MODE</code> fails; <code>A_PV</code> drops to <code>Idle (255)</code></td>
+          <td>State-Driven <code>A_PV</code> re-evaluates every checked row every scan!</td>
         </tr>
         <tr>
-          <td><strong><code>4: Auto Mode</code></strong></td>
-          <td><code>BULK_MODE = Auto/</code>, <code>DRIBBLE_MODE = Auto/</code></td>
-          <td><strong><code>BULK_CMD</code> &amp; <code>DRIBBLE_CMD</code></strong></td>
-          <td><strong>Stays <code>Auto Mode</code></strong> even as operator strokes valves manually!</td>
+          <td><strong><code>(not written)</code> Handback (8B)</strong></td>
+          <td><code>Dribble (2)</code> to <code>Auto Mode (4)</code> + manual stroke</td>
+          <td><code>CM_DRIB_XV</code> stays <code>OPEN</code>; <code>A_PV = Auto Mode</code></td>
+          <td>Unchecked cells skip BOTH Phase A write and Phase B readback (<em>7016</em> p. 166)!</td>
         </tr>
         <tr>
-          <td><strong><code>255: Idle</code></strong></td>
-          <td>None (0 checked rows)</td>
-          <td>All 4 rows <code>(not written)</code></td>
-          <td>Always reports <code>Idle (255)</code> (mandatory Named Set fallback entry)</td>
+          <td><strong>Bulk Stem Jam (8C)</strong></td>
+          <td><code>CM_BULK_XV</code> stuck <code>OPEN</code> on <code>Dribble (2)</code></td>
+          <td><code>BULK_CMD</code> red; <code>A_PV = Idle</code>; <code>HEALTH_ALM = 1</code></td>
+          <td>Phase B drops <code>A_PV</code> while FBD <code>CND_VLV_HEALTH</code> raises alarm!</td>
+        </tr>
+        <tr>
+          <td><strong><code>'^/'</code> vs. <code>'//'</code> Class Path (8D)</strong></td>
+          <td>Unit 600 <code>CM_DRIB_XV .ST = BAD</code> w/ <code>'//BL_500...'</code></td>
+          <td>Hardcoded <code>'//'</code> misses Bad <code>.ST</code>; <code>'^/'</code> catches it!</td>
+          <td>Subordinate contained CMs MUST use container-relative <code>'^/'</code> (<em>7017</em> p. 237)!</td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Path Fix-It:</strong> Why does <code>CND_VLV_HEALTH</code> inside <code>EM_2STAGE_VLV</code> use <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> (<code>'^/'</code>), whereas <code>CND_TANK_TRIP</code> right below it on the exact same FBD sheet uses <code>'//CM_TANK_HIHI/PV.CV' = 1</code> (<code>'//'</code>)?<br/>
-      <strong>Verified Answer:</strong> <code>CM_DRIB_XV</code> is a <strong>Subordinate (contained) Control Module</strong> nested inside <code>EM_2STAGE_VLV</code>'s own hierarchy (<code>'^/'</code> starts at the owning Equipment Module and steps into its contained child), whereas <code>CM_TANK_HIHI</code> is a <strong>Standalone Plant-Area Control Module</strong> sitting outside the Equipment Module (<code>'//'</code> jumps to a top-level Plant-Area tag).
+      <strong>🔧 Hands-On Fix-It Challenge (3 Path &amp; Handback Bugs on <code>EM_2STAGE_VLV</code>!):</strong> An engineer configuring Equipment Module Class <code>EM_2STAGE_VLV</code> makes three mistakes: (1) checks <code>BULK_CMD = CLOSE</code> and <code>DRIBBLE_CMD = CLOSE</code> inside Column <code>4: Auto Mode</code>; (2) writes <code>'//BL_500_DRIB_XV/PV.ST' &lt;= BAD</code> inside <code>CND_VLV_HEALTH (#1)</code>; and (3) forgets to enable <code>CAS</code> in <code>CM_BULK_XV/DC1</code> Permitted Modes.<br/>
+      <strong>Verified Fix:</strong> (1) Uncheck <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> in <code>Auto Mode (4)</code> so they display <code>(not written)</code> and hand back bumplessly without slamming active valves shut (<em>Course 7016</em> pp. 140, 166). (2) Replace global <code>'//'</code> with Subordinate container-relative <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> so every instantiated unit monitors its own contained valve (<em>Course 7017</em> p. 237), keeping <code>'//'</code> strictly for standalone Plant-Area tags like <code>'//CM_TANK_HIHI/PV.CV' = 1</code>. (3) Open <code>CM_BULK_XV</code> in Edit Mode and check <code>CAS</code> in <code>DC1</code> Permitted Modes (<em>Course 7017</em> p. 244)!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Combining Subordinate <code>'^/'</code> Control Modules with unchecked <code>(not written)</code> cells lets you build reusable State-Driven Equipment Module Classes that replicate across identical process units and hand control back to operators bumplessly!
+      <strong>Engineering Sign-Off:</strong> Combining Subordinate <code>'^/'</code> Control Modules with unchecked <code>(not written)</code> cells lets you build reusable State-Driven Equipment Module Classes that replicate cleanly across identical process units and hand control back to operators bumplessly!
     </div>
   </div>
 </div>
