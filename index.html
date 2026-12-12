@@ -2846,11 +2846,16 @@ function renderPattern1(vp, d) {
   for (let i = 0; i < 3; i++) {
     vp.appendChild(el("line", { x1: 220, y1: stepSpecs[i].y + 56, x2: 220, y2: stepSpecs[i + 1].y, stroke: "#334155", "stroke-width": 1.8 }));
   }
-  // Termination after the last step (SFCs end in a Termination symbol — 7009-8 p4)
-  vp.appendChild(el("line", { x1: 220, y1: 551, x2: 220, y2: 574, stroke: "#334155", "stroke-width": 1.8 }));
-  vp.appendChild(el("line", { x1: 200, y1: 574, x2: 240, y2: 574, stroke: "#0f172a", "stroke-width": 3 }));
-  vp.appendChild(el("line", { x1: 205, y1: 579, x2: 235, y2: 579, stroke: "#0f172a", "stroke-width": 1.6 }));
-  vp.appendChild(el("text", { x: 248, y: 580, "font-size": 9.5, fill: "#475569", "font-family": "ui-monospace, monospace" }, "Termination → A_PV becomes CHARGE"));
+  // Termination after the last step (SFCs end in a Termination symbol with its own Termination Condition — 7009-8 p15, 7016-8 p178)
+  const termCol = (state.stepIdx === 3 && state.online) ? (d.agitFailActive ? "#dc2626" : "#15803d") : "#334155";
+  vp.appendChild(el("line", { x1: 220, y1: 551, x2: 220, y2: 580, stroke: "#334155", "stroke-width": 1.8 }));
+  vp.appendChild(el("line", { x1: 206, y1: 565, x2: 234, y2: 565, stroke: termCol, "stroke-width": 3.2 }));
+  vp.appendChild(el("line", { x1: 200, y1: 580, x2: 240, y2: 580, stroke: "#0f172a", "stroke-width": 3 }));
+  vp.appendChild(el("line", { x1: 205, y1: 585, x2: 235, y2: 585, stroke: "#0f172a", "stroke-width": 1.6 }));
+  vp.appendChild(el("text", { x: 246, y: 569, "font-size": 9.1, "font-weight": 700, fill: termCol, "font-family": "ui-monospace, monospace" },
+    d.agitFailActive ? "✗ Term: '//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING' (FALSE!)" : "Term: '//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'"));
+  vp.appendChild(el("text", { x: 246, y: 584, "font-size": 9.1, fill: "#475569", "font-family": "ui-monospace, monospace" },
+    "Termination (═╧═): EM Engine sets '^/A_PV.CV' := 'em_charge:CHARGE'"));
 
   stepSpecs.forEach(s => drawSfcStep(vp, { id: s.id, x: 110, y: s.y, w: 220, h: 56, title: s.title, sub: s.sub, initial: s.initial, idx: s.idx }));
   transSpecs.forEach(t => drawSfcTransition(vp, { id: t.id, cx: 220, y: t.y, label: t.label, expr: t.expr, ok: t.ok, belowActive: state.stepIdx === t.after }));
@@ -3221,10 +3226,12 @@ function renderPattern5Combo(vp, d) {
   for (let i = 0; i < 3; i++) {
     vp.appendChild(el("line", { x1: 310, y1: cSteps[i].y + 44, x2: 310, y2: cSteps[i + 1].y, stroke: "#334155", "stroke-width": 1.8 }));
   }
-  // Termination symbol at bottom of SFC (7009-8 p4)
-  vp.appendChild(el("line", { x1: 310, y1: 426, x2: 310, y2: 448, stroke: "#334155", "stroke-width": 1.8 }));
-  vp.appendChild(el("line", { x1: 292, y1: 448, x2: 328, y2: 448, stroke: "#0f172a", "stroke-width": 3 }));
-  vp.appendChild(el("line", { x1: 298, y1: 453, x2: 322, y2: 453, stroke: "#0f172a", "stroke-width": 1.6 }));
+  // Termination symbol + Termination Condition crossbar at bottom of SFC (7009-8 p15, 7016-8 p178)
+  const cTermCol = (state.stepIdx === 3 && state.online) ? (d.agitFailActive ? "#dc2626" : "#15803d") : "#334155";
+  vp.appendChild(el("line", { x1: 310, y1: 426, x2: 310, y2: 452, stroke: "#334155", "stroke-width": 1.8 }));
+  vp.appendChild(el("line", { x1: 298, y1: 439, x2: 322, y2: 439, stroke: cTermCol, "stroke-width": 2.8 }));
+  vp.appendChild(el("line", { x1: 292, y1: 452, x2: 328, y2: 452, stroke: "#0f172a", "stroke-width": 3 }));
+  vp.appendChild(el("line", { x1: 298, y1: 457, x2: 322, y2: 457, stroke: "#0f172a", "stroke-width": 1.6 }));
 
   cSteps.forEach(s => drawSfcStep(vp, { id: s.id, x: 224, y: s.y, w: 172, h: 44, title: s.title, sub: s.sub, initial: s.initial, idx: s.idx }));
   cTrans.forEach(t => drawSfcTransition(vp, { id: t.id, cx: 310, y: t.y, label: t.label, expr: t.expr, ok: t.ok, belowActive: state.stepIdx === t.after }));
@@ -6863,7 +6870,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     CND5: {
       type: `PATTERN 4 — FBD CONDITION BLOCK (${state.tab === "p5" ? "#9" : "#2"}, FBR p413)`,
       title: "CND5 — Mismatch Watch (TIME_DURATION = 10s)",
-      role: "Verified FBR p413: CND's built-in delay parameter is named TIME_DURATION (in seconds; TIMER counts elapsed time, PRE_OUT_D shows raw pre-timer result). Note: DC1 itself also provides built-in CFM_PASS_TIME / CFM_ACT1_TIME -> FAIL_ACTIVE inside the CM!",
+      role: "Verified FBR pp413–415: CND's built-in delay parameter is named TIME_DURATION (in seconds; TIMER counts elapsed time; PRE_OUT_D sets after TIME_DURATION expires and ignores DISABLE, whereas DISABLE=True forces OUT_D=0!). Note: DC1 itself also provides built-in CRACK_TIME / CFM_PASS_TIME / CFM_ACT1_TIME setting FAIL_ACTIVE inside CM_FEED_XV!",
       paths: [["TIME_DURATION", "10.0 seconds on CND5 (FBR p413)"], ["//CM_FEED_XV/DC1/FAIL_ACTIVE", "Built-in DC1 confirm alarm (FBR p422)"]],
       expr: `(* CND5 parameter TIME_DURATION = 10.0 s *)\n(('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED'))\nOR (('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:OPEN') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:OPEN'))`,
       csExpr: {
@@ -8371,11 +8378,11 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws4: {
       mod: "charge",
-      csClick: "Real Control Studio: Hierarchy View > COMMAND_00001 > click S10_CHARGE_OPEN > inspect Action View ([P] vs [N]) & Transition T30_SHUT_OK.",
+      csClick: "Real Control Studio: Hierarchy View > COMMAND_00001 (Steps, Action View [P]/[N], Transitions & Termination ═╧═) + Main FBD Sheet (#1 CND1 to #9 CND5).",
       labs: [
         {
           id: "4a", title: "Lab 4A: Reproducing [N] vs [P] Runaway-Tare Overflow Bug Live",
-          steps: "Click '⚡ Load Lab' (enters S10_CHARGE_OPEN). Click 'S10 Tare: [P] ✓' so it reads 'S10 Tare: [N] BUG!', then drag 'CM_TANK_WT' to 600 kg or more. The [N] action re-copies the gross weight into START_WT every scan, so NET_WT stays 0.0 kg.",
+          steps: "Click '⚡ Load Lab' (enters S10_CHARGE_OPEN with [P] locking '^/START_WT.CV' = 100.0 kg). Click 'S10 Tare: [P] ✓' so it reads 'S10 Tare: [N] BUG!', then drag 'CM_TANK_WT' to 600 kg or more. Qualifier [N] re-copies rising gross weight into START_WT every scan, so NET_WT collapses to 0.0 kg and T20_PRECLOSE never fires!",
           watch: "Bottom Parameter View '^/START_WT.CV' row + Top Diagnostics Banner (NET = 0.0 kg despite tank filling past 600 kg!).",
           focusControls: ["btnQualBug", "wtSlider"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.tab = "p1"; state.showParamView = true; state.notice = ""; },
@@ -8385,8 +8392,8 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "4b", title: "Lab 4B: Step Settle Timer ('S20_TRIM_CLOSE/TIME.CV' >= 5) vs [D] Trap",
-          steps: "Click '⚡ Load Lab' (S20_TRIM_CLOSE at t = 2.0 s).                     Click transition T30_SHUT_OK on the sheet: in the Inspector's On-Line Tree, '^/VALVE_SHUT_OK.CV' = TRUE has a green ✓, but 'S20_TRIM_CLOSE/TIME.CV' >= 5 still has a red ✗. Then click 'S20 TIME: 2.0s (<5s!)' to let the step timer pass 5 s, and click 'Next Step ▶' to reach S30_AGITATE.",
-                    watch: "Right-hand Inspector On-Line Tree on T30_SHUT_OK: '^/VALVE_SHUT_OK.CV' = TRUE is a green ✓ while 'S20_TRIM_CLOSE/TIME.CV' >= 5 holds a red ✗ at 2.0 s.",
+          steps: "Click '⚡ Load Lab' (S20_TRIM_CLOSE at t = 2.0 s). Click transition T30_SHUT_OK on the sheet: in the Inspector's On-Line Tree, '^/VALVE_SHUT_OK.CV' = TRUE has a green ✓, but 'S20_TRIM_CLOSE/TIME.CV' >= 5 still has a red ✗. Then click 'S20 TIME: 2.0s (<5s!)' so it reads 'S20 TIME: >=5s ✓', and click 'Next Step ▶' to reach S30_AGITATE.",
+          watch: "Right-hand Inspector On-Line Tree on T30_SHUT_OK: '^/VALVE_SHUT_OK.CV' = TRUE is a green ✓ while 'S20_TRIM_CLOSE/TIME.CV' >= 5 holds a red ✗ at 2.0 s.",
           focusControls: ["btnS20Timer", "btnNext"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.s20WaitTimer = true; state.tab = "p1"; state.selectedId = "S20_TRIM_CLOSE"; state.notice = ""; },
           checks: [
@@ -8399,15 +8406,37 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           steps: "Click '⚡ Load Lab' (opens Tab 5, the raw Control Studio view). Click each block on the sheet in scan order and read its pins in the Inspector: #1 CND1, #2 CND2, #3 ACT1, #4 XFR1, #5 CALC1, #6 CND3, #7 ACT2, #8 CND4 and #9 CND5. Then click '4-Pattern Lens: OFF' in the top bar (or the lens button at the top right of the canvas) so it reads '4-Pattern Lens: ON ✓' and check which Pattern each block belongs to.",
           watch: "Tab 5 workspace: the uncolored raw Control Studio sheet first, then the 4-Pattern color overlay (an AI Mental Model study aid) on the same 9 blocks, from #1 CND1 to #9 CND5.",
           focusControls: ["btnComboLens"],
-          setup: () => { state.module = "charge"; state.online = true;           document.getElementById("btnReset").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "CALC1"; state.notice = ""; },
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.tab = "p5"; state.showComboLens = false; state.selectedId = "CALC1"; state.notice = ""; },
           checks: [
             { ok: state.module === "charge" && state.tab === "p5" && state.showComboLens && labSeen("CND1", "CND2", "ACT1", "XFR1", "CALC1", "CND3", "ACT2", "CND4", "CND5"), label: "Clicked all 9 blocks (#1 CND1 to #9 CND5), then turned the 4-Pattern Lens ON" }
+          ]
+        },
+        {
+          id: "4d", title: "Lab 4D: Sheet 2 Mid-Charge Interlock (#2 CND2 Wired to #3 ACT1) & Latched FAIL_REQ",
+          steps: "Click '⚡ Load Lab' (opens Tab 2 mid-charge inside S10_CHARGE_OPEN at 350.0 kg with valve OPEN). Click 'HI_HI: Normal' so it reads 'HI_HI: TRIP!': watch #2 CND2/OUT_D drive #3 ACT1/IN_D on the exact same scan to write 'vlvnc-sp:CLOSE' and '^/FAIL_REQ.CV' := 1; (Phase HELD), and click block ACT1 on the sheet. Then click 'HI_HI: TRIP!' again to clear back to 'HI_HI: Normal' and verify in Param View that '^/FAIL_REQ.CV' and HELD stay latched!",
+          watch: "Tab 2 Strip B (#2 CND2 bold wire into #3 ACT1) + bottom Parameter View '^/FAIL_REQ.CV' row staying '1 (TRUE — Latched!)' even after HI_HI clears.",
+          focusControls: ["btnHiHi"],
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.currentWt = 350.0; state.tab = "p2"; state.showParamView = true; state.selectedId = "CND2"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "charge" && state.emState === "HELD" && d.feedCmdText === "CLOSE" && labSeen("ACT1"), label: "Mid-charge CND2 drove ACT1 same scan (CAS_SP := CLOSE, Phase HELD) & inspected ACT1" },
+            { ok: state.module === "charge" && !state.hiHi && state.scaleSt === "GOOD" && state.emState === "HELD", label: "Cleared HI_HI back to Normal: '^/FAIL_REQ.CV' & HELD stayed latched until explicit reset!" }
+          ]
+        },
+        {
+          id: "4e", title: "Lab 4E: Sheet 4 Stuck-Valve Mismatch (CND5 10s) & Termination (═╧═) A_PV Hold",
+          steps: "Click '⚡ Load Lab' (opens Tab 4 in S20_TRIM_CLOSE with CAS_SP = CLOSE). Click 'Valve: Normal' so it reads 'Valve: STUCK OPEN' and click block CND5 on the sheet (verify CND4 holds VALVE_SHUT_OK = False while CND5 trips after TIME_DURATION = 10s alongside DC1/FAIL_ACTIVE). Next, click 'Valve: STUCK OPEN' back to 'Valve: Normal', switch to Tab '1. Step Flow [SFC]', click 'Agit Aux: Normal' ('Agit: NO RUN FB!'), and click 'Next Step ▶' into S30_AGITATE to watch '^/A_PV.CV' stay stuck at 'Idle'!",
+          watch: "Tab 4 CND5 + DC1 cutaway (CAS_SP = CLOSE vs PV = OPEN), then Tab 1 S30_AGITATE Termination Condition crossbar & Parameter View '^/A_PV.CV' = 'em_charge:Idle'.",
+          focusControls: ["btnStuck", "btnAgitFail", "btnNext"],
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); document.getElementById("btnFillCutoff").click(); document.getElementById("btnNext").click(); state.tab = "p4"; state.showParamView = true; state.selectedId = "CND4"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "charge" && state.stepIdx === 2 && state.valveStuck && d.valveMismatch && !d.valveShutOk && labSeen("CND5"), label: "Jammed valve in S20 & inspected CND5 (VALVE_SHUT_OK = False, 10s mismatch alarm + DC1/FAIL_ACTIVE)" },
+            { ok: state.module === "charge" && state.stepIdx === 3 && d.agitFailActive && d.aPv === "Idle", label: "Entered S30_AGITATE with missing Agit RUN feedback: Termination blocked, '^/A_PV.CV' held at 'Idle'!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 4: Engineer puts [D 8s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START'; inside S20_TRIM_CLOSE while T30_SHUT_OK checks TIME.CV >= 5.",
-        answer: "[D 8s] NEVER executes because T30 exits S20 at 5.0 s! Move agitator start into S30_AGITATE as [N] after T30_SHUT_OK confirms ('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' >= 5)."
+        prompt: "Fix-It 4: Engineer adds confirmed [P] mode push + [D 8s] agitator start inside S20_TRIM_CLOSE and writes T30_SHUT_OK as ('^/PENDING_CONFIRMS.CV' = 0) AND ('S20_TRIM_CLOSE/TIME.CV' = 5).",
+        answer: "Three bugs: (1) Move agitator start into S30_AGITATE as [N] ([D 8s] aborts when S20 exits at 5s!); (2) Confirm params live on the Step ('S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0 AND 'S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False, never '^/'); (3) Use '>= 5' (never '= 5' due to scan jitter, CONFIG p79) plus ('^/VALVE_SHUT_OK.CV' = TRUE)!"
       }
     },
     ws5: {

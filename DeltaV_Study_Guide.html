@@ -5009,137 +5009,422 @@ END_IF;</div>
      CHAPTER 4: COMPLETE PIN-BY-PIN WALKTHROUGH OF EM_TANK_CHARGE
      ===================================================================== -->
 <h2 class="page-break">Chapter 4: Complete Pin-by-Pin Schematics of EM_TANK_CHARGE</h2>
-<p>Here are all four Control Studio views of <code>EM_TANK_CHARGE</code> drawn at the pin level with verified Emerson block geometry so you can study every connection offline or side-by-side with <strong>Visual Explorer</strong>.</p>
+<p>Chapters 1 through 3 introduced hierarchy tiers, controller scan order, operating modes, and signal status one concept at a time. Chapter 4 puts <strong>every piece of <code>EM_TANK_CHARGE</code> together on the table at pin level</strong>—first in one unified three-tier architecture map and piece-by-piece failure breakdown (Section 4.0), then across each of the four Control Studio views (Sections 4.1–4.3, matching Tabs 1–5 of <strong>Visual Explorer</strong>), followed by synchronized normal and mid-charge fault scan traces (Section 4.3.1), a four-style real-plant EM crosswalk (Section 4.3.2), four 2:00 AM troubleshooting cases (Section 4.4), a five-lab hands-on workshop, and a six-problem mastery drill. <em>(Labeling reminder: the underlying blocks, pins, qualifiers, parameters, and SFC/FBD editors are <strong>Official DeltaV</strong>; grouping the nine FBD blocks and one SFC into "Patterns 1–4" is an <strong>AI Mental Model / Study Aid</strong> to help you cold-read unfamiliar sheets fast, while <code>EM_TANK_CHARGE</code> itself is our <strong>Study Baseline EM</strong> modeled directly on Course 7016 batch-charging logic.)</em></p>
 
-<h3>4.1 Sheet 1 — Pattern 1: COMMAND_00001 (CHARGE) SFC Window</h3>
+<h3>4.0 End-to-End Architecture Map &amp; Piece-by-Piece Breakdown (All 9 FBD Blocks + 4 SFC Steps)</h3>
+<p>Before zooming into individual sheets, trace how <strong>all three S88 tiers</strong> and <strong>both internal windows of <code>EM_TANK_CHARGE</code></strong> (its sequential <code>COMMAND_00001</code> SFC window on the left and its continuous 9-block Main FBD Wire Sheet on the right, matching Tab 5 of <strong>Visual Explorer</strong>) exchange named parameters on every controller scan:</p>
+
 <div class="diagram-box">
-  <svg viewBox="0 0 690 264" width="100%" height="248" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 700 356" width="100%" height="340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="g_ch4_arch" width="18" height="18" patternUnits="userSpaceOnUse">
+        <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+      </pattern>
+      <marker id="arr_solid" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 7 4 L 0 7 z" fill="#0f172a"/>
+      </marker>
+      <marker id="arr_disc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 7 4 L 0 7 z" fill="#1d4ed8"/>
+      </marker>
+      <marker id="arr_trip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 7 4 L 0 7 z" fill="#dc2626"/>
+      </marker>
+      <marker id="arr_expr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 7 4 L 0 7 z" fill="#7e22ce"/>
+      </marker>
+    </defs>
+    <rect width="700" height="356" fill="url(#g_ch4_arch)" stroke="#cbd5e1" rx="5"/>
+
+    <!-- TIER 1: UNIT PHASE UPSTAIRS -->
+    <rect x="12" y="8" width="676" height="44" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <rect x="13" y="9" width="674" height="15" rx="3" fill="#1e3a8a"/>
+    <text x="350" y="20" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800" font-family="Consolas, monospace">UPSTAIRS TIER: UNIT_PHASE_CHARGE (Phase Class / ISA-88 EPH — Recipe Boss)</text>
+    <text x="22" y="36" fill="#0f172a" font-size="7.4" font-family="Consolas, monospace">RUN_LOGIC writes: '//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;  '//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</text>
+    <text x="22" y="47" fill="#991b1b" font-size="7.3" font-weight="700" font-family="Consolas, monospace">Waits on: '//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'  |  FAIL_MONITOR watches: '//EM_TANK_CHARGE/FAIL_REQ.CV' = 1 (triggers HOLD_LOGIC)</text>
+
+    <!-- Handshake arrows between Unit Phase and EM -->
+    <line x1="150" y1="52" x2="150" y2="68" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr_expr)"/>
+    <line x1="340" y1="68" x2="340" y2="52" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arr_solid)"/>
+    <line x1="560" y1="68" x2="560" y2="52" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,2" marker-end="url(#arr_trip)"/>
+
+    <!-- TIER 2: EM_TANK_CHARGE -->
+    <rect x="12" y="68" width="676" height="190" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="13" y="69" width="674" height="16" rx="3" fill="#0f2942"/>
+    <text x="350" y="80" text-anchor="middle" fill="#ffffff" font-size="8.3" font-weight="800" font-family="Consolas, monospace">MIDDLE TIER: EM_TANK_CHARGE (Command-Driven Equipment Module — Official DeltaV Hierarchy View)</text>
+
+    <!-- Left Sub-window: COMMAND_00001 SFC -->
+    <rect x="20" y="90" width="218" height="160" rx="3" fill="#f8fafc" stroke="#3b6ea5" stroke-width="1.4"/>
+    <rect x="21" y="91" width="216" height="14" rx="2" fill="#2d5a88"/>
+    <text x="129" y="101" text-anchor="middle" fill="#ffffff" font-size="7.6" font-weight="800" font-family="Consolas, monospace">COMMAND_00001 (CHARGE) [SFC]</text>
+
+    <rect x="28" y="109" width="84" height="18" fill="#dedcd5" stroke="#334155" stroke-width="1.4"/>
+    <rect x="30" y="111" width="80" height="14" fill="none" stroke="#334155" stroke-width="0.9"/>
+    <text x="70" y="121" text-anchor="middle" font-size="7.2" font-weight="700" font-family="Consolas, monospace">S0_IDLE</text>
+    <text x="117" y="116" font-size="6.7" fill="#334155" font-family="Consolas, monospace">[P] DC1 MODE:=CAS</text>
+    <text x="117" y="125" font-size="6.7" fill="#334155" font-family="Consolas, monospace">[N] XV:=CLOSE,MTR:=STOP</text>
+
+    <line x1="70" y1="127" x2="70" y2="140" stroke="#334155" stroke-width="1.5"/>
+    <line x1="60" y1="133" x2="80" y2="133" stroke="#1d4ed8" stroke-width="2.6"/>
+    <text x="85" y="136" font-size="6.8" font-weight="700" fill="#1d4ed8" font-family="Consolas, monospace">T10: '^/PERM_READY.CV'=TRUE</text>
+
+    <rect x="28" y="140" width="84" height="19" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="70" y="152" text-anchor="middle" font-size="7.1" font-weight="700" font-family="Consolas, monospace">S10_CHARGE_OPEN</text>
+    <text x="117" y="148" font-size="6.7" font-weight="700" fill="#14532d" font-family="Consolas, monospace">[P] START_WT:=AI1/OUT</text>
+    <text x="117" y="157" font-size="6.7" fill="#334155" font-family="Consolas, monospace">[N] XV CAS_SP:=OPEN</text>
+
+    <line x1="70" y1="159" x2="70" y2="172" stroke="#334155" stroke-width="1.5"/>
+    <line x1="60" y1="165" x2="80" y2="165" stroke="#1d4ed8" stroke-width="2.6"/>
+    <text x="85" y="168" font-size="6.8" font-weight="700" fill="#1d4ed8" font-family="Consolas, monospace">T20: '^/CUTOFF_REACHED.CV'</text>
+
+    <rect x="28" y="172" width="84" height="18" fill="#dedcd5" stroke="#475569" stroke-width="1.3"/>
+    <text x="70" y="184" text-anchor="middle" font-size="7.1" font-weight="700" font-family="Consolas, monospace">S20_TRIM_CLOSE</text>
+    <text x="117" y="183" font-size="6.7" fill="#334155" font-family="Consolas, monospace">[N] XV CAS_SP:=CLOSE</text>
+
+    <line x1="70" y1="190" x2="70" y2="203" stroke="#334155" stroke-width="1.5"/>
+    <line x1="60" y1="196" x2="80" y2="196" stroke="#1d4ed8" stroke-width="2.6"/>
+    <text x="85" y="199" font-size="6.7" font-weight="700" fill="#1d4ed8" font-family="Consolas, monospace">T30: SHUT_OK &amp; TIME&gt;=5</text>
+
+    <rect x="28" y="203" width="84" height="18" fill="#dedcd5" stroke="#475569" stroke-width="1.3"/>
+    <text x="70" y="215" text-anchor="middle" font-size="7.1" font-weight="700" font-family="Consolas, monospace">S30_AGITATE</text>
+    <text x="117" y="214" font-size="6.7" fill="#334155" font-family="Consolas, monospace">[N] MTR CAS_SP:=START</text>
+
+    <line x1="70" y1="221" x2="70" y2="241" stroke="#334155" stroke-width="1.5"/>
+    <line x1="60" y1="230" x2="80" y2="230" stroke="#15803d" stroke-width="2.5"/>
+    <line x1="56" y1="241" x2="84" y2="241" stroke="#0f172a" stroke-width="2.6"/>
+    <line x1="61" y1="245" x2="79" y2="245" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="87" y="233" font-size="6.6" font-weight="700" fill="#15803d" font-family="Consolas, monospace">Term: MTR PV='RUNNING'</text>
+    <text x="87" y="244" font-size="6.6" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">Sets '^/A_PV.CV':=CHARGE</text>
+
+    <!-- Right Sub-window: MAIN FBD WIRE SHEET (#1..#9) -->
+    <rect x="246" y="90" width="434" height="160" rx="3" fill="#f8fafc" stroke="#3b6ea5" stroke-width="1.4"/>
+    <rect x="247" y="91" width="432" height="14" rx="2" fill="#2d5a88"/>
+    <text x="463" y="101" text-anchor="middle" fill="#ffffff" font-size="7.6" font-weight="800" font-family="Consolas, monospace">Main FBD Sheet — All 9 Blocks Solved Continuously Every Scan (#1 to #9)</text>
+
+    <!-- Row 1 on FBD: #1 CND1, #2 CND2 -> #3 ACT1 -->
+    <rect x="254" y="110" width="114" height="36" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="255" y="111" width="112" height="11" fill="#dbeafe"/>
+    <text x="311" y="119.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND1 (OUT_D) [#1]</text>
+    <text x="311" y="132" text-anchor="middle" font-size="6.7" fill="#334155" font-family="Consolas, monospace">CAS &amp; WT&gt;0 &amp; GOOD</text>
+    <text x="311" y="141" text-anchor="middle" font-size="6.6" font-weight="700" fill="#15803d" font-family="Consolas, monospace">wires ^/PERM_READY</text>
+
+    <rect x="382" y="110" width="118" height="36" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+    <rect x="383" y="111" width="116" height="11" fill="#fee2e2"/>
+    <text x="441" y="119.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">CND2 (OUT_D) [#2]</text>
+    <text x="441" y="132" text-anchor="middle" font-size="6.7" fill="#334155" font-family="Consolas, monospace">OUT.ST&lt;=BAD OR HI_HI</text>
+    <text x="441" y="141" text-anchor="middle" font-size="6.5" fill="#991b1b" font-family="Consolas, monospace">OUT_D wired to ACT1</text>
+
+    <line x1="500" y1="128" x2="522" y2="128" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr_trip)"/>
+
+    <rect x="524" y="110" width="148" height="36" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+    <rect x="525" y="111" width="146" height="11" fill="#fee2e2"/>
+    <text x="598" y="119.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">ACT1 (IN_D) [#3]</text>
+    <text x="598" y="132" text-anchor="middle" font-size="6.7" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">XV CAS_SP:='vlvnc-sp:CLOSE';</text>
+    <text x="598" y="141" text-anchor="middle" font-size="6.7" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">'^/FAIL_REQ.CV':=1; (Latches!)</text>
+
+    <!-- Row 2 on FBD: #4 XFR1 -> #5 CALC1 -> #6 CND3 -->
+    <rect x="254" y="154" width="114" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="255" y="155" width="112" height="11" fill="#dbeafe"/>
+    <text x="311" y="163.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">XFR1 (XFR) [#4]</text>
+    <text x="311" y="176" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">IN_1=LOCAL | IN_2=RECIPE</text>
+    <text x="311" y="186" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">OUT (.CV+.ST) to CALC1</text>
+
+    <line x1="368" y1="174" x2="390" y2="174" stroke="#0f172a" stroke-width="2" marker-end="url(#arr_solid)"/>
+
+    <rect x="392" y="154" width="132" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="393" y="155" width="130" height="11" fill="#dbeafe"/>
+    <text x="458" y="163.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CALC1 (IN1..3) [#5]</text>
+    <text x="458" y="176" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">OUT1:=IN1-(IN2-IN3);</text>
+    <text x="458" y="186" text-anchor="middle" font-size="6.6" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">'OUT1.ST':='IN2.ST';</text>
+
+    <line x1="524" y1="174" x2="546" y2="174" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr_expr)"/>
+
+    <rect x="548" y="154" width="124" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="549" y="155" width="122" height="11" fill="#dbeafe"/>
+    <text x="610" y="163.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND3 (OUT_D) [#6]</text>
+    <text x="610" y="176" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">REM&lt;=15 &amp; .ST&gt;=GOOD</text>
+    <text x="610" y="186" text-anchor="middle" font-size="6.6" font-weight="700" fill="#15803d" font-family="Consolas, monospace">wires ^/CUTOFF_REACHED</text>
+
+    <!-- Row 3 on FBD: #7 ACT2, #8 CND4, #9 CND5 -->
+    <rect x="254" y="202" width="128" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="255" y="203" width="126" height="11" fill="#dbeafe"/>
+    <text x="318" y="211.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">ACT2 (IN_D) [#7]</text>
+    <text x="318" y="224" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">XV &amp; MTR DC1</text>
+    <text x="318" y="234" text-anchor="middle" font-size="6.6" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">MODE.TARGET := CAS;</text>
+
+    <rect x="392" y="202" width="132" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="393" y="203" width="130" height="11" fill="#dbeafe"/>
+    <text x="458" y="211.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND4 (OUT_D) [#8]</text>
+    <text x="458" y="224" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">XV PV = 'vlvnc-pv:CLOSED'</text>
+    <text x="458" y="234" text-anchor="middle" font-size="6.6" font-weight="700" fill="#15803d" font-family="Consolas, monospace">wires ^/VALVE_SHUT_OK</text>
+
+    <rect x="534" y="202" width="138" height="40" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+    <rect x="535" y="203" width="136" height="11" fill="#dbeafe"/>
+    <text x="603" y="211.5" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND5 (10s) [#9]</text>
+    <text x="603" y="224" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">CAS_SP != PV (TIME=10s)</text>
+    <text x="603" y="234" text-anchor="middle" font-size="6.6" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">wires ^/VALVE_MISMATCH_ALM</text>
+
+    <!-- Cross-tier arrows to Child CMs -->
+    <line x1="120" y1="258" x2="120" y2="276" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr_expr)"/>
+    <line x1="350" y1="276" x2="350" y2="258" stroke="#0f172a" stroke-width="1.8" marker-end="url(#arr_solid)"/>
+    <line x1="575" y1="258" x2="575" y2="276" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr_expr)"/>
+
+    <!-- TIER 3: THREE STANDALONE CHILD CONTROL MODULES -->
+    <rect x="12" y="276" width="218" height="52" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.4"/>
+    <text x="121" y="289" text-anchor="middle" font-size="7.5" font-weight="800" fill="#14532d" font-family="Consolas, monospace">CM_FEED_XV (Valve CM • DC1)</text>
+    <text x="19" y="301" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">CAS_SP wired to DC1/CAS_IN_D</text>
+    <text x="19" y="311" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">DC1/PV_D wired out to CM PV</text>
+    <text x="19" y="321" font-size="6.7" fill="#991b1b" font-family="Consolas, monospace">CRACK/CFM timers set FAIL_ACTIVE</text>
+
+    <rect x="241" y="276" width="218" height="52" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.4"/>
+    <text x="350" y="289" text-anchor="middle" font-size="7.5" font-weight="800" fill="#14532d" font-family="Consolas, monospace">CM_TANK_WT (Scale CM • AI1)</text>
+    <text x="248" y="301" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">4-20mA load cell wired to AI1/IO_IN</text>
+    <text x="248" y="311" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">AI1/OUT.CV = 0..1000 kg live mass</text>
+    <text x="248" y="321" font-size="6.7" fill="#1e3a8a" font-family="Consolas, monospace">AI1/OUT.ST = GOOD(128) / BAD(&lt;=63)</text>
+
+    <rect x="470" y="276" width="218" height="52" rx="3" fill="#f0fdf4" stroke="#15803d" stroke-width="1.4"/>
+    <text x="579" y="289" text-anchor="middle" font-size="7.5" font-weight="800" fill="#14532d" font-family="Consolas, monospace">CM_AGIT_MTR (Agitator CM • DC1)</text>
+    <text x="477" y="301" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">CAS_SP wired to DC1/CAS_IN_D</text>
+    <text x="477" y="311" font-size="6.7" fill="#0f172a" font-family="Consolas, monospace">MCC aux run contact sets DC1/PV_D</text>
+    <text x="477" y="321" font-size="6.7" fill="#14532d" font-family="Consolas, monospace">PV='mtr2-pv:RUNNING' unlocks Term</text>
+
+    <!-- Legend Strip -->
+    <rect x="12" y="334" width="676" height="16" rx="2" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="20" y="345" font-size="6.8" fill="#0f172a" font-family="Consolas, monospace">Legend:  ━━ Solid black = FBD analog wire (.CV+.ST)  |  ╌╌ Dashed red/blue = FBD discrete wire (OUT_D/IN_D)  |  ┄┄ Dashed purple = ST expression ('^/' or '//')</text>
+  </svg>
+  <div class="diagram-caption">Figure 4.0: Complete Three-Tier Architecture of <code>EM_TANK_CHARGE</code> — Showing how <code>UNIT_PHASE_CHARGE</code>, <code>COMMAND_00001</code> (SFC), all 9 Main FBD blocks (<code>#1..#9</code>), and the 3 standalone child Control Modules connect.</div>
+</div>
+
+<p>Use this master engineering reference table to audit <strong>every single step and block inside <code>EM_TANK_CHARGE</code></strong>—what job it performs, whether it steps sequentially or scans continuously, where to click in Control Studio, its complete zero-shorthand DeltaV expression, and <strong>what exact plant failure occurs if you delete or mis-order it</strong>:</p>
+
+<table class="state-tbl">
+  <thead>
+    <tr>
+      <th style="width:16%;">Piece &amp; Cadence</th>
+      <th style="width:21%;">Plain-English Job &amp; Control Studio Click Path</th>
+      <th style="width:36%;">Complete Verified DeltaV Expression / Wiring</th>
+      <th style="width:27%;">Exact Plant Failure If Deleted or Mis-Ordered</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>S0_IDLE</code> &amp; <code>T10_START_OK</code></strong><br/><em>Steps sequentially</em></td>
+      <td>Safe park step; requests <code>CAS</code> on valve and holds valve closed &amp; agitator stopped until permissives pass.<br/><em>Click:</em> <code>Hierarchy View &gt; COMMAND_00001 &gt; S0_IDLE</code> (right-hand <code>Action View</code>) &amp; double-click <code>T10_START_OK</code>.</td>
+      <td><code>[P] '//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code><br/><code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code><br/><code>T10</code>: <code>'^/PERM_READY.CV' = TRUE</code></td>
+      <td>Deleting <code>T10</code>'s check starts pouring immediately even when <code>CM_FEED_XV</code> is in <code>AUTO</code>, <code>TARGET_WT = 0</code>, or the scale status is <code>Bad</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>S10_CHARGE_OPEN</code> &amp; <code>T20_PRECLOSE</code></strong><br/><em>Steps sequentially</em></td>
+      <td>Captures one-shot starting tare weight on Scan 1 ONLY and holds feed valve open until preclose cutoff.<br/><em>Click:</em> <code>COMMAND_00001 &gt; S10_CHARGE_OPEN</code> &amp; double-click <code>T20_PRECLOSE</code>.</td>
+      <td><code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code><br/><code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code><br/><code>T20</code>: <code>'^/CUTOFF_REACHED.CV' = TRUE</code></td>
+      <td>Changing <code>[P]</code> to <code>[N]</code> overwrites <code>START_WT.CV</code> every scan so <code>NET_WT</code> stays <code>0.0 kg</code> forever and overflows the tank! Deleting <code>[P]</code> charges against stale previous-batch tare.</td>
+    </tr>
+    <tr>
+      <td><strong><code>S20_TRIM_CLOSE</code> &amp; <code>T30_SHUT_OK</code></strong><br/><em>Steps sequentially</em></td>
+      <td>Commands feed valve closed (overwriting <code>S10</code>'s retained <code>[N]</code> write) and waits for closed limit switch + 5 s in-flight settle.<br/><em>Click:</em> <code>COMMAND_00001 &gt; S20_TRIM_CLOSE</code> &amp; double-click <code>T30_SHUT_OK</code>.</td>
+      <td><code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>T30</code>: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code></td>
+      <td>Deleting <code>S20</code>'s <code>CLOSE</code> leaves <code>CAS_SP.CV = 'vlvnc-sp:OPEN'</code> forever! Deleting <code>TIME.CV &gt;= 5</code> starts the agitator before falling liquid settles and while the valve is still stroking.</td>
+    </tr>
+    <tr>
+      <td><strong><code>S30_AGITATE</code> &amp; Termination (<code>═╧═</code>)</strong><br/><em>Steps sequentially</em></td>
+      <td>Commands agitator to start and verifies MCC auxiliary run contact on the SFC Termination Condition before completing.<br/><em>Click:</em> <code>COMMAND_00001 &gt; S30_AGITATE</code> &amp; double-click bottom Termination symbol (<code>═╧═</code>).</td>
+      <td><code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code><br/>Termination Condition: <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code><br/><em>Completion sets:</em> <code>'^/A_PV.CV'</code> to <code>'em_charge:CHARGE'</code></td>
+      <td>Deleting the Termination Condition lets the EM report <code>A_PV = 'em_charge:CHARGE'</code> to the Unit Phase even when a tripped breaker kept the agitator stopped (unmixed batch!).</td>
+    </tr>
+    <tr>
+      <td><strong><code>#1 CND1</code></strong><br/>(<code>CND</code> • Tab 2 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Pre-start "Front-Door Bouncer" checking valve mode, positive target, good scale status, and clear High-High switch.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CND1 &gt; Edit Expression</code>.</td>
+      <td><code>('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code><br/><code>OUT_D</code> wired to <code>^/PERM_READY</code></td>
+      <td>Deleting <code>CND1</code> (or checking <code>MODE.TARGET</code> instead of <code>MODE.ACTUAL</code>) lets <code>S10</code> start while <code>CM_FEED_XV/DC1</code> is in <code>AUTO</code>, so the valve ignores <code>CAS_SP</code> and never opens.</td>
+    </tr>
+    <tr>
+      <td><strong><code>#2 CND2</code></strong><br/>(<code>CND</code> • Tab 2 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Mid-charge safety watch checking every scan for a dead scale or High-High tank level.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CND2 &gt; Edit Expression</code>.</td>
+      <td><code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code><br/>Solid discrete wire from <code>CND2/OUT_D</code> into <code>ACT1/IN_D</code></td>
+      <td>Deleting <code>CND2</code> leaves <strong>zero</strong> mid-charge protection once <code>T10</code> is behind you—a broken load-cell wire during <code>S10</code> pours blind past 100% tank capacity!</td>
+    </tr>
+    <tr>
+      <td><strong><code>#3 ACT1</code></strong><br/>(<code>ACT</code> • Tab 2 &amp; 5)<br/><em>Scans while <code>IN_D=1</code></em></td>
+      <td>Emergency brake executing on the exact same scan <code>CND2/OUT_D</code> turns <code>True</code> to shut valve and request Phase Hold.<br/><em>Click:</em> <code>Main FBD Sheet &gt; ACT1 &gt; Edit Expression</code>.</td>
+      <td><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>'^/FAIL_REQ.CV' := 1;</code><br/><em>(Must execute as <code>#3</code> right after <code>#2 CND2</code>!)</em></td>
+      <td>Deleting <code>ACT1</code> turns <code>CND2</code> into a silent lamp that never closes the valve or alerts <code>UNIT_PHASE_CHARGE</code>. Ordering <code>ACT1</code> before <code>CND2</code> delays trip shutoff by 1 full scan.</td>
+    </tr>
+    <tr>
+      <td><strong><code>#4 XFR1</code></strong><br/>(<code>XFR</code> • Tab 3 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Selects Local manual target weight (<code>IN_1</code>) vs. Batch Recipe target weight (<code>IN_2</code>) with instant transfer (<code>BAL_TIME = 0 s</code>).<br/><em>Click:</em> <code>Main FBD Sheet &gt; XFR1</code> &amp; bottom <code>Parameter View</code>.</td>
+      <td><code>IN_1</code> wired from <code>^/LOCAL_WT</code>; <code>IN_2</code> wired from <code>^/RECIPE_WT</code>; <code>SELECTOR</code> wired from <code>^/USE_RECIPE</code>; <code>OUT</code> wired into <code>CALC1/IN1</code> (<code>^/TARGET_WT</code>)</td>
+      <td>Deleting <code>XFR1</code> breaks recipe-vs.-manual target switching; leaving a large non-zero <code>BAL_TIME</code> ramps target weight slowly on startup and causes premature <code>CND3</code> cutoff!</td>
+    </tr>
+    <tr>
+      <td><strong><code>#5 CALC1</code></strong><br/>(<code>CALC</code> • Tab 3 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Subtracts locked tare from live gross mass to compute remaining mass and explicitly propagates scale signal health.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CALC1 &gt; Edit Expression</code>.</td>
+      <td><code>VAR NET_WT;</code><br/><code>NET_WT := 'IN2.CV' - 'IN3.CV';</code><br/><code>'OUT1.CV' := 'IN1.CV' - NET_WT;</code><br/><code>'OUT1.ST' := 'IN2.ST';</code> (<code>OUT1</code> sets <code>^/REMAINING_WT</code>)</td>
+      <td>Deleting <code>'OUT1.ST' := 'IN2.ST';</code> leaves <code>OUT1.ST = GOOD (128)</code> on a dead high-saturated scale, tricking <code>CND3</code> into early false completion (short-charged batch!).</td>
+    </tr>
+    <tr>
+      <td><strong><code>#6 CND3</code></strong><br/>(<code>CND</code> • Tab 3 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Fires early cutoff when remaining weight reaches 15.0 kg in-flight lead and status is healthy.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CND3 &gt; Edit Expression</code>.</td>
+      <td><code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code><br/><code>OUT_D</code> wired to <code>^/CUTOFF_REACHED</code></td>
+      <td>Mis-ordering <code>CND3</code> before <code>CALC1</code> creates a dashed 1-scan feedback lag (<code>+10.0 kg</code> systematic overcharge at <code>10 kg/s</code> on a <code>1.0 s</code> scan!).</td>
+    </tr>
+    <tr>
+      <td><strong><code>#7 ACT2</code></strong><br/>(<code>ACT</code> • Tab 3 &amp; 5)<br/><em>Scans while <code>IN_D=1</code></em></td>
+      <td>Aligns child valve and agitator <code>DC1</code> blocks into <code>CAS</code> target mode when cascade alignment is requested.<br/><em>Click:</em> <code>Main FBD Sheet &gt; ACT2 &gt; Edit Expression</code>.</td>
+      <td><code>IN_D</code> wired from <code>^/PUSH_CAS_REQ</code>:<br/><code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code><br/><code>'//CM_AGIT_MTR/DC1/MODE.TARGET' := CAS;</code></td>
+      <td>Deleting <code>ACT2</code> (and <code>S0_IDLE</code>'s mode push) forces operators to manually place every child <code>CM</code> faceplate into <code>CAS</code> before every batch or stay stuck on <code>T10</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>#8 CND4</code></strong><br/>(<code>CND</code> • Tab 4 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Proves feed valve physically reached its closed limit switch (<code>DC1/PV_D</code>) rather than trusting solenoid command <code>CAS_SP</code>.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CND4 &gt; Edit Expression</code>.</td>
+      <td><code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code><br/><code>OUT_D</code> wired to <code>^/VALVE_SHUT_OK</code> (read by <code>T30_SHUT_OK</code>)</td>
+      <td>Deleting <code>CND4</code> (or checking <code>CAS_SP.CV</code> instead of <code>PV.CV</code>) lets <code>S20</code> advance into agitation while a jammed feed valve is still pouring raw solvent!</td>
+    </tr>
+    <tr>
+      <td><strong><code>#9 CND5</code></strong><br/>(<code>CND</code> • Tab 4 &amp; 5)<br/><em>Scans continuously</em></td>
+      <td>Monitors command-vs.-readback travel mismatch with a built-in <code>10.0 s</code> debounce timer.<br/><em>Click:</em> <code>Main FBD Sheet &gt; CND5</code> &amp; check <code>TIME_DURATION</code> in <code>Parameter View</code>.</td>
+      <td><code>TIME_DURATION = 10.0</code> s:<br/><code>(('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED')) OR (('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:OPEN') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:OPEN'))</code></td>
+      <td>Setting <code>TIME_DURATION = 0 s</code> triggers a nuisance mismatch alarm on every normal 2-second pneumatic stroke; deleting <code>CND5</code> hides a stuck valve from EM-level alarms.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.1 Sheet 1 — Pattern 1 (<em>AI Mental Model</em>): <code>COMMAND_00001 (CHARGE)</code> SFC Window</h3>
+<div class="diagram-box">
+  <svg viewBox="0 0 690 292" width="100%" height="276" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <pattern id="g_p1" width="20" height="20" patternUnits="userSpaceOnUse">
         <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
       </pattern>
     </defs>
-    <rect width="690" height="264" fill="url(#g_p1)" rx="4"/>
+    <rect width="690" height="292" fill="url(#g_p1)" rx="4"/>
 
     <!-- S0_IDLE -->
-    <rect x="24" y="10" width="175" height="34" fill="#dedcd5" stroke="#334155" stroke-width="1.8"/>
-    <rect x="28" y="14" width="167" height="26" fill="none" stroke="#334155" stroke-width="1.2"/>
-    <text x="111" y="31" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S0_IDLE (Initial)</text>
-    <text x="212" y="22" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[P] '//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</text>
-    <text x="212" y="35" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</text>
+    <rect x="24" y="10" width="175" height="38" fill="#dedcd5" stroke="#334155" stroke-width="1.8"/>
+    <rect x="28" y="14" width="167" height="30" fill="none" stroke="#334155" stroke-width="1.2"/>
+    <text x="111" y="33" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S0_IDLE (Initial)</text>
+    <text x="212" y="20" fill="#334155" font-size="7.9" font-family="Consolas, monospace">[P] '//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</text>
+    <text x="212" y="32" fill="#334155" font-size="7.9" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</text>
+    <text x="212" y="44" fill="#334155" font-size="7.9" font-family="Consolas, monospace">[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</text>
 
     <!-- T10 -->
-    <line x1="111" y1="44" x2="111" y2="70" stroke="#334155" stroke-width="2"/>
-    <line x1="97" y1="57" x2="125" y2="57" stroke="#1e293b" stroke-width="3.5"/>
-    <text x="136" y="60" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T10_START_OK: '^/PERM_READY.CV' = TRUE</text>
+    <line x1="111" y1="48" x2="111" y2="74" stroke="#334155" stroke-width="2"/>
+    <line x1="97" y1="61" x2="125" y2="61" stroke="#1e293b" stroke-width="3.5"/>
+    <text x="136" y="64" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T10_START_OK: '^/PERM_READY.CV' = TRUE</text>
 
     <!-- S10 -->
-    <rect x="24" y="70" width="175" height="36" fill="#dedcd5" stroke="#00c000" stroke-width="2.8"/>
-    <text x="111" y="92" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S10_CHARGE_OPEN</text>
-    <text x="212" y="84" fill="#14532d" font-size="8.1" font-weight="700" font-family="Consolas, monospace">[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; (1st scan only!)</text>
-    <text x="212" y="98" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</text>
+    <rect x="24" y="74" width="175" height="36" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+    <text x="111" y="96" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S10_CHARGE_OPEN</text>
+    <text x="212" y="88" fill="#14532d" font-size="8.1" font-weight="700" font-family="Consolas, monospace">[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; (1st scan only!)</text>
+    <text x="212" y="102" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</text>
 
     <!-- T20 -->
-    <line x1="111" y1="106" x2="111" y2="132" stroke="#334155" stroke-width="2"/>
-    <line x1="97" y1="119" x2="125" y2="119" stroke="#1e293b" stroke-width="3.5"/>
-    <text x="136" y="122" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T20_PRECLOSE: '^/CUTOFF_REACHED.CV' = TRUE (Rem &lt;= 15.0 kg)</text>
+    <line x1="111" y1="110" x2="111" y2="136" stroke="#334155" stroke-width="2"/>
+    <line x1="97" y1="123" x2="125" y2="123" stroke="#1e293b" stroke-width="3.5"/>
+    <text x="136" y="126" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T20_PRECLOSE: '^/CUTOFF_REACHED.CV' = TRUE (Rem &lt;= 15.0 kg)</text>
 
     <!-- S20 -->
-    <rect x="24" y="132" width="175" height="34" fill="#dedcd5" stroke="#475569" stroke-width="1.6"/>
-    <text x="111" y="153" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S20_TRIM_CLOSE</text>
-    <text x="212" y="152" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</text>
+    <rect x="24" y="136" width="175" height="34" fill="#dedcd5" stroke="#475569" stroke-width="1.6"/>
+    <text x="111" y="157" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S20_TRIM_CLOSE</text>
+    <text x="212" y="156" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</text>
 
     <!-- T30 -->
-    <line x1="111" y1="166" x2="111" y2="192" stroke="#334155" stroke-width="2"/>
-    <line x1="97" y1="179" x2="125" y2="179" stroke="#1e293b" stroke-width="3.5"/>
-    <text x="136" y="182" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T30_SHUT_OK: ('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</text>
+    <line x1="111" y1="170" x2="111" y2="196" stroke="#334155" stroke-width="2"/>
+    <line x1="97" y1="183" x2="125" y2="183" stroke="#1e293b" stroke-width="3.5"/>
+    <text x="136" y="186" fill="#1d4ed8" font-size="8.4" font-weight="700" font-family="Consolas, monospace">T30_SHUT_OK: ('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</text>
 
-    <!-- S30 + Termination -->
-    <rect x="24" y="192" width="175" height="34" fill="#dedcd5" stroke="#475569" stroke-width="1.6"/>
-    <text x="111" y="213" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S30_AGITATE</text>
-    <text x="212" y="212" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</text>
+    <!-- S30 + Termination with Official Termination Condition Crossbar (7009-8 p.15; 7016-8 p.178) -->
+    <rect x="24" y="196" width="175" height="34" fill="#dedcd5" stroke="#475569" stroke-width="1.6"/>
+    <text x="111" y="217" text-anchor="middle" fill="#0f172a" font-size="9.8" font-weight="700" font-family="Consolas, monospace">S30_AGITATE</text>
+    <text x="212" y="216" fill="#334155" font-size="8.1" font-family="Consolas, monospace">[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</text>
 
-    <line x1="111" y1="226" x2="111" y2="246" stroke="#334155" stroke-width="2"/>
-    <line x1="91" y1="246" x2="131" y2="246" stroke="#0f172a" stroke-width="3"/>
-    <line x1="97" y1="251" x2="125" y2="251" stroke="#0f172a" stroke-width="1.6"/>
-    <text x="142" y="251" fill="#0f172a" font-size="8.2" font-weight="700" font-family="Consolas, monospace">Termination (═╧═): Engine sets A_PV := 'em_charge:CHARGE'</text>
+    <line x1="111" y1="230" x2="111" y2="268" stroke="#334155" stroke-width="2"/>
+    <line x1="97" y1="248" x2="125" y2="248" stroke="#15803d" stroke-width="3.5"/>
+    <text x="136" y="251" fill="#15803d" font-size="8.3" font-weight="700" font-family="Consolas, monospace">Termination Condition: '//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</text>
+    <line x1="91" y1="268" x2="131" y2="268" stroke="#0f172a" stroke-width="3"/>
+    <line x1="97" y1="274" x2="125" y2="274" stroke="#0f172a" stroke-width="1.6"/>
+    <text x="142" y="274" fill="#0f172a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">Termination (═╧═): EM Engine sets '^/A_PV.CV' := 'em_charge:CHARGE'</text>
   </svg>
-  <div class="diagram-caption">Figure 4.1: COMMAND_00001 SFC Sheet — Notice [P] (1st scan only), [N] (retains written value after step), and Termination bar.</div>
+  <div class="diagram-caption">Figure 4.1: <code>COMMAND_00001</code> SFC Sheet — Notice <code>[P]</code> (1st scan only), <code>[N]</code> (retains written <code>:=</code> value after step exit), and the official Termination Condition crossbar directly above <code>═╧═</code> (<em>Course 7009-8</em> p. 15; <em>Course 7016-8</em> p. 178).</div>
 </div>
 
 <div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> Walking Through All 4 Steps of <code>COMMAND_00001</code> in Slow Motion (Every Exact Expression!)</div>
-  Read Figure 4.1 from top to bottom as a real 60-second solvent charge:
+  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> Walking Through All 4 Steps &amp; Termination of <code>COMMAND_00001</code> in Slow Motion</div>
+  Read Figure 4.1 from top to bottom as a real 53-second solvent charge:
   <ol style="margin:4px 0 0;">
-    <li><strong><code>S0_IDLE</code> (Double-Bordered Initial Step):</strong> The EM sits safely parked here waiting for a charge. On the <em>very first scan</em> (<code>[P]</code> Pulse), it executes <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> so the valve obeys the EM. On <em>every scan</em> (<code>[N]</code> Non-stored), it executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code>. Below it sits Transition <code>T10_START_OK</code>, testing: <code>'^/PERM_READY.CV' = TRUE</code>.</li>
-    <li><strong><code>S10_CHARGE_OPEN</code> (The Active Fill):</strong> The instant <code>T10_START_OK</code> turns <code>TRUE</code>, the SFC enters <code>S10_CHARGE_OPEN</code>. On <strong>Scan 1 ONLY (<code>[P]</code>)</strong>, it executes <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (the "Golden Tare"—if it were <code>[N]</code>, <code>'^/START_WT.CV'</code> would overwrite itself every scan and net delivered weight would stay <code>0 kg</code> forever!). Meanwhile, its <code>[N]</code> action executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>. Now the SFC sits in <code>S10_CHARGE_OPEN</code> until Pattern 3's <code>CND3</code> satisfies Transition <code>T20_PRECLOSE</code>: <code>'^/CUTOFF_REACHED.CV' = TRUE</code>.</li>
-    <li><strong><code>S20_TRIM_CLOSE</code> (Close &amp; Prove Shut):</strong> Executes <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code>. Why doesn't it start the agitator immediately? Because a pneumatic block valve takes 1–3 seconds to stroke shut and splashing liquid needs to settle! Transition <code>T30_SHUT_OK</code> tests the exact compound expression: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>.</li>
-    <li><strong><code>S30_AGITATE</code> into the Termination Bar (<code>═╧═</code>):</strong> Executes <code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> and immediately crosses into the SFC Termination bar (<code>═╧═</code>) at the bottom of <code>COMMAND_00001</code>. In Official DeltaV (<em>Course 7016</em> p. 129), you never write Structured Text to update <code>A_PV</code> manually—reaching the Termination bar without error triggers DeltaV's built-in Command-Driven EM engine to copy the active command name into standard parameter <code>'^/A_PV.CV'</code> (changing it from <code>'em_charge:Idle'</code> to <code>'em_charge:CHARGE'</code>), which satisfies the waiting transition upstairs in the Unit Phase's <code>RUN_LOGIC</code>!</li>
+    <li><strong><code>S0_IDLE</code> (Double-Bordered Initial Step):</strong> The EM sits safely parked here waiting for a charge. On the <em>very first scan</em> (<code>[P]</code> Pulse), it executes <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> so the feed valve's <code>DC1</code> block accepts upstream EM commands. On <em>every active scan</em> (<code>[N]</code> Non-stored), it executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code>. Below it sits Transition <code>T10_START_OK</code>, testing: <code>'^/PERM_READY.CV' = TRUE</code>.</li>
+    <li><strong><code>S10_CHARGE_OPEN</code> (The Active Fill):</strong> The instant <code>T10_START_OK</code> evaluates <code>TRUE</code>, the SFC deactivates <code>S0_IDLE</code> and activates <code>S10_CHARGE_OPEN</code>. On <strong>Scan 1 ONLY (<code>[P]</code>)</strong>, it executes <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (the "Golden Tare"—if an engineer mistakenly chose <code>[N]</code>, <code>'^/START_WT.CV'</code> would overwrite itself with live tank weight on every scan and net delivered weight would stay <code>0.0 kg</code> forever!). In parallel on every active scan, its <code>[N]</code> action executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>. The SFC stays in <code>S10_CHARGE_OPEN</code> until Main FBD block <code>#6 CND3</code> satisfies Transition <code>T20_PRECLOSE</code>: <code>'^/CUTOFF_REACHED.CV' = TRUE</code>.</li>
+    <li><strong><code>S20_TRIM_CLOSE</code> (Close &amp; Prove Physically Shut + Settle):</strong> Executes <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> (mandatory because <code>S10</code>'s <code>[N]</code> assignment retained <code>'vlvnc-sp:OPEN'</code> in memory!). Because a pneumatic block valve takes 1–3 seconds to stroke shut and 15.0 kg of falling pipe tail needs 5 seconds to settle on the load cells, Transition <code>T30_SHUT_OK</code> requires <em>both</em> physical closed limit-switch proof and elapsed step time: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>.</li>
+    <li><strong><code>S30_AGITATE</code> &amp; the Official SFC Termination Condition (<code>═╧═</code>):</strong> Entering <code>S30_AGITATE</code> executes <code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code>. Notice the green crossbar right above the Termination bar (<code>═╧═</code>): in Official DeltaV Control Studio (<code>All SFC Items Palette</code>, <em>Course 7009-8</em> p. 15; <em>Course 7016-8</em> pp. 178, 224), <strong>every Termination element carries its own boolean Termination Condition expression</strong> (inspected by double-clicking the Termination symbol in <code>Diagram View</code>). Here that Termination Condition tests <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code>. Only when the motor starter's auxiliary run contact confirms <code>'mtr2-pv:RUNNING'</code> does the SFC cross <code>═╧═</code> into <code>COMPLETED</code>—at which instant DeltaV's built-in Command-Driven EM engine automatically copies the active command into <code>'^/A_PV.CV'</code> (changing it from <code>'em_charge:Idle'</code> to <code>'em_charge:CHARGE'</code>, <em>Course 7016</em> p. 129) to release the waiting Unit Phase upstairs!</li>
   </ol>
 </div>
 
 <div class="callout">
-  <div class="callout-title">Real-Plant Fork in S20: Single 2-State Valve vs. 2-Stage Bulk/Dribble Valve</div>
+  <div class="callout-title">Real-Plant Fork in S20: Single 2-State Block Valve vs. 2-Stage Bulk/Dribble Valve Assembly</div>
   <ul>
-    <li><strong>Single 2-State Block Valve (<code>CM_FEED_XV</code>: <code>'vlvnc-sp:CLOSE' / 'vlvnc-sp:OPEN'</code>):</strong> You cannot throttle flow in <code>S20_TRIM_CLOSE</code>! Therefore <code>T20_PRECLOSE</code> commands <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> early by <code>'^/PRECLOSE_LEAD.CV'</code> (15 kg) to catch in-flight liquid, and <code>S20_TRIM_CLOSE</code> verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> plus <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> before agitation.</li>
-    <li><strong>Two-Stage Bulk + Dribble Valve Assembly (3-State Named Set on <code>DC1</code> via <code>CFM_ACT1_TIME</code> / <code>CFM_ACT2_TIME</code>):</strong> <code>S10</code> commands <code>Bulk</code>, transitions to <code>S20</code> at <code>Dribble_Lead</code> (e.g., 50 kg left) commanding <code>Dribble</code> for slow precision topping, and closes at a tiny 1–2 kg <code>Preclose_Lead</code>.</li>
+    <li><strong>Single 2-State Block Valve (<code>CM_FEED_XV</code>: <code>'vlvnc-sp:CLOSE'</code> / <code>'vlvnc-sp:OPEN'</code>):</strong> You cannot throttle flow in <code>S20_TRIM_CLOSE</code>! Therefore <code>T20_PRECLOSE</code> commands <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> early by <code>'^/PRECLOSE_LEAD.CV'</code> (<code>15.0 kg</code>) to catch in-flight liquid, and <code>S20_TRIM_CLOSE</code> verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> plus <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> before agitation.</li>
+    <li><strong>Two-Stage Bulk + Dribble Valve Assembly (3-State Named Set <code>'EM-vlvnc-2stage'</code> on <code>DC1</code> via <code>CFM_ACT1_TIME</code> / <code>CFM_ACT2_TIME</code>):</strong> <code>S10</code> commands <code>Bulk</code> (both solenoids open), transitions at <code>Dribble_Lead</code> (e.g., <code>50.0 kg</code> remaining) to command <code>Dribble</code> (small trim solenoid only) for slow precision topping, and closes completely at a tiny <code>1.0–2.0 kg</code> <code>Preclose_Lead</code>.</li>
   </ul>
 </div>
 
-<h4>4.1.1 Deep-Dive: Complete SFC Action Qualifiers &amp; Pulse Confirmations (<em>Course 7009-8</em> pp. 4–24 • <em>AGITATE 7016</em> pp. 9–12)</h4>
-<p>When you click any SFC step in Control Studio, the right-hand <strong>Action View</strong> lists each action's <strong>Qualifier</strong>. Memorize how DeltaV's qualifiers behave—especially why <strong>only <code>[P]</code> supports the Confirm option</strong>:</p>
+<h4>4.1.1 Deep-Dive: Step Action Types, All 9 Qualifiers, Stored-Assignment Reset Trap &amp; Step-Scoped Pulse Confirms (<em>Course 7009-8</em> pp. 5–8 • <em>CONFIG</em> pp. 78–86 • <em>7016-8</em> pp. 178–179)</h4>
+<p>When you click any SFC step in Control Studio, the right-hand <strong>Action View</strong> shows two critical columns—<strong>Action Type</strong> and <strong>Qualifier</strong> (right-click an action and select <strong><code>Properties</code></strong> to inspect its <code>General</code> and <code>Confirm</code> tabs). First distinguish the <strong>3 Official Step Action Types</strong> (<em>CONFIG</em> p. 78): (1) <strong><code>Assignment</code></strong> evaluates Structured Text <code>:=</code> statements and <em>retains</em> the last assigned value in the destination after the action goes inactive; (2) <strong><code>Boolean</code></strong> directly names a local EM/CM-level Boolean parameter, drives it <code>TRUE</code> while active, and <strong>automatically returns it to <code>FALSE</code> when inactive</strong>; and (3) <strong><code>Non-Boolean</code></strong> executes a referenced function block while active. <em>(Official parser trap, CONFIG p. 78: never write directly to a hardware Device Signal Tag <code>DST</code> inside an SFC action—even though the expression parser lets you save it, the controller will not update the physical DST at runtime!)</em></p>
 <table>
   <thead>
     <tr>
       <th style="width:16%;">Qualifier</th>
-      <th style="width:22%;">Category</th>
-      <th style="width:62%;">Exact Execution Behavior &amp; Concrete Plant Example</th>
+      <th style="width:21%;">Official Category</th>
+      <th style="width:63%;">Exact Scan-by-Scan Behavior, Boundaries &amp; Complete Verified Syntax</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong><code>[P]</code> Pulse</strong></td>
-      <td>Non-stored (1st scan only)</td>
-      <td>Executes <strong>once</strong> on the very first scan the step becomes active. <strong>ONLY qualifier supporting DeltaV's Confirm option</strong> (<code>CONFIRM_FAIL</code>, <code>FAILED_CONFIRMS</code>, <code>PENDING_CONFIRMS</code>; transition checks <code>'^/PENDING_CONFIRMS.CV' = 0</code>). Example: <code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code></td>
+      <td>Non-stored (executes once)</td>
+      <td>Executes <strong>once</strong> when the step activates (or once after an optional built-in Pulse delay/expression). <strong>ONLY qualifier supporting DeltaV's <code>Confirm</code> tab!</strong> Confirm tracking parameters live <strong>on the Step itself</strong> (never at <code>^/</code>!): <code>'S0_IDLE/PENDING_CONFIRMS.CV'</code>, <code>'S0_IDLE/FAILED_CONFIRMS.CV'</code>, and <code>'S0_IDLE/CONFIRM_FAIL.CV'</code> (<em>CONFIG</em> p. 86; <em>7016-8</em> p. 179). Example: <code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code></td>
     </tr>
     <tr>
       <td><strong><code>[N]</code> Non-stored</strong></td>
-      <td>Non-stored (every scan)</td>
-      <td>Executes <strong>every scan</strong> while the step is active. <strong>Critical DeltaV rule:</strong> written <code>:=</code> destinations <em>retain</em> their written value after the step exits! Example: <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code></td>
+      <td>Non-stored (every active scan)</td>
+      <td>Executes on <strong>every scan</strong> while the step is active (starting at <code>step time = 0 s</code>). <strong>Critical memory split:</strong> an <code>[N]</code> <code>Boolean</code> action resets to <code>FALSE</code> on step exit, whereas an <code>[N]</code> <code>Assignment</code> action (<code>:=</code>) <strong>retains its written value</strong> after step exit! Example: <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code></td>
     </tr>
     <tr>
-      <td><strong><code>[D]</code> / <code>[L]</code></strong></td>
-      <td>Non-stored (Delayed / Limited)</td>
-      <td><code>[D]</code> waits a delay time before running while step is active (<strong>note: Action Delay does NOT hold the step from transitioning!</strong>); <code>[L]</code> runs only for a time-limited window while step is active.</td>
+      <td><strong><code>[D]</code> Delayed</strong><br/><strong><code>[L]</code> Time Limited</strong></td>
+      <td>Non-stored (timed window)</td>
+      <td><strong><code>[D]</code>:</strong> Waits a configured delay time (or delay expression) after step activation before executing; <strong>if the step transitions out early, a <code>[D]</code> action NEVER executes!</strong><br/><strong><code>[L]</code>:</strong> Executes starting at <code>step time = 0 s</code> up to the time limit; per <em>CONFIG</em> p. 79, a <code>10 s</code> <code>[L]</code> action runs from <code>t = 0 s</code> through <code>t = 9 s</code> and <strong>stops executing at <code>t = 10 s</code></strong> (or earlier if the step exits).</td>
     </tr>
     <tr>
-      <td><strong><code>[S]</code> / <code>[SD]</code> / <code>[DS]</code> / <code>[SL]</code> &amp; <code>[R]</code></strong></td>
-      <td>Stored &amp; Reset</td>
-      <td>Stored actions continue running even after the SFC leaves that step, until an explicit <code>[R]</code> (Reset) action cancels them in a later step. All actions inside a single step execute effectively <strong>in parallel</strong>!</td>
+      <td><strong><code>[S]</code>, <code>[SD]</code>, <code>[DS]</code>, <code>[SL]</code> &amp; <code>[R]</code></strong></td>
+      <td>Stored &amp; Overriding Reset</td>
+      <td><strong>Stored actions keep executing every scan even AFTER the SFC leaves that step!</strong> (<code>[SD]</code> = stored even if step exits before delay finishes; <code>[DS]</code> = aborted if step exits before delay finishes, otherwise stored; <code>[SL]</code> = stored until time limit expires).<br/><strong>CRITICAL DELTAV RESET TRAP (<em>CONFIG</em> pp. 79, 84–85):</strong> Qualifier <strong><code>[R]</code> (Reset)</strong> resets a stored <code>Boolean</code> or <code>Non-Boolean</code> action (e.g., <code>[R] PARAM1</code>), <strong>but <code>[R]</code> CANNOT reset a stored <code>Assignment</code> action!</strong> The <em>only</em> way to stop a stored <code>Assignment</code> action (say Action <code>A2</code> in <code>S10_CHARGE_OPEN</code>) is an assignment setting its <code>ACTIVE</code> parameter <code>False</code>: <strong><code>[P] 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;</code></strong> (placed in <em>every</em> branch of any parallel divergence!). If left un-reset, <code>S10</code>'s stored <code>OPEN</code> fights <code>S20</code>'s <code>CLOSE</code> on every scan with unpredictable controller results (<em>CONFIG</em> p. 78)!</td>
     </tr>
   </tbody>
 </table>
 
-<h4>4.1.2 Deep-Dive: How SFC Branches, Parallel Actions &amp; Step Timers Actually Execute Scan-by-Scan (<em>7009-8</em> pp. 4–24 • <em>CONFIG</em> pp. 84–90)</h4>
-<p>Real plant SFCs are rarely a single straight vertical line. Once you know how DeltaV evaluates these four SFC rules, you will never misread a complex batch chart:</p>
+<h4>4.1.2 Deep-Dive: Parallel Actions, Why <code>TIME.CV &gt;= N</code> Never Uses <code>=</code>, Branches &amp; Worked <code>[P]</code> Confirm Handshake (<em>7009-8</em> pp. 9–15 • <em>CONFIG</em> pp. 79, 85–86)</h4>
+<p>Four scan-level SFC execution rules separate seasoned DeltaV troubleshooters from engineers who get burned on live batches:</p>
 <ol>
-  <li><strong>Parallel Actions Inside One Step (No Guaranteed Line-by-Line Order Across Separate Actions!):</strong> If Step <code>S10_CHARGE_OPEN</code> contains two separate actions in the right-hand <strong>Action View</strong> (<code>A1: [P] '^/START_WT.CV' := ...</code> and <code>A2: [N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>), DeltaV executes actions in the same step effectively <strong>in parallel</strong> (<em>7009-8</em> p. 12). If Statement B strictly depends on Statement A finishing first in the same millisecond, put both lines inside the <em>same</em> Structured Text action block—not two separate actions!</li>
-  <li><strong>Why <code>[D]</code> Action Delay Does NOT Hold the Step:</strong> Suppose Step <code>S20</code> has a Delayed action <code>[D 10s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code>, and Transition <code>T30</code> right underneath turns <code>TRUE</code> at <code>t = 4 s</code>. <strong>The SFC exits <code>S20</code> at <code>t = 4 s</code> and the <code>[D 10s]</code> action NEVER runs!</strong> To force a step to wait 10 seconds before moving on, you MUST test the step's built-in timer in the Transition underneath: <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 10</code>! (Every SFC step automatically maintains its own <code>STEP_NAME/TIME.CV</code> elapsed timer in seconds—and resets it to <code>0</code> every time the step re-activates.)</li>
-  <li><strong>Selection Branch (Single Horizontal Line = <code>OR</code>) vs. Simultaneous Branch (Double Horizontal Line = <code>AND</code>):</strong>
+  <li><strong>Parallel Actions Inside One Step (Zero Guaranteed Top-to-Bottom Order Across Separate Actions!):</strong> In Control Studio's right-hand <strong>Action View</strong>, listing <code>A1</code> above <code>A2</code> inside <code>S10_CHARGE_OPEN</code> does <em>not</em> mean <code>A1</code> finishes before <code>A2</code>—per <em>CONFIG</em> p. 79, <em>"The order of execution of actions in a given SFC step is effectively in parallel. The order of the actions in the Action View does not imply any execution order in the controller."</em> Whenever Statement 2 mathematically depends on Statement 1's updated variable in that same scan, write both lines inside a <strong>single</strong> <code>Assignment</code> action (or sequence multiple <code>[P]</code> actions using staggered Pulse delay times, <em>CONFIG</em> p. 86).</li>
+  <li><strong>Why Step Timers MUST Use <code>&gt;=</code> (Never <code>=</code>) and Why <code>[D]</code> Never Holds a Step (<em>CONFIG</em> p. 79):</strong> Every SFC step automatically maintains its own elapsed seconds counter <code>'STEP_NAME/TIME.CV'</code> (resetting to <code>0.0</code> whenever the step re-activates). Always write <strong><code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code></strong>—<strong>never</strong> <code>'S20_TRIM_CLOSE/TIME.CV' = 5</code>! As Emerson's <em>System Configuration</em> manual (p. 79) warns, on a heavily loaded controller or during a configuration download, the timer count can step directly from <code>4.9</code> to <code>5.1</code>; an exact <code>= 5</code> test misses <code>5.0</code> and hangs the batch forever! Likewise, never use an Action Delay <code>[D 5s]</code> expecting the step to pause—only the downstream Transition (or Termination Condition) holds a step active.</li>
+  <li><strong>Selection Branch (Single Horizontal Bar = <code>OR</code>) vs. Parallel Simultaneous Branch (Double Horizontal Bar <code>═</code> = <code>AND</code>):</strong>
     <ul>
-      <li><strong>Selection Divergence (Single Line):</strong> Transitions sit <em>under</em> the single horizontal bar. Whichever transition becomes <code>TRUE</code> first wins (evaluated left-to-right if two turn <code>TRUE</code> on the same scan), and <strong>only that one path runs</strong>. Example: choosing between <em>Normal Charge</em> vs. <em>Bypass Charge</em>.</li>
-      <li><strong>Simultaneous Divergence (Double Line <code>═</code>):</strong> One transition sits <em>above</em> the double bar. When it turns <code>TRUE</code>, <strong>ALL parallel branches activate at the exact same scan!</strong> At the bottom double convergence bar, the SFC automatically waits until <strong>every branch reaches its final step</strong> before evaluating the single transition below the double bar. Example: opening Valve A on Branch 1 while simultaneously ramping Jacket Heat on Branch 2.</li>
+      <li><strong>Selection Divergence (Single Line):</strong> Separate transitions sit <em>immediately below</em> the single horizontal bar. Whichever transition evaluates <code>TRUE</code> first wins (evaluated left-to-right on same-scan ties), activating <strong>only that one path</strong> (e.g., <em>Normal Solvent Charge</em> vs. <em>Recirculation Rinse</em>).</li>
+      <li><strong>Parallel Simultaneous Divergence (Double Line <code>═</code>):</strong> A single transition sits <em>above</em> the double bar. When it turns <code>TRUE</code>, <strong>all parallel branches activate on that exact same scan</strong>. At the bottom double convergence bar, DeltaV waits until <strong>every parallel branch reaches its final step</strong> before evaluating the single exit transition below the double bar.</li>
     </ul>
   </li>
-  <li><strong>Using Pulse Confirms (<code>[P]</code> + <code>PENDING_CONFIRMS</code>) in Real Plant Steps:</strong> Only a <code>[P]</code> Pulse action supports DeltaV's built-in <strong>Confirm</strong> checkbox (<em>AGITATE 7016</em> pp. 9–12). When enabled on a write like <code>[P] '//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>, DeltaV increments <code>'^/PENDING_CONFIRMS.CV'</code> while verifying the write reached the target controller, then decrements it back to <code>0</code> on confirmation (or flags <code>CONFIRM_FAIL</code> / <code>FAILED_CONFIRMS</code> on timeout). That is why real plant transitions right after a mode-push step frequently check <code>('^/PENDING_CONFIRMS.CV' = 0)</code>!</li>
+  <li><strong>Worked <code>[P]</code> Pulse Confirm Walkthrough (<code>PENDING_CONFIRMS</code> on the Step, <em>CONFIG</em> pp. 85–86; <em>7016-8</em> pp. 178–179):</strong> Suppose in <code>S0_IDLE</code> you right-click action <code>A1</code> (<code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>), click <strong><code>Properties</code></strong>, verify <code>Qualifier = Pulse (P)</code> on the <strong><code>General</code></strong> tab, open the <strong><code>Confirm</code></strong> tab, check <strong><code>Confirm Action</code></strong>, enter Confirm Expression <strong><code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code></strong>, and enter <strong><code>Confirm Timeout = 5</code></strong> seconds (note: <code>Timeout = 0</code> means infinite wait with no timeout!). Watch what the controller does scan-by-scan:
+    <ul>
+      <li><strong>Scan 1 of <code>S0_IDLE</code>:</strong> DeltaV sets step parameter <code>'S0_IDLE/PENDING_CONFIRMS.CV'</code> equal to the count of confirmed <code>[P]</code> actions in <code>S0_IDLE</code> (here <code>1</code>), sets <code>'S0_IDLE/CONFIRM_FAIL.CV' = False</code> and <code>'S0_IDLE/FAILED_CONFIRMS.CV' = 0</code>, and fires the write <code>MODE.TARGET := CAS</code>.</li>
+      <li><strong>Confirmation Succeeds Within 5 s:</strong> As soon as <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> evaluates <code>TRUE</code>, DeltaV decrements <code>'S0_IDLE/PENDING_CONFIRMS.CV'</code> from <code>1</code> to <code>0</code> while keeping <code>'S0_IDLE/CONFIRM_FAIL.CV' = False</code>.</li>
+      <li><strong>Confirmation Times Out at 5 s (Operator Locked Valve in <code>LO</code>):</strong> DeltaV still decrements <code>'S0_IDLE/PENDING_CONFIRMS.CV'</code> from <code>1</code> to <code>0</code> (because zero confirms remain <em>pending</em>!), increments <code>'S0_IDLE/FAILED_CONFIRMS.CV'</code> to <code>1</code>, and latches <code>'S0_IDLE/CONFIRM_FAIL.CV' = True</code>! Therefore, a safe downstream transition checks <strong>both</strong>: <strong><code>('S0_IDLE/PENDING_CONFIRMS.CV' = 0) AND ('S0_IDLE/CONFIRM_FAIL.CV' = False)</code></strong> (<em>CONFIG</em> p. 86)!</li>
+    </ul>
+  </li>
 </ol>
 
-<h3>4.2 Sheet 2 — Pattern 2: Permissives vs. Interlocks (CND Has OUT_D Only; ACT Has IN_D Only)</h3>
+<h3>4.2 Sheet 2 — Pattern 2 (<em>AI Mental Model</em>): Permissives vs. Interlocks (<code>CND</code> Has <code>OUT_D</code> Only; <code>ACT</code> Has <code>IN_D</code> Only)</h3>
 <div class="diagram-box">
   <svg viewBox="0 0 690 210" width="100%" height="196" xmlns="http://www.w3.org/2000/svg">
     <rect width="690" height="210" fill="url(#g_p1)" rx="4"/>
     <!-- Strip A -->
-    <text x="16" y="17" fill="#1e3a8a" font-size="8.4" font-weight="700">STRIP A: PRE-START PERMISSIVES (CND1 has NO input pins — purple dashed lines = learning-only expr refs)</text>
+    <text x="16" y="17" fill="#1e3a8a" font-size="8.4" font-weight="700">STRIP A: PRE-START PERMISSIVES (CND1 has NO input pins — purple dashed lines = study-aid expression pointers)</text>
     <rect x="16" y="26" width="194" height="22" fill="#f1f5f9" stroke="#64748b"/>
     <text x="22" y="40" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CM_FEED_XV/DC1/MODE.ACTUAL = CAS</text>
     <rect x="16" y="54" width="194" height="22" fill="#f1f5f9" stroke="#64748b"/>
@@ -5156,14 +5441,14 @@ END_IF;</div>
     <rect x="406" y="69" width="20" height="14" rx="2" fill="#e2e8f0"/>
     <text x="416" y="79" text-anchor="middle" font-size="8" font-weight="700" font-family="Consolas, monospace">#1</text>
 
-    <line x1="430" y1="53" x2="500" y2="53" stroke="#16a34a" stroke-width="2.8"/>
+    <line x1="430" y1="53" x2="500" y2="53" stroke="#16a34a" stroke-width="2.6" stroke-dasharray="6,3"/>
     <rect x="500" y="42" width="174" height="22" fill="#dcfce7" stroke="#16a34a"/>
     <rect x="502" y="50" width="6" height="6" fill="#ffffff" stroke="#1e293b"/>
     <text x="514" y="56" font-size="8" font-weight="700" fill="#14532d" font-family="Consolas, monospace">^/PERM_READY.CV (read by T10)</text>
 
     <!-- Strip B -->
     <line x1="14" y1="98" x2="676" y2="98" stroke="#cbd5e1" stroke-dasharray="4,3"/>
-    <text x="16" y="114" fill="#991b1b" font-size="8.4" font-weight="700">STRIP B: ACTIVE INTERLOCK TRIP (CND2 OUT_D wired to ACT1 IN_D — ACT1 has NO output pins!)</text>
+    <text x="16" y="114" fill="#991b1b" font-size="8.4" font-weight="700">STRIP B: ACTIVE INTERLOCK TRIP (CND2 OUT_D wired directly to ACT1 IN_D — ACT1 has NO output pins!)</text>
     <rect x="16" y="124" width="194" height="22" fill="#f1f5f9" stroke="#64748b"/>
     <text x="22" y="138" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CM_TANK_WT/AI1/OUT.ST &lt;= BAD</text>
     <rect x="16" y="154" width="194" height="22" fill="#f1f5f9" stroke="#64748b"/>
@@ -5180,7 +5465,7 @@ END_IF;</div>
     <rect x="353" y="171" width="20" height="14" rx="2" fill="#e2e8f0"/>
     <text x="363" y="181" text-anchor="middle" font-size="8" font-weight="700" font-family="Consolas, monospace">#2</text>
 
-    <line x1="377" y1="154" x2="412" y2="154" stroke="#dc2626" stroke-width="2.8"/>
+    <line x1="377" y1="154" x2="412" y2="154" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="6,3"/>
 
     <rect x="412" y="120" width="132" height="68" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
     <rect x="413" y="121" width="130" height="16" fill="#dbeafe"/>
@@ -5195,15 +5480,15 @@ END_IF;</div>
     <text x="571" y="150" font-size="7.5" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">CAS_SP := CLOSE</text>
     <text x="571" y="163" font-size="7.5" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">FAIL_REQ := 1</text>
   </svg>
-  <div class="diagram-caption">Figure 4.2: Pattern 2 FBD Sheet — Authentic rectangular parameter boxes, CND (OUT_D only), and ACT (IN_D only).</div>
+  <div class="diagram-caption">Figure 4.2: Pattern 2 FBD Sheet — Authentic rectangular parameter boxes, <code>CND</code> (<code>OUT_D</code> only), and <code>ACT</code> (<code>IN_D</code> only).</div>
 </div>
 
 <div class="why-box">
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Pattern 2 Has TWO Separate Strips (Bouncer vs. Emergency Brake — Full Expressions!)</div>
   A common beginner mistake is mixing up <strong>Permissives</strong> and <strong>Interlocks</strong>. Look at Figure 4.2—they run completely separate expressions for two completely different jobs:
   <ul style="margin:4px 0 0;">
-    <li><strong>Strip A — Pre-Start Permissive (<code>CND1 (#1)</code> = "The Front-Door Bouncer"):</strong> Evaluates <code>('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code>. Its wired output <code>CND1/OUT_D</code> drives <code>'^/PERM_READY.CV'</code>, which ONLY unlocks Transition <code>T10_START_OK</code>. Once you are already inside <code>S10_CHARGE_OPEN</code>, <code>T10_START_OK</code> is behind you!</li>
-    <li><strong>Strip B — Active Interlock Trip (<code>CND2 (#2)</code> Hardwired to <code>ACT1 (#3)</code> = "The Emergency Brake"):</strong> Because <code>T10_START_OK</code> is behind you once solvent is pouring, <code>CND2</code> evaluates <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code> on <em>every single scan</em>. The instant a sensor fails mid-charge, output pin <code>CND2/OUT_D</code> turns <code>TRUE</code> and drives the solid FBD wire into <code>ACT1/IN_D</code> during that <strong>exact same controller scan</strong>, causing <code>ACT1</code> to execute <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code> (sending the Unit Phase to <code>HOLD</code>)—zero waiting on the SFC!</li>
+    <li><strong>Strip A — Pre-Start Permissive (<code>CND1 (#1)</code> = "The Front-Door Bouncer"):</strong> Evaluates <code>('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS) AND ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('^/TARGET_WT.CV' &gt; 0.0) AND ('//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD) AND ('^/HI_HI_LVL.CV' = 0)</code>. Its discrete output wire <code>CND1/OUT_D</code> drives <code>'^/PERM_READY.CV'</code>, which ONLY unlocks Transition <code>T10_START_OK</code>. Once the SFC enters <code>S10_CHARGE_OPEN</code>, <code>T10_START_OK</code> is behind you—<code>CND1</code> dropping to <code>False</code> mid-charge cannot close the valve!</li>
+    <li><strong>Strip B — Active Interlock Trip (<code>CND2 (#2)</code> Wired to <code>ACT1 (#3)</code> = "The Emergency Brake"):</strong> Because <code>T10_START_OK</code> is behind you once solvent is pouring, <code>CND2</code> evaluates <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code> on <em>every single scan</em>. The instant a sensor fails mid-charge, output pin <code>CND2/OUT_D</code> turns <code>TRUE</code> (Control Studio draws active discrete wires bold, <em>CONFIG</em> p. 368) and drives <code>ACT1/IN_D</code> during that <strong>exact same controller scan</strong>, causing <code>ACT1</code> to execute <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code> (sending the Unit Phase to <code>HOLD</code>)—zero waiting on the SFC!</li>
   </ul>
 </div>
 
@@ -5215,8 +5500,8 @@ END_IF;</div>
   <strong>Exact Token Breakdown of <code>'^/FAIL_REQ.CV' := 1;</code> (<em>Official DeltaV — CONFIG</em> pp. 62–64):</strong>
   <ul style="margin:3px 0 6px;">
     <li><strong><code>'...'</code> (Single Quotes):</strong> Delimits a parameter reference path inside a DeltaV Structured Text expression.</li>
-    <li><strong><code>^/</code> (Parent-Module Root Prefix):</strong> Relative path stepping up one container level from the block or SFC step executing the statement (<code>ACT1</code>, <code>CALC1</code>, or an SFC step inside <code>COMMAND_00001</code>) to the root of the parent module (Control Module, Equipment Module, or Unit Phase).</li>
-    <li><strong><code>FAIL_REQ.CV</code> (Parameter + Current Value Field):</strong> Targets the live <strong>Current Value (<code>.CV</code>)</strong> field of module-level parameter <code>FAIL_REQ</code>.</li>
+    <li><strong><code>^/</code> (Block-Relative Parent Prefix):</strong> Relative path stepping up one container level from the block or SFC step executing the statement (<code>ACT1</code>, <code>CALC1</code>, or an SFC step inside <code>COMMAND_00001</code>) to the root of the owning Equipment Module, Control Module, or Unit Phase.</li>
+    <li><strong><code>FAIL_REQ.CV</code> (Parameter + Current Value Field):</strong> Targets the live <strong>Current Value (<code>.CV</code>)</strong> field of EM-level parameter <code>FAIL_REQ</code>.</li>
     <li><strong><code>:= 1;</code> (Direct Structured Text Assignment):</strong> Writes <code>1</code> (<code>TRUE</code>) directly into that memory address and ends the statement (<code>;</code>).</li>
   </ul>
   <strong>Why It Does NOT Auto-Clear When the Fault Disappears:</strong> Unlike a continuous FBD wire or an SFC <strong>Boolean</strong> step action (both of which actively drive <code>0</code> / <code>False</code> when inactive), a <code>:= 1;</code> assignment inside an <code>ACT</code> block, a <code>CALC</code> block <code>IF...THEN</code> without an <code>ELSE</code>, or an SFC <strong>Assignment</strong> action simply writes <code>1</code> to memory and stops touching the parameter once inactive. Even after <code>ACT1/IN_D</code> drops back to <code>FALSE</code> or the SFC leaves that step, <code>FAIL_REQ.CV</code> remains <code>1</code> until another expression (or HMI button) explicitly writes <strong><code>'^/FAIL_REQ.CV' := 0;</code></strong>!
@@ -5234,18 +5519,18 @@ END_IF;</div>
   <tbody>
     <tr>
       <td><strong>1. Continuous FBD Wire</strong><br/>(<em>Official DeltaV FBD</em>)</td>
-      <td>Solid wire from <code>CND2/OUT_D</code> straight into left-side <code>□</code> pin of output box <code>FAIL_REQ</code></td>
+      <td>Direct wire from <code>CND2/OUT_D</code> straight into left-side <code>□</code> pin of output box <code>FAIL_REQ</code></td>
       <td>Writes <code>1</code> (<code>TRUE</code>) every scan</td>
       <td><strong style="color:#15803d;">Auto-clears to <code>0</code></strong> on the exact scan <code>CND2/OUT_D</code> turns <code>FALSE</code></td>
     </tr>
     <tr>
-      <td><strong>2. SFC <code>Boolean</code> Step Action</strong><br/>(<em>7009-8</em> p. 5 • <em>CONFIG</em> pp. 86–87)</td>
-      <td>Action Type = <code>Boolean</code>, Qualifier = <code>[N]</code>, Action Text = module-level Boolean <code>FAIL_REQ</code></td>
+      <td><strong>2. SFC <code>Boolean</code> Step Action</strong><br/>(<em>7009-8</em> p. 5 • <em>CONFIG</em> pp. 78–79)</td>
+      <td>Action Type = <code>Boolean</code>, Qualifier = <code>[N]</code>, Action Text = EM-level Boolean <code>FAIL_REQ</code></td>
       <td>Writes <code>TRUE</code> (<code>1</code>) every scan while step is active</td>
       <td><strong style="color:#15803d;">Auto-clears to <code>FALSE</code> (<code>0</code>)</strong> the instant the step deactivates!</td>
     </tr>
     <tr>
-      <td><strong>3. SFC <code>Assignment</code> Action</strong><br/>(<em>CONFIG</em> pp. 86–87)</td>
+      <td><strong>3. SFC <code>Assignment</code> Action</strong><br/>(<em>CONFIG</em> pp. 78–79)</td>
       <td>Action Type = <code>Assignment</code>, Qualifier = <code>[N]</code> or <code>[P]</code>:<br/><code>'^/FAIL_REQ.CV' := 1;</code></td>
       <td>Writes <code>1</code> on Scan 1 (<code>[P]</code>) or every active scan (<code>[N]</code>)</td>
       <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> (<em>"Destination retains the assigned value"</em>)</td>
@@ -5257,7 +5542,7 @@ END_IF;</div>
       <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> When <code>IN_D = FALSE</code>, <code>ACT1</code> simply stops evaluating</td>
     </tr>
     <tr>
-      <td><strong>5. FBD <code>CALC</code> One-Sided <code>IF</code></strong><br/>(<em>FBR</em> p. 179 • <em>CONFIG</em> p. 62)</td>
+      <td><strong>5. FBD <code>CALC</code> One-Sided <code>IF</code></strong><br/>(<em>FBR</em> p. 180 • <em>CONFIG</em> p. 62)</td>
       <td><code>IF ('^/HI_HI_LVL.CV' = 1) THEN '^/FAIL_REQ.CV' := 1; END_IF;</code> (no <code>ELSE</code>!)</td>
       <td>Executes <code>THEN</code> branch and writes <code>1</code></td>
       <td><strong style="color:#b91c1c;">Stays latched at <code>1</code>!</strong> Skips <code>THEN</code> branch; nothing writes <code>0</code> without an <code>ELSE</code></td>
@@ -5267,10 +5552,10 @@ END_IF;</div>
 
 <div class="story-box">
   <div class="box-head"><span class="box-tag tag-story">Operational Behavior</span> 2. Operator / Phase Reset vs. Automatic Handshake Reset (3 Plant Patterns)</div>
-  Whether an operator must manually click a <strong>Reset / Clear</strong> button on DeltaV Live, or whether controller logic clears <code>FAIL_REQ</code> automatically, depends on which of these three patterns <code>FAIL_REQ</code> serves inside that module:
+  Whether an operator must manually click a <strong>Reset / Clear</strong> button on DeltaV Live, or whether controller logic clears <code>FAIL_REQ</code> automatically, depends on which of these three patterns <code>FAIL_REQ</code> serves inside that EM or Unit Phase:
   <ol style="margin:4px 0 0;">
-    <li><strong>Equipment Module (<code>EM</code>) Command or Interlock Failure (<em>Official DeltaV + Standard EM Templates</em>):</strong> When an EM command times out or loses a mid-step interlock (like <code>ACT1</code> setting <code>'^/FAIL_REQ.CV' := 1;</code> in <code>EM_TANK_CHARGE</code>, or PCSD <code>MONITOR</code> latching <code>FAILURE_SAVE</code> in <code>3WT-0001-NEUT</code>), latching is intentional so a brief 1-second sensor glitch cannot disappear unnoticed. In standard EM templates, <strong>an explicit operator or upper-level Unit Phase reset is required</strong>—either clicking <strong>Clear Failure / Reset</strong> on the EM faceplate, running a <code>RESET</code> / <code>CLEAR_FAIL</code> command, or writing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> from the Phase's <code>RESTART_LOGIC</code>.</li>
-    <li><strong>Unit Phase (<code>Phase Class</code> / "EPH") Failure Request into <code>FAIL_MONITOR</code> (<em>Official DeltaV — Course 7016</em> pp. 202–220):</strong> Inside a Unit Phase's <strong><code>FAIL_MONITOR</code></strong> (<code>Failure_Monitor</code>) composite, condition blocks (such as a <code>CND</code> testing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code>) feed a <strong><code>BFI</code> (<code>Boolean Fan Input</code>)</strong> block whose binary-weighted <code>FIRST_OUT</code> sets a non-zero <strong><code>FAIL_INDEX</code></strong> (<code>0 = Ok</code>; <code>1–3</code> and <code>255</code> are system-reserved; <code>4–254</code> map to failure text in the <strong><code>phase_failures</code></strong> Named Set). The instant <code>FAIL_INDEX != 0</code>, the Phase transitions to <strong><code>HOLDING</code> / <code>HELD</code></strong>. Clearing this requires an operator or batch action (<strong>Clear Failures</strong> followed by <strong>Restart</strong> or <strong>Abort</strong>), and <code>RESTART_LOGIC</code> must clear <strong>both</strong> <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> on the EM <strong>and</strong> <code>BFI1/RESET_IN := 1</code> inside <code>FAIL_MONITOR</code> (<em>7016</em> p. 220)—otherwise re-entering <code>RUNNING</code> immediately re-trips the Phase into <code>HOLDING</code>!</li>
+    <li><strong>Equipment Module (<code>EM</code>) Command or Interlock Failure (<em>Official DeltaV + Standard EM Templates</em>):</strong> When an EM command times out or loses a mid-step interlock (like <code>ACT1</code> setting <code>'^/FAIL_REQ.CV' := 1;</code> in <code>EM_TANK_CHARGE</code>, or PCSD <code>MONITOR</code> latching <code>FAILURE_SAVE</code> in <code>3WT-0001-NEUT</code>), latching is intentional so a brief 1-second sensor glitch cannot disappear unnoticed. In standard EM templates, <strong>an explicit operator or upper-level Unit Phase reset is required</strong>—either clicking <strong>Clear Failure / Reset</strong> on the EM faceplate, running a <code>RESET</code> / <code>CLEAR_FAIL</code> command, or writing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> from the Unit Phase's <code>RESTART_LOGIC</code>.</li>
+    <li><strong>Unit Phase (<code>Phase Class</code> / ISA-88 <code>EPH</code>) Failure Request into <code>FAIL_MONITOR</code> (<em>Official DeltaV — Course 7016</em> pp. 202–220):</strong> Inside a Unit Phase's <strong><code>FAIL_MONITOR</code></strong> (<code>Failure_Monitor</code>) composite, condition blocks (such as a <code>CND</code> testing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code>) feed a <strong><code>BFI</code> (<code>Boolean Fan Input</code>)</strong> block whose binary-weighted <code>FIRST_OUT</code> sets a non-zero <strong><code>FAIL_INDEX</code></strong> (<code>0 = Ok</code>; <code>1–3</code> and <code>255</code> are system-reserved; <code>4–254</code> map to failure text in the <strong><code>phase_failures</code></strong> Named Set). The instant <code>FAIL_INDEX != 0</code>, the Unit Phase transitions to <strong><code>HOLDING</code> / <code>HELD</code></strong>. Clearing this requires an operator or batch action (<strong>Clear Failures</strong> followed by <strong>Restart</strong> or <strong>Abort</strong>), and <code>RESTART_LOGIC</code> must clear <strong>both</strong> <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> on the EM <strong>and</strong> <code>BFI1/RESET_IN := 1</code> inside <code>FAIL_MONITOR</code> (<em>7016</em> p. 220)—otherwise re-entering <code>RUNNING</code> immediately re-trips the Unit Phase into <code>HOLDING</code>!</li>
     <li><strong>Auto-Clearing One-Shot Handshake (<em>Custom Engineering Pattern</em>):</strong> Occasionally, custom logic uses <code>FAIL_REQ</code> as a one-shot request flag where a downstream <code>CALC</code> block or SFC step reads <code>('^/FAIL_REQ.CV' = 1)</code>, latches its own internal alarm or flip-flop, and immediately executes <strong><code>'^/FAIL_REQ.CV' := 0;</code></strong> on the next scan to re-arm the trigger automatically.</li>
   </ol>
 </div>
@@ -5278,23 +5563,88 @@ END_IF;</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> 3. How to Verify in 30 Seconds Whether <code>FAIL_REQ</code> Self-Clears or Needs a Reset</div>
   <ol style="margin:3px 0 0;">
-    <li><strong>Open the Module &amp; Check Incoming Wires First:</strong> Open the module in <strong>Control Studio</strong>, select the module root in left-hand <code>Hierarchy View</code>, open <code>View &gt; Parameter View</code>, and inspect <code>FAIL_REQ</code> on <code>Diagram View</code>. If a solid FBD wire connects into its left-side <code>□</code> pin, that wire overwrites <code>FAIL_REQ</code> every scan (auto-clearing when <code>False</code>). If <code>FAIL_REQ</code> is <strong>unwired</strong>, it is driven by <code>:=</code> expressions or HMI writes.</li>
-    <li><strong>Search Every Block &amp; SFC Step Inside the Module (<em>CONFIG</em> p. 360):</strong> In Control Studio, click menu <strong><code>Edit &gt; Find...</code></strong> (or press <strong><code>F3</code></strong>) and search for <code>FAIL_REQ</code> across all FBD blocks (<code>ACT</code>, <code>CALC</code>) and all SFC steps (<code>COMMAND_00001..N</code> right-hand <code>Action View</code>). Also right-click the module (or parameter) in <strong>DeltaV Explorer</strong> and click <strong><code>References</code></strong> to check external modules/phases writing <code>'//MODULE_NAME/FAIL_REQ.CV' := 0;</code> (remembering that Batch Aliases <code>#...#</code> and Dynamic References do not appear in <code>References</code>, so inspect the owning Unit Phase's <code>RESTART_LOGIC</code> directly!).</li>
+    <li><strong>Open the EM &amp; Check Incoming Wires First:</strong> Open the EM in <strong>Control Studio</strong>, select the EM root in left-hand <code>Hierarchy View</code>, open <code>View &gt; Parameter View</code>, and inspect <code>FAIL_REQ</code> on <code>Diagram View</code>. If an FBD wire connects into its left-side <code>□</code> pin, that wire overwrites <code>FAIL_REQ</code> every scan (auto-clearing when <code>False</code>). If <code>FAIL_REQ</code> is <strong>unwired</strong>, it is driven by <code>:=</code> expressions or HMI writes.</li>
+    <li><strong>Search Every Block &amp; SFC Step Inside the EM (<em>CONFIG</em> p. 360):</strong> In Control Studio, click menu <strong><code>Edit &gt; Find...</code></strong> (or press <strong><code>F3</code></strong>) and search for <code>FAIL_REQ</code> across all FBD blocks (<code>ACT</code>, <code>CALC</code>) and all SFC steps (<code>COMMAND_00001..N</code> right-hand <code>Action View</code>). Also right-click the EM (or parameter) in <strong>DeltaV Explorer</strong> and click <strong><code>References</code></strong> to check external EMs, CMs, or Unit Phases writing <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> (remembering that Batch Aliases <code>#...#</code> and Dynamic References do not appear in <code>References</code>, so inspect the owning Unit Phase's <code>RESTART_LOGIC</code> directly!).</li>
     <li><strong>Inspect Every Location Where <code>FAIL_REQ</code> Appears on the Left Side of <code>:=</code>:</strong>
       <ul>
-        <li><strong>Requires Operator or Phase Reset:</strong> <code>'^/FAIL_REQ.CV' := 0;</code> (or <code>'//MODULE_NAME/FAIL_REQ.CV' := 0;</code>) exists <em>only</em> inside a <code>RESET</code> / <code>CLEAR_FAIL</code> step, inside the Unit Phase's <code>RESTART_LOGIC</code>, <strong>or is never written back to <code>0</code> anywhere in controller logic</strong> (meaning a DeltaV Live faceplate button writes <code>0</code> directly via <code>DLSYS[Dsp.Tag + "/FAIL_REQ.CV"]</code>).</li>
+        <li><strong>Requires Operator or Unit Phase Reset:</strong> <code>'^/FAIL_REQ.CV' := 0;</code> (or <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code>) exists <em>only</em> inside a <code>RESET</code> / <code>CLEAR_FAIL</code> step, inside the Unit Phase's <code>RESTART_LOGIC</code>, <strong>or is never written back to <code>0</code> anywhere in controller logic</strong> (meaning a DeltaV Live faceplate button writes <code>0</code> directly via <code>DLSYS[Dsp.Tag + "/FAIL_REQ.CV"]</code>).</li>
         <li><strong>Self-Resetting Handshake:</strong> An unconditional <code>CALC</code> block (<code>ELSE '^/FAIL_REQ.CV' := 0;</code>) or automatic handshake step immediately executes <code>'^/FAIL_REQ.CV' := 0;</code> once the failure state is acknowledged by the controller.</li>
       </ul>
     </li>
   </ol>
 </div>
 
-<h3>4.3 Sheet 3 &amp; Sheet 4 — Pattern 3 (XFR + CALC .ST) &amp; Pattern 4 (CAS_SP / PV / TIME_DURATION)</h3>
+<h4>4.2.2 Deep-Dive: Inside Official <code>CND</code> vs. <code>ACT</code> Blocks — <code>PRE_OUT_D</code>, <code>DISABLE</code> Bypass Trap &amp; Why <code>ACT</code> Ignores <code>IN_D.ST</code> (<em>FBR</em> pp. 400–402, 413–416)</h4>
+<p>On the surface, <code>CND</code> and <code>ACT</code> look like simple matched halves—one checks a condition and the other executes writes. Under the hood in Emerson's <em>Function Block Reference</em>, however, their internal parameter chains and status rules are sharply asymmetrical, creating two classic troubleshooting traps:</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 690 154" width="100%" height="146" xmlns="http://www.w3.org/2000/svg">
+    <rect width="690" height="154" fill="#f8fafc" stroke="#cbd5e1" rx="4"/>
+    <!-- Left: CND Internal Schematic -->
+    <rect x="10" y="10" width="388" height="134" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5"/>
+    <rect x="11" y="11" width="386" height="16" rx="2" fill="#dbeafe"/>
+    <text x="204" y="22" text-anchor="middle" font-size="8.1" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">INSIDE OFFICIAL CND BLOCK (Zero Input Pins • FBR pp. 414–415)</text>
+
+    <rect x="20" y="40" width="92" height="44" rx="2" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="66" y="56" text-anchor="middle" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">1. Expression</text>
+    <text x="66" y="68" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">True (1) / False (0)</text>
+    <text x="66" y="78" text-anchor="middle" font-size="6.4" fill="#64748b" font-family="Consolas, monospace">ERROR_OPT / ALGO</text>
+
+    <line x1="112" y1="62" x2="128" y2="62" stroke="#0f172a" stroke-width="1.6"/>
+
+    <rect x="128" y="40" width="96" height="44" rx="2" fill="#fefce8" stroke="#ca8a04"/>
+    <text x="176" y="55" text-anchor="middle" font-size="7.1" font-weight="700" fill="#854d0e" font-family="Consolas, monospace">2. TIMER &gt;=</text>
+    <text x="176" y="66" text-anchor="middle" font-size="7.1" font-weight="700" fill="#854d0e" font-family="Consolas, monospace">TIME_DURATION</text>
+    <text x="176" y="78" text-anchor="middle" font-size="6.3" fill="#713f12" font-family="Consolas, monospace">0 flicker resets!</text>
+
+    <line x1="224" y1="62" x2="244" y2="62" stroke="#16a34a" stroke-width="2"/>
+    <rect x="232" y="92" width="84" height="22" rx="2" fill="#dcfce7" stroke="#16a34a"/>
+    <line x1="236" y1="62" x2="236" y2="92" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="3,2"/>
+    <text x="274" y="106" text-anchor="middle" font-size="7.1" font-weight="800" fill="#14532d" font-family="Consolas, monospace">PRE_OUT_D = 1</text>
+
+    <rect x="244" y="40" width="88" height="44" rx="2" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="288" y="55" text-anchor="middle" font-size="7.1" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">3. DISABLE Gate</text>
+    <text x="288" y="67" text-anchor="middle" font-size="6.5" fill="#991b1b" font-family="Consolas, monospace">DISABLE=False: Pass</text>
+    <text x="288" y="78" text-anchor="middle" font-size="6.5" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">DISABLE=True: OUT=0!</text>
+
+    <line x1="332" y1="62" x2="354" y2="62" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="5,2"/>
+    <rect x="354" y="50" width="38" height="24" rx="2" fill="#dbeafe" stroke="#1e3a8a"/>
+    <text x="373" y="65" text-anchor="middle" font-size="7.2" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">OUT_D</text>
+
+    <text x="20" y="133" font-size="6.8" fill="#334155" font-family="Consolas, monospace">Trap (FBR p.415): PRE_OUT_D sets AFTER TIME_DURATION &amp; IGNORES DISABLE — only OUT_D is blocked!</text>
+
+    <!-- Right: ACT Internal Schematic -->
+    <rect x="408" y="10" width="272" height="134" rx="3" fill="#ffffff" stroke="#991b1b" stroke-width="1.5"/>
+    <rect x="409" y="11" width="270" height="16" rx="2" fill="#fee2e2"/>
+    <text x="544" y="22" text-anchor="middle" font-size="8.1" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">INSIDE OFFICIAL ACT BLOCK (IN_D Only • FBR p. 401)</text>
+
+    <rect x="418" y="48" width="44" height="28" rx="2" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="440" y="65" text-anchor="middle" font-size="7.3" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">IN_D</text>
+
+    <line x1="462" y1="62" x2="484" y2="62" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,2"/>
+
+    <rect x="484" y="38" width="184" height="52" rx="2" fill="#fff7ed" stroke="#ea580c"/>
+    <text x="576" y="53" text-anchor="middle" font-size="7.2" font-weight="800" fill="#9a3412" font-family="Consolas, monospace">Evaluates Every Scan IN_D.CV = 1</text>
+    <text x="576" y="66" text-anchor="middle" font-size="6.7" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">IGNORES IN_D.ST! (Even if BAD!)</text>
+    <text x="576" y="79" text-anchor="middle" font-size="6.6" fill="#334155" font-family="Consolas, monospace">No DISABLE param • No output pins</text>
+
+    <text x="418" y="112" font-size="6.8" fill="#334155" font-family="Consolas, monospace">System Params: ONLY IN_D, ALGO_OPTS, BLOCK_ERR.</text>
+    <text x="418" y="126" font-size="6.8" fill="#991b1b" font-weight="700" font-family="Consolas, monospace">Writes ':=' directly to '//' or '^/' targets.</text>
+  </svg>
+  <div class="diagram-caption">Figure 4.2b: Verified Internal Parameter Chains of Official <code>CND</code> (<em>FBR</em> pp. 413–415) vs. Official <code>ACT</code> (<em>FBR</em> pp. 400–402).</div>
+</div>
+
+<ul>
+  <li><strong>The <code>CND</code> <code>PRE_OUT_D</code> vs. <code>DISABLE = True</code> Trap (<em>FBR</em> pp. 414–415):</strong> Inside every <code>CND</code> block, once the expression stays continuously <code>True (1)</code> for longer than <code>TIME_DURATION</code> (any single-scan <code>False (0)</code> immediately resets <code>TIMER</code> to <code>0.0 s</code>!), DeltaV sets internal parameter <strong><code>PRE_OUT_D = 1</code></strong>. Only <em>after</em> <code>PRE_OUT_D</code> does the signal pass through the <strong><code>DISABLE</code></strong> switch to output pin <strong><code>OUT_D</code></strong>. Per <em>FBR</em> p. 415, <em>"When <code>DISABLE</code> is True, the <code>OUT_D</code> parameter is not set, regardless of the expression evaluation. However, the <code>PRE_OUT_D</code> parameter is set and can be used elsewhere."</em> If a technician bypasses <code>CND2</code> or <code>CND5</code> during loop checkout by setting <code>DISABLE = True</code> in <code>Parameter View</code> and forgets to restore <code>DISABLE = False</code>, double-clicking the block On-Line shows every expression clause green <code>✓</code> and <code>PRE_OUT_D = 1</code>—yet <code>OUT_D</code> stays frozen at <code>0</code>! (Note also: <code>TIME_DURATION</code> can be exposed as a wireable input pin on the left wall of <code>CND</code>, as seen on PCSD block <code>OAR/CND1</code> in Chapter 11.)</li>
+  <li><strong><code>CND</code> Read-Error &amp; Status Rules vs. <code>ACT</code> Ignoring <code>IN_D.ST</code> (<em>FBR</em> pp. 401, 414–415):</strong> If any path inside a <code>CND</code> expression fails to resolve at runtime, <code>CND</code> sets both <code>PRE_OUT_D.ST</code> and <code>OUT_D.ST</code> to <code>Bad: Configuration Error</code> and never evaluates <code>True</code>. On a cross-controller communication read error, if <code>ALGO_OPTS = AbortOnReadErrors</code> is unchecked, <code>PRE_OUT_D</code> takes the value configured in <code>ERROR_OPT</code> (<code>False</code> default, <code>True</code>, or <code>Last Value</code>) with status <code>BadNoComm</code>. Now look at <code>ACT1</code> downstream: per <em>FBR</em> p. 401, <strong><em>"The status of <code>IN_D</code> does not impact the evaluation of the expression. The expression is evaluated whenever <code>IN_D</code> is True (1)."</em></strong> Furthermore, <code>ACT</code> has <strong>no <code>DISABLE</code> parameter</strong> (its only system parameters are <code>IN_D</code>, <code>ALGO_OPTS</code>, and <code>BLOCK_ERR</code>). Whenever <code>IN_D.CV = 1</code>—even with <code>BadNoComm</code> status—<code>ACT1</code> executes every <code>:=</code> assignment!</li>
+</ul>
+
+<h3>4.3 Sheet 3 &amp; Sheet 4 — Pattern 3 (<code>XFR</code> + <code>CALC</code> <code>.ST</code> &amp; Scan Order) &amp; Pattern 4 (<code>CAS_SP</code> / <code>PV</code> / <code>TIME_DURATION</code> vs. <code>DC1</code>)</h3>
 <div class="diagram-box">
   <svg viewBox="0 0 690 250" width="100%" height="235" xmlns="http://www.w3.org/2000/svg">
     <rect width="690" height="250" fill="url(#g_p1)" rx="4"/>
     <!-- Pattern 3 Top -->
-    <text x="16" y="17" fill="#1e3a8a" font-size="8.4" font-weight="700">PATTERN 3 (FBD): #1 XFR1 WIRED TO #2 CALC1 (.CV &amp; .ST) READ BY #3 CND3 + #4 ACT2</text>
+    <text x="16" y="17" fill="#1e3a8a" font-size="8.4" font-weight="700">PATTERN 3 (FBD): #4 XFR1 WIRED TO #5 CALC1 (.CV &amp; .ST) READ BY #6 CND3 (+ #7 ACT2)</text>
     <rect x="14" y="26" width="122" height="20" fill="#f1f5f9" stroke="#64748b"/>
     <text x="20" y="39" font-size="7.5" font-weight="700" font-family="Consolas, monospace">LOCAL_WT (IN_1)</text>
     <rect x="14" y="50" width="122" height="20" fill="#f1f5f9" stroke="#64748b"/>
@@ -5304,15 +5654,15 @@ END_IF;</div>
 
     <line x1="136" y1="36" x2="162" y2="36" stroke="#1e293b" stroke-width="1.8"/>
     <line x1="136" y1="60" x2="162" y2="60" stroke="#16a34a" stroke-width="2.6"/>
-    <line x1="136" y1="84" x2="162" y2="84" stroke="#16a34a" stroke-width="2.6"/>
+    <line x1="136" y1="84" x2="162" y2="84" stroke="#16a34a" stroke-width="2.6" stroke-dasharray="5,3"/>
 
     <rect x="162" y="24" width="110" height="74" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
     <rect x="163" y="25" width="108" height="15" fill="#dbeafe"/>
     <text x="217" y="36" text-anchor="middle" fill="#1e3a8a" font-size="8.4" font-weight="700" font-family="Consolas, monospace">XFR1 (XFR)</text>
     <text x="217" y="55" text-anchor="middle" fill="#334155" font-size="7.5">SEL=0: IN_1 | 1: IN_2</text>
     <text x="217" y="68" text-anchor="middle" fill="#334155" font-size="7.5">BAL_TIME = 0s</text>
-    <rect x="249" y="81" width="19" height="13" rx="2" fill="#e2e8f0"/>
-    <text x="258" y="90" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Consolas, monospace">#1</text>
+    <rect x="245" y="81" width="23" height="13" rx="2" fill="#e2e8f0"/>
+    <text x="256" y="90" text-anchor="middle" font-size="7.3" font-weight="700" font-family="Consolas, monospace">#4</text>
 
     <line x1="272" y1="54" x2="304" y2="54" stroke="#16a34a" stroke-width="2.6"/>
 
@@ -5321,8 +5671,8 @@ END_IF;</div>
     <text x="373" y="36" text-anchor="middle" fill="#1e3a8a" font-size="8.4" font-weight="700" font-family="Consolas, monospace">CALC1 (IN1..3/OUT1)</text>
     <text x="373" y="54" text-anchor="middle" fill="#334155" font-size="7.5">OUT1:=IN1-(IN2-IN3)</text>
     <text x="373" y="67" text-anchor="middle" fill="#991b1b" font-size="7.4" font-weight="700">'OUT1.ST':='IN2.ST'</text>
-    <rect x="419" y="81" width="19" height="13" rx="2" fill="#e2e8f0"/>
-    <text x="428" y="90" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Consolas, monospace">#2</text>
+    <rect x="415" y="81" width="23" height="13" rx="2" fill="#e2e8f0"/>
+    <text x="426" y="90" text-anchor="middle" font-size="7.3" font-weight="700" font-family="Consolas, monospace">#5</text>
 
     <line x1="442" y1="54" x2="474" y2="54" stroke="#9333ea" stroke-width="1.6" stroke-dasharray="4,3"/>
 
@@ -5330,10 +5680,10 @@ END_IF;</div>
     <rect x="475" y="25" width="110" height="15" fill="#dbeafe"/>
     <text x="530" y="36" text-anchor="middle" fill="#1e3a8a" font-size="8.4" font-weight="700" font-family="Consolas, monospace">CND3 (OUT_D)</text>
     <text x="530" y="60" text-anchor="middle" fill="#334155" font-size="7.8">Rem &lt;= 15 kg</text>
-    <rect x="563" y="81" width="19" height="13" rx="2" fill="#e2e8f0"/>
-    <text x="572" y="90" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Consolas, monospace">#3</text>
+    <rect x="559" y="81" width="23" height="13" rx="2" fill="#e2e8f0"/>
+    <text x="570" y="90" text-anchor="middle" font-size="7.3" font-weight="700" font-family="Consolas, monospace">#6</text>
 
-    <line x1="586" y1="54" x2="606" y2="54" stroke="#16a34a" stroke-width="2.4"/>
+    <line x1="586" y1="54" x2="606" y2="54" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="5,3"/>
     <rect x="606" y="43" width="70" height="22" fill="#dcfce7" stroke="#16a34a"/>
     <text x="610" y="57" font-size="7.2" font-weight="700" fill="#14532d" font-family="Consolas, monospace">to T20_PRE</text>
 
@@ -5353,90 +5703,199 @@ END_IF;</div>
 
     <rect x="275" y="134" width="165" height="48" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
     <rect x="276" y="135" width="163" height="14" fill="#dbeafe"/>
-    <text x="357" y="145" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND4 (#1): PV='vlvnc-pv:CLOSED'</text>
+    <text x="357" y="145" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND4 (#8): PV='vlvnc-pv:CLOSED'</text>
     <text x="357" y="166" text-anchor="middle" fill="#334155" font-size="7.7">Proves Valve Physically Shut</text>
 
     <rect x="275" y="190" width="165" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
     <rect x="276" y="191" width="163" height="14" fill="#dbeafe"/>
-    <text x="357" y="201" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND5 (#2): TIME_DURATION = 10s</text>
+    <text x="357" y="201" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND5 (#9): TIME_DURATION = 10s</text>
     <text x="357" y="222" text-anchor="middle" fill="#334155" font-size="7.6">Plus DC1 built-in FAIL_ACTIVE</text>
 
-    <line x1="440" y1="158" x2="495" y2="158" stroke="#16a34a" stroke-width="2.4"/>
+    <line x1="440" y1="158" x2="495" y2="158" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="5,3"/>
     <rect x="495" y="146" width="180" height="24" fill="#dcfce7" stroke="#16a34a"/>
     <text x="503" y="161" font-size="8" font-weight="700" fill="#14532d" font-family="Consolas, monospace">^/VALVE_SHUT_OK.CV (to T30)</text>
 
-    <line x1="440" y1="215" x2="495" y2="215" stroke="#dc2626" stroke-width="2.4"/>
+    <line x1="440" y1="215" x2="495" y2="215" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,3"/>
     <rect x="495" y="203" width="180" height="24" fill="#fee2e2" stroke="#dc2626"/>
     <text x="503" y="218" font-size="8" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">^/VALVE_MISMATCH_ALM</text>
   </svg>
-  <div class="diagram-caption">Figure 4.3: Pattern 3 (<code>XFR1</code> wired to <code>CALC1</code> feeding <code>CND3</code>) and Pattern 4 (Outbound <code>CAS_SP</code> vs. Inbound <code>PV</code> &amp; <code>CND5 TIME_DURATION = 10s</code>).</div>
+  <div class="diagram-caption">Figure 4.3: Pattern 3 (<code>#4 XFR1</code> wired to <code>#5 CALC1</code> feeding <code>#6 CND3</code>) and Pattern 4 (Outbound <code>CAS_SP</code> vs. Inbound <code>PV</code> &amp; <code>#9 CND5 TIME_DURATION = 10 s</code>; execution badges match full 9-block Tab 5 sheet; on isolated Tabs 3 &amp; 4 they display relative order <code>#1..#4</code> and <code>#1..#2</code>).</div>
 </div>
 
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Tracing Every Pin in Pattern 3 &amp; Pattern 4 (Figure 4.3)</div>
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Pin-by-Pin Internals, Worst-Status Propagation &amp; Scan-Order Math on Sheets 3 &amp; 4</div>
   <ul style="margin:3px 0 0;">
-    <li><strong><code>XFR1 (#1)</code> — The 2-Input Target Selector:</strong> Input <code>IN_1</code> receives Local manual weight (<code>250 kg</code>), input <code>IN_2</code> receives Batch Recipe weight (<code>500 kg</code>), and discrete pin <code>SELECTOR</code> is wired from <code>USE_RECIPE</code>: when <code>SELECTOR = 0</code>, <code>XFR1</code> copies <code>IN_1</code> (<code>.CV</code> + <code>.ST</code>) onto <code>OUT</code>; when <code>SELECTOR = 1</code>, <code>XFR1</code> copies <code>IN_2</code> onto <code>OUT</code> (with <code>BAL_TIME = 0 s</code> so target changes step immediately without ramping). A real FBD wire carries <code>XFR1/OUT</code> directly into <code>CALC1/IN1</code>.</li>
-    <li><strong><code>CALC1 (#2)</code> — Net &amp; Remaining Mass + Status Copy:</strong>
-      <br/>• <code>IN1</code> = Target Weight (<code>500 kg</code> from <code>XFR1/OUT</code>)
-      <br/>• <code>IN2</code> = Live Gross Scale Weight (<code>CM_TANK_WT/AI1/OUT</code>, carrying both <code>.CV</code> and <code>.ST</code>)
-      <br/>• <code>IN3</code> = Locked Starting Tare (<code>^/START_WT.CV</code>)
-      <br/>• Math line 1: <code>NET_WT := 'IN2.CV' - 'IN3.CV';</code> (how many kg have actually entered the tank!)
-      <br/>• Math line 2: <code>'OUT1.CV' := 'IN1.CV' - NET_WT;</code> (how many kg are still left to pour!)
-      <br/>• <strong>Safety line 3:</strong> <code>'OUT1.ST' := 'IN2.ST';</code> — Remember Chapter 3! Without this explicit line, <code>CALC1/OUT1.ST</code> would falsely report <code>GOOD</code> even when the scale wire breaks!</li>
-    <li><strong><code>CND3 (#3)</code> — Early Preclose Trigger:</strong> Tests <code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code>. When remaining weight drops to <code>15.0 kg</code> or less (and status is healthy!), <code>OUT_D</code> flips <code>True</code> to satisfy SFC Transition <code>T20_PRECLOSE</code>.</li>
-    <li><strong><code>CND4 (#1)</code> &amp; <code>CND5 (#2)</code> in Pattern 4 — Command vs. Physical Proof (Full Expressions):</strong> Executing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> only commands the solenoid—it does <em>not</em> prove the valve physically moved! <code>CND4 (#1)</code> evaluates <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> (wired out to <code>'^/VALVE_SHUT_OK.CV'</code>), while <code>CND5 (#2)</code> evaluates <code>('//CM_FEED_XV/CAS_SP.CV' = 'vlvnc-sp:CLOSE') AND ('//CM_FEED_XV/PV.CV' != 'vlvnc-pv:CLOSED')</code> with built-in <strong><code>TIME_DURATION = 10s</code></strong> so a normal 2-second valve stroke never false-alarms, whereas a valve stuck open for 10 full seconds trips <code>'^/VALVE_MISMATCH_ALM.CV'</code>!</li>
+    <li><strong><code>#4 XFR1</code> (<code>Transfer</code> Block — <em>FBR</em> pp. 453–455):</strong> Notice the underscore pin names <strong><code>IN_1</code></strong> and <strong><code>IN_2</code></strong> (unlike <code>CALC</code>'s <code>IN1..IN16</code>!). When <code>SELECTOR = 0 (False)</code>, <code>XFR1</code> transfers <code>IN_1</code> (<code>'^/LOCAL_WT.CV' = 250.0 kg</code>) to <code>OUT</code>; when <code>SELECTOR = 1 (True)</code>, <code>XFR1</code> transfers <code>IN_2</code> (<code>'^/RECIPE_WT.CV' = 500.0 kg</code>) to <code>OUT</code>. Parameter <strong><code>BAL_TIME = 0.0 s</code></strong> forces an instantaneous step (a non-zero <code>BAL_TIME</code> ramps <code>OUT</code> linearly over <code>BAL_TIME</code> seconds to prevent process bumps on analog flow/temperature switches, <em>FBR</em> p. 454—which would be disastrous on a batch weight target!). <strong>Verified <code>XFR</code> Status Rule (<em>FBR</em> p. 454):</strong> <code>XFR1/OUT.ST</code> is automatically set to the <strong>worse status of the selected input and <code>SELECTOR</code></strong>—so if <code>'^/RECIPE_WT.ST'</code> is <code>GoodNonCascade (128)</code> while <code>'^/USE_RECIPE.ST'</code> drops to <code>Bad (16)</code>, <code>XFR1/OUT.ST</code> automatically drops to <code>Bad (16)</code>!</li>
+    <li><strong><code>#5 CALC1</code> (<code>Calculation/Logic</code> Block — <em>FBR</em> pp. 179–181; <em>CONFIG</em> p. 81):</strong> Extensible pins <code>IN1..IN16</code> and <code>OUT1..OUT16</code> (default 2 inputs and 2 outputs; right-click <code>CALC1</code> and click <strong><code>Extensible Parameters</code></strong> to add <code>IN3</code>). Inside <code>CALC1</code>, bare <code>IN1</code> and <code>OUT1</code> refer to <code>'IN1.CV'</code> and <code>'OUT1.CV'</code> (<em>FBR</em> p. 180), local <code>VAR NET_WT;</code> is unquoted, and accessing any <code>.ST</code> field requires quotes:
+      <br/>• <code>IN1</code> = Target Weight wired from <code>XFR1/OUT</code> (<code>500.0 kg</code>) &nbsp;|&nbsp; <code>IN2</code> = Live Gross Scale Weight from <code>//CM_TANK_WT/AI1/OUT</code> &nbsp;|&nbsp; <code>IN3</code> = Locked Starting Tare from <code>^/START_WT</code>
+      <br/>• <code>VAR NET_WT; NET_WT := 'IN2.CV' - 'IN3.CV'; 'OUT1.CV' := 'IN1.CV' - NET_WT;</code>
+      <br/>• <strong>Mandatory Status Propagation:</strong> Every scan, <code>CALC1</code> resets <code>OUT1.ST</code> to <code>GoodNonCascade (128)</code> unless divide-by-zero or float overflow (<code>&gt; 3.40282e+38</code>) forces <code>Bad</code> (<em>FBR</em> p. 180). Writing <strong><code>'OUT1.ST' := 'IN2.ST';</code></strong> propagates live scale health. And if <em>both</em> <code>IN1</code> (from <code>XFR1/OUT</code>) and <code>IN2</code> (from <code>AI1/OUT</code>) could carry degraded status, propagate the worse numeric status byte across both inputs with:
+      <br/><code>IF ('IN1.ST' &lt; 'IN2.ST') THEN 'OUT1.ST' := 'IN1.ST'; ELSE 'OUT1.ST' := 'IN2.ST'; END_IF;</code></li>
+    <li><strong><code>#6 CND3</code> &amp; Exact 1-Scan Feedback Overshoot Math (<em>CONFIG</em> p. 368):</strong> Evaluates <code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code>. Because <code>CALC1</code> is <code>#5</code> and <code>CND3</code> is <code>#6</code>, <code>CND3</code> sees fresh same-scan <code>REMAINING_WT.CV</code> and fires <code>T20_PRECLOSE</code> right at <code>585.0 kg</code> gross (<code>+ 15.0 kg</code> in-flight tail = <strong><code>600.0 kg</code> exact</strong>). If someone accidentally orders <code>CND3</code> as <code>#5</code> <em>before</em> <code>CALC1</code> (<code>#6</code>), Control Studio renders the connection as a dashed feedback wire, <code>CND3</code> reads stale previous-scan mass, and at <code>10.0 kg/s</code> flow on a <code>1.0 s</code> scan <code>T20_PRECLOSE</code> fires <code>1.0 s</code> late at <code>595.0 kg</code> gross (<code>+ 15.0 kg</code> tail = <strong><code>610.0 kg</code>, a <code>+10.0 kg</code> systematic overcharge on every batch!</strong>).</li>
+    <li><strong><code>#8 CND4</code>, <code>#9 CND5</code> &amp; Why Real Plants Pair EM Mismatch Logic with Child-CM <code>DC1/FAIL_ACTIVE</code>:</strong> Inside <code>CM_FEED_XV</code>, the EM's assignment <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> lands in CM parameter <code>CAS_SP</code>, travels over an internal FBD wire to <code>DC1/CAS_IN_D</code>, and copies internally into <code>DC1/SP_D</code> <em>only</em> while <code>DC1/MODE.ACTUAL = CAS</code>—driving physical solenoid output <code>DC1/OUT_D1</code>. Physical closed/open limit switches return into <code>DC1/IO_IN_1..2</code>, decode through <code>STATE_MASKS</code> into <code>DC1/PV_D</code>, and wire out to <code>//CM_FEED_XV/PV.CV</code>. Compare how the two tiers watch that stroke simultaneously:</li>
   </ul>
 </div>
 
-<div class="click-box">
-  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Inspecting an SFC Step &amp; FBD Math Block in Real Control Studio</div>
-  <ol style="margin:3px 0 0;">
-    <li><strong>Open the SFC Command Chart:</strong> In Control Studio's left-hand <strong>Hierarchy View</strong>, expand the EM and click <strong><code>COMMAND_00001</code></strong> to view its SFC in <strong>Diagram View</strong>.</li>
-    <li><strong>Read a Step's Actions &amp; Qualifiers:</strong> Click any step (e.g., <code>S10_CHARGE_OPEN</code>) to see its <code>[P]</code> and <code>[N]</code> actions in the right-hand <strong>Action View</strong> (or double-click an action to edit/inspect its Structured Text).</li>
-    <li><strong>Inspect <code>CALC1</code> Expressions:</strong> Click the EM's main FBD sheet in <strong>Hierarchy View</strong> and double-click <strong><code>CALC1</code></strong> (or right-click it and select <strong><code>Edit Expression</code></strong>) to confirm whether <code>'OUT1.ST' := 'IN2.ST';</code> is present!</li>
-  </ol>
-</div>
-
-<h4>4.3.1 All Four Sheets Together: Unified Batch Timeline of <code>EM_TANK_CHARGE</code> (Every Parameter Side-by-Side!)</h4>
-<p>Instead of picturing Tabs 1, 2, 3, and 4 as separate worlds, watch <strong>all 4 Patterns running together on the exact same timestamps</strong> across one healthy 500.0 kg charge (starting from a <code>100.0 kg</code> heel):</p>
 <table>
   <thead>
     <tr>
-      <th style="width:12%;">Moment</th>
-      <th style="width:22%;">Pattern 1 (SFC Step &amp; Active Transition)</th>
-      <th style="width:22%;">Pattern 2 (<code>CND1</code> / <code>CND2</code>)</th>
-      <th style="width:22%;">Pattern 3 (<code>XFR1</code> / <code>CALC1</code> / <code>CND3</code>)</th>
-      <th style="width:22%;">Pattern 4 (<code>CM_FEED_XV</code> &amp; <code>CND4/5</code>)</th>
+      <th style="width:20%;">Verification Layer</th>
+      <th style="width:30%;">Where It Lives &amp; Exact Timer Parameters</th>
+      <th style="width:26%;">Exact Output / Alarm Parameter</th>
+      <th style="width:24%;">What Happens If Valve Jams Open</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong>t = 0 s</strong><br/>(Ready)</td>
-      <td><code>S0_IDLE</code> active.<br/><code>T10_START_OK</code>: <code>'^/PERM_READY.CV' = TRUE</code></td>
-      <td><code>CND1/OUT_D = TRUE</code> (all 4 clauses pass).<br/><code>CND2/OUT_D = FALSE</code>.</td>
-      <td><code>XFR1/OUT = 500.0</code>.<br/><code>CALC1/OUT1 = 500.0</code>.<br/><code>CND3/OUT_D = FALSE</code>.</td>
-      <td><code>CAS_SP.CV = 'vlvnc-sp:CLOSE'</code>.<br/><code>PV.CV = 'vlvnc-pv:CLOSED'</code>.<br/><code>CND4 = TRUE</code>, <code>CND5 = FALSE</code>.</td>
+      <td><strong>Child-CM Layer</strong><br/>(<code>CM_FEED_XV/DC1</code> — <em>Official FBR</em> pp. 422–425)</td>
+      <td>Inside standalone <code>CM_FEED_XV</code> on block <code>DC1</code>: <code>CRACK_TIME = 3.0 s</code> (must leave Open switch) and <code>CFM_PASS_TIME = 10.0 s</code> (must reach Closed switch; <code>CFM_ACT1_TIME</code> on open stroke).</td>
+      <td>Sets <code>'//CM_FEED_XV/DC1/FAIL_ACTIVE.CV' = TRUE</code> (triggers standard <code>FAIL_ALM</code> on valve faceplate even in manual <code>AUTO</code>!).</td>
+      <td>Flags device failure on DeltaV Live valve graphic at <code>3.0 s</code> (un-cracked) or <code>10.0 s</code> (un-seated), independent of whether any EM is running.</td>
     </tr>
     <tr>
-      <td><strong>t = 1 s</strong><br/>(Start!)</td>
-      <td>Enters <code>S10_CHARGE_OPEN</code>.<br/><code>[P]</code> locks <code>'^/START_WT.CV' := 100.0</code>.<br/><code>[N]</code> writes <code>'vlvnc-sp:OPEN'</code>.</td>
-      <td><code>CND1 = TRUE</code>.<br/><code>CND2 = FALSE</code> (still watching <code>.ST &lt;= BAD</code> &amp; <code>HI_HI</code>!).</td>
-      <td><code>'//CM_TANK_WT/AI1/OUT.CV' = 100.0</code>.<br/><code>NET_WT = 0.0</code>.<br/><code>'^/REMAINING_WT.CV' = 500.0</code>.</td>
-      <td><code>CAS_SP.CV = 'vlvnc-sp:OPEN'</code>.<br/><code>PV.CV = 'vlvnc-pv:OPEN'</code>.<br/><code>CND4 = FALSE</code>, <code>CND5 = FALSE</code>.</td>
+      <td><strong>EM Sequence Layer</strong><br/>(<code>EM_TANK_CHARGE</code> <code>#8 CND4</code> &amp; <code>#9 CND5</code>)</td>
+      <td>Inside <code>EM_TANK_CHARGE</code>: <code>#8 CND4</code> tests <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>; <code>#9 CND5</code> tests <code>CAS_SP != PV</code> with <code>TIME_DURATION = 10.0 s</code> (or PCSD <code>OAR/CND1</code> wired <code>TIME_DURATION</code>).</td>
+      <td><code>CND4</code> holds <code>'^/VALVE_SHUT_OK.CV' = FALSE</code> (blocking <code>T30_SHUT_OK</code>); <code>CND5</code> sets <code>'^/VALVE_MISMATCH_ALM.CV' = TRUE</code> after <code>10.0 s</code>.</td>
+      <td>Prevents <code>COMMAND_00001</code> from advancing into <code>S30_AGITATE</code> and escalates step timeout to EM / Unit Phase <code>HOLD_LOGIC</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Inspecting SFC Steps, Termination Conditions, <code>CALC1</code> &amp; Execution Order in Real Control Studio</div>
+  <ol style="margin:3px 0 0;">
+    <li><strong>Open the SFC Command Chart &amp; Termination Condition:</strong> In Control Studio's left-hand <strong>Hierarchy View</strong>, expand <code>EM_TANK_CHARGE</code> and click <strong><code>COMMAND_00001</code></strong>. Click any step (<code>S10_CHARGE_OPEN</code>) to inspect its <code>[P]</code> / <code>[N]</code> qualifiers in right-hand <strong>Action View</strong> (right-click an action and select <strong><code>Properties &gt; Confirm</code></strong> to inspect Pulse confirms), and double-click any Transition crossbar or the bottom <strong>Termination symbol (<code>═╧═</code>)</strong> to read its boolean expression.</li>
+    <li><strong>Audit All 9 Main FBD Blocks &amp; Execution Order:</strong> Click the EM's Main FBD sheet in <strong>Hierarchy View</strong>. Verify each block's bottom-right scan badge runs upstream-to-downstream (<code>#1 CND1</code> through <code>#9 CND5</code>; adjust via right-click <strong><code>Execution Order...</code></strong> if any dashed feedback wire appears unintentionally). Double-click <strong><code>CALC1</code></strong> (<strong><code>Edit Expression</code></strong>) to verify <code>'OUT1.ST' := 'IN2.ST';</code>, and select <strong><code>CND5</code></strong> with <strong><code>View &gt; ☑ Parameter View</code></strong> open to verify <code>TIME_DURATION = 10.0</code> and <code>DISABLE = False</code>!</li>
+  </ol>
+</div>
+
+<h4>4.3.1 Synchronized Scan-by-Scan Timelines: Normal 500 kg Charge vs. Two Concrete Mid-Process Faults</h4>
+<p>To truly own <code>EM_TANK_CHARGE</code>, trace all four sheets running simultaneously on the exact same controller clock—first across a <strong>normal 500.0 kg charge</strong> (starting from a <code>100.0 kg</code> heel at <code>10.0 kg/s</code>), and then across <strong>two concrete mid-batch faults</strong>:</p>
+
+<p style="margin:4px 0 3px;"><strong>Trace A — Normal Operation (<code>100.0 kg</code> Heel + <code>500.0 kg</code> Recipe Target = <code>600.0 kg</code> Final Gross Mass):</strong></p>
+<table class="state-tbl">
+  <thead>
+    <tr>
+      <th style="width:11%;">Timestamp</th>
+      <th style="width:23%;">Sheet 1 (<code>COMMAND_00001</code> SFC)</th>
+      <th style="width:21%;">Sheet 2 (<code>#1 CND1</code>, <code>#2 CND2</code>, <code>#3 ACT1</code>)</th>
+      <th style="width:23%;">Sheet 3 (<code>#4 XFR1</code>, <code>#5 CALC1</code>, <code>#6 CND3</code>)</th>
+      <th style="width:22%;">Sheet 4 &amp; Child CMs (<code>#8 CND4</code>, <code>#9 CND5</code>, <code>A_PV</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>t = 0.0 s</code></strong><br/>(Armed)</td>
+      <td><code>S0_IDLE</code> active.<br/><code>[P]</code> pushes <code>DC1/MODE.TARGET := CAS</code>.<br/><code>T10_START_OK</code> evaluates <code>TRUE</code>.</td>
+      <td><code>CND1/OUT_D = TRUE</code> (sets <code>^/PERM_READY.CV = TRUE</code>).<br/><code>CND2/OUT_D = FALSE</code>; <code>ACT1</code> idle.</td>
+      <td><code>XFR1/OUT = 500.0 kg (GOOD)</code>.<br/><code>AI1/OUT = 100.0 kg (GOOD)</code>.<br/><code>CALC1/OUT1 = 500.0 kg (GOOD)</code>.<br/><code>CND3/OUT_D = FALSE</code>.</td>
+      <td><code>XV CAS_SP = 'vlvnc-sp:CLOSE'</code>.<br/><code>XV PV = 'vlvnc-pv:CLOSED'</code>.<br/><code>CND4 = TRUE</code>, <code>CND5 = FALSE</code>.<br/><code>^/A_PV.CV = 'em_charge:Idle'</code>.</td>
     </tr>
     <tr>
-      <td><strong>t = 48 s</strong><br/>(Cutoff!)</td>
-      <td><code>S10_CHARGE_OPEN</code> evaluates <code>T20_PRECLOSE</code> (<code>'^/CUTOFF_REACHED.CV' = TRUE</code>) and advances into <code>S20_TRIM_CLOSE</code>!</td>
-      <td><code>CND2 = FALSE</code> (healthy).</td>
-      <td><code>'//CM_TANK_WT/AI1/OUT.CV' = 585.0</code>.<br/><code>NET_WT = 485.0</code>, leaving <code>OUT1 = 15.0</code>.<br/><strong><code>CND3/OUT_D = TRUE</code>!</strong></td>
-      <td><code>S20</code> writes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code>.<br/>Valve begins stroking shut.</td>
+      <td><strong><code>t = 1.0 s</code></strong><br/>(Fill Starts)</td>
+      <td>Enters <code>S10_CHARGE_OPEN</code>.<br/><strong><code>[P]</code> locks <code>^/START_WT.CV := 100.0</code></strong>.<br/><code>[N]</code> writes <code>'vlvnc-sp:OPEN'</code>.</td>
+      <td><code>CND1 = TRUE</code> (no longer gates fill).<br/><code>CND2 = FALSE</code> (actively watching <code>.ST &lt;= BAD</code> &amp; <code>HI_HI</code>).</td>
+      <td><code>AI1/OUT.CV = 100.0 kg</code>.<br/><code>NET_WT = 0.0 kg</code>.<br/><code>^/REMAINING_WT.CV = 500.0 kg</code>.<br/><code>CND3 = FALSE</code>.</td>
+      <td><code>XV CAS_SP = 'vlvnc-sp:OPEN'</code>.<br/><code>CND4</code> drops <code>FALSE</code>; <code>CND5/TIMER</code> counts <code>1.8 s</code> during stroke, resets to <code>0.0 s</code> once <code>PV = OPEN</code>!</td>
     </tr>
     <tr>
-      <td><strong>t = 53 s</strong><br/>(Settled)</td>
-      <td><code>T30_SHUT_OK</code> passes (<code>'^/VALVE_SHUT_OK.CV' = TRUE AND 'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code>), entering <code>S30_AGITATE</code> and crossing Termination (<code>═╧═</code>)!</td>
+      <td><strong><code>t = 48.0 s</code></strong><br/>(Cutoff!)</td>
+      <td><code>T20_PRECLOSE</code> turns <code>TRUE</code>; exits <code>S10</code> and enters <code>S20_TRIM_CLOSE</code> (<code>TIME.CV = 0.0 s</code>).</td>
+      <td><code>CND2 = FALSE</code>; <code>^/FAIL_REQ.CV = 0</code>.</td>
+      <td><code>AI1/OUT.CV = 585.0 kg</code>.<br/><code>NET_WT = 485.0 kg</code>; <code>OUT1.CV = 15.0 kg</code> (<code>&lt;= 15.0</code> &amp; <code>GOOD</code>).<br/><strong><code>CND3/OUT_D = TRUE</code>!</strong></td>
+      <td><code>S20 [N]</code> writes <code>'vlvnc-sp:CLOSE'</code>.<br/>Valve starts closing (<code>PV</code> still <code>OPEN</code>, so <code>CND4 = FALSE</code>, <code>CND5/TIMER = 0.0 s</code>).</td>
+    </tr>
+    <tr>
+      <td><strong><code>t = 50.0 s</code></strong><br/>(Settling)</td>
+      <td>Still in <code>S20_TRIM_CLOSE</code>!<br/><code>'S20_TRIM_CLOSE/TIME.CV' = 2.0 s</code> (<code>&lt; 5</code> holds <code>T30 = FALSE</code>).</td>
       <td><code>CND2 = FALSE</code>.</td>
-      <td>In-flight 15 kg settles: scale lands at <code>600.0 kg</code> (exact <code>500.0 kg</code> net!).</td>
-      <td><code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> sets <code>CND4 = TRUE</code>.<br/><code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code>.<br/><strong><code>'^/A_PV.CV' := 'em_charge:CHARGE'</code>!</strong></td>
+      <td>In-flight tail pouring in: <code>AI1/OUT.CV = 596.0 kg</code> (<code>NET_WT = 496.0 kg</code>).</td>
+      <td>Valve seated at <code>2.0 s</code>: <code>XV PV = 'vlvnc-pv:CLOSED'</code> sets <strong><code>CND4 = TRUE</code></strong> and resets <code>CND5/TIMER = 0.0 s</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>t = 53.0 s</code></strong><br/>(Complete!)</td>
+      <td><code>T30_SHUT_OK</code> passes (<code>TRUE AND 5.0 &gt;= 5</code>); enters <code>S30_AGITATE</code> and crosses Termination (<code>═╧═</code>)!</td>
+      <td><code>CND2 = FALSE</code>; <code>^/FAIL_REQ.CV = 0</code>.</td>
+      <td>Liquid settled: <code>AI1/OUT.CV = 600.0 kg</code> (exact <code>500.0 kg</code> net delivered; <code>OUT1.CV = 0.0 kg</code>).</td>
+      <td><code>MTR CAS_SP = 'mtr2-sp:START'</code>; <code>MTR PV = 'mtr2-pv:RUNNING'</code> satisfies <code>═╧═</code>; EM engine sets <strong><code>^/A_PV.CV = 'em_charge:CHARGE'</code></strong>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<p style="margin:6px 0 3px;"><strong>Trace B (Mid-Charge Fault 1 — Broken Load-Cell Wire at <code>t = 25.0 s</code> Inside <code>S10_CHARGE_OPEN</code>) &amp; Trace C (Mid-Charge Fault 2 — Feed Valve Mechanically Jammed Open Entering <code>S20_TRIM_CLOSE</code> at <code>t = 48.0 s</code>):</strong></p>
+<table class="state-tbl">
+  <thead>
+    <tr>
+      <th style="width:15%;">Fault Scenario &amp; Scan</th>
+      <th style="width:28%;">What Happens First in Child CM &amp; FBD Blocks <code>#1..#6</code></th>
+      <th style="width:29%;">Same-Scan Reaction in FBD Blocks <code>#3 / #8 / #9</code> &amp; SFC</th>
+      <th style="width:28%;">Downstream EM / Unit Phase State &amp; Latch Consequence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Trace B: Broken Scale Wire</strong><br/><code>t = 25.0 s</code> (<code>350.0 kg</code> gross in <code>S10</code>)</td>
+      <td>Load-cell loop opens (<code>0.0 mA</code>): <code>//CM_TANK_WT/AI1/OUT.ST</code> drops to <code>BadSensorFailure (16)</code> (<code>&lt;= BAD</code>).<br/>• <code>#1 CND1</code> drops <code>FALSE</code> (no effect—<code>T10</code> is already passed!).<br/>• <strong><code>#2 CND2</code> turns <code>TRUE</code>!</strong><br/>• <code>#5 CALC1</code> copies <code>'OUT1.ST' := 'IN2.ST'</code> (<code>Bad 16</code>), keeping <code>#6 CND3 = FALSE</code> (no false cutoff!).</td>
+      <td>On that <strong>exact same scan</strong> right after <code>#2 CND2</code>, <strong><code>#3 ACT1</code></strong> sees <code>IN_D = 1</code> and executes:<br/><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code><br/><code>'^/FAIL_REQ.CV' := 1;</code><br/><em>(Safety note: in production, the Unit Phase immediately aborts/holds the EM command so <code>S10</code>'s <code>[N] OPEN</code> stops executing!)</em></td>
+      <td><code>UNIT_PHASE_CHARGE</code>'s <code>FAIL_MONITOR</code> sees <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code>, sets non-zero <code>FAIL_INDEX</code>, and enters <strong><code>HOLD_LOGIC</code></strong> (preserving <code>^/START_WT.CV = 100.0 kg</code>!). Even if the scale wire heals at <code>t = 30.0 s</code>, <strong><code>^/FAIL_REQ.CV</code> remains latched at <code>1</code></strong> until explicit reset!</td>
+    </tr>
+    <tr>
+      <td><strong>Trace C: Valve Jammed Open</strong><br/><code>t = 48.0 s .. 58.0 s</code> (in <code>S20_TRIM_CLOSE</code>)</td>
+      <td>At <code>t = 48.0 s</code>, <code>S20</code> writes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code>, but a bolt jammed in the seat keeps <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code>.<br/>• At <code>t = 51.0 s</code> (<code>+3.0 s</code>), child <code>CM_FEED_XV/DC1</code> exceeds <code>CRACK_TIME = 3.0 s</code>.</td>
+      <td>• At <code>t = 53.0 s</code> (<code>+5.0 s</code>), <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> is <code>TRUE</code>, <strong>yet <code>#8 CND4</code> keeps <code>^/VALVE_SHUT_OK.CV = FALSE</code></strong>, blocking <code>T30_SHUT_OK</code>!<br/>• Meanwhile <code>#9 CND5/TIMER</code> counts <code>5.0 s</code> (<code>OUT_D</code> still <code>0</code>).<br/>• At <strong><code>t = 58.0 s</code> (<code>+10.0 s</code>)</strong>, <code>CND5/TIMER</code> reaches <code>TIME_DURATION = 10.0 s</code>!</td>
+      <td>At <code>t = 58.0 s</code>, <code>CND5</code> sets <code>PRE_OUT_D = 1</code> and (with <code>DISABLE = False</code>) sets <code>OUT_D = 1</code>, tripping <strong><code>^/VALVE_MISMATCH_ALM.CV = TRUE</code></strong> at the exact same mark child <code>CM_FEED_XV/DC1</code> latches <strong><code>FAIL_ACTIVE.CV = TRUE</code></strong> (<code>CFM_PASS_TIME = 10.0 s</code>)—preventing agitation on an overflowing tank!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>4.3.2 Real-Plant Recognition &amp; Crosswalk: Mapping Chapter 4's 5 Batch Mechanisms Across 4 Official DeltaV EM Styles</h4>
+<p>Not every Equipment Module you open at 2:00 AM looks identical to <code>EM_TANK_CHARGE</code>. Use this crosswalk to recognize the <strong>exact same five batch-charging mechanisms</strong> instantly across all four official DeltaV EM architectures:</p>
+
+<table class="state-tbl">
+  <thead>
+    <tr>
+      <th style="width:17%;">Batch Mechanism</th>
+      <th style="width:21%;">1. Command-Driven EM<br/>(<code>EM_TANK_CHARGE</code> — <em>7016</em>)</th>
+      <th style="width:20%;">2. State-Driven EM<br/>(<code>EM_XFER_HDR</code> / <code>EM_2STAGE_VLV</code> — <em>Zero SFCs!</em>)</th>
+      <th style="width:20%;">3. Continuous FBD Charge EM<br/>(<code>FBD</code> Algorithm — <em>Zero Steps!</em>)</th>
+      <th style="width:22%;">4. Emerson PCSD Standard<br/>(<code>3WT-0001-NEUT</code> <code>_EM_CMD32_140</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Target Routing &amp; Tare / Totalizing</strong></td>
+      <td><code>#4 XFR1</code> selects target; <code>S10 [P]</code> snapshots <code>^/START_WT.CV</code>; <code>#5 CALC1</code> computes remaining mass + copies <code>.ST</code>.</td>
+      <td>No tare inside the EM—parent Unit Phase computes net weight and writes discrete state requests (<code>Bulk</code>, <code>Dribble</code>, <code>Close</code>) to <code>A_COMMAND</code>.</td>
+      <td><code>INTG</code> (Integrator) block totalizes flow meter rate (<code>FT/AI1/OUT</code>) reset via <code>RESET_IN</code> pulse; <code>CALC</code>/<code>SPLTR</code> compares total against target.</td>
+      <td>Unit Phase or Master EM passes analog setpoints (<code>AIC002/RCAS_IN</code>) while EM command SFC sequences equipment lineup &amp; verification.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Pre-Start Gate vs. Mid-Run Interlock</strong></td>
+      <td><code>#1 CND1</code> gates <code>T10_START_OK</code>; <code>#2 CND2</code> wired to <code>#3 ACT1</code> slams <code>CLOSE</code> + latches <code>^/FAIL_REQ.CV := 1;</code>.</td>
+      <td>Main FBD <code>CND</code> wired to <code>ACT</code> overwrites <code>'^/A_COMMAND.CV' := 'em_hdr:Close_All';</code> directly whenever a mid-run trip occurs!</td>
+      <td><code>CND</code> wired directly into child <code>DC1/INTERLOCK_D</code> (Active-Low <code>0 = Trip</code>) or <code>PID1/TRK_IN_D</code> (<code>1 = Force 0%</code>) on every scan.</td>
+      <td><code>MONITOR</code> composite runs every scan alongside SFC; <code>HOLD_REQ</code>/<code>FAILURE_SAVE</code> forces transition to failure step <code>S9900</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Early Cutoff / Dribble Topping</strong></td>
+      <td><code>#6 CND3</code> fires <code>T20_PRECLOSE</code> at <code>15.0 kg</code> <code>PRECLOSE_LEAD</code>; <code>S20</code> closes block valve early.</td>
+      <td><code>EM_2STAGE_VLV</code> table drives 3-state <code>DC1</code>: <code>Bulk</code> column first, then Unit Phase switches <code>A_COMMAND</code> to <code>Dribble</code>, then <code>Close</code>.</td>
+      <td><code>PID</code> or <code>CALC</code> ramps analog control valve <code>AO1</code> down smoothly as remaining error approaches <code>0.0 kg</code>, then trips shutoff <code>DO</code>/<code>DC</code>.</td>
+      <td>Numbered SFC steps (<code>S0010</code>, <code>S0020</code>, <code>S0030</code>) step valves/pumps sequentially with per-step transition checks.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Command-vs.-Proof Timeout</strong></td>
+      <td><code>#8 CND4</code> checks <code>PV = CLOSED</code>; <code>#9 CND5</code> runs fixed <code>TIME_DURATION = 10.0 s</code> (+ child <code>DC1/FAIL_ACTIVE</code>).</td>
+      <td><code>Items | States</code> table compares Write column (<code>= Open/</code>) against Readback column (<code>CM/PV.CV</code>); mismatch holds <code>A_PV != A_COMMAND</code>.</td>
+      <td><code>CND</code> block with <code>TIME_DURATION</code> compares command output against <code>DC1/PV_D</code> or flow switch <code>FAL</code> every scan.</td>
+      <td><code>OAR</code> composite wires dynamic step timeout parameter straight into exposed <code>CND1/TIME_DURATION</code> pin on the FBD sheet!</td>
+    </tr>
+    <tr>
+      <td><strong>5. Completion &amp; <code>A_PV</code> Handshake</strong></td>
+      <td><code>S30_AGITATE</code> crosses Termination (<code>═╧═</code>) once <code>MTR PV = RUNNING</code>; EM engine sets <code>A_PV := A_COMMAND</code>.</td>
+      <td><strong>No SFC Termination!</strong> State-Driven engine sets <code>A_PV = A_COMMAND</code> automatically the instant <em>every</em> row's Readback matches its State cell!</td>
+      <td>Custom boolean output flag (e.g., <code>^/CHARGE_DONE.CV = TRUE</code>) wired from final <code>CND</code> block back to supervisory logic.</td>
+      <td>Final step <code>S0100</code> verifies equipment lineup and crosses SFC Termination (<code>═╧═</code>) while <code>ACQ_REL</code> manages Unit Phase ownership.</td>
     </tr>
   </tbody>
 </table>
@@ -5446,87 +5905,117 @@ END_IF;</div>
   <div class="card">
     <h4>Case 4A: "Why Did <code>S10_CHARGE_OPEN</code> Exit Early at 200 kg Right When the Scale Faulted?"</h4>
     <p><strong>Symptom:</strong> Instead of holding cleanly on a broken scale wire, the charge thought it hit target weight and moved straight into <code>S20_TRIM_CLOSE</code> and <code>S30_AGITATE</code>—shipping a short-charged batch!</p>
-    <p><strong>Root Cause &amp; Fix:</strong> Open <code>CALC1</code> (<code>Edit Expression</code>): the original engineer forgot <strong><code>'OUT1.ST' := 'IN2.ST';</code></strong>! When the scale signal failed high (or saturated), <code>CALC1/OUT1.ST</code> falsely stayed <code>GOOD (128)</code>—so <code>CND3</code>'s guard <code>('^/REMAINING_WT.ST' &gt;= GOOD)</code> falsely passed and fired <code>T20_PRECLOSE</code>! Always copy <code>'OUT1.ST' := 'IN2.ST';</code> inside <code>CALC1</code>.</p>
+    <p><strong>Root Cause &amp; Fix:</strong> Open <code>CALC1</code> (<code>Edit Expression</code>): the original engineer forgot <strong><code>'OUT1.ST' := 'IN2.ST';</code></strong>! When the scale signal failed high (or saturated), <code>CALC1/OUT1.ST</code> falsely stayed <code>GOOD (128)</code>—so <code>CND3</code>'s guard <code>('^/REMAINING_WT.ST' &gt;= GOOD)</code> falsely passed and fired <code>T20_PRECLOSE</code>! Always propagate <code>'OUT1.ST' := 'IN2.ST';</code> (and keep <code>CALC1</code> ordered ahead of <code>CND3</code> so a 1-scan feedback wire doesn't add <code>+10.0 kg</code> overshoot).</p>
   </div>
   <div class="card">
     <h4>Case 4B: "Why Does <code>S20_TRIM_CLOSE</code> Stay Stuck Even Though the Valve Closed in 2 Seconds?"</h4>
-    <p><strong>Symptom:</strong> On DeltaV Live, <code>CM_FEED_XV</code> shows <code>CLOSED</code>, yet <code>S20_TRIM_CLOSE</code> stays green for 3 more seconds—or stays stuck forever.</p>
-    <p><strong>Control Studio Triage:</strong> Open <code>T30_SHUT_OK</code> On-Line: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>. If it only pauses 3 seconds, that's intentional settle time (<code>TIME.CV &gt;= 5</code>). If it stays stuck past 5 seconds with a red <code>✗</code> on <code>'^/VALVE_SHUT_OK.CV' = TRUE</code>, check <code>CND4</code>: either the closed limit switch isn't wired to <code>DC1/FV_D</code>, or the Named Set string doesn't match <code>'vlvnc-pv:CLOSED'</code>!</p>
+    <p><strong>Symptom:</strong> On DeltaV Live, <code>CM_FEED_XV</code> shows <code>CLOSED</code>, yet <code>S20_TRIM_CLOSE</code> pauses 3 extra seconds—or hangs forever!</p>
+    <p><strong>Control Studio Triage:</strong> Open <code>T30_SHUT_OK</code> On-Line: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>. A 3-second pause after a 2-second valve stroke is normal 5-second settle hold. If it hangs past 5 seconds: (1) check whether someone typed <code>= 5</code> instead of <code>&gt;= 5</code> (missed on scan jitter, <em>CONFIG</em> p. 79!), or (2) inspect <code>#8 CND4</code> for missing closed limit-switch feedback on <code>DC1/IO_IN_1</code> or a case-sensitive Named Set typo in <code>'vlvnc-pv:CLOSED'</code>.</p>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h4>Case 4C: "Why Is <code>CND5</code> All Green <code>✓</code> On-Line (or Why Does the Valve Keep Re-Opening in <code>S20</code>)?"</h4>
+    <p><strong>Symptom 1:</strong> A valve jammed open for 30 seconds; <code>CND5</code>'s On-Line Expression tree is 100% green <code>✓</code> and <code>PRE_OUT_D = 1</code>, yet <code>OUT_D</code> stays <code>0</code>! <strong>Symptom 2:</strong> On another tank, <code>CM_FEED_XV</code> chatters back open every scan inside <code>S20_TRIM_CLOSE</code>.</p>
+    <p><strong>Root Cause &amp; Fix:</strong> For Symptom 1, open <code>Parameter View</code> on <code>CND5</code>: maintenance left <strong><code>CND5/DISABLE.CV = True</code></strong> (<em>FBR</em> p. 415: <code>PRE_OUT_D</code> ignores <code>DISABLE</code>, while <code>OUT_D</code> is forced to <code>0</code>!). Restore <code>DISABLE := False</code>. For Symptom 2, someone used Stored qualifier <strong><code>[S]</code></strong> instead of <code>[N]</code> on <code>S10</code>'s <code>OPEN</code> assignment—and tried to cancel it with <code>[R]</code>! Change <code>S10</code> to <code>[N]</code> (or reset stored assignment <code>A2</code> via <code>[P] 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;</code>, <em>CONFIG</em> p. 85).</p>
+  </div>
+  <div class="card">
+    <h4>Case 4D: "Why Is <code>S30_AGITATE</code> Green &amp; the Agitator Spinning, Yet the Unit Phase Hangs Forever?"</h4>
+    <p><strong>Symptom:</strong> Solvent finished charging, <code>CM_FEED_XV</code> is <code>CLOSED</code>, <code>S30_AGITATE</code> is active green, and the agitator shaft is visibly turning in the tank—yet <code>UNIT_PHASE_CHARGE</code> upstairs never leaves its Charge step!</p>
+    <p><strong>Control Studio Triage:</strong> Upstairs, the Unit Phase transition is waiting on <code>'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'</code>, while <code>^/A_PV.CV</code> is stuck at <code>'em_charge:Idle'</code>! Double-click the <strong>Termination symbol (<code>═╧═</code>)</strong> below <code>S30_AGITATE</code>: its Termination Condition <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code> is <code>FALSE</code> because a loose MCC auxiliary run contact left <code>CM_AGIT_MTR/PV.CV = 'mtr2-pv:STOPPED'</code> (also tripping <code>CM_AGIT_MTR/DC1/FAIL_ACTIVE = TRUE</code>)!</p>
   </div>
 </div>
 
 <!-- WORKSHOP 4 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 4: <code>[P]</code> vs. <code>[N]</code> Runaway-Tare Bug, <code>S20_TRIM_CLOSE/TIME.CV &gt;= 5</code> Settle Hold vs. <code>[D]</code> Trap &amp; 9-Block Cold Audit</span>
+    <span class="ws-title">Workshop 4: <code>[P]</code> vs. <code>[N]</code> Runaway Tare, <code>TIME.CV &gt;= 5</code> Settle Hold, 9-Block Cold Audit, Mid-Charge Interlock Latch &amp; Valve/Termination Proof</span>
     <a class="ws-launch-btn" href="index.html?ws=ws4" target="_blank" title="Open Workshop 4 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
+    <span class="ws-badge">Deep Engineering Lab • 25 Min (5 Labs)</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>EM_TANK_CHARGE</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 4</code></strong>), click <strong><code>Reset</code></strong>, and start on Tab <strong><code>1. Step Flow [SFC]</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_TANK_CHARGE</code> in left <code>Hierarchy View</code>, click <code>COMMAND_00001</code>, click each SFC Step to inspect its right-hand <code>Action View</code> (<code>[P]</code> / <code>[N]</code> / <code>[D]</code> qualifiers &amp; <code>Confirm</code> box), and double-click each Transition.
+      • <strong>Visual Explorer (<code>run</code>):</strong> Open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 4</code></strong> (or launch <code>index.html?ws=ws4</code>). Click <strong><code>⚡ Load Lab</code></strong> on each lab card (<code>4A</code> through <code>4E</code>) before starting so checkpoints track cleanly, and keep bottom <strong><code>📋 Param View</code></strong> open.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_TANK_CHARGE</code> in left <code>Hierarchy View</code>, inspect <code>COMMAND_00001</code> (clicking each Step for right-hand <code>Action View</code> and double-clicking Transitions &amp; Termination <code>═╧═</code>), then open the Main FBD Sheet to inspect blocks <code>#1 CND1</code> through <code>#9 CND5</code>.
     </div>
     <ol>
       <li><strong>Lab 4A — Reproducing the <code>[N]</code> vs. <code>[P]</code> Runaway-Tare Overflow Bug Live (Ch. 4 Mastery Problem 1):</strong>
         <ul>
-          <li>First run healthy <code>[P]</code>: click <strong><code>Next Step ▶</code></strong> (<code>S10_CHARGE_OPEN</code>) with <strong><code>S10 Tare: [P] ✓</code></strong> active and drag <strong><code>CM_TANK_WT</code></strong> from <code>100</code> up to <code>400 kg</code>. Verify in <strong><code>📋 Param View</code></strong>: <code>^/START_WT.CV</code> stayed locked at <strong><code>100.0 kg</code></strong> (<code>[P]</code> ran on Scan 1 ONLY!), so <code>NET_WT = 300.0 kg</code> and <code>^/REMAINING_WT.CV = 200.0 kg</code>.</li>
-          <li>Now toggle <strong><code>S10 Tare: [P] ✓</code></strong> to <strong><code>S10 Tare: [N] BUG!</code></strong> (simulating an engineer accidentally leaving qualifier <code>[N]</code> on <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code>) and drag <strong><code>CM_TANK_WT</code></strong> up to <strong><code>700 kg</code></strong>! Watch <strong><code>📋 Param View</code></strong>: <code>^/START_WT.CV</code> overwrote itself to <strong><code>700.0 kg</code></strong>, <code>NET_WT</code> collapsed to <strong><code>0.0 kg</code></strong>, <code>^/REMAINING_WT.CV</code> stayed frozen at <strong><code>500.0 kg</code></strong>, and <code>T20_PRECLOSE</code> NEVER fires (guaranteed tank overflow!). Click back to <strong><code>S10 Tare: [P] ✓</code></strong> and click <strong><code>Reset</code></strong>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4A (enters <code>S10_CHARGE_OPEN</code> with <strong><code>S10 Tare: [P] ✓</code></strong> active and <code>^/START_WT.CV</code> locked at <code>100.0 kg</code>). Drag <strong><code>CM_TANK_WT</code></strong> from <code>100</code> up to <code>400 kg</code> and verify in <strong><code>📋 Param View</code></strong>: <code>^/START_WT.CV</code> stayed <strong><code>100.0 kg</code></strong> (<code>[P]</code> executed on Scan 1 ONLY!), so <code>NET_WT = 300.0 kg</code> and <code>^/REMAINING_WT.CV = 200.0 kg</code>.</li>
+          <li>Now click <strong><code>S10 Tare: [P] ✓</code></strong> so it reads <strong><code>S10 Tare: [N] BUG!</code></strong> and drag <strong><code>CM_TANK_WT</code></strong> up to <strong><code>700 kg</code></strong>! Watch <strong><code>📋 Param View</code></strong>: <code>^/START_WT.CV</code> overwrote itself to <strong><code>700.0 kg</code></strong>, <code>NET_WT</code> collapsed to <strong><code>0.0 kg</code></strong>, <code>^/REMAINING_WT.CV</code> froze at <strong><code>500.0 kg</code></strong>, and <code>T20_PRECLOSE</code> NEVER fires (tank overflow!).</li>
         </ul>
       </li>
       <li><strong>Lab 4B — Step Settle Timer (<code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code>) vs. Retained <code>[N]</code> &amp; Delayed <code>[D]</code> Trap (Case 4B):</strong>
         <ul>
-          <li>Click <strong><code>Next Step ▶</code></strong>, then click <strong><code>Fill to Cutoff</code></strong> (<code>585.0 kg</code>), and click <strong><code>Next Step ▶</code></strong> to enter <code>S20_TRIM_CLOSE</code>. Verify why <code>S20_TRIM_CLOSE</code> MUST explicitly run <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> (<code>S10</code>'s <code>[N]</code> write <code>'vlvnc-sp:OPEN'</code> retains its value after <code>S10</code> exits!).</li>
-          <li>Toggle <strong><code>S20 TIME: &gt;=5s ✓</code></strong> to <strong><code>S20 TIME: 2.0s (&lt;5s!)</code></strong> in the top bar and click transition <strong><code>T30_SHUT_OK</code></strong>. Inspect the On-Line Expression Tree &amp; Watch Table: <code>✓ '^/VALVE_SHUT_OK.CV' = TRUE</code> (<code>PV = CLOSED</code>), <strong>yet <code>✗ 'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> (<code>2.0 s</code>) holds <code>T30_SHUT_OK = False</code></strong> (blocking <code>Next Step ▶</code> while in-flight liquid settles)! Click back to <strong><code>S20 TIME: &gt;=5s ✓</code></strong> and click <strong><code>Next Step ▶</code></strong> (entering <code>S30_AGITATE</code> and crossing Termination <code>═╧═</code> so the controller sets <code>A_PV = CHARGE</code>).</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4B (<code>S20_TRIM_CLOSE</code> at <code>t = 2.0 s</code> with <strong><code>S20 TIME: 2.0s (&lt;5s!)</code></strong> active). Verify why <code>S20_TRIM_CLOSE</code> MUST explicitly execute <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> (because <code>S10</code>'s <code>[N]</code> assignment retained <code>'vlvnc-sp:OPEN'</code>!).</li>
+          <li>Click transition <strong><code>T30_SHUT_OK</code></strong> on the SFC sheet and inspect the On-Line Expression Tree: <code>✓ '^/VALVE_SHUT_OK.CV' = TRUE</code> (<code>PV = CLOSED</code>), <strong>yet <code>✗ 'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> (<code>2.0 s</code>) holds <code>T30_SHUT_OK = False</code></strong> while falling liquid settles! Click <strong><code>S20 TIME: 2.0s (&lt;5s!)</code></strong> so it reads <strong><code>S20 TIME: &gt;=5s ✓</code></strong>, then click <strong><code>Next Step ▶</code></strong> to enter <code>S30_AGITATE</code>.</li>
         </ul>
       </li>
       <li><strong>Lab 4C — Full 9-Block Workstation Cold-Read on Tab 5 (<code>Raw Studio</code> vs. <code>4-Pattern Lens</code>):</strong>
         <ul>
-          <li>Open Tab <strong><code>5. Full Control Studio [COMBO]</code></strong> with <code>4-Pattern Lens: OFF</code>. Click all 9 FBD blocks one at a time, in exact controller scan sequence, and read each one's pins in the Inspector: <code>#1 CND1</code>, <code>#2 CND2</code>, <code>#3 ACT1</code>, <code>#4 XFR1</code>, <code>#5 CALC1</code>, <code>#6 CND3</code>, <code>#7 ACT2</code>, <code>#8 CND4</code>, and <code>#9 CND5</code>. Verify why <code>DC1</code> is absent on Tab 5 (it lives inside separate child Control Module <code>CM_FEED_XV</code>, shown on Tab 4!).</li>
-          <li>Click <strong><code>4-Pattern Lens: OFF</code></strong> in the top bar so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong>, and check which Pattern each of the 9 blocks belongs to. <em>(AI Mental Model: the Pattern colors are a study aid, not a Control Studio feature.)</em> The Lab Runner checkpoint needs all 9 clicks plus the lens.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4C (opens Tab <strong><code>5. Full Control Studio [COMBO]</code></strong> with <code>4-Pattern Lens: OFF</code>). Click all 9 FBD blocks in exact controller scan order and read each Inspector pane: <code>#1 CND1</code>, <code>#2 CND2</code>, <code>#3 ACT1</code>, <code>#4 XFR1</code>, <code>#5 CALC1</code>, <code>#6 CND3</code>, <code>#7 ACT2</code>, <code>#8 CND4</code>, and <code>#9 CND5</code> (verifying why <code>DC1</code> lives inside standalone child CM <code>CM_FEED_XV</code> rather than on Tab 5!).</li>
+          <li>Click <strong><code>4-Pattern Lens: OFF</code></strong> so it reads <strong><code>4-Pattern Lens: ON ✓</code></strong> to verify how the four <em>AI Mental Model</em> pattern colors map onto one real FBD wire sheet.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 4D — Sheet 2 Mid-Charge Interlock Brake (<code>#2 CND2</code> Wired to <code>#3 ACT1</code>) &amp; Latched <code>'^/FAIL_REQ.CV' := 1;</code> Proof (Trace B):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4D (opens Tab <strong><code>2. Safety [FBD]</code></strong> mid-charge inside <code>S10_CHARGE_OPEN</code> at <code>350.0 kg</code> with valve <code>OPEN</code>). Click <strong><code>HI_HI: Normal</code></strong> so it reads <strong><code>HI_HI: TRIP!</code></strong>: watch <code>#2 CND2/OUT_D</code> turn bold red <code>True</code> and drive <code>#3 ACT1/IN_D</code> on that <strong>exact same scan</strong>, slamming <code>//CM_FEED_XV/CAS_SP.CV := 'vlvnc-sp:CLOSE'</code>, setting <code>^/FAIL_REQ.CV := 1</code>, and driving the Phase into <code>HELD</code>! Click <strong><code>ACT1</code></strong> on the sheet to inspect its two assignment statements.</li>
+          <li>Now click <strong><code>HI_HI: TRIP!</code></strong> again to clear the sensor back to <strong><code>HI_HI: Normal</code></strong> and inspect bottom <strong><code>📋 Param View</code></strong>: even though <code>CND2/OUT_D</code> and <code>ACT1/IN_D</code> dropped back to <code>False</code>, verify why <code>ACT1</code>'s <code>:= 1;</code> write keeps <code>^/FAIL_REQ.CV</code> and <code>HELD</code> latched until an explicit reset!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 4E — Sheet 4 Stuck-Valve Mismatch (<code>#9 CND5 TIME_DURATION = 10 s</code> + <code>DC1/FAIL_ACTIVE</code>) &amp; Termination (<code>═╧═</code>) <code>A_PV</code> Hold (Trace C &amp; Case 4D):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4E (opens Tab <strong><code>4. Equipment [FBD]</code></strong> inside <code>S20_TRIM_CLOSE</code> with feed valve commanded <code>CLOSE</code>). Click <strong><code>Valve: Normal</code></strong> so it reads <strong><code>Valve: STUCK OPEN</code></strong>, then click <strong><code>CND5</code></strong> on the sheet: verify <code>CAS_SP = 'vlvnc-sp:CLOSE'</code> while <code>PV = 'vlvnc-pv:OPEN'</code>—holding <code>#8 CND4</code> (<code>^/VALVE_SHUT_OK.CV</code>) <code>False</code> (blocking <code>T30_SHUT_OK</code>!) and tripping <code>#9 CND5</code> after <code>TIME_DURATION = 10.0 s</code> alongside child <code>CM_FEED_XV/DC1/FAIL_ACTIVE = True</code>!</li>
+          <li>Click <strong><code>Valve: STUCK OPEN</code></strong> back to <strong><code>Valve: Normal</code></strong>, switch to Tab <strong><code>1. Step Flow [SFC]</code></strong>, click <strong><code>Agit Aux: Normal</code></strong> so it reads <strong><code>Agit: NO RUN FB!</code></strong>, and click <strong><code>Next Step ▶</code></strong> into <code>S30_AGITATE</code>: verify in <strong><code>📋 Param View</code></strong> that missing <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code> blocks the SFC Termination (<code>═╧═</code>) and holds <strong><code>^/A_PV.CV = 'em_charge:Idle'</code></strong> (Case 4D)!</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.5pt;">
+    <table style="margin:6px 0 8px; font-size:8.4pt;">
       <thead>
         <tr>
-          <th style="width:23%;">SFC Mechanism</th>
-          <th style="width:27%;">Broken Configuration</th>
+          <th style="width:22%;">Mechanism Tested</th>
+          <th style="width:28%;">Fault / Misconfiguration</th>
           <th style="width:24%;">Live Symptom in <code>Param View</code></th>
           <th style="width:26%;">Verified DeltaV Rule</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>S10</code> Tare Action</strong></td>
+          <td><strong><code>S10</code> Tare Action (4A)</strong></td>
           <td><code>[N] '^/START_WT.CV' := ...</code></td>
           <td><code>START_WT</code> chases gross (<code>700 kg</code>); <code>NET_WT = 0.0 kg</code>!</td>
-          <td>Must use <strong><code>[P]</code></strong> (Pulse, 1st scan only; also required for <code>Confirm</code>!)</td>
+          <td>Use <strong><code>[P]</code></strong> (1st scan only; also only qualifier supporting <code>Confirm</code>!)</td>
         </tr>
         <tr>
-          <td><strong><code>S20</code> Settle Hold</strong></td>
-          <td><code>[D 8s]</code> action with <code>TIME &gt;= 5</code> transition</td>
-          <td>Step exits at <code>5.0 s</code> — <code>[D 8s]</code> action <strong>never fires!</strong></td>
-          <td><code>[D]</code> never holds a step; gate transitions via <code>'STEP/TIME.CV' &gt;= N</code>!</td>
+          <td><strong><code>S20</code> Settle Hold (4B)</strong></td>
+          <td><code>[D 8s]</code> action or <code>TIME.CV = 5</code></td>
+          <td><code>[D 8s]</code> aborts at <code>5.0 s</code>; <code>= 5</code> hangs on <code>5.1 s</code> jitter!</td>
+          <td><code>[D]</code> never holds a step; always gate transitions with <code>'STEP/TIME.CV' &gt;= N</code>!</td>
         </tr>
         <tr>
-          <td><strong><code>S10</code> to <code>S20</code> Valve</strong></td>
-          <td>Omitting <code>CLOSE</code> in <code>S20</code></td>
-          <td><code>CAS_SP</code> stays <code>'vlvnc-sp:OPEN'</code> forever!</td>
-          <td><code>[N]</code> assignments <strong>retain</strong> their written <code>:=</code> value after step exit!</td>
+          <td><strong><code>CND2</code> + <code>ACT1</code> (4D)</strong></td>
+          <td><code>HI_HI_LVL = 1</code> mid-<code>S10</code>, then clears to <code>0</code></td>
+          <td><code>CAS_SP = CLOSE</code>; <code>^/FAIL_REQ.CV</code> stays latched at <code>1</code>!</td>
+          <td><code>ACT</code> ignores <code>IN_D.ST</code> and stops evaluating at <code>IN_D = 0</code> (retaining <code>:= 1</code>)!</td>
+        </tr>
+        <tr>
+          <td><strong><code>CND5</code> &amp; <code>═╧═</code> (4E)</strong></td>
+          <td>Valve jammed <code>OPEN</code> or Agit <code>PV = STOPPED</code></td>
+          <td><code>VALVE_MISMATCH_ALM = 1</code> at <code>10 s</code>; <code>^/A_PV.CV</code> stays <code>Idle</code>!</td>
+          <td><code>CND5</code> waits <code>TIME_DURATION</code>; Command EM sets <code>A_PV</code> only upon crossing <code>═╧═</code>!</td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Fix-It Challenge:</strong> An engineer puts <code>[D 8s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> inside <code>S20_TRIM_CLOSE</code> while <code>T30_SHUT_OK</code> checks <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>.<br/>
-      <strong>Verified Fix:</strong> Delete the <code>[D 8s]</code> action from <code>S20_TRIM_CLOSE</code> (it gets aborted at <code>t = 5.0 s</code>!) and place <code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> inside dedicated downstream step <code>S30_AGITATE</code> after <code>T30_SHUT_OK</code>!
+      <strong>🔧 Hands-On Fix-It Challenge (3 Bugs in One SFC Step &amp; Transition!):</strong> An engineer adds a confirmed mode push <code>[P] '//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> and a delayed agitator start <code>[D 8s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> inside <code>S20_TRIM_CLOSE</code>, then writes Transition <code>T30_SHUT_OK</code> as: <code>('^/PENDING_CONFIRMS.CV' = 0) AND ('S20_TRIM_CLOSE/TIME.CV' = 5)</code>.<br/>
+      <strong>Verified Fix:</strong> (1) Move the agitator start into dedicated downstream step <code>S30_AGITATE</code> as <code>[N]</code> (<code>[D 8s]</code> gets aborted when <code>S20</code> exits at <code>5.0 s</code>!); (2) reference step-scoped <code>'S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0 AND 'S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False</code> (never <code>^/PENDING_CONFIRMS.CV</code>, <em>CONFIG</em> p. 86!); and (3) replace <code>= 5</code> with <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> AND include physical valve proof <code>('^/VALVE_SHUT_OK.CV' = TRUE)</code>!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Use <code>[P]</code> for one-shot snapshots, write explicit <code>CLOSE</code>/<code>STOP</code> commands to override retained <code>[N]</code> values, and always enforce step hold times in the downstream Transition (<code>'STEP/TIME.CV' &gt;= N</code>)!
+      <strong>Engineering Sign-Off:</strong> Use <code>[P]</code> for one-shot tares and step-scoped confirms (<code>'STEP/PENDING_CONFIRMS.CV' = 0</code>), enforce hold times in Transitions with <code>&gt;=</code>, wire <code>CND2</code> straight to <code>ACT1</code> for same-scan mid-charge shutoff, verify <code>CND/DISABLE = False</code>, and check the SFC Termination Condition (<code>═╧═</code>) whenever <code>^/A_PV.CV</code> stays stuck at <code>Idle</code>!
     </div>
   </div>
 </div>
@@ -5539,17 +6028,24 @@ END_IF;</div>
 </div>
 
 <div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 4 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+  <div class="box-head"><span class="box-tag tag-check">Chapter 4 Mastery Drill</span> 6 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
-    <li><strong>Problem 1 (<code>[P]</code> vs. <code>[N]</code> Bug):</strong> Suppose an engineer sets the tare line in <code>S10_CHARGE_OPEN</code> to <strong><code>[N]</code></strong> instead of <strong><code>[P]</code></strong>: <code>[N] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code>. What happens to <code>NET_WT</code>, <code>REMAINING_WT</code>, and the tank?</li>
-    <li><strong>Problem 2 (SFC Timing Trap):</strong> Inside Step <code>S20_TRIM_CLOSE</code>, an engineer adds a Delayed action <code>[D 8s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> while Transition <code>T30_SHUT_OK</code> below checks <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>. The valve closes in 2 seconds. Does the agitator ever start? Why or why not?</li>
-    <li><strong>Problem 3 (Missing <code>.ST</code> Propagation):</strong> Someone accidentally deletes line 3 (<code>'OUT1.ST' := 'IN2.ST';</code>) from <code>CALC1</code>. Mid-charge, the scale signal goes <code>BAD</code> while frozen at <code>590 kg</code> (target <code>500 kg</code>, tare <code>100 kg</code>). What does <code>CND3</code> evaluate on its expression <code>('^/REMAINING_WT.CV' &lt;= '^/PRECLOSE_LEAD.CV') AND ('^/REMAINING_WT.ST' &gt;= GOOD)</code>?</li>
+    <li><strong>Problem 1 (<code>[P]</code> vs. <code>[N]</code> Bug &amp; Stored Assignment Reset Trap):</strong> (A) Suppose an engineer sets the tare line in <code>S10_CHARGE_OPEN</code> to <strong><code>[N]</code></strong> instead of <strong><code>[P]</code></strong>: <code>[N] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code>. What happens to <code>NET_WT</code>, <code>REMAINING_WT</code>, and the tank? (B) On another vessel, Action <code>A2</code> in <code>S10_CHARGE_OPEN</code> was configured as a Stored Assignment (<code>[S] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>). Why does an <code>[R]</code> Reset action in <code>S20_TRIM_CLOSE</code> fail to stop it, and what exact expression is the <em>only</em> official way to reset a stored Assignment action?</li>
+    <li><strong>Problem 2 (<code>[D]</code> Trap, <code>TIME.CV &gt;=</code> Jitter Rule &amp; Step-Scoped <code>[P]</code> Confirms):</strong> (A) Inside <code>S20_TRIM_CLOSE</code>, an engineer places <code>[D 8s] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code> above Transition <code>T30_SHUT_OK</code> checking <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>. If the valve closes in 2 seconds, does the agitator ever start? (B) Why is writing <code>'S20_TRIM_CLOSE/TIME.CV' = 5</code> dangerous on a live controller? (C) Write the exact zero-shorthand Transition expression to verify that a confirmed <code>[P]</code> action in <code>S0_IDLE</code> completed without timing out.</li>
+    <li><strong>Problem 3 (<code>XFR1</code> Worse Status, <code>CALC1</code> <code>.ST</code> Propagation &amp; Scan-Order Overshoot Math):</strong> (A) On <code>XFR1</code>, <code>SELECTOR = 1</code> selects <code>IN_2</code> (<code>'^/RECIPE_WT.CV' = 500.0</code>, status <code>GoodNonCascade 128</code>), while <code>SELECTOR</code> itself has status <code>Uncertain (68)</code>. What status appears on <code>XFR1/OUT.ST</code>? (B) Someone deletes <code>'OUT1.ST' := 'IN2.ST';</code> from <code>CALC1</code>, and mid-charge the scale wire fails while frozen at <code>590.0 kg</code> (target <code>500.0 kg</code>, tare <code>100.0 kg</code>). What does <code>CND3</code> evaluate? (C) If <code>CND3</code> is mis-ordered as <code>#5</code> ahead of <code>CALC1</code> (<code>#6</code>) at a <code>12.0 kg/s</code> fill rate on a <code>1.0 s</code> EM scan (with <code>15.0 kg</code> <code>PRECLOSE_LEAD</code> and <code>15.0 kg</code> actual in-flight liquid), what final net mass lands in the tank?</li>
+    <li><strong>Problem 4 (<code>CND</code> <code>PRE_OUT_D</code> / <code>DISABLE</code> Trap vs. <code>ACT</code> Status &amp; <code>FAIL_REQ</code> Latching):</strong> (A) On <code>CND5</code> (<code>TIME_DURATION = 10.0 s</code>), <code>DISABLE.CV = True</code> while a jammed valve keeps <code>CND5</code>'s expression continuously <code>True</code> for <code>15.0 s</code>. What exact numeric values appear on <code>CND5/TIMER.CV</code>, <code>CND5/PRE_OUT_D.CV</code>, and <code>CND5/OUT_D.CV</code>? (B) If an upstream block feeds <code>IN_D.CV = 1</code> with status <code>BadNoComm (24)</code> into <code>ACT1/IN_D</code>, does <code>ACT1</code> execute? Why does <code>'^/FAIL_REQ.CV'</code> stay <code>1</code> after <code>ACT1/IN_D</code> returns to <code>0</code>?</li>
+    <li><strong>Problem 5 (Find ALL 4 Bugs in One Chapter 4 Transition Expression!):</strong> Fix every syntax and path bug in this broken <code>T30_SHUT_OK</code> transition expression:<br/>
+    <code>/* Check Shut */ ('^/PENDING_CONFIRMS.CV' = 0) AND ('//CM_FEED_XV/DC1/CAS_SP.CV' := 'vlvnc-sp:CLOSED') AND ('S20_TRIM_CLOSE/TIME.CV' = 5)</code></li>
+    <li><strong>Problem 6 (Termination <code>A_PV</code> Lockup &amp; 4-Style EM Recognition):</strong> (A) Inside <code>EM_TANK_CHARGE</code>, <code>S30_AGITATE</code> is active green and the agitator is physically spinning, yet <code>'^/A_PV.CV'</code> stays <code>'em_charge:Idle'</code> so <code>UNIT_PHASE_CHARGE</code> hangs forever. Name the exact SFC element and field fault responsible. (B) Contrast how <code>'^/A_PV.CV'</code> updates in a <strong>State-Driven EM</strong> (<code>EM_XFER_HDR</code>) versus how stroke timeout is parameterized in a <strong>PCSD Command-Driven EM</strong> (<code>3WT-0001-NEUT</code> <code>OAR</code> composite).</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> <strong>Catastrophic overfill!</strong> Because <code>[N]</code> runs every scan, <code>START_WT.CV</code> overwrites itself with the rising scale weight on every scan (<code>120 kg</code>, then <code>130 kg</code>, then <code>200 kg</code>...), keeping <code>NET_WT = 0.0 kg</code> and <code>REMAINING_WT = 500.0 kg</code> forever so <code>T20_PRECLOSE</code> never fires! Always use <code>[P]</code> (1st scan only).<br/>
-    • <strong>2:</strong> <strong>No — the agitator NEVER starts!</strong> Per <em>7009-8</em>, Action Delay <code>[D]</code> does <em>not</em> hold the step. At <code>t = 5 s</code>, <code>T30_SHUT_OK</code> turns <code>TRUE</code> and exits <code>S20_TRIM_CLOSE</code> 3 seconds <em>before</em> the <code>[D 8s]</code> delay expires!<br/>
-    • <strong>3:</strong> <strong><code>CND3</code> falsely evaluates <code>TRUE</code>!</strong> Without <code>'OUT1.ST' := 'IN2.ST';</code>, <code>CALC1/OUT1.ST</code> defaults to <code>GOOD (128)</code> even when <code>IN2.ST</code> is <code>BAD</code>—so <code>CND3</code> sees <code>(10.0 &lt;= 15.0) AND (GOOD &gt;= GOOD) = TRUE</code> and falsely believes the batch hit cutoff on a dead scale!
+    • <strong>1:</strong> (A) <strong>Catastrophic tank overflow!</strong> Qualifier <code>[N]</code> executes every active scan, overwriting <code>'^/START_WT.CV'</code> with rising gross weight so <code>NET_WT = 0.0 kg</code> and <code>'^/REMAINING_WT.CV' = 500.0 kg</code> forever (<code>T20_PRECLOSE</code> never turns <code>TRUE</code>). (B) Per <em>CONFIG</em> pp. 84–85, <code>[R]</code> resets only stored <code>Boolean</code> or <code>Non-Boolean</code> actions—<strong>never</strong> stored <code>Assignment</code> actions! The only way to stop stored assignment <code>A2</code> is writing <code>False</code> to its <code>ACTIVE</code> parameter: <strong><code>[P] 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;</code></strong> (or fixing <code>S10</code> to use <code>[N]</code>).<br/>
+    • <strong>2:</strong> (A) <strong>No — the agitator NEVER starts!</strong> Action Delay <code>[D 8s]</code> does not hold <code>S20_TRIM_CLOSE</code>; <code>T30_SHUT_OK</code> turns <code>TRUE</code> at <code>t = 5.0 s</code> and exits <code>S20</code> 3 seconds before the 8-second delay expires. (B) Per <em>CONFIG</em> p. 79, scan/download jitter can jump <code>TIME.CV</code> from <code>4.9</code> to <code>5.1</code>, causing <code>= 5</code> to miss forever—always use <code>&gt;= 5</code>. (C) <strong><code>('S0_IDLE/PENDING_CONFIRMS.CV' = 0) AND ('S0_IDLE/CONFIRM_FAIL.CV' = False)</code></strong> (both parameters live on step <code>S0_IDLE</code>, never at <code>^/</code>!).<br/>
+    • <strong>3:</strong> (A) <strong><code>Uncertain (68)</code>!</strong> Per <em>FBR</em> p. 454, <code>XFR1/OUT.ST</code> takes the worse status of the selected input (<code>128</code>) and <code>SELECTOR</code> (<code>68</code>). (B) <strong><code>CND3</code> falsely evaluates <code>TRUE</code>!</strong> Without <code>'OUT1.ST' := 'IN2.ST';</code>, <code>CALC1/OUT1.ST</code> defaults to <code>GOOD (128)</code>, so <code>(10.0 &lt;= 15.0) AND (GOOD &gt;= GOOD)</code> passes on a dead scale. (C) <strong><code>512.0 kg</code> net delivered (<code>+12.0 kg</code> overcharge)!</strong> Reversing <code>#5/#6</code> creates a 1-scan feedback lag (<code>12.0 kg/s × 1.0 s = 12.0 kg</code> late cutoff at <code>497.0 kg</code> net + <code>15.0 kg</code> in-flight tail = <code>512.0 kg</code>).<br/>
+    • <strong>4:</strong> (A) <code>CND5/TIMER.CV = 15.0</code> s, <strong><code>CND5/PRE_OUT_D.CV = 1 (True)</code></strong>, and <strong><code>CND5/OUT_D.CV = 0 (False)</code></strong> (<em>FBR</em> p. 415: <code>PRE_OUT_D</code> sets after <code>TIME_DURATION</code> and ignores <code>DISABLE</code>, whereas <code>DISABLE = True</code> blocks <code>OUT_D</code>!). (B) <strong>Yes, <code>ACT1</code> executes!</strong> Per <em>FBR</em> p. 401, <code>ACT</code> ignores <code>IN_D.ST</code> whenever <code>IN_D.CV = 1</code>; when <code>IN_D.CV</code> drops to <code>0</code>, <code>ACT1</code> simply stops evaluating, leaving <code>'^/FAIL_REQ.CV'</code> latched at <code>1</code> in memory.<br/>
+    • <strong>5:</strong> Four bugs: (1) C-style <code>/* ... */</code> comment (must be <code>(* ... *)</code> or <code>REM</code>); (2) <code>'^/PENDING_CONFIRMS.CV'</code> does not exist at EM root (must be step-scoped <code>'S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0 AND 'S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False</code>); (3) <code>DC1</code> has no <code>CAS_SP</code> parameter, <code>:=</code> is illegal in a transition, and checking command instead of physical readback uses the wrong Named Set (must test CM readback <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>); (4) <code>= 5</code> must be <code>&gt;= 5</code>. Verified fix: <strong><code>(* Check Shut *) ('S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0) AND ('S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False) AND ('//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED') AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code></strong>.<br/>
+    • <strong>6:</strong> (A) The <strong>SFC Termination Condition</strong> right above <code>═╧═</code> (<code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code>) is stuck <code>FALSE</code> due to a failed/disconnected MCC auxiliary run contact on <code>CM_AGIT_MTR</code>—preventing the SFC from completing and updating <code>'^/A_PV.CV'</code>. (B) A <strong>State-Driven EM</strong> has zero SFCs and sets <code>A_PV = A_COMMAND</code> automatically the scan every row's Readback parameter matches its target State cell; a <strong>PCSD Command-Driven EM</strong> wires a dynamic step-timeout parameter straight into an exposed <code>TIME_DURATION</code> input pin on <code>OAR/CND1</code> rather than hardcoding <code>10.0 s</code> inside one block!
   </div>
 </div>
 

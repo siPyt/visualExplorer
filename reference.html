@@ -387,7 +387,7 @@
 <div class="ch-block">
   <div class="ch-head">
     <span>Chapter 4: Pin-by-Pin Command-Driven EM (<code>EM_TANK_CHARGE</code>)</span>
-    <span class="ch-sub">SFC + Continuous FBD Partnership</span>
+    <span class="ch-sub">SFC + 9-Block Continuous FBD Partnership</span>
   </div>
   <table>
     <thead>
@@ -399,24 +399,29 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>SFC Qualifiers <code>[P]</code> vs. <code>[N]</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong><code>[P]</code> (Pulse)</strong> = runs on <strong>1st scan of the step ONLY</strong> (mandatory for <code>START_WT.CV</code> tare snapshot! Using <code>[N]</code> makes tare chase gross weight forever → overfill!). <strong><code>[N]</code> (Non-stored)</strong> = runs every scan while step is active; <span class="trap">written <code>:=</code> values RETAIN their last value after the step ends!</span></td>
-        <td>Double-bordered box = Initial Step; elapsed seconds print under every step On-Line; Termination (<code>═╧═</code>) sets <code>A_PV</code>.</td>
+        <td><strong>SFC Qualifiers <code>[P]</code>, <code>[N]</code>, <code>[D]</code> &amp; Stored Reset Trap</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>[P]</code> (Pulse)</strong> = runs once on Scan 1 ONLY (mandatory for <code>'^/START_WT.CV'</code> tare; using <code>[N]</code> makes tare chase gross mass so <code>NET_WT = 0.0 kg</code> forever!). <strong><code>[N]</code> (Non-stored)</strong> = runs every active scan; <span class="trap"><code>Assignment</code> (<code>:=</code>) targets retain their written value on step exit</span> (unlike <code>Boolean</code> actions, which auto-clear to <code>FALSE</code>). <strong><code>[D]</code></strong> never holds a step—gate transitions with <strong><code>'STEP/TIME.CV' &gt;= N</code></strong> (never <code>= N</code> due to scan jitter, <em>CONFIG</em> p. 79!). <span class="trap"><code>[R]</code> resets stored <code>Boolean</code>/<code>Non-Boolean</code> actions ONLY</span>—reset a stored <code>Assignment</code> via <strong><code>[P] 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;</code></strong> (<em>CONFIG</em> p. 85)!</td>
+        <td><code>COMMAND_00001</code> step click opens right-hand <code>Action View</code>. Never write directly to a <code>DST</code> in an SFC action (<em>CONFIG</em> p. 78).</td>
       </tr>
       <tr>
-        <td><strong>Permissive vs. Interlock Split</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong>Strip A (<code>CND1</code> Permissive)</strong> = Front-door bouncer checked ONLY at <code>T10_START_OK</code> before starting. <strong>Strip B (<code>CND2 → ACT1</code> Interlock)</strong> = Emergency brake scanning continuously during the charge; executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code> immediately without waiting for any SFC transition!</td>
-        <td>Double-click <code>CND</code> On-Line to open the green <code>✓</code> / red <code>✗</code> Expression tree.</td>
+        <td><strong>Step-Scoped <code>[P]</code> Confirms &amp; SFC Termination (<code>═╧═</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong>ONLY <code>[P]</code> supports <code>Confirm</code></strong>—and its tracking parameters live <strong>on the Step</strong> (never at <code>^/</code>!): test <strong><code>('S0_IDLE/PENDING_CONFIRMS.CV' = 0) AND ('S0_IDLE/CONFIRM_FAIL.CV' = False)</code></strong> (<em>CONFIG</em> p. 86). At the bottom of <code>COMMAND_00001</code>, the <strong>Termination symbol (<code>═╧═</code>)</strong> carries its own boolean <strong>Termination Condition</strong> (<code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code>); if false, the SFC stays in <code>S30_AGITATE</code> and <code>'^/A_PV.CV'</code> remains <code>'em_charge:Idle'</code>!</td>
+        <td>Right-click <code>[P]</code> action, <code>Properties, Confirm</code>; double-click Termination (<code>═╧═</code>) to edit Termination Condition.</td>
       </tr>
       <tr>
-        <td><strong><code>XFR1 → CALC1 → CND3</code> Chain</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><code>XFR1 (#1)</code> chooses Local (<code>IN_1</code>) vs. Recipe (<code>IN_2</code>) target → <code>CALC1 (#2)</code> computes <code>NET_WT := IN2 - IN3</code>, <code>OUT1 := IN1 - NET_WT</code>, <strong>AND <code>'OUT1.ST' := 'IN2.ST';</code></strong> → <code>CND3 (#3)</code> checks <code>REMAINING_WT &lt;= PRECLOSE_LEAD AND .ST &gt;= GOOD</code> for <code>T20_PRECLOSE</code>.</td>
-        <td>Must solve <code>#1 → #2 → #3</code> in same scan (solid wires, zero dashed delay!).</td>
+        <td><strong>Permissive vs. Interlock + <code>CND</code> / <code>ACT</code> Internals</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>#1 CND1</code> (Permissive)</strong> gates only <code>T10_START_OK</code>. <strong><code>#2 CND2</code> wired directly to <code>#3 ACT1</code> (Interlock)</strong> scans every cycle mid-charge to write <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and latch <code>'^/FAIL_REQ.CV' := 1;</code>. Inside <code>CND</code> (<em>FBR</em> p. 415): <strong><code>PRE_OUT_D</code> sets <em>after</em> <code>TIME_DURATION</code> and ignores <code>DISABLE</code></strong>, whereas <span class="trap"><code>DISABLE = True</code> forces <code>OUT_D = 0</code>!</span> Inside <code>ACT</code> (<em>FBR</em> p. 401): no <code>DISABLE</code> parameter, zero outputs, and <strong><code>IN_D.ST</code> is ignored</strong> whenever <code>IN_D.CV = 1</code>!</td>
+        <td>Double-click <code>CND</code> On-Line for green <code>✓</code> / red <code>✗</code> tree; check <code>DISABLE = False</code> in <code>Parameter View</code>!</td>
       </tr>
       <tr>
-        <td><strong><code>TIME_DURATION</code> vs. <code>DC1/FAIL_ACTIVE</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><code>CND4</code> confirms physical limit switch (<code>PV = 'vlvnc-pv:CLOSED'</code>); <code>CND5</code> uses built-in <code>TIME_DURATION = 10s</code> so normal 2-second valve stroke never false-alarms. Inside the child CM, <code>DC1</code> has its own confirm timers (<code>CFM_PASS_TIME</code>, <code>CFM_ACT1_TIME</code>) setting <code>FAIL_ACTIVE = True</code>.</td>
-        <td>Step timer syntax in transitions: <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code>.</td>
+        <td><strong><code>#4 XFR1</code>, <code>#5 CALC1</code> &amp; <code>#6 CND3</code> Chain</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>#4 XFR1</code> (<code>BAL_TIME = 0 s</code>) passes <code>IN_1</code> (<code>0</code>) or <code>IN_2</code> (<code>1</code>) to <code>OUT</code> with <strong>worse status of selected input and <code>SELECTOR</code></strong> (<em>FBR</em> p. 454), wired into <code>#5 CALC1/IN1</code>. <code>CALC1</code> computes <code>NET_WT</code> &amp; <code>OUT1</code> and <strong>must explicitly assign <code>'OUT1.ST' := 'IN2.ST';</code></strong> so <code>#6 CND3</code> (<code>REMAINING_WT &lt;= PRECLOSE_LEAD AND .ST &gt;= GOOD</code>) never false-completes on a dead scale!</td>
+        <td>Keep forward scan order <code>#4, #5, #6</code>; reversing <code>#5/#6</code> creates a 1-scan feedback lag (<code>+10.0 kg</code> at <code>10 kg/s</code>!).</td>
+      </tr>
+      <tr>
+        <td><strong>EM <code>CND5 TIME_DURATION</code> vs. Child-CM <code>DC1/FAIL_ACTIVE</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>#8 CND4</code> verifies physical closed switch (<code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>); <code>#9 CND5</code> delays <code>CAS_SP != PV</code> by <code>TIME_DURATION = 10.0 s</code> so a 2 s stroke never false-alarms. Simultaneously inside child <code>CM_FEED_XV</code>, <code>DC1</code> runs <code>CRACK_TIME</code> and <code>CFM_PASS_TIME</code> / <code>CFM_ACT1_TIME</code> to latch <code>DC1/FAIL_ACTIVE = True</code> (even in manual <code>AUTO</code>).</td>
+        <td>PCSD <code>OAR</code> wires dynamic timeout straight into exposed <code>CND1/TIME_DURATION</code> pin; State-Driven EMs compare Write vs. Readback columns.</td>
       </tr>
     </tbody>
   </table>

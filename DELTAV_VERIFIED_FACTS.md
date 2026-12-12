@@ -31,20 +31,23 @@ Anything NOT in this file is either our own training design (labeled as such in 
 ## 2. Function blocks used in our modules
 
 **Condition (CND)** — FBR p413–416
-- Evaluates an expression; **no input pins** (operands are references written inside the expression). Output **OUT_D**.
-- `OUT_D` sets only after the expression is True for **TIME_DURATION** seconds; also `PRE_OUT_D`, `DISABLE`, `TIMER`.
+- Evaluates an expression; **no input pins** by default (operands are references written inside the expression; `TIME_DURATION` can be exposed as a wireable input pin as in PCSD `OAR/CND1`). Output **OUT_D**.
+- `OUT_D` and `PRE_OUT_D` both set only after the expression is continuously True for **TIME_DURATION** seconds (a single-scan False resets `TIMER` to 0). **`PRE_OUT_D` ignores `DISABLE`**, whereas **`DISABLE = True` prevents `OUT_D` from setting** regardless of expression evaluation (FBR pp414–415).
 - Assignment `:=` is **not** allowed in a CND (CONFIG p62).
-- Statuses normally GoodNonCascade; unresolved reference → Bad: Configuration Error (FBR p414).
+- Statuses normally GoodNonCascade; unresolved reference → `Bad: Configuration Error` and never evaluates True (FBR p414). On runtime read errors, `ALGO_OPTS = AbortOnReadErrors` holds previous `PRE_OUT_D`/`OUT_D` + GoodNonCascade; otherwise `PRE_OUT_D` takes `ERROR_OPT` (`False` default, `True`, or `Last Value`) with `BadNoComm` (FBR pp414–415).
 
 **Action (ACT)** — FBR p400–402
-- Input **IN_D** only. **No outputs.** Evaluates its expression **whenever IN_D is True**; result goes to an external reference.
-- Requires the assignment operator `:=` (CONFIG p62). No modes, alarms or status handling.
+- Input **IN_D** only. **No outputs.** Evaluates its expression **whenever IN_D is True (1)**; result goes to an external/internal reference.
+- **`IN_D` status (`IN_D.ST`) does NOT impact expression evaluation** (FBR p401). System parameters are only `IN_D`, `ALGO_OPTS`, and `BLOCK_ERR` (no `DISABLE` parameter, modes, or alarms).
+- Requires the assignment operator `:=` (CONFIG p62).
 
 **Calculation/Logic (CALC)** — FBR p179–181
-- `IN1`…`IN16`, `OUT1`…`OUT16` (default 2 in / 2 out, extensible). Temporary variables allowed (CONFIG p65).
+- `IN1`…`IN16`, `OUT1`…`OUT16` (default 2 in / 2 out, extensible via right-click `Extensible Parameters`; bare `INn`/`OUTn` refer to `.CV`). Temporary `VAR` variables allowed (CONFIG p65).
+- `OUTn.ST` defaults to GoodNonCascade (128) every scan unless explicitly assigned (CONFIG p81) or unless divide-by-zero / float out-of-range (`> 3.40282e+38`) sets `OUTn.ST = Bad` and `BLOCK_ERR = Configuration Error` (FBR p180).
 
 **Transfer (XFR)** — FBR p453–455
-- `IN_1`, `IN_2`, `SELECTOR`, `OUT`. `SELECTOR` False → `IN_1`; True → `IN_2`; ramps over `BAL_TIME` (0 = instant).
+- `IN_1`, `IN_2`, `SELECTOR`, `OUT`. `SELECTOR` False → `IN_1`; True → `IN_2`; ramps linearly over `BAL_TIME` (0 = instant step).
+- **Status propagation (FBR p454):** `OUT.ST` is set automatically to the **worse status of the selected input and `SELECTOR`**.
 - There is **no "BSEL" block** in the Function Block Reference. Selector blocks that do exist: Transfer, Signal Selector, Input Selector, Control Selector, Multiplexer (FBR contents p6–13).
 
 **Splitter (SPLTR)** — FBR pp. 302–313 (printed pp. 286–297)
@@ -127,16 +130,19 @@ to return control of the module to the operator." (7016 p40)
 
 ## 5. SFC — 7009-8 p4–24, CONFIG p84–90
 
-- Step, Transition, Termination. Initial step = double border (7009 p440).
+- Step, Transition, Termination (`+_` / `═╧═` — **carries its own boolean Termination Condition expression**, 7009-8 p15; 7016-8 pp178, 224). Initial step = double border (7009 p440).
 - Qualifiers — Non-stored: **N, L, D, P**; Stored: **S, SD, DS, SL**; plus **R** (reset).
-- **Three Step Action types (7009-8 p5, CONFIG p86–87):**
+- **Three Step Action types (7009-8 p5, CONFIG PDF pp86–87 / book pp78–79):**
   - **Assignment (`:=`):** evaluates the expression while active and writes the destination; *"No special action is taken when the transition to inactive occurs... When the step goes inactive, the assignment destination retains the assigned value"* (CONFIG p86–87). Same retention rule applies to an **ACT** block when `IN_D` drops to `False` (FBR p400–401) and to a one-sided `IF...THEN` (no `ELSE`) inside a **CALC** block: a latched write such as `'^/FAIL_REQ.CV' := 1;` stays `1` until something explicitly writes `'^/FAIL_REQ.CV' := 0;`.
   - **Boolean:** references a module-level Boolean parameter; written `TRUE` on each active scan and **automatically returns to `False` when the step goes inactive** (CONFIG p87).
   - **Non-Boolean:** references a function block in the module hierarchy, executing it while the action is active (CONFIG p86–87).
+  - **DST write restriction (CONFIG PDF p86 / book p78):** You cannot write directly to a Device Signal Tag (`DST`) value in an SFC action even though the action parser allows configuring it.
 - **N assignment:** evaluated every scan while step active; destination **keeps** the value after the step ends.
-- **P assignment:** evaluated on the **first scan** only.
-- Action **Delay** does not hold the step. Actions in a step execute effectively in parallel.
-- Confirms: `CONFIRM_FAIL`, `FAILED_CONFIRMS`, `PENDING_CONFIRMS` (transition typically `'.../PENDING_CONFIRMS.CV' = 0`).
+- **P assignment:** evaluated on the **first scan** only (or once after configured Pulse delay/expression).
+- **L time-limited boundary (CONFIG PDF p87 / book p79):** Actions execute initially at `step time = 0 s`; a 10 s `[L]` action runs from `t = 0` to `t = 9` and does not execute at `t = 10`.
+- **Step timer `>=` rule & Delay rule (CONFIG PDF p87 / book p79):** Always test `'STEP/TIME.CV' >= N` (never `= N`, which misses if load/download jitter jumps from `9.9` to `10.1`). Action **Delay (`[D]`)** does not hold the step. Actions in a step execute effectively in parallel (Action View order implies zero execution order).
+- **Resetting Stored Actions (CONFIG PDF pp87, 92–93 / book pp79, 84–85):** `[R]` resets stored `Boolean` or `Non-Boolean` actions only; **the only way to reset a stored `Assignment` action** is setting its `ACTIVE` parameter False (e.g., `[P] 'S1/A2/ACTIVE' := False`, placed in all branches of any parallel divergence). Concurrent active actions writing the same destination yield unpredictable results (CONFIG PDF p86).
+- **Step-scoped Pulse Confirms (CONFIG PDF pp93–94 / book pp85–86; 7016-8 pp178–179):** Only `[P]` supports Confirm (`Timeout = 0` means infinite wait). `PENDING_CONFIRMS`, `FAILED_CONFIRMS`, and `CONFIRM_FAIL` are **parameters on the Step** (not at `^/`): safe transition checks `'S2/PENDING_CONFIRMS.CV' = 0 AND 'S2/CONFIRM_FAIL.CV' = False`.
 - SFC states: IDLE, ACTIVE, STOPPED, COMPLETED, BLOCKED. Commands: Start / Stop / Reset Sequence.
 - **Control Studio Find / References (CONFIG p360, p362):** `F3` (or `Edit > Find`) activates Find inside Control Studio; in DeltaV Explorer, right-clicking an item and choosing `References` lists static references (Slide 47 note: Batch Aliases `#...#` and Dynamic References do not appear in `References`).
 
