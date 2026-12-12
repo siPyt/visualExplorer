@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
 Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
-                          Ch. 2–8 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 1–9;
-                          Visual Explorer 15 Workshops / 64 Labs / 135 Checkpoints;
-                          Expression Forge 54 Drills; reference.pdf Ch. 0–12 Sync)
+                          Ch. 2–10 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 1–11;
+                          Visual Explorer 15 Workshops / 68 Labs / 150 Checkpoints;
+                          Expression Forge 60 Drills; reference.pdf Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -43,11 +43,14 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      Tab 1 Main PID w/ 4-20 mA L_TYPE=Indirect, Action Reverse/Direct, IO_IN trap,
      Track-in-Manual override, AI1 AUTO/MAN(Constant I-freeze)/SIMULATE checkpoints
      (FIELD_VAL/PV/OUT), AO1 IO_OPTS 'Increase to Close' + MAN-mode trap, Fisher DVC
-     ConfigErr, and Case 8E Broken-BKCAL Cas/Auto stall toggle; Tab 2 BKCAL X-Ray w/
+     Case 8E Broken-BKCAL Cas/Auto stall toggle; Tab 2 BKCAL X-Ray w/
      5-step handshake & 60s windup math; Tab 3 Unwired Boxes X-Ray + Continuous FBD
-     Pull vs. Push rules; Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
-   - CASCADE_201 (Master-Slave Cascade w/ -20% Steam Header Sag disturbance +
-     Tab 2 CTLSL Low-Select Override w/ BKCAL_SEL1..2 & FBR p. 187 Bad-input shed)
+     Pull vs. Push rules; Tab 4 ISEL 2oo3 Voting w/ MIN_GOOD=2 & OP_SELECT=2 override +
+     Linked vs. Embedded Composites w/ Drill Down interactive BFI1 binary FIRST_OUT=2)
+   - CASCADE_201 (Master-Slave Cascade w/ -20% Steam Header Sag disturbance,
+     Slave SP_HI_LIM=80 gpm 'Obey SP lim if Cas' clamp & Master Dynamic Reset Limiting +
+     Tab 2 CTLSL Low-Select Override w/ 4 modes OOS/IMan/Man/Auto, BKCAL_SEL1..2
+     NotSelected+LimHigh, CALC MIN windup toggle & FBR p. 187 Bad-input MAN shed)
    - 3WT-0001-NEUT (Real Plant PCSD EM _EM_CMD32_140 — 4 tabs: Tab 1 Complete
      IMG_1154 HMI P&ID + All 6 Multi-Branch SFCs [HOLD 12-branch w/ H3000R, IDLE
      S0100->S0200, TREAT parallel S0100|S0100R, OFF 23.001s post-mortem]; Tab 2
@@ -70,7 +73,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 64 labs, 135
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 68 labs, 150
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -82,24 +85,27 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 54 self-tested drills across 4 modes + live Section Progress
+   trainer with 60 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (18 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+   - Mode 1: Decode Cold (20 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
      vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
      Stored Assignment ACTIVE:=False, Unit Alias '//#CHARGE_EM#/' + '/+/',
      DC1 CAS + FAIL_ACTIVE hardware-jam proof, Subordinate '^/CM_DRIB_XV/PV.ST',
-     & 5-step BKCAL AO1 TARGET=CAS / ACTUAL=AUTO stall)
-   - Mode 2: Forge Builder (20 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+     5-step BKCAL AO1 TARGET=CAS / ACTUAL=AUTO stall, CTLSL1 AUTO takeover,
+     & BFI1 binary-weighted FIRST_OUT=4 vs OUT_INT=6 root-cause decoder)
+   - Mode 2: Forge Builder (22 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
      AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
      PENDING_CONFIRMS/CONFIRM_FAIL, official '/SAMPLE_VLV.IGN' := TRUE;,
      Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check,
-     EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override, & FIC_101
-     3-block closed-loop readiness check)
-   - Mode 3: Fix the Bug (16 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+     EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override, FIC_101 3-block
+     readiness, CASCADE_201 4-block closed-loop cascade readiness check, &
+     FIC_101 ISEL1 2oo3 quorum + OP_SELECT=0 + PID1 != LO permissive)
+   - Mode 3: Fix the Bug (18 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
      DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
      STEP/TIME.CV >= 5 jitter rule, RESTART_LOGIC FAIL_REQ:=0 vs re-tare,
      DC1 Cascade hardware-jam mode check, EM Class '^/' vs '//' contained CM fix,
-     & PID1 option-edit 'OS' vs 'OOS' mode keyword)
+     PID1 option-edit 'OS' vs 'OOS' mode keyword, CTLSL1 AUTO vs CAS mode fix,
+     & BFI1 RESET_IN vs non-existent RESET_IN_D first-out reset fix)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
@@ -503,10 +509,30 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       Sec. 8.3.4 (4-Architecture Analog Loop Crosswalk incl. 3-Block AO1 vs 1-Block PID1/IO_OUT Increase-to-Close
       difference), Cases 8A–8F, Workshop 9 deeply expanded 3 -> 5 lesson-grade labs (9A–9E w/ live Broken-BKCAL
       Cas/Auto toggle), and Chapter 8 Mastery Drill expanded 3 -> 6 problems!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–8 deep sync, arrow-free Ch. 8)
-  * index.html (Visual Explorer — 9 modules / 30 views [incl. FIC_101 Broken-BKCAL Cas/Auto toggle & PV Constant
-    integral freeze], 15 workshops / 64 labs / 135 checkpoints)
-  * ex.html (Expression Forge — 54 self-tested drills: 18 Decode, 20 Build, 16 Bug Hunt + Mode 4)
+    - Chapter 9 & Workshop 10 deeply expanded: Sec. 9.0 (Dual-Panel Series Cascade vs Parallel CTLSL Override
+      Architecture SVG + 7-Row Piece-by-Piece Deletion-Failure Table), Sec. 9.1–9.1.3 (8-Row Double-BKCAL Mode
+      Ripple Matrix, Bottom-Up Cascade Startup, -20% Steam Sag math, 3-5x speed rule, Dynamic Reset Limiting +
+      Use PV for BKCAL_OUT + Obey SP lim if Cas or RCas, and CAS vs RCAS/RCAS_OUT & ROUT/ROUT_OUT + SHED_TIME/
+      SHED_OPT + Auto-only PID SP_RATE_UP/DN rule), Sec. 9.2 (Pin-by-Pin CTLSL1 SVG, SEL_1..3 vs BKCAL_SEL1..3
+      no-underscore rule, zero SELECTED parameter correction, 4 modes OOS/IMan/Man/Auto only, NotSelected +
+      LimHigh/LimLow directional clamping, FBR PDF p. 187 Bad-SEL Auto-to-Man shed, & FLC Filter note),
+      Sec. 9.3 (10-Scan Synchronized Multi-PID Trace, 5-Architecture Crosswalk & Cases 9A–9F), Workshop 10
+      deeply expanded 3 -> 5 lesson-grade labs (10A–10E), and Chapter 9 Mastery Drill expanded 3 -> 6 problems!
+    + Chapter 10 deeply upgraded to full Chapter 4–9 engineering standard: new Sec. 10.0 (End-to-End Multi-Layer
+      Protection SVG Figure 10.0 + 8-Row Piece-by-Piece & Deletion-Failure Table), upgraded Sec. 10.1 (PID TRK_IN_D/
+      TRK_VAL/TRK_SCALE, OOS-only CONTROL_OPTS Track Enable + Track in Manual + SP-PV Track in LO or IMan,
+      TRACK_OPT Track if Bad vs Use Last Good Value controller-switchover trap, Split-Range 50% vs 0% Acid dump,
+      and 4-20 mA channel FAIL_ACTION_MODE vs Fieldbus-only AO FSTATE_TIME/FSTATE_VAL), upgraded Sec. 10.2
+      (5-Block Selector & Fan-In Crosswalk ISEL vs SGSL vs XFR vs CTLSL vs BFI, all 6 ISEL SELECT_TYPE modes,
+      MIN_GOOD=2 quorum, OP_SELECT=0 vs direct override trap, and 3WT-0001-AI02AVG _ENABLE_AVG), upgraded Sec. 10.3
+      & Figure 10.1 (Embedded vs Linked Library Composites, Right-Click > Convert > To Embedded, Special Items □ pins,
+      and verbatim BFI1 binary-weighted OUT_INT / FIRST_OUT / ARM_TRAP / RESET_IN), Sec. 10.4 (10-Scan Trace,
+      3-Bug Wrong-vs-Right Clinic, Cases 10A–10F), Workshop 11 expanded 3 -> 5 lesson-grade labs (11A–11E), and
+      Chapter 10 Mastery Drill expanded 3 -> 6 problems!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–10 deep sync, arrow-free Ch. 8–10)
+  * index.html (Visual Explorer — 9 modules / 30 views [incl. FIC_101 Tab 4 ISEL1 OP_SELECT=2 & COMP_PMP_ILOCK
+    interactive BFI1 FIRST_OUT=2], 15 workshops / 68 labs / 150 checkpoints)
+  * ex.html (Expression Forge — 60 self-tested drills: 20 Decode, 22 Build, 18 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 
@@ -528,8 +554,8 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 [PHASE 5] Next Control Studio Logic Labs (Ask First / Pick Next Inside 'pd'!):
        - Feedforward (FF_VAL) & Ratio Control (RATIO) + Lead-Lag (LLAG) / CHAR
          Signal Characterizer (e.g., nonlinear pH titration curves)
-       - Interactive ISEL 2oo3 Redundant Sensor Voting Lab (MAX/MIN/MID/AVG +
-         Bad-sensor auto-skip vs. AI02AVG 2-probe averaging)
+       - [DONE in Ch. 10.2 / FIC_101 Tab 4!] Interactive ISEL 2oo3 Redundant Sensor Voting Lab (Middle/Avg/Max/Min +
+         Bad-sensor auto-skip, MIN_GOOD=2, OP_SELECT=2 trap & AI02AVG 2-probe averaging)
        - [DONE in Ch. 3.2.4 / CM_PMP_101 Tab 3!] Interactive BFI First-Out Interlock & DC STATE_MASKS Lab
        - Real-Plant Cold-Read Drills: bring photos of any other plant EM/CM
          (pump skid, heat exchanger, CIP, boiler, header) to dissect & add!

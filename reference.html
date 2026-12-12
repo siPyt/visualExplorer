@@ -592,14 +592,19 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Master → Slave Cascade &amp; Double <code>BKCAL</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Slow Master (<code>PID_TIC</code>, <code>AUTO</code>) outputs a flow setpoint into fast Slave (<code>PID_FIC</code>, <code>CAS</code>) → <code>AO_VLV</code> (<code>CAS</code>), rejecting supply disturbances in seconds. Two gray dotted <code>BKCAL</code> wires (<code>#4→#3</code> and <code>#3→#2</code>): putting Slave in <code>AUTO</code> drops Master to <code>IMan</code>; putting <code>AO</code> in <code>MAN</code> drops <strong>BOTH</strong> to <code>IMan</code>!</td>
-        <td>Enable <code>FRSIPID_OPTS: Dynamic Reset Limit</code> on Master to prevent windup on upstream restrictions.</td>
+        <td><strong>Master-to-Slave Cascade &amp; Two-Hop <code>BKCAL</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Slow Master (<code>PID_TIC</code>, <code>AUTO</code>) wires Flow SP (<code>gpm</code>) to fast Slave (<code>PID_FIC</code>, <code>CAS</code>, 3–5× faster) wired to <code>AO_VLV</code> (<code>CAS</code>). Two reverse dashed <code>BKCAL</code> hops (<code>#4</code> back to <code>#3</code>, <code>#3</code> back to <code>#2</code>): Slave leaving <code>CAS</code> parks Master in <code>IMan</code>; <code>AO_VLV = MAN</code> drops <strong>BOTH</strong> to <code>IMan</code>! Check Slave <strong><code>Obey SP lim if Cas or RCas</code></strong> + <strong><code>Use PV for BKCAL_OUT</code></strong> (<em>FBR</em> p. 244).</td>
+        <td>Close <strong>bottom-up</strong> (<code>AO</code> to <code>CAS</code>, then <code>FIC</code> to <code>CAS</code>); enable Master <code>FRSIPID_OPTS: Dynamic Reset Limiting</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Wired <code>CAS</code> vs. Ramped <code>RCAS</code> &amp; <code>SHED_OPT</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>On <code>PID</code> control blocks, <strong><code>SP_RATE_UP/DN</code> applies ONLY in <code>Auto</code></strong> (<em>FBR</em> PDF p. 249; <code>AO</code> applies in <code>Auto/Cas/RCas</code>), so non-linear loops like <code>3WT-0001-AIC002</code> use helper <code>AI02RMP</code> ramping <code>RCAS_IN</code> (paired with <code>RCAS_OUT</code> / clamped <code>BKCAL_OUT = 10</code>; <code>ROUT_IN</code> pairs with <code>ROUT_OUT</code>).</td>
+        <td>Host timeout uses <code>SHED_TIME</code> + <code>SHED_OPT</code> (<em>Retained Target</em> sheds to <code>Auto</code> in DeltaV, <em>FBR</em> p. 36).</td>
       </tr>
       <tr>
         <td><strong><code>CTLSL</code> (Control Selector) Override</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Picks <code>LOW</code>, <code>HIGH</code>, or <code>MIDDLE</code> of up to 3 PIDs (<code>SEL_1..3</code>). <strong>Why you MUST use <code>CTLSL</code> (never <code>CALC</code>/<code>XFR</code>):</strong> it has dedicated <strong><code>BKCAL_SEL1..3</code></strong> outputs that clamp every standby PID right at the winning valve output so takeover is instant with zero windup!</td>
-        <td><span class="trap">FBR p. 187 trap:</span> If ANY connected <code>SEL_1..3</code> goes <code>Bad</code>, <code>CTLSL</code> automatically sheds <strong><code>Auto → Man</code></strong>!</td>
+        <td>Inputs <strong><code>SEL_1..3</code></strong> (underscores) vs. outputs <strong><code>BKCAL_SEL1..3</code></strong> (no underscore before digit!); <strong>4 modes ONLY: <code>OOS, IMan, Man, Auto</code></strong> (<strong>no <code>Cas</code> mode</strong> &amp; <strong>no <code>SELECTED</code> param!</strong>). Non-selected <code>BKCAL_SELx</code> sends winning <code>OUT</code> + <strong><code>Not Selected</code></strong> + <code>High Limited</code> (<code>Low</code>-select) / <code>Low Limited</code> (<code>High</code>-select) so standby PIDs never wind up (never use <code>CALC MIN</code>!).</td>
+        <td><span class="trap">FBR PDF p. 187:</span> ANY <code>Bad</code> connected <code>SEL_1..3</code> in <code>Auto</code> automatically sheds <code>CTLSL</code> to <strong><code>Man</code></strong>!</td>
       </tr>
     </tbody>
   </table>
@@ -608,8 +613,8 @@
 <!-- CHAPTER 10 -->
 <div class="ch-block">
   <div class="ch-head">
-    <span>Chapter 10: Output Tracking, Selector Blocks &amp; Composite Blocks</span>
-    <span class="ch-sub">Interlocks, <code>ISEL</code> &amp; Composites</span>
+    <span>Chapter 10: Output Tracking, 5-Block Selectors (<code>ISEL</code>/<code>SGSL</code>/<code>BFI</code>) &amp; Composites</span>
+    <span class="ch-sub">Interlocks, <code>2oo3</code> Voting &amp; Scope</span>
   </div>
   <table>
     <thead>
@@ -621,19 +626,19 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Analog PID Tracking (<code>TRK_IN_D</code> / <code>TRK_VAL</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>When <code>TRK_IN_D = True</code> (and <code>CONTROL_OPTS: Track Enable</code> checked), <code>PID</code> drops to <strong><code>LO</code></strong> and forces <code>OUT := TRK_VAL</code>. Check <strong><code>Track in Manual</code></strong> if the safety trip must override an operator in <code>MAN</code>. On <code>AO</code>, check <code>FSTATE_TIME</code> &amp; <code>FSTATE_VAL</code> for Bad <code>CAS_IN</code> fail-safe.</td>
+        <td><strong>Analog <code>PID</code> Tracking, <code>TRACK_OPT</code> &amp; <code>AO</code> Scope</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>When <code>TRK_IN_D = True</code> (and <code>CONTROL_OPTS: Track Enable</code> checked in <strong><code>OOS</code></strong>), <code>PID</code> drops to <strong><code>LO</code></strong> and forces <code>OUT := TRK_VAL</code> (<span class="trap">check <strong><code>Track in Manual</code></strong> so <code>MAN</code> cannot defeat trip!</span>). Set <strong><code>TRACK_OPT = Track if Bad</code></strong> (default <code>Use Last Good Value</code> is lost on controller switchover!). <code>FSTATE_TIME</code>/<code>FSTATE_VAL</code> exist on <strong>Fieldbus <code>AO</code> only</strong> (4–20 mA uses channel <code>FAIL_ACTION_MODE</code>).</td>
         <td>Single valve: <code>TRK_VAL = 0%</code>. Split-range Acid/Base: <strong><code>TRK_VAL = 50%</code>!</strong></td>
       </tr>
       <tr>
-        <td><strong><code>XFR</code> vs. <code>ISEL</code> vs. <code>CTLSL</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>• <strong><code>XFR</code>:</strong> 2 analog inputs + discrete <code>SELECTOR</code> + <code>BAL_TIME</code> ramp (SP or 2-sensor switch).<br/>• <strong><code>ISEL</code>:</strong> Up to <strong>4 redundant sensors</strong> (<code>IN_1..4</code>), <code>MAX/MIN/MID/FIRST_GOOD/AVG</code>, auto-ignores <code>Bad</code> or <code>DISABLE</code> inputs!<br/>• <strong><code>CTLSL</code>:</strong> Up to 3 <strong>PID outputs</strong> with <code>BKCAL_SEL1..3</code> anti-windup feedback!</td>
-        <td>Never mix these three up on an analog sheet!</td>
+        <td><strong>5-Block Selector &amp; Fan-In Crosswalk</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>• <strong><code>ISEL</code> (<code>OOS/Man/Auto</code>):</strong> <code>IN_1..4</code>, <code>DISABLE_1..4</code>, <code>OP_SELECT</code> (<code>0</code>=Auto), <code>MIN_GOOD</code>, <code>First Good/Min/Max/Middle/Avg/Hot Backup</code> (ignores <code>Bad</code>!).<br/>• <strong><code>SGSL</code> (no mode):</strong> Extensible <code>IN1..16</code> (no underscore!), <code>max/min/avg</code> only (worst <code>.ST</code>).<br/>• <strong><code>XFR</code>:</strong> 2 inputs + <code>SELECTOR</code> + <code>BAL_TIME</code>. • <strong><code>CTLSL</code>:</strong> <code>SEL_1..3</code> + <code>BKCAL_SEL1..3</code>.<br/>• <strong><code>BFI</code> (no mode):</strong> <code>IN_D1..16</code> binary sum <code>OUT_INT</code> (<code>1,2,4,8..</code>) latched into <code>FIRST_OUT</code> while <code>ARM_TRAP != 0</code>; clear via <strong><code>RESET_IN := 1</code></strong>!</td>
+        <td>Keep <code>ISEL/OP_SELECT = 0</code> after checkout! On <code>BFI</code>, <code>FIRST_OUT = 4</code> is <strong><code>IN_D3</code></strong>!</td>
       </tr>
       <tr>
         <td><strong>Embedded vs. Linked Composites</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong>Embedded</strong> = lives only in this <code>CM</code> or <code>EM</code> (local edit). <strong>Linked</strong> = stored in Library (editing updates <em>every</em> <code>CM</code> or <code>EM</code> using it!). Internal Input/Output parameters become the outer block's visible <code>□</code> pins.</td>
-        <td>Right-click Composite in <code>Diagram View → Drill Down</code> (or double-click / expand in <code>Hierarchy View</code>).</td>
+        <td><strong>Embedded</strong> = structure &amp; params local to 1 <code>CM</code>/<code>EM</code>. <strong>Linked</strong> = structure in Library (<span class="trap">editing updates <em>every</em> referencing <code>CM</code>/<code>EM</code>!</span>). Internal <code>Special Items</code> Input/Output boxes become outer <code>□</code> pins (up to 6 levels deep).</td>
+        <td>On-Line: Right-click Composite, click <code>Drill Down</code> (<code>Push Up</code> to exit). 1-CM edit: <code>Convert &gt; To Embedded</code>!</td>
       </tr>
     </tbody>
   </table>
@@ -793,7 +798,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 64 Labs + 54-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 68 Labs + 60-Drill Expression Forge)</span>
 </div>
 
 </body>

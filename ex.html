@@ -1008,6 +1008,44 @@ const DECODE_DRILLS = [
       { text: "Because AI1/OUT wired straight to AO1/CAS_IN also gets stuck in AUTO.", ok: false }
     ],
     takeaway: "GoodNonCascade (AI1 to AO1) enters CAS immediately, whereas GoodCascade (PID1 to AO1) requires the gray dashed BKCAL wire for the 5-step Init Request / Init Ack handshake!"
+  },
+  {
+    id: "d19",
+    level: "Decode 19 • CTLSL Override Takeover & No-SELECTED Rule (Ch. 9.2)",
+    title: "Detecting Active High-Pressure Override Inside CTLSL1 Without a SELECTED Pin",
+    context: "Found in a pump skid diagnostic CND block monitoring CASCADE_201/CTLSL1 (FBR PDF pp. 186–190 / book pp. 170–174)",
+    tokens: [
+      { t: "('//CASCADE_201/CTLSL1/MODE.ACTUAL' = AUTO)", cls: "tok-path", tip: "Confirms Control Selector CTLSL1 is actively choosing between its SEL_1..3 inputs! Per FBR PDF p. 187, CTLSL supports ONLY 4 modes (OOS, IMan, Man, Auto) — Cas is NOT a supported mode!" },
+      { t: "AND", cls: "tok-kw", tip: "Requires BOTH automatic selector operation AND the high-pressure guard demanding less valve opening than the normal flow controller." },
+      { t: "('//CASCADE_201/PID_HI_PRESS/OUT.CV' < '//CASCADE_201/PID_FLOW/OUT.CV')", cls: "tok-path", tip: "Because CTLSL has NO SELECTED parameter (unlike ISEL in Ch. 10), comparing SEL_2 against SEL_1 proves PID_HI_PRESS won Low-Select while BKCAL_SEL1 clamps PID_FLOW with 'Not Selected, High Limited'!" }
+    ],
+    question: "Why does this expression test CTLSL1/MODE.ACTUAL = AUTO and compare the two PID outputs instead of testing '//CASCADE_201/CTLSL1/MODE.ACTUAL' = CAS and '//CASCADE_201/CTLSL1/SELECTED.CV' = 2?",
+    options: [
+      { text: "Because Official DeltaV CTLSL supports only OOS, IMan, Man, and Auto (never Cas!) and has NO SELECTED parameter — while in Auto Low-Select, the lower PID wins OUT and non-selected BKCAL_SEL1..3 carry 'Not Selected, High Limited'!", ok: true },
+      { text: "Because CTLSL1 only runs inside Equipment Module SFC transitions and lacks a MODE parameter.", ok: false },
+      { text: "Because SELECTED.CV on CTLSL1 is a String parameter rather than an integer.", ok: false },
+      { text: "Because CALC MIN(IN1, IN2) also clamps standby PIDs via BKCAL_SEL1 and BKCAL_SEL2.", ok: false }
+    ],
+    takeaway: "Memorize CTLSL (FBR PDF pp. 186–190): inputs SEL_1..3 (underscores), outputs BKCAL_SEL1..3 (no underscore before digit), 4 modes only (OOS/IMan/Man/Auto), zero SELECTED parameter, and ANY Bad SEL_n sheds Auto to Man!"
+  },
+  {
+    id: "d20",
+    level: "Decode 20 • BFI1 Binary-Weighted FIRST_OUT vs. Live OUT_INT (Ch. 10.3.1)",
+    title: "Pinpointing Which Pump Switch Tripped First Inside a BFI1 Interlock Composite",
+    context: "Found in a pump diagnostic CND expression inspecting CM_PMP_101/BFI1 after a 2:00 AM trip (FBR PDF pp. 407–409 / book pp. 391–393)",
+    tokens: [
+      { t: "('//CM_PMP_101/BFI1/FIRST_OUT.CV' = 4)", cls: "tok-path", tip: "BFI weights IN_D1..IN_D16 in binary powers of 2 (IN_D1=1, IN_D2=2, IN_D3=4, IN_D4=8...) and copies OUT_INT into FIRST_OUT on the exact 0-to-nonzero scan while ARM_TRAP != 0 — so 4 proves IN_D3 tripped FIRST alone!" },
+      { t: "AND", cls: "tok-kw", tip: "Combines the frozen first-out root-cause snapshot with the live bitmask of currently active trip switches." },
+      { t: "('//CM_PMP_101/BFI1/OUT_INT.CV' = 6)", cls: "tok-path", tip: "Live binary sum 6 = 2 + 4 means IN_D2 (weight 2) AND IN_D3 (weight 4) are both active right now — IN_D2 tripped as a secondary effect after IN_D3!" }
+    ],
+    question: "At 2:00 AM, BFI1 shows FIRST_OUT.CV = 4 and OUT_INT.CV = 6. Which exact input tripped FIRST, and which inputs are active right now?",
+    options: [
+      { text: "Because BFI weights inputs in binary (IN_D1=1, IN_D2=2, IN_D3=4, IN_D4=8...), FIRST_OUT = 4 proves IN_D3 tripped FIRST alone, while live OUT_INT = 6 (2 + 4) shows IN_D2 and IN_D3 are both active right now!", ok: true },
+      { text: "IN_D4 tripped first and IN_D6 tripped second, because BFI numbers inputs sequentially 1..16 in FIRST_OUT.", ok: false },
+      { text: "Four separate inputs tripped simultaneously, and six total trips have occurred since last controller download.", ok: false },
+      { text: "IN_D1 and IN_D3 tripped first (1 + 3 = 4), and IN_D6 is currently bypassed.", ok: false }
+    ],
+    takeaway: "Never read BFI/FIRST_OUT as a 1..16 slot index! BFI snapshots binary-weighted OUT_INT (1, 2, 4, 8, 16...), so FIRST_OUT = 4 is IN_D3 (and FIRST_OUT = 8 is IN_D4)!"
   }
 ];
 
@@ -1246,6 +1284,34 @@ const BUILD_DRILLS = [
       const stripped = norm.replace(/[()]/g, "");
       return stripped === "'//fic_101/ai1/out.st'>=goodand'//fic_101/pid1/mode.actual'=autoand'//fic_101/ao1/mode.actual'=cas";
     }
+  },
+  {
+    id: "b21",
+    level: "Forge 21 • Complete 4-Block Master-to-Slave Cascade Readiness Check (Ch. 9.1)",
+    kind: "cond",
+    title: "Verify Reactor Thermocouple Health & Full Closed-Loop Series Cascade (CASCADE_201)",
+    prompt: "Before starting an exothermic batch heat-up step, write the CND expression verifying all four blocks in CASCADE_201 are healthy and locked in closed-loop cascade: ('//CASCADE_201/AI_TT/OUT.ST' >= GOOD) AND ('//CASCADE_201/PID_TIC/MODE.ACTUAL' = AUTO) AND ('//CASCADE_201/PID_FIC/MODE.ACTUAL' = CAS) AND ('//CASCADE_201/AO_VLV/MODE.ACTUAL' = CAS).",
+    hint: "('//CASCADE_201/AI_TT/OUT.ST' >= GOOD) AND ('//CASCADE_201/PID_TIC/MODE.ACTUAL' = AUTO) AND ('//CASCADE_201/PID_FIC/MODE.ACTUAL' = CAS) AND ('//CASCADE_201/AO_VLV/MODE.ACTUAL' = CAS)",
+    chips: ["'//CASCADE_201/AI_TT/OUT.ST'", ">=", "GOOD", "AND", "'//CASCADE_201/PID_TIC/MODE.ACTUAL'", "=", "AUTO", "'//CASCADE_201/PID_FIC/MODE.ACTUAL'", "CAS", "'//CASCADE_201/AO_VLV/MODE.ACTUAL'"],
+    canon: "('//CASCADE_201/AI_TT/OUT.ST' >= GOOD) AND ('//CASCADE_201/PID_TIC/MODE.ACTUAL' = AUTO) AND ('//CASCADE_201/PID_FIC/MODE.ACTUAL' = CAS) AND ('//CASCADE_201/AO_VLV/MODE.ACTUAL' = CAS)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//cascade_201/ai_tt/out.st'>=goodand'//cascade_201/pid_tic/mode.actual'=autoand'//cascade_201/pid_fic/mode.actual'=casand'//cascade_201/ao_vlv/mode.actual'=cas";
+    }
+  },
+  {
+    id: "b22",
+    level: "Forge 22 • ISEL1 2oo3 Quorum, Auto-Vote & No-LO Override Permissive (Ch. 10.1–10.2)",
+    kind: "cond",
+    title: "Verify Healthy 2oo3 Sensor Quorum, Unpinned OP_SELECT = 0 & Clear PID1 LO Override",
+    prompt: "Before enabling exothermic reagent feed, write the CND permissive verifying FIC_101's 2oo3 Input Selector has healthy quorum (>= MIN_GOOD), automatic Middle voting is active (not manually pinned by OP_SELECT), and PID1 is not locked in Local Override: ('//FIC_101/ISEL1/OUT.ST' >= GOOD) AND ('//FIC_101/ISEL1/OP_SELECT.CV' = 0) AND ('//FIC_101/PID1/MODE.ACTUAL' != LO).",
+    hint: "('//FIC_101/ISEL1/OUT.ST' >= GOOD) AND ('//FIC_101/ISEL1/OP_SELECT.CV' = 0) AND ('//FIC_101/PID1/MODE.ACTUAL' != LO)",
+    chips: ["'//FIC_101/ISEL1/OUT.ST'", ">=", "GOOD", "AND", "'//FIC_101/ISEL1/OP_SELECT.CV'", "=", "0", "'//FIC_101/PID1/MODE.ACTUAL'", "!=", "LO"],
+    canon: "('//FIC_101/ISEL1/OUT.ST' >= GOOD) AND ('//FIC_101/ISEL1/OP_SELECT.CV' = 0) AND ('//FIC_101/PID1/MODE.ACTUAL' != LO)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//fic_101/isel1/out.st'>=goodand'//fic_101/isel1/op_select.cv'=0and'//fic_101/pid1/mode.actual'!=lo";
+    }
   }
 ];
 
@@ -1446,6 +1512,30 @@ const DEBUG_DRILLS = [
     chips: ["'//FIC_101/PID1/MODE.TARGET'", ":=", "OS", "OOS", "MAN", ";"],
     canon: "'//FIC_101/PID1/MODE.TARGET' := OS;",
     validate: (norm) => norm === "'//fic_101/pid1/mode.target':=os"
+  },
+  {
+    id: "x17",
+    level: "Bug Hunt 17 • CTLSL Does Not Support CAS Mode! (Ch. 9.2 & FBR PDF p. 187)",
+    kind: "assign",
+    title: "Pump Startup Action Rejected Trying to Set CTLSL1 Target Mode to CAS!",
+    symptom: "To arm the pump discharge Low-Select override after maintenance, a junior engineer copied ':= CAS;' from AO_VLV onto '//CASCADE_201/CTLSL1/MODE.TARGET' — and the write was rejected because Cas is NOT a supported mode on a Control Selector! Fix the target mode constant.",
+    buggy: "'//CASCADE_201/CTLSL1/MODE.TARGET' := CAS;",
+    whyBug: "Per FBR PDF p. 187 (Ch. 9.2), Control Selector (CTLSL) supports ONLY 4 modes: OOS, IMan, Man, and Auto — Cas is NOT a supported mode! CTLSL1 performs active override selection in AUTO.",
+    chips: ["'//CASCADE_201/CTLSL1/MODE.TARGET'", ":=", "AUTO", "CAS", "MAN", ";"],
+    canon: "'//CASCADE_201/CTLSL1/MODE.TARGET' := AUTO;",
+    validate: (norm) => norm === "'//cascade_201/ctlsl1/mode.target':=auto"
+  },
+  {
+    id: "x18",
+    level: "Bug Hunt 18 • BFI First-Out Reset Pin Is RESET_IN, Never RESET_IN_D! (Ch. 10.3.1 & FBR PDF p. 408)",
+    kind: "assign",
+    title: "Pump Recovery Step Fails to Clear BFI1/FIRST_OUT Because Pin Name Is Wrong!",
+    symptom: "After mechanics restored seal pressure (all BFI1 inputs returned to 0), an SFC recovery action tried to clear CM_PMP_101's latched FIRST_OUT using RESET_IN_D — and Control Studio rejected the path because RESET_IN_D does not exist on a Boolean Fan Input (BFI) block! Fix the parameter name.",
+    buggy: "'//CM_PMP_101/BFI1/RESET_IN_D.CV' := 1;",
+    whyBug: "Per FBR PDF pp. 407–409 (and Course 7016 p. 220), BFI's first-out reset input is named RESET_IN (no '_D' suffix!). Writing 1 clears FIRST_OUT to 0, and BFI auto-resets RESET_IN to 0 at end of scan.",
+    chips: ["'//CM_PMP_101/BFI1/RESET_IN.CV'", "'//CM_PMP_101/BFI1/RESET_IN_D.CV'", ":=", "1", "0", ";"],
+    canon: "'//CM_PMP_101/BFI1/RESET_IN.CV' := 1;",
+    validate: (norm) => norm === "'//cm_pmp_101/bfi1/reset_in.cv':=1"
   }
 ];
 

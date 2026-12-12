@@ -943,11 +943,11 @@
       <button id="btnOnline" class="active">On-Line</button>
     </div>
     <button class="btn-util" id="btnLabRunner" style="background:#4f46e5; border-color:#818cf8; color:#fff;" title="Open Interactive 15-Workshop Engineering Lab Runner (1-Click Setup &amp; Live Auto-Verified Checkpoints)">🎓 Lab Runner</button>
-    <button class="btn-util" id="btnParamView" style="background:#334155; border-color:#94a3b8; color:#f8fafc;" title="Toggle Real Control Studio Bottom Parameter View (View → ☑ Parameter View)">📋 Param View</button>
-    <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
-    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v6.5 Master-Class Textbook (12 Chapters, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 15 Deep Engineering Lab Worksheets) in a clean browser tab">📘 Study Guide</a>
+    <button class="btn-util" id="btnParamView" style="background:#334155; border-color:#94a3b8; color:#f8fafc;" title="Toggle Real Control Studio Bottom Parameter View (View > ☑ Parameter View)">📋 Param View</button>
+    <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — 60-Drill Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
+    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v6.5 Master-Class Textbook (13 Chapters 0–12, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 15 Deep Engineering Lab Worksheets / 68 Guided Labs) in a clean browser tab">📘 Study Guide</a>
     <a class="btn-util" href="DeltaV_Study_Guide.pdf" target="_blank" style="text-decoration:none;" title="Open the v6.5 Master-Class Study Guide PDF in your browser">📄 PDF</a>
-    <a class="btn-util" href="reference.pdf" target="_blank" style="text-decoration:none; background:#0f766e; border-color:#2dd4bf; color:#fff;" title="Open the 7-page Chapter-by-Chapter Memorization Reference PDF">📋 Ref PDF</a>
+    <a class="btn-util" href="reference.pdf" target="_blank" style="text-decoration:none; background:#0f766e; border-color:#2dd4bf; color:#fff;" title="Open the 10-page Chapter-by-Chapter Memorization Reference PDF">📋 Ref PDF</a>
     <button class="btn-util" id="btnVocab">Session Vocab</button>
   </div>
 </header>
@@ -1143,6 +1143,12 @@
       <option value="CAS">CAS</option>
       <option value="MAN">MAN</option>
     </select>
+    <span class="sim-label" style="margin-left:4px;">CTLSL1:</span>
+    <select id="selCasCtlslMode" class="sim-select" title="Ch. 9.2 (FBR PDF p. 187): CTLSL supports ONLY 4 modes (OOS, IMan, Man, Auto — NO Cas mode!)">
+      <option value="AUTO">AUTO</option>
+      <option value="MAN">MAN (50% NI)</option>
+      <option value="OOS">OOS (Bad)</option>
+    </select>
   </div>
 
   <div class="sim-group">
@@ -1156,7 +1162,8 @@
 
   <div class="sim-group">
     <button class="sim-btn" id="btnCasSteamSag" title="Ch. 9.1 Proof: Simulate -20% Steam Header Pressure Sag — watch Slave FIC open valve in seconds before Temp PV moves!">Steam Hdr: Normal</button>
-    <button class="sim-btn ok" id="btnCasDynRst" title="Ch. 9.1 (FBR p. 238): Toggle Master PID_TIC FRSIPID_OPTS 'Dynamic Reset Limit'">DynRst: ON ✓</button>
+    <button class="sim-btn ok" id="btnCasFicSpLim" title="Ch. 9.1.2 (FBR PDF p. 244): Toggle Slave PID_FIC SP_HI_LIM = 80 gpm with CONTROL_OPTS 'Obey SP lim if Cas or RCas' — clamps SP_WRK &amp; sends LimHigh up Hop 2!">FIC SP Lim: 120</button>
+    <button class="sim-btn ok" id="btnCasDynRst" title="Ch. 9.1 (FBR PDF p. 238): Toggle Master PID_TIC FRSIPID_OPTS 'Dynamic Reset Limiting'">DynRst: ON ✓</button>
     <button class="sim-btn" id="btnCasClamp" title="Clamp AO1 valve at 100% HI-LIM to watch Limited High travel up both BKCAL wires">Valve: Normal</button>
     <button class="sim-btn ok" id="btnCasCalcBug" title="Ch. 9.2 Mastery Lab: Replace CTLSL1 with CALC MIN(IN1,IN2) — deletes BKCAL_SEL2 so Pressure PID winds up &amp; fails to catch 9.5 bar spike!">Sel: CTLSL1 ✓</button>
     <button class="sim-btn" id="btnCasPressSt" title="Simulate Bad status on Override Pressure Sensor (sheds CTLSL1 to MAN per FBR p187!)">Press .ST: GOOD</button>
@@ -1644,20 +1651,25 @@ const state = {
   pidBadTgtMan: false,            // Ch. 8.2: STATUS_OPTS 'Target to Manual if Bad IN'
   aoDvcErr: false,                // Case 8A: Replacement Fisher DVC left at 4-20 mA -> AO1 Bad:ConfigErr!
   bkcalBroken: false,             // Case 8E (FBR PDF pp. 229, 266): Unwired BKCAL strands AO1 in Cas/Auto & allows +400% windup!
+  pidManHoldOut: 50.0,            // Last-good output held when PID1 sheds from AUTO to MAN on Bad AI1 (FBR PDF p. 240)
   iselScenario: 0,                // Ch. 10.2.1: 0=All Healthy | 1=C Drifts 450°C | 2=C BAD ✕ | 3=DISABLE_2=1
+  iselOpSelect: 0,                // Ch. 10.2.1 / Case 10F (FBR PDF p. 203): 0 = Auto SELECT_TYPE | 2 = Direct IN_2 override!
   compDrilled: false,             // Ch. 10.3: Drill Down inside Composite block
   compLinked: true,               // Ch. 10.3: true = Linked Library Class (45 pumps!) | false = Embedded (1 pump)
+  compBfiStage: 0,                // Ch. 10.3.1 (FBR PDF p. 408): 0 = Healthy | 1 = SEAL_LO(2) then FLOW_LO(4) -> OUT_INT=6, FIRST_OUT=2!
 
   // Module 5: CASCADE_201 (Master-Slave Cascade + CTLSL Low-Select Override — Ch. 9)
   casTicTarget: "AUTO",           // AUTO | MAN
   casFicTarget: "CAS",            // CAS | AUTO | MAN
   casAoTarget: "CAS",             // CAS | MAN
+  casCtlslTarget: "AUTO",         // Ch. 9.2 (FBR PDF p. 187): AUTO | MAN | OOS (CTLSL has NO Cas mode!)
   casTempPv: 176,                 // °C (SP = 180 °C)
   casPressPv: 6.5,                // bar (Override SP = 8.5 bar)
   casValveClamp: false,           // AO1 saturated @ 100% HI-LIM
   casPressSt: "GOOD",             // GOOD | BAD (Bad sheds CTLSL1 to MAN — FBR p187)
   casSteamSag: false,             // Ch. 9.1: -20% Steam Header Pressure Sag disturbance rejection proof!
-  casDynReset: true,              // Ch. 9.1: FRSIPID_OPTS 'Dynamic Reset Limit' on Master PID_TIC
+  casFicSpLim80: false,           // Ch. 9.1.2 (FBR PDF p. 244): Slave PID_FIC SP_HI_LIM = 80 gpm with 'Obey SP lim if Cas or RCas'
+  casDynReset: true,              // Ch. 9.1: FRSIPID_OPTS 'Dynamic Reset Limiting' on Master PID_TIC
   casCalcMinBug: false,           // Ch. 9.2 Mastery: CALC MIN(IN1,IN2) without BKCAL_SEL -> override windup failure!
 
   // Module 6: 3WT-0001-NEUT (Real Plant PCSD Process Waste Neutralization EM — Ch. 11)
@@ -1942,14 +1954,19 @@ function computePidDerived() {
   const aoActual = aoConfigErr ? "OOS" : (aoStuckCasAuto ? "AUTO" : state.aoTarget); // CAS | AUTO | MAN | OOS
   const aoNotCas = !state.bkcalBroken && (aoActual !== "CAS" || aoConfigErr);
 
-  // Ch. 8.1.2 & 8.1.3: AI1 checkpoints FIELD_VAL -> PV -> OUT across AUTO / MAN / SIMULATE
-  const wirePct = +((state.pidPv / 150) * 100).toFixed(1);
-  const wireMa = +(4 + (state.pidPv / 150) * 16).toFixed(2);
+  // Ch. 8.1.2 & 8.1.3: AI1 checkpoints FIELD_VAL -> PV -> OUT across AUTO / MAN / SIMULATE (+ 0.00 mA / -25.0% open-wire Bad .ST)
+  const livePct = +((state.pidPv / 150) * 100).toFixed(1);
+  const wirePct = wireBad ? -25.0 : livePct;
+  const wireMa = wireBad ? 0.0 : +(4 + (state.pidPv / 150) * 16).toFixed(2);
   const aiPct = state.ai1Mode === "SIM" ? 60.0 : wirePct;
   const aiMa = wireMa;
   const aiFieldVal = aiPct;
-  const aiPvVal = state.aiDirectLtype ? aiPct : (state.ai1Mode === "SIM" ? 90.0 : state.pidPv);
-  const aiOutVal = state.ai1Mode === "MAN" ? 45.0 : aiPvVal;
+  const aiPvVal = state.aiDirectLtype
+    ? aiPct
+    : (state.ai1Mode === "SIM" ? 90.0 : (wireBad ? -37.5 : state.pidPv));
+  const aiOutVal = state.ai1Mode === "MAN"
+    ? 45.0
+    : (aiBad ? (state.aiDirectLtype ? livePct : state.pidPv) : aiPvVal);
   const aiOutStText = state.ai1Mode === "MAN"
     ? "GoodNonCas (Constant)"
     : (state.ai1Mode === "SIM" ? "GoodNonCas (SIM)" : (aiBad ? "BadSensorFail" : "GoodNonCascade"));
@@ -1999,7 +2016,7 @@ function computePidDerived() {
     ? Math.max(0, Math.min(100, +(50 + pTerm).toFixed(1)))
     : Math.max(0, Math.min(100, +(50 + error * 1.4).toFixed(1)));
   if (state.pidHiLim && !state.pidTrkTrip && !aoNotCas) calcOut = 100.0;
-  if (pidActual === "MAN" && !aiBad && !trkDefeatedByMan) calcOut = 50.0;
+  if (pidActual === "MAN" && !trkDefeatedByMan) calcOut = state.pidManHoldOut;
   if (trkDefeatedByMan) calcOut = 60.0;
   if (pidActual === "IMan") calcOut = aoConfigErr ? 0.0 : (state.aoIncToClose && aoActual === "MAN" ? 58.0 : 42.0);
   if (pidActual === "LO") calcOut = 0.0;
@@ -2016,14 +2033,29 @@ function computePidDerived() {
     ? (state.aoIncToClose ? 100.0 : 0.0)
     : (state.aoIncToClose ? +(100 - aoOut).toFixed(1) : aoOut);
   const bkcalVal = (state.bkcalBroken || aoActual === "OOS" || aoConfigErr) ? 0.0 : aoSpWrk;
+  if (!state.bkcalBroken && !aoConfigErr && aoActual === "CAS" && !state.pidHiLim && aoSpWrk <= 0) {
+    bkcalStatus = "GoodCascade: Limited Low (0%)";
+    bkcalShort = "LimLow";
+  }
 
   const iselCases = [
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "179.9 °C (GOOD)", out: "180.1 °C", st: "GOOD", sel: "IN_1 (Median)", rule: "All 3 healthy: MID picks middle value (180.1 °C)" },
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "450.0 °C (GOOD)", out: "180.4 °C", st: "GOOD", sel: "IN_2 (Median)", rule: "Sensor C drifts wildly to 450 °C: MID rejects outlier!" },
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "BAD ✕ (Wire)",    out: "180.25 °C", st: "GOOD", sel: "AVG(1,2)",     rule: "Sensor C goes BAD ✕: ISEL excludes it & averages remaining 2!" },
-    { in1: "180.1 °C (GOOD)", in2: "DISABLE_2 = 1",   in3: "179.9 °C (GOOD)", out: "180.0 °C", st: "GOOD", sel: "AVG(1,3)",     rule: "Tech sets DISABLE_2 := 1 for calibration: averages A & C!" }
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "179.9 °C (GOOD)", out: "180.1 °C", st: "Good", sel: "SELECTED = 1 (Median)", rule: "All 3 healthy: Middle picks IN_1 (180.1 °C) & propagates substatus" },
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "450.0 °C (GOOD)", out: "180.4 °C", st: "Good", sel: "SELECTED = 2 (Median)", rule: "Sensor C drifts to 450 °C (still Good!): Middle rejects outlier!" },
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "BAD ✕ (Wire)",    out: "180.25 °C", st: "Good (NonSpecific)", sel: "2 Usable (>= MIN_GOOD=2)", rule: "Sensor C BAD ✕: ISEL excludes it & averages remaining 2 (180.25 °C)!" },
+    { in1: "180.1 °C (GOOD)", in2: "DISABLE_2 = 1",   in3: "179.9 °C (GOOD)", out: "180.0 °C", st: "Good (NonSpecific)", sel: "2 Usable (A & C Avg)", rule: "Tech sets DISABLE_2 := 1 for calibration: averages A & C (180.0 °C)!" }
   ];
-  const isel = iselCases[state.iselScenario] || iselCases[0];
+  const baseIsel = iselCases[state.iselScenario] || iselCases[0];
+  const isel = state.iselOpSelect === 2
+    ? {
+        ...baseIsel,
+        out: "180.4 °C",
+        st: state.iselScenario === 3 ? "Good (Disabled IN_2!)" : "Good",
+        sel: "SELECTED = 2 (OP_SELECT=2!)",
+        rule: state.iselScenario === 3
+          ? "Case 10F (FBR p. 203): OP_SELECT = 2 forces disabled IN_2 & bypasses Middle voting!"
+          : "Case 10F (FBR p. 203): OP_SELECT = 2 bypasses Middle voting & locks directly onto IN_2!"
+      }
+    : baseIsel;
 
   let pill = state.pidDirectAct ? "AUTO (DIRECT)" : (state.aiDirectLtype ? "AUTO (L_TYPE=%!)" : "AUTO");
   let pillCls = state.aiDirectLtype ? "state-HELD" : "state-ALIGNED";
@@ -2057,8 +2089,10 @@ function computeCascadeDerived() {
   let ticActual = (ficActual !== "CAS") ? "IMan" : state.casTicTarget;
 
   const tempErr = +(tempSp - state.casTempPv).toFixed(1);
-  let flowSp = Math.max(20, Math.min(120, +(65 + tempErr * 2.2).toFixed(1)));
-  if (!state.casDynReset && state.casValveClamp && ticActual === "AUTO") flowSp = 120.0; // Master winds to max SP without Dynamic Reset Limit!
+  const rawFlowDemand = Math.max(20, Math.min(120, +(65 + tempErr * 2.2).toFixed(1)));
+  const ficSpLimActive = Boolean(state.casFicSpLim80 && ficActual === "CAS" && rawFlowDemand > 80.0);
+  let flowSp = ficSpLimActive ? 80.0 : rawFlowDemand;
+  if (!state.casDynReset && state.casValveClamp && ticActual === "AUTO") flowSp = 120.0; // Master winds to max SP without Dynamic Reset Limiting!
   if (ticActual === "IMan") flowSp = 60.0;
   if (ticActual === "MAN") flowSp = 70.0;
 
@@ -2073,9 +2107,9 @@ function computeCascadeDerived() {
     : flowSp;
 
   const aoBkcalStatus = aoNotCas ? "NotInvited" : (state.casValveClamp ? "LimHigh" : "GoodCas");
-  const ficBkcalStatus = (ficActual !== "CAS") ? "NotInvited" : (state.casValveClamp ? "LimHigh" : "GoodCas");
+  const ficBkcalStatus = (ficActual !== "CAS") ? "NotInvited" : ((state.casValveClamp || ficSpLimActive) ? "LimHigh" : "GoodCas");
 
-  // Tab 2: CTLSL1 Low-Select vs Broken CALC MIN(IN1,IN2) without BKCAL_SEL!
+  // Tab 2: CTLSL1 Low-Select (4 modes ONLY: OOS, IMan, Man, Auto — FBR PDF pp. 187-188) vs Broken CALC MIN(IN1,IN2)
   const pressBad = state.casPressSt === "BAD";
   const flowPidOut = Math.max(10, Math.min(100, +(68 + tempErr * 1.1).toFixed(1)));
   const pressErr = +(pressLim - state.casPressPv).toFixed(1);
@@ -2087,40 +2121,65 @@ function computeCascadeDerived() {
 
   let ctlslActual = state.casCalcMinBug ? "CALC (NO MODE)" : "AUTO";
   if (!state.casCalcMinBug) {
-    if (aoNotCas) ctlslActual = "IMan";
-    else if (pressBad) ctlslActual = "MAN";
+    if (state.casCtlslTarget === "OOS") ctlslActual = "OOS";
+    else if (aoNotCas) ctlslActual = "IMan";
+    else if (state.casCtlslTarget === "MAN" || pressBad) ctlslActual = "MAN";
   }
 
   const overrideActive = !state.casCalcMinBug && (ctlslActual === "AUTO") && (pressPidOut < flowPidOut);
   const calcWindupHazard = state.casCalcMinBug && (state.casPressPv > pressLim);
-  let ctlslOut = aoNotCas ? 45.0 : ((!state.casCalcMinBug && pressBad) ? 55.0 : Math.min(flowPidOut, pressPidOut));
-  if (state.casValveClamp && !aoNotCas) ctlslOut = 100.0;
+  let ctlslOut = (!state.casCalcMinBug && ctlslActual === "OOS")
+    ? 0.0
+    : (aoNotCas
+        ? 45.0
+        : ((!state.casCalcMinBug && state.casCtlslTarget === "MAN")
+            ? 50.0
+            : ((!state.casCalcMinBug && pressBad) ? 55.0 : Math.min(flowPidOut, pressPidOut))));
+  if (state.casValveClamp && !aoNotCas && ctlslActual === "AUTO") ctlslOut = 100.0;
 
-  const sel1Bkcal = state.casCalcMinBug ? "NONE (NO PIN!)" : (ctlslActual !== "AUTO" ? "NotInvited" : (overrideActive ? "LimHigh (Clamped!)" : (state.casValveClamp ? "LimHigh" : "GoodCas")));
-  const sel2Bkcal = state.casCalcMinBug ? "NONE → WOUND +240%!" : (ctlslActual !== "AUTO" ? "NotInvited" : (!overrideActive ? "LimHigh (Clamped!)" : (state.casValveClamp ? "LimHigh" : "GoodCas")));
+  const flowPidMode = (!state.casCalcMinBug && ctlslActual !== "AUTO") ? "IMan" : "AUTO";
+  const pressPidMode = pressBad ? "MAN" : ((!state.casCalcMinBug && ctlslActual !== "AUTO") ? "IMan" : "AUTO");
+
+  const sel1Bkcal = state.casCalcMinBug
+    ? "NONE (NO PIN!)"
+    : (ctlslActual === "OOS"
+        ? "Bad: OOS"
+        : (ctlslActual !== "AUTO"
+            ? `${ctlslOut}% | NotInvited`
+            : (overrideActive ? `${ctlslOut}% | NotSelected, LimHigh` : (state.casValveClamp ? "100% | LimHigh" : `${ctlslOut}% | GoodCas`))));
+  const sel2Bkcal = state.casCalcMinBug
+    ? "NONE (WOUND +240%!)"
+    : (ctlslActual === "OOS"
+        ? "Bad: OOS"
+        : (ctlslActual !== "AUTO"
+            ? `${ctlslOut}% | NotInvited`
+            : (!overrideActive ? `${ctlslOut}% | NotSelected, LimHigh` : (state.casValveClamp ? "100% | LimHigh" : `${ctlslOut}% | GoodCas`))));
 
   let pill = "CASCADE OK";
   let pillCls = "state-ALIGNED";
   if (state.tab === "cas2") {
     if (calcWindupHazard) { pill = "⚠ CALC WINDUP FAIL!"; pillCls = "state-FAILED"; }
     else if (state.casCalcMinBug) { pill = "CALC MIN (NO BKCAL!)"; pillCls = "state-HELD"; }
-    else if (pressBad) { pill = "CTLSL → MAN (BAD AI)"; pillCls = "state-FAILED"; }
-    else if (aoNotCas) { pill = "CTLSL → IMan"; pillCls = "state-HELD"; }
+    else if (ctlslActual === "OOS") { pill = "CTLSL OOS (BAD!)"; pillCls = "state-FAILED"; }
+    else if (pressBad) { pill = "CTLSL MAN (BAD SEL_2)"; pillCls = "state-FAILED"; }
+    else if (ctlslActual === "IMan") { pill = "ALL 3 IN IMan (45%)"; pillCls = "state-HELD"; }
+    else if (ctlslActual === "MAN") { pill = "CTLSL MAN (50% NI)"; pillCls = "state-HELD"; }
     else if (overrideActive) { pill = "PRESS OVERRIDE!"; pillCls = "state-FAILED"; }
     else if (state.casValveClamp) { pill = "HI-LIM CLAMP"; pillCls = "state-HELD"; }
     else { pill = "FLOW SELECTED"; pillCls = "state-ALIGNED"; }
   } else {
-    if (aoNotCas) { pill = "BOTH PIDs → IMan"; pillCls = "state-HELD"; }
-    else if (ticActual === "IMan") { pill = "MASTER → IMan"; pillCls = "state-HELD"; }
+    if (aoNotCas) { pill = "BOTH PIDs IN IMan"; pillCls = "state-HELD"; }
+    else if (ticActual === "IMan") { pill = "MASTER IN IMan"; pillCls = "state-HELD"; }
     else if (state.casValveClamp) { pill = state.casDynReset ? "HI-LIM CLAMP" : "MASTER WINDUP!"; pillCls = state.casDynReset ? "state-HELD" : "state-FAILED"; }
+    else if (ficSpLimActive) { pill = "FIC SP_HI_LIM (80!)"; pillCls = "state-HELD"; }
     else if (state.casSteamSag) { pill = "SAG REJECTED (+13%)"; pillCls = "state-RUNNING"; }
   }
 
   return {
     tempSp, pressLim, aoActual, aoNotCas, ficActual, ticActual,
-    tempErr, flowSp, steamFlowPv, sagBoost, ficOut, aoOut: aoNotCas ? 45.0 : ficOut,
+    tempErr, rawFlowDemand, ficSpLimActive, flowSp, steamFlowPv, sagBoost, ficOut, aoOut: aoNotCas ? 45.0 : ficOut,
     aoBkcalStatus, ficBkcalStatus, calcWindupHazard,
-    pressBad, flowPidOut, pressPidOut, ctlslActual, overrideActive, ctlslOut,
+    pressBad, flowPidOut, pressPidOut, flowPidMode, pressPidMode, ctlslActual, overrideActive, ctlslOut,
     sel1Bkcal, sel2Bkcal, pill, pillCls
   };
 }
@@ -2754,21 +2813,32 @@ function drawWire(parent, points, { active = false, fault = false, label = "", l
     }
     const attrs = { d, fill: "none", stroke, "stroke-width": width, "marker-end": marker };
     if (feedback) {
-      attrs.stroke = "#475569";
-      attrs["stroke-dasharray"] = "2,3";
+      if (fault && state.online) {
+        attrs.stroke = "#dc2626";
+        attrs["stroke-width"] = 2.4;
+        attrs["stroke-dasharray"] = "5,4";
+        attrs["marker-end"] = "url(#arrow-red)";
+      } else {
+        attrs.stroke = "#475569";
+        attrs["stroke-width"] = 1.8;
+        attrs["stroke-dasharray"] = "2,3";
+      }
     }
     parent.appendChild(el("path", attrs));
   }
 
   if (label && labelPos) {
     const lw = label.length * 6.3 + 12;
+    const isFaultLbl = Boolean(fault && state.online && !ref);
     parent.appendChild(el("rect", {
       x: labelPos[0] - lw / 2, y: labelPos[1] - 11, width: lw, height: 17, rx: 1,
-      fill: ref ? "#faf5ff" : "#ffffff", stroke: ref ? "#c084fc" : "#57554e", "stroke-width": 1
+      fill: ref ? "#faf5ff" : (isFaultLbl ? "#fef2f2" : "#ffffff"),
+      stroke: ref ? "#c084fc" : (isFaultLbl ? "#dc2626" : "#57554e"), "stroke-width": isFaultLbl ? 1.3 : 1
     }));
     parent.appendChild(el("text", {
       x: labelPos[0], y: labelPos[1] + 2,
-      "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: ref ? "#7e22ce" : "#0f172a",
+      "text-anchor": "middle", "font-size": 10, "font-weight": 700,
+      fill: ref ? "#7e22ce" : (isFaultLbl ? "#991b1b" : "#0f172a"),
       "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     }, label));
   }
@@ -4318,12 +4388,13 @@ function renderPidTab1(vp, pid) {
   drawFlag(vp, { id: "PID_MODE_REF", x: 38, y: 62, w: 168, h: 28, side: "left", label: "MODE (Int Ref: PID1)", sub: "Unwired (7017 p243)", liveText: pid.pidActual, status: pid.pidActual === "AUTO" ? "ok" : "warn" });
 
   // #1 AI1
+  const aiMaLabel = pid.wireBad ? "0.00" : String(pid.aiMa);
   drawFbdBlock(vp, {
     id: "PID_AI1_BLK", x: 38, y: 112, w: 176, h: 132, cls: "AI", name: "AI1 (FT-101)", execNum: 1,
     inputs: [],
     outputs: [{ name: "OUT", dy: 62 }],
     bodyLines: [
-      `MODE: ${state.ai1Mode === "MAN" ? "MAN (HOLD!)" : (state.ai1Mode === "SIM" ? "AUTO [SIM]" : "AUTO")} | ${pid.aiMa}mA`,
+      `MODE: ${state.ai1Mode === "MAN" ? "MAN (HOLD!)" : (state.ai1Mode === "SIM" ? "AUTO [SIM]" : "AUTO")} | ${aiMaLabel}mA`,
       `FV: ${pid.aiFieldVal}% | PV: ${pid.aiPvVal}`,
       state.aiDirectLtype ? "⚠ L_TYPE: Direct (%!)" : `OUT: ${pid.aiOutVal} gpm`,
       state.ai1Mode === "MAN" ? "FV/PV track; OUT Const!" : (state.ai1Mode === "SIM" ? "SIMULATE sets FIELD_VAL!" : "Indirect 0..150 | 1.5s")
@@ -4353,7 +4424,7 @@ function renderPidTab1(vp, pid) {
     inputs: [{ name: "CAS_IN", dy: 112 }],
     outputs: [{ name: "OUT", dy: 112 }, { name: "BKCAL_OUT", dy: 148 }],
     bodyLines: [
-      pid.aoStuckCasAuto ? "TGT: CAS | ACT: AUTO (Stuck!)" : `MODE: ${pid.aoActual}${pid.aoConfigErr ? " (DVC ERR!)" : (state.aoIncToClose ? " [IncCls]" : "")}`,
+      pid.aoStuckCasAuto ? "TGT: CAS | ACT: AUTO!" : `MODE: ${pid.aoActual}${pid.aoConfigErr ? " (DVC ERR!)" : (state.aoIncToClose ? " [IncCls]" : "")}`,
       `SP_WRK: ${pid.aoSpWrk}% (PV ${pid.aoValveOpenPct}%)`,
       `OUT/IO: ${pid.aoOut}% (${pid.aoMa} mA)`,
       state.bkcalBroken ? "⚠ No Init Ack (FBR p266)!" : (state.aoIncToClose && pid.aoActual === "MAN" ? "⚠ MAN skips Inc to Close!" : `BKCAL: ${pid.bkcalVal}% (${pid.bkcalShort})`)
@@ -4376,13 +4447,13 @@ function renderPidTab1(vp, pid) {
     feedback: true,
     fault: state.bkcalBroken,
     label: state.bkcalBroken
-      ? "✕ UNWIRED BKCAL (#3 to #2 Broken: AO1 stuck CAS/AUTO & +400% Windup!)"
+      ? "✕ UNWIRED BKCAL (#3 to #2 Broken: AO1 stuck CAS/AUTO!)"
       : `BKCAL (#3 to #2 Feedback: ${pid.bkcalVal}% | ${pid.bkcalShort})`,
     labelPos: [534, 314]
   });
 
   // Strip B: Pattern 2 / Ch. 10 Output Tracking Interlock -> PID1/TRK_IN_D (forces LO -> 0%)
-  drawSectionStrip(vp, 22, 360, 896, 184, "STRIP B (CH. 10 SAFETY TRACKING): CND_INTERLOCK (#4) TO PID1/TRK_IN_D (LO = 0%)", "#991b1b");
+  drawSectionStrip(vp, 22, 360, 896, 184, "STRIP B: SAFETY TRACKING — CND_INTERLOCK (#4) TO PID1/TRK_IN_D", "#991b1b");
 
   drawFlag(vp, { id: "PID_TRIP_IN", x: 38, y: 432, w: 196, h: 32, side: "left", label: "//PT_101/AI1/HI_HI_ACT", sub: "Process Trip (Purple Ref)", liveText: state.pidTrkTrip ? "TRIP!" : "CLEAR", status: state.pidTrkTrip ? "bad" : "ok" });
 
@@ -4396,7 +4467,7 @@ function renderPidTab1(vp, pid) {
   // Purple dashed learning-only expression reference into CND_INTERLOCK
   drawWire(vp, [[234, 448], [294, 448]], { ref: true, label: "expr ref", labelPos: [264, 434] });
   // Real gray dotted feedback wire from #4 CND_INTERLOCK back up to #2 PID1/TRK_IN_D (#4 -> #2!)
-  drawWire(vp, [[489, 452], [536, 452], [536, 344], [228, 344], [228, 238], [278, 238]], {
+  drawWire(vp, [[489, 452], [548, 452], [548, 344], [228, 344], [228, 238], [278, 238]], {
     feedback: true,
     label: "TRK_IN_D (#4 to #2 Feedback: Forces LO)",
     labelPos: [388, 344]
@@ -4620,8 +4691,14 @@ function renderPidTab3(vp, pid) {
 }
 
 function renderPidTab4(vp, pid) {
-  // Strip A: Ch. 10.2.1 Worked 2-out-of-3 Redundant Sensor Selection Inside ISEL1 (SELECT_TYPE = MID)
-  drawSectionStrip(vp, 22, 14, 896, 266, "STRIP A (CH. 10.2): ISEL1 2-OUT-OF-3 REDUNDANT THERMOCOUPLE SELECTOR (SELECT_TYPE = MID • FBR pp. 201–202)", "#1e3a8a");
+  // Strip A: Ch. 10.2.1 Worked 2-out-of-3 Redundant Sensor Selection Inside ISEL1 (SELECT_TYPE = Middle)
+  drawSectionStrip(vp, 22, 14, 896, 266, "STRIP A (CH. 10.2): ISEL1 2-OUT-OF-3 VOTING (SELECT_TYPE = MIDDLE • FBR PDF pp. 200–206)", "#1e3a8a");
+
+  const opBtn = el("g", { class: "clickable", "data-id": "ISEL1_BLK", "data-iselop": "toggle" });
+  opBtn.appendChild(el("rect", { x: 696, y: 17, width: 210, height: 21, rx: 4, fill: state.iselOpSelect === 2 ? "#b45309" : "#15803d", stroke: "#fde68a", "stroke-width": 1.1 }));
+  opBtn.appendChild(el("text", { x: 801, y: 31, "text-anchor": "middle", "font-size": 8.9, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" },
+    state.iselOpSelect === 2 ? "⚠ OP_SELECT = 2 (Locks IN_2!)" : "✓ OP_SELECT = 0 (Auto MID)"));
+  vp.appendChild(opBtn);
 
   const scBtns = [
     { idx: 0, lbl: "1. All 3 Healthy (180.1°C)" },
@@ -4643,27 +4720,27 @@ function renderPidTab4(vp, pid) {
   drawFlag(vp, { id: "ISEL1_BLK", x: 38, y: 198, w: 206, h: 32, side: "left", label: "TT_201C (IN_3)", sub: "DISABLE_3 = 0", liveText: state.iselScenario === 1 ? "450.0°C!" : (state.iselScenario === 2 ? "BAD" : "179.9°C"), status: state.iselScenario === 2 ? "bad" : (state.iselScenario === 1 ? "warn" : "ok"), badSt: state.iselScenario === 2 });
 
   drawFbdBlock(vp, {
-    id: "ISEL1_BLK", x: 318, y: 78, w: 248, h: 168, cls: "ISEL", name: "ISEL1 (Input Selector)", execNum: 1,
+    id: "ISEL1_BLK", x: 318, y: 78, w: 252, h: 168, cls: "ISEL (OOS / Man / Auto)", name: "ISEL1 (Input Selector)", execNum: 1,
     inputs: [{ name: "IN_1", dy: 24 }, { name: "IN_2", dy: 80 }, { name: "IN_3", dy: 136 }],
     outputs: [{ name: "OUT", dy: 80 }],
     bodyLines: [
-      "SELECT_TYPE = MID",
-      "OP_SELECT = 0 (Auto)",
-      `Winner: ${pid.isel.sel}`,
-      `OUT: ${pid.isel.out} (${pid.isel.st})`
+      "SELECT_TYPE = Middle | MIN_GOOD = 2",
+      state.iselOpSelect === 2 ? "OP_SELECT = 2 (MANUAL IN_2!)" : "OP_SELECT = 0 (Auto Voting)",
+      pid.isel.sel,
+      `OUT: ${pid.isel.out} [${pid.isel.st}]`
     ],
-    status: "ok", liveBadge: pid.isel.out
+    status: state.iselOpSelect === 2 ? "warn" : "ok", liveBadge: pid.isel.out
   });
 
-  drawFlag(vp, { id: "ISEL1_BLK", x: 636, y: 140, w: 262, h: 38, side: "right", label: "REACTOR_PV → PID1/IN", sub: pid.isel.rule.slice(0, 44), liveText: pid.isel.out, status: "ok" });
-  drawWire(vp, [[244, 102], [318, 102]], { active: true });
-  drawWire(vp, [[244, 158], [318, 158]], { active: state.iselScenario !== 3 });
-  drawWire(vp, [[244, 214], [318, 214]], { active: state.iselScenario !== 2, fault: state.iselScenario === 2 });
-  drawWire(vp, [[566, 158], [636, 158]], { active: true, label: pid.isel.out, labelPos: [601, 142] });
-  vp.appendChild(el("text", { x: 38, y: 264, "font-size": 9.3, "font-weight": 700, fill: "#1e3a8a" }, `Active Rule: ${pid.isel.rule}`));
+  drawFlag(vp, { id: "ISEL1_BLK", x: 636, y: 140, w: 262, h: 38, side: "right", label: "REACTOR_PV to PID1/IN", sub: pid.isel.rule.slice(0, 44), liveText: pid.isel.out, status: state.iselOpSelect === 2 ? "warn" : "ok" });
+  drawWire(vp, [[244, 102], [318, 102]], { active: state.iselOpSelect !== 2 });
+  drawWire(vp, [[244, 158], [318, 158]], { active: state.iselScenario !== 3 || state.iselOpSelect === 2 });
+  drawWire(vp, [[244, 214], [318, 214]], { active: state.iselScenario !== 2 && state.iselOpSelect !== 2, fault: state.iselScenario === 2 });
+  drawWire(vp, [[570, 158], [636, 158]], { active: true, label: pid.isel.out, labelPos: [603, 142] });
+  vp.appendChild(el("text", { x: 38, y: 264, "font-size": 9.2, "font-weight": 700, fill: state.iselOpSelect === 2 ? "#b45309" : "#1e3a8a" }, `Active Rule: ${pid.isel.rule}`));
 
-  // Strip B: Ch. 10.3 Composite Block (Embedded vs. Linked + Right-Click Drill Down / Push Up)
-  drawSectionStrip(vp, 22, 294, 896, 262, "STRIP B (CH. 10.3): COMPOSITE BLOCKS — EMBEDDED VS. LINKED CLASS", "#5b21b6");
+  // Strip B: Ch. 10.3 Composite Block (Embedded vs. Linked + Right-Click Drill Down / Push Up + BFI1 Binary First-Out)
+  drawSectionStrip(vp, 22, 294, 896, 262, "STRIP B (CH. 10.3): COMPOSITE BLOCKS & BFI1 FIRST-OUT", "#5b21b6");
 
   const drillBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "drill" });
   drillBtn.appendChild(el("rect", { x: 486, y: 298, width: 204, height: 22, rx: 4, fill: state.compDrilled ? "#0284c7" : "#334155", stroke: "#7dd3fc" }));
@@ -4675,42 +4752,74 @@ function renderPidTab4(vp, pid) {
   linkBtn.appendChild(el("text", { x: 802, y: 313, "text-anchor": "middle", "font-size": 9.4, "font-weight": 800, fill: "#fff" }, state.compLinked ? "⚠ LINKED Class (45 Pumps!)" : "✓ EMBEDDED (This CM Only)"));
   vp.appendChild(linkBtn);
 
+  const tripped = state.compBfiStage === 1;
   if (!state.compDrilled) {
-    drawFlag(vp, { id: "COMP_BLK", x: 38, y: 372, w: 190, h: 32, side: "left", label: "SUCT_OK_DI", sub: "Parent Input Wire", liveText: "True (1)", status: "ok" });
-    drawFlag(vp, { id: "COMP_BLK", x: 38, y: 428, w: 190, h: 32, side: "left", label: "DISCH_VLV_OPEN", sub: "Parent Input Wire", liveText: "True (1)", status: "ok" });
+    drawFlag(vp, { id: "COMP_BLK", x: 38, y: 352, w: 196, h: 28, side: "left", label: "VIB_HI_DI (wt 1)", sub: "Parent Input Wire", liveText: "0 (OK)", status: "ok" });
+    drawFlag(vp, { id: "COMP_BLK", x: 38, y: 398, w: 196, h: 28, side: "left", label: "SEAL_LO_DI (wt 2)", sub: tripped ? "1st Trip @ t=1.0s!" : "Parent Input Wire", liveText: tripped ? "1 (TRIP!)" : "0 (OK)", status: tripped ? "bad" : "ok" });
+    drawFlag(vp, { id: "COMP_BLK", x: 38, y: 444, w: 196, h: 28, side: "left", label: "FLOW_LO_DI (wt 4)", sub: tripped ? "2nd Trip @ t=2.0s" : "Parent Input Wire", liveText: tripped ? "1 (TRIP)" : "0 (OK)", status: tripped ? "bad" : "ok" });
     drawFbdBlock(vp, {
-      id: "COMP_BLK", x: 296, y: 346, w: 288, h: 152, cls: state.compLinked ? "LINKED COMPOSITE (MTR-11_ILOCK)" : "EMBEDDED COMPOSITE", name: "COMP_PMP_ILOCK", execNum: 5,
-      inputs: [{ name: "IN_SUCT", dy: 42 }, { name: "IN_DISCH", dy: 98 }],
+      id: "COMP_BLK", x: 296, y: 342, w: 288, h: 162, cls: state.compLinked ? "LINKED COMPOSITE (C_PMP_ILOCK)" : "EMBEDDED COMPOSITE (CONVERTED)", name: "COMP_PMP_ILOCK", execNum: 5,
+      inputs: [{ name: "VIB_HI", dy: 24 }, { name: "SEAL_LO", dy: 70 }, { name: "FLOW_LO", dy: 116 }],
       outputs: [{ name: "ILOCK_OK", dy: 70 }],
       bodyLines: [
-        state.compLinked ? "Library Class: Editing changes 45 CMs!" : "Embedded: Local to this CM only",
-        "Pins from Special Items palette",
-        "Click 'Drill Down' above to open!"
+        state.compLinked ? "Library Class: Structural edit updates 45 CMs!" : "Embedded (Convert > To Embedded): This CM only",
+        "Outer □ pins created via Special Items palette",
+        tripped ? "FIRST_OUT = 2 (SEAL_LO) | OUT_INT = 6!" : "Click 'Drill Down' above to test BFI1 live!"
       ],
-      status: state.compLinked ? "warn" : "ok", liveBadge: "OK (1)"
+      status: tripped ? "bad" : (state.compLinked ? "warn" : "ok"), liveBadge: tripped ? "TRIP (0)" : "OK (1)"
     });
-    drawFlag(vp, { id: "COMP_BLK", x: 648, y: 400, w: 248, h: 34, side: "right", label: "→ DC1/INTERLOCK_D", sub: "Fail-Safe Low (1 = Healthy)", liveText: "1 (OK)", status: "ok" });
-    drawWire(vp, [[228, 388], [296, 388]], { active: true });
-    drawWire(vp, [[228, 444], [296, 444]], { active: true });
-    drawWire(vp, [[584, 416], [648, 416]], { active: true });
+    drawFlag(vp, { id: "COMP_BLK", x: 646, y: 395, w: 252, h: 36, side: "right", label: "To DC1/INTERLOCK_D", sub: "Fail-Safe Low (0 = Forces LO Passive)", liveText: tripped ? "0 (LO!)" : "1 (OK)", status: tripped ? "bad" : "ok" });
+    drawWire(vp, [[234, 366], [296, 366]], { active: false });
+    drawWire(vp, [[234, 412], [296, 412]], { active: tripped, fault: tripped });
+    drawWire(vp, [[234, 458], [296, 458]], { active: tripped, fault: tripped });
+    drawWire(vp, [[584, 412], [646, 412]], { active: !tripped, fault: tripped });
   } else {
-    // Drilled-down internal FBD of COMP_PMP_ILOCK (Special Items pins + CND1 + BFI1 First-Out!)
-    vp.appendChild(el("rect", { x: 38, y: 332, width: 862, height: 210, rx: 5, fill: "#faf5ff", stroke: "#7c3aed", "stroke-width": 1.8, "stroke-dasharray": "6,3" }));
-    vp.appendChild(el("text", { x: 52, y: 350, "font-size": 9.8, "font-weight": 800, fill: "#5b21b6", "font-family": "ui-monospace, monospace" },
-      "INSIDE COMP_PMP_ILOCK (Executes at Parent Slot #5) — Special Items Input/Output Boxes Become Outer □ Pins!"));
-    drawFlag(vp, { id: "COMP_BLK", x: 52, y: 374, w: 176, h: 30, side: "left", label: "IN_SUCT (Special In)", sub: "", liveText: "1", status: "ok" });
-    drawFlag(vp, { id: "COMP_BLK", x: 52, y: 438, w: 176, h: 30, side: "left", label: "IN_DISCH (Special In)", sub: "", liveText: "1", status: "ok" });
+    // Drilled-down internal FBD of COMP_PMP_ILOCK (Special Items pins + BFI1 Binary First-Out + NOT1!)
+    vp.appendChild(el("rect", { x: 34, y: 326, width: 872, height: 224, rx: 5, fill: "#faf5ff", stroke: "#7c3aed", "stroke-width": 1.8, "stroke-dasharray": "6,3" }));
+    vp.appendChild(el("text", { x: 46, y: 344, "font-size": 9.1, "font-weight": 800, fill: "#5b21b6", "font-family": "ui-monospace, monospace" },
+      "INSIDE COMP_PMP_ILOCK (#5) — Special Items □ Pins + BFI1 Binary FIRST_OUT (FBR p. 408)"));
+
+    const tripBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "bfitrip" });
+    tripBtn.appendChild(el("rect", { x: 544, y: 330, width: 198, height: 20, rx: 4, fill: tripped ? "#b91c1c" : "#dc2626", stroke: "#fecaca" }));
+    tripBtn.appendChild(el("text", { x: 643, y: 343.5, "text-anchor": "middle", "font-size": 8.6, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" }, "⚡ Sim Cascaded Seal+Flow Trip"));
+    vp.appendChild(tripBtn);
+
+    const rstBtn = el("g", { class: "clickable", "data-id": "COMP_BLK", "data-compaction": "bfireset" });
+    rstBtn.appendChild(el("rect", { x: 750, y: 330, width: 146, height: 20, rx: 4, fill: "#0f766e", stroke: "#99f6e4" }));
+    rstBtn.appendChild(el("text", { x: 823, y: 343.5, "text-anchor": "middle", "font-size": 8.6, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" }, "↺ Pulse RESET_IN := 1"));
+    vp.appendChild(rstBtn);
+
+    drawFlag(vp, { id: "COMP_BLK", x: 46, y: 380, w: 174, h: 28, side: "left", label: "VIB_HI (Special In)", sub: "IN_D1 weight = 1", liveText: "0", status: "ok" });
+    drawFlag(vp, { id: "COMP_BLK", x: 46, y: 428, w: 174, h: 28, side: "left", label: "SEAL_LO (Special In)", sub: tripped ? "1st @ t=1s (wt = 2!)" : "IN_D2 weight = 2", liveText: tripped ? "1!" : "0", status: tripped ? "bad" : "ok" });
+    drawFlag(vp, { id: "COMP_BLK", x: 46, y: 476, w: 174, h: 28, side: "left", label: "FLOW_LO (Special In)", sub: tripped ? "2nd @ t=2s (wt = 4)" : "IN_D3 weight = 4", liveText: tripped ? "1" : "0", status: tripped ? "bad" : "ok" });
+
     drawFbdBlock(vp, {
-      id: "COMP_BLK", x: 286, y: 364, w: 248, h: 138, cls: "BFI (BOOLEAN FAN INPUT)", name: "BFI1 (First-Out Trap)", execNum: 1,
-      inputs: [{ name: "IN_D1", dy: 25 }, { name: "IN_D2", dy: 89 }],
-      outputs: [{ name: "OUT_D", dy: 58 }],
-      bodyLines: ["Latches FIRST trip cause", "(COURSE p. 304 MTR-11_ILOCK)", "FIRST_OUT = 0 (Healthy)"],
-      status: "ok", liveBadge: "1"
+      id: "COMP_BLK", x: 254, y: 372, w: 242, h: 162, cls: "BFI (BOOLEAN FAN INPUT)", name: "BFI1 (First-Out Trap)", execNum: 1,
+      inputs: [{ name: "IN_D1", dy: 22 }, { name: "IN_D2", dy: 70 }, { name: "IN_D3", dy: 118 }],
+      outputs: [{ name: "OUT_D", dy: 70 }],
+      bodyLines: [
+        "ARM_TRAP = 1 (from DC1/PV_D)",
+        tripped ? "FIRST_OUT = 2 (Latched SEAL_LO!)" : "FIRST_OUT = 0 (Armed & Clear)",
+        tripped ? "OUT_INT = 6 (2+4) | OUT_D = 1" : "OUT_INT = 0 | OUT_D = 0",
+        "RESET_IN := 1 clears FIRST_OUT"
+      ],
+      status: tripped ? "bad" : "ok", liveBadge: tripped ? "FO=2" : "FO=0"
     });
-    drawFlag(vp, { id: "COMP_BLK", x: 606, y: 406, w: 274, h: 34, side: "right", label: "ILOCK_OK (Special Out)", sub: "Becomes outer right □ pin!", liveText: "1 (Healthy)", status: "ok" });
-    drawWire(vp, [[228, 389], [286, 389]], { active: true });
-    drawWire(vp, [[228, 453], [286, 453]], { active: true });
-    drawWire(vp, [[534, 422], [606, 422]], { active: true });
+
+    drawFbdBlock(vp, {
+      id: "COMP_BLK", x: 524, y: 388, w: 122, h: 92, cls: "NOT", name: "NOT1", execNum: 2,
+      inputs: [{ name: "IN_D", dy: 54 }],
+      outputs: [{ name: "OUT_D", dy: 54 }],
+      bodyLines: [tripped ? "Inverts 1 to 0" : "Inverts 0 to 1"],
+      status: tripped ? "bad" : "ok", liveBadge: tripped ? "0" : "1"
+    });
+
+    drawFlag(vp, { id: "COMP_BLK", x: 672, y: 424, w: 222, h: 36, side: "right", label: "ILOCK_OK (Special Out)", sub: "Outer □ pin to DC1/INTERLOCK_D", liveText: tripped ? "0 (LO!)" : "1 (OK)", status: tripped ? "bad" : "ok" });
+    drawWire(vp, [[220, 394], [254, 394]], { active: false });
+    drawWire(vp, [[220, 442], [254, 442]], { active: tripped, fault: tripped });
+    drawWire(vp, [[220, 490], [254, 490]], { active: tripped, fault: tripped });
+    drawWire(vp, [[496, 442], [524, 442]], { active: tripped, fault: tripped });
+    drawWire(vp, [[646, 442], [672, 442]], { active: !tripped, fault: tripped });
   }
 }
 
@@ -4718,7 +4827,7 @@ function renderPidTab4(vp, pid) {
 // 4E. RENDERERS FOR MODULE 5: CASCADE_201 (MASTER-SLAVE CASCADE + CTLSL OVERRIDE — CH. 9)
 // =========================================================================
 function renderCascadeTab1(vp, cas) {
-  drawSectionStrip(vp, 22, 16, 896, 526, "MASTER → SLAVE CASCADE (TIC_201 → FIC_201 → AO_VLV) WITH DOUBLE GRAY DOTTED BKCAL FEEDBACK CHAIN", "#1e3a8a");
+  drawSectionStrip(vp, 22, 16, 896, 526, "SERIES MASTER-TO-SLAVE CASCADE (TIC_201 TO FIC_201 TO AO_VLV) WITH TWO-HOP GRAY DOTTED BKCAL CHAIN", "#1e3a8a");
 
   // #1 AI_TT
   drawFbdBlock(vp, {
@@ -4735,11 +4844,11 @@ function renderCascadeTab1(vp, cas) {
     outputs: [{ name: "OUT", dy: 118 }],
     bodyLines: [
       `TGT: ${state.casTicTarget} | ACT: ${cas.ticActual}`,
-      `Temp SP: ${cas.tempSp} °C`,
-      `Temp PV: ${state.casTempPv} °C`,
+      `SP: ${cas.tempSp}°C | PV: ${state.casTempPv}°C`,
+      `DynRstLim: ${state.casDynReset ? "ON ✓" : "OFF ⚠"}`,
       `Flow SP Out: ${cas.flowSp} gpm`
     ],
-    status: cas.ticActual === "IMan" ? "warn" : (cas.ticActual === "AUTO" ? "ok" : "normal"),
+    status: (!state.casDynReset && state.casValveClamp) ? "bad" : ((cas.ticActual === "IMan" || cas.ficSpLimActive) ? "warn" : (cas.ticActual === "AUTO" ? "ok" : "normal")),
     liveBadge: `${cas.flowSp}`
   });
 
@@ -4750,11 +4859,11 @@ function renderCascadeTab1(vp, cas) {
     outputs: [{ name: "OUT", dy: 118 }, { name: "BKCAL_OUT", dy: 152 }],
     bodyLines: [
       `TGT: ${state.casFicTarget} | ACT: ${cas.ficActual}`,
-      `SP:${cas.flowSp} | PV:${cas.steamFlowPv} gpm`,
+      `SP:${cas.flowSp}${cas.ficSpLimActive ? " (LIM80!)" : ""} | PV:${cas.steamFlowPv}`,
       `Vlv Out: ${cas.ficOut}%${state.casSteamSag ? " (+13% Sag!)" : ""}`,
       `BKCAL: ${cas.ficBkcalStatus}`
     ],
-    status: (cas.ficActual === "IMan" || cas.ficActual !== "CAS") ? "warn" : "ok",
+    status: (cas.ficActual === "IMan" || cas.ficActual !== "CAS" || cas.ficSpLimActive) ? "warn" : "ok",
     liveBadge: `${cas.ficOut}%`
   });
 
@@ -4777,17 +4886,17 @@ function renderCascadeTab1(vp, cas) {
   drawWire(vp, [[410, 192], [458, 192]], { active: cas.ficActual === "CAS", label: `${cas.flowSp}`, labelPos: [434, 176] });
   drawWire(vp, [[656, 192], [704, 192]], { active: !cas.aoNotCas, label: `${cas.ficOut}%`, labelPos: [680, 176] });
 
-  // Gray dotted BKCAL feedback wire #4 -> #3
+  // Gray dotted BKCAL feedback wire #4 back to #3
   drawWire(vp, [[888, 224], [902, 224], [902, 302], [434, 302], [434, 226], [458, 226]], {
     feedback: true,
-    label: `BKCAL #4 → #3 (${cas.aoOut}% | ${cas.aoBkcalStatus})`,
+    label: `BKCAL Hop 1 (#4 to #3: ${cas.aoOut}% | ${cas.aoBkcalStatus})`,
     labelPos: [684, 302]
   });
 
-  // Gray dotted BKCAL feedback wire #3 -> #2
+  // Gray dotted BKCAL feedback wire #3 back to #2
   drawWire(vp, [[656, 226], [672, 226], [672, 344], [190, 344], [190, 226], [212, 226]], {
     feedback: true,
-    label: `BKCAL #3 → #2 (${cas.flowSp} gpm | ${cas.ficBkcalStatus})`,
+    label: `BKCAL Hop 2 (#3 to #2: ${cas.flowSp} gpm | ${cas.ficBkcalStatus})`,
     labelPos: [414, 344]
   });
 
@@ -4796,28 +4905,31 @@ function renderCascadeTab1(vp, cas) {
   vp.appendChild(el("rect", { x: 41, y: 375, width: 846, height: 26, rx: 5, fill: "#0f172a" }));
   vp.appendChild(el("text", { x: 56, y: 392, "font-size": 10.2, "font-weight": 800, fill: "#ffffff" }, "WHY CASCADE LOOPS NEED BOTH GRAY DOTTED BKCAL FEEDBACK WIRES (TRY IT LIVE ABOVE!):"));
   const clines = [
-    "1. Normal Cascade: Master TIC (#2) in AUTO outputs Flow SP → Slave FIC (#3) in CAS outputs Valve % → AO_VLV (#4) in CAS.",
-    "2. Drop Slave FIC to AUTO or MAN: FIC sends 'NotInvited' up BKCAL (#3 → #2) → Master TIC drops to IMan and tracks Flow SP!",
-    "3. Drop AO_VLV to MAN: 'NotInvited' ripples BACKWARDS through BOTH BKCAL wires → BOTH FIC and TIC drop to IMan bumplessly!",
-    "4. Click 'Valve: HI-LIM Clamp': 'LimHigh' ripples up BOTH BKCAL wires so NEITHER Slave FIC nor Master TIC winds up its integral!"
+    "1. Normal Cascade: Master TIC (#2, AUTO) wires Flow SP to Slave FIC (#3, CAS) wiring Valve % to AO_VLV (#4, CAS).",
+    "2. Slave Obey SP lim if Cas (80 gpm): Cold 160°C clamps FIC SP_WRK=80 gpm & sends LimHigh up Hop 2 below 100% valve!",
+    "3. Drop Slave FIC to AUTO/MAN (single IMan) OR AO_VLV to MAN (two-hop NotInvited drops BOTH FIC & TIC into IMan!).",
+    "4. Valve HI-LIM 100% + DynRst ON vs OFF: Disabling Dynamic Reset Limiting lets Master wind Flow SP up to 120.0 gpm!"
   ];
   clines.forEach((ln, i) => {
-    vp.appendChild(el("text", { x: 56, y: 422 + i * 24, "font-size": 9.8, fill: "#1e293b", "font-family": "ui-monospace, monospace" }, ln));
+    vp.appendChild(el("text", { x: 56, y: 422 + i * 24, "font-size": 9.5, fill: "#1e293b", "font-family": "ui-monospace, monospace" }, ln));
   });
 }
 
 function renderCascadeTab2(vp, cas) {
-  drawSectionStrip(vp, 22, 16, 896, 526, "OVERRIDE CONTROL: CTLSL1 (CONTROL SELECTOR, SEL_TYPE = LOW, FBR p. 185) + DUAL BKCAL ANTI-WINDUP", "#7c2d12");
+  drawSectionStrip(vp, 22, 16, 896, 526, "OVERRIDE CONTROL: CTLSL1 (4 MODES: OOS/IMAN/MAN/AUTO • SEL_TYPE = LOW, FBR pp. 185–190) + BKCAL_SEL1 & BKCAL_SEL2", "#7c2d12");
+
+  const shortBk1 = cas.sel1Bkcal.replace("NotSelected, LimHigh", "NotSel, LimHi");
+  const shortBk2 = cas.sel2Bkcal.replace("NotSelected, LimHigh", "NotSel, LimHi");
 
   // #1 PID_FLOW (Normal Control)
   drawFbdBlock(vp, {
-    id: "CAS_OVR_FLOW", x: 46, y: 62, w: 226, h: 148, cls: "PID", name: "PID_FLOW (Normal)", execNum: 1,
+    id: "CAS_OVR_FLOW", x: 38, y: 62, w: 238, h: 148, cls: "PID", name: "PID_FLOW (Normal)", execNum: 1,
     inputs: [{ name: "BKCAL_IN", dy: 122 }],
     outputs: [{ name: "OUT", dy: 96 }],
     bodyLines: [
-      `Flow Demand: ${cas.flowPidOut}%`,
-      !cas.overrideActive && cas.ctlslActual === "AUTO" ? "★ SELECTED BY CTLSL1" : "Unselected (Clamped)",
-      `BKCAL_IN: ${cas.sel1Bkcal}`
+      `MODE: ${cas.flowPidMode} | Out: ${cas.flowPidOut}%`,
+      state.casCalcMinBug ? "CALC MIN (No BKCAL wire!)" : (!cas.overrideActive && cas.ctlslActual === "AUTO" ? "★ SELECTED BY CTLSL1" : (cas.ctlslActual !== "AUTO" ? "Tracking CTLSL1 (IMan)" : "NotSelected (LimHigh!)")),
+      `BKCAL: ${shortBk1}`
     ],
     status: (!cas.overrideActive && cas.ctlslActual === "AUTO") ? "ok" : "warn",
     liveBadge: `${cas.flowPidOut}%`
@@ -4825,31 +4937,36 @@ function renderCascadeTab2(vp, cas) {
 
   // #2 PID_HI_PRESS (High Discharge Pressure Override)
   drawFbdBlock(vp, {
-    id: "CAS_OVR_PRESS", x: 46, y: 244, w: 226, h: 148, cls: "PID", name: "PID_HI_PRESS (Override)", execNum: 2,
+    id: "CAS_OVR_PRESS", x: 38, y: 244, w: 238, h: 148, cls: "PID", name: "PID_HI_PRESS (Override)", execNum: 2,
     inputs: [{ name: "BKCAL_IN", dy: 122 }],
     outputs: [{ name: "OUT", dy: 96 }],
     bodyLines: [
-      `Press: ${state.casPressPv.toFixed(1)} / 8.5 bar`,
+      `MODE: ${cas.pressPidMode} | ${state.casPressPv.toFixed(1)}/8.5 bar`,
       `Override Out: ${cas.pressPidOut}%`,
-      cas.overrideActive ? "⚠ OVERRIDE ACTIVE!" : `BKCAL_IN: ${cas.sel2Bkcal}`
+      cas.overrideActive ? "⚠ OVERRIDE ACTIVE!" : `BKCAL: ${shortBk2}`
     ],
-    status: cas.pressBad ? "bad" : (cas.overrideActive ? "bad" : "normal"),
+    status: cas.pressBad || state.casCalcMinBug ? "bad" : (cas.overrideActive ? "bad" : (cas.pressPidMode === "IMan" ? "warn" : "normal")),
     liveBadge: cas.pressBad ? "BAD" : `${cas.pressPidOut}%`, badSt: cas.pressBad
   });
 
-  // #3 CTLSL1 (Control Selector — FBR p. 185!)
+  // #3 CTLSL1 (Control Selector — FBR pp. 185-190!)
   drawFbdBlock(vp, {
-    id: "CAS_CTLSL_BLK", x: 356, y: 112, w: 248, h: 230, cls: "CTLSL", name: "CTLSL1 (LOW Select)", execNum: 3,
-    inputs: [{ name: "SEL_1", dy: 110 }, { name: "SEL_2", dy: 148 }, { name: "BKCAL_IN", dy: 188 }],
-    outputs: [{ name: "OUT", dy: 116 }, { name: "BKCAL_SEL1", dy: 152 }, { name: "BKCAL_SEL2", dy: 188 }],
+    id: "CAS_CTLSL_BLK", x: 356, y: 112, w: 248, h: 230, cls: state.casCalcMinBug ? "CALC (BUG: NO BKCAL!)" : "CTLSL", name: state.casCalcMinBug ? "CALC_MIN (BROKEN!)" : "CTLSL1 (LOW Select)", execNum: 3,
+    inputs: state.casCalcMinBug
+      ? [{ name: "IN1", dy: 110 }, { name: "IN2", dy: 148 }]
+      : [{ name: "SEL_1", dy: 110 }, { name: "SEL_2", dy: 148 }, { name: "BKCAL_IN", dy: 188 }],
+    outputs: state.casCalcMinBug
+      ? [{ name: "OUT1", dy: 116 }]
+      : [{ name: "OUT", dy: 116 }, { name: "BKCAL_SEL1", dy: 152 }, { name: "BKCAL_SEL2", dy: 188 }],
     bodyLines: [
-      `SEL_TYPE: LOW (min)`,
+      state.casCalcMinBug ? "OUT1 := MIN(IN1, IN2);" : "SEL_TYPE: Low (No Cas mode!)",
       `MODE.ACTUAL: ${cas.ctlslActual}`,
-      `Winner: ${cas.ctlslActual !== "AUTO" ? cas.ctlslActual : (cas.overrideActive ? "SEL_2 (PRESS!)" : "SEL_1 (FLOW)")}`,
+      `Active: ${cas.ctlslActual !== "AUTO" && !state.casCalcMinBug ? cas.ctlslActual : (cas.overrideActive ? "SEL_2 (PRESS!)" : "SEL_1 (FLOW)")}`,
       `OUT: ${cas.ctlslOut}%`
     ],
-    status: cas.pressBad ? "bad" : (cas.overrideActive ? "warn" : (cas.ctlslActual === "AUTO" ? "ok" : "warn")),
-    liveBadge: `${cas.ctlslOut}%`
+    status: (cas.pressBad || state.casCalcMinBug || cas.ctlslActual === "OOS") ? "bad" : ((cas.overrideActive || cas.ctlslActual !== "AUTO") ? "warn" : "ok"),
+    liveBadge: cas.ctlslActual === "OOS" ? "OOS" : `${cas.ctlslOut}%`,
+    badSt: cas.ctlslActual === "OOS"
   });
 
   // #4 AO_VLV
@@ -4862,38 +4979,47 @@ function renderCascadeTab2(vp, cas) {
       `Valve: ${cas.ctlslOut}%`,
       `BKCAL: ${cas.aoBkcalStatus}`
     ],
-    status: (cas.aoNotCas || state.casValveClamp) ? "warn" : "ok",
+    status: cas.ctlslActual === "OOS" ? "bad" : ((cas.aoNotCas || state.casValveClamp) ? "warn" : "ok"),
     liveBadge: `${cas.ctlslOut}%`
   });
 
   // Forward wires (#1/#2 -> #3 -> #4)
-  drawWire(vp, [[272, 158], [312, 158], [312, 222], [356, 222]], { active: !cas.overrideActive && cas.ctlslActual === "AUTO", label: `${cas.flowPidOut}%`, labelPos: [312, 142] });
-  drawWire(vp, [[272, 340], [312, 340], [312, 260], [356, 260]], { active: cas.overrideActive, fault: cas.pressBad || cas.overrideActive, label: cas.pressBad ? "BAD ✕" : `${cas.pressPidOut}%`, labelPos: [312, 354] });
-  drawWire(vp, [[604, 228], [682, 228]], { active: !cas.aoNotCas, fault: cas.overrideActive, label: `${cas.ctlslOut}%`, labelPos: [643, 212] });
+  drawWire(vp, [[276, 158], [314, 158], [314, 222], [356, 222]], { active: !cas.overrideActive && (cas.ctlslActual === "AUTO" || state.casCalcMinBug), label: `${cas.flowPidOut}%`, labelPos: [314, 142] });
+  drawWire(vp, [[276, 340], [314, 340], [314, 260], [356, 260]], { active: cas.overrideActive, fault: cas.pressBad || cas.overrideActive || cas.calcWindupHazard, label: cas.pressBad ? "BAD ✕" : `${cas.pressPidOut}%`, labelPos: [314, 354] });
+  drawWire(vp, [[604, 228], [682, 228]], { active: !cas.aoNotCas && cas.ctlslActual !== "OOS", fault: cas.overrideActive || cas.calcWindupHazard || cas.ctlslActual === "OOS", label: `${cas.ctlslOut}%`, labelPos: [643, 212] });
 
-  // Gray dotted BKCAL feedback #4 -> #3
-  drawWire(vp, [[880, 264], [896, 264], [896, 370], [336, 370], [336, 300], [356, 300]], {
-    feedback: true,
-    label: `AO BKCAL_OUT → CTLSL1/BKCAL_IN (${cas.aoBkcalStatus})`,
-    labelPos: [638, 370]
-  });
+  // Gray dotted BKCAL feedback #4 back to #3 + BKCAL_SEL1 & BKCAL_SEL2 (omitted when CALC MIN bug active!)
+  if (!state.casCalcMinBug) {
+    drawWire(vp, [[880, 264], [896, 264], [896, 370], [336, 370], [336, 300], [356, 300]], {
+      feedback: true,
+      label: `AO BKCAL_OUT to CTLSL1/BKCAL_IN (${cas.aoBkcalStatus})`,
+      labelPos: [638, 370]
+    });
+    drawWire(vp, [[604, 264], [626, 264], [626, 424], [22, 424], [22, 184], [38, 184]], {
+      feedback: true,
+      fault: cas.ctlslActual === "OOS",
+      label: `BKCAL_SEL1 to PID_FLOW (${cas.sel1Bkcal})`,
+      labelPos: [310, 424]
+    });
+    drawWire(vp, [[604, 300], [614, 300], [614, 456], [30, 456], [30, 366], [38, 366]], {
+      feedback: true,
+      fault: cas.ctlslActual === "OOS",
+      label: `BKCAL_SEL2 to PID_HI_PRESS (${cas.sel2Bkcal})`,
+      labelPos: [310, 456]
+    });
+  } else {
+    drawWire(vp, [[604, 300], [614, 300], [614, 440], [30, 440], [30, 366], [38, 366]], {
+      feedback: true,
+      fault: true,
+      label: "✕ NO BKCAL_SEL PINS ON CALC — PID_HI_PRESS WOUND TO +240%!",
+      labelPos: [324, 440]
+    });
+  }
 
-  // Gray dotted BKCAL_SEL1 (#3 -> #1) & BKCAL_SEL2 (#3 -> #2)
-  drawWire(vp, [[604, 264], [626, 264], [626, 424], [26, 424], [26, 184], [46, 184]], {
-    feedback: true,
-    label: `BKCAL_SEL1 → PID_FLOW (${cas.sel1Bkcal})`,
-    labelPos: [250, 424]
-  });
-  drawWire(vp, [[604, 300], [614, 300], [614, 456], [34, 456], [34, 366], [46, 366]], {
-    feedback: true,
-    label: `BKCAL_SEL2 → PID_HI_PRESS (${cas.sel2Bkcal})`,
-    labelPos: [250, 456]
-  });
-
-  // Bottom FBR p187 Gotcha Strip
+  // Bottom FBR pp. 185-190 Gotcha Strip
   vp.appendChild(el("rect", { x: 40, y: 478, width: 848, height: 52, rx: 5, fill: "#fff7ed", stroke: "#fb923c", "stroke-width": 1.4 }));
-  vp.appendChild(el("text", { x: 54, y: 498, "font-size": 9.8, "font-weight": 800, fill: "#9a3412" }, "REAL-PLANT TEST (FBR pp. 185–187): Drag 'Disch Press' above 8.5 bar to watch PID_HI_PRESS pinch the valve via LOW-select while BKCAL_SEL1 clamps PID_FLOW!"));
-  vp.appendChild(el("text", { x: 54, y: 517, "font-size": 9.5, fill: "#7c2d12" }, "Then toggle 'Press .ST: BAD' — per FBR p. 187, a Bad status on ANY connected SEL_1..3 input automatically sheds CTLSL1 actual mode from AUTO to MAN!"));
+  vp.appendChild(el("text", { x: 54, y: 498, "font-size": 9.5, "font-weight": 800, fill: "#9a3412" }, "OFFICIAL CTLSL RULES (FBR PDF pp. 186–190): Inputs = SEL_1..3; Outputs = BKCAL_SEL1..3 (no underscore!); 4 Modes ONLY (OOS, IMan, Man, Auto — NO Cas!)."));
+  vp.appendChild(el("text", { x: 54, y: 517, "font-size": 9.3, fill: "#7c2d12" }, "Non-selected BKCAL_SELx sends 'Not Selected, High Limited' (for Low-Select); ANY Bad SEL_1..3 input sheds CTLSL1 from Auto to Man (55%)!"));
 }
 
 // =========================================================================
@@ -7272,10 +7398,10 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["BKCAL Value", state.bkcalBroken ? "UNWIRED" : `${pid.bkcalVal}%`, state.bkcalBroken ? "v-bad" : "v-info"], ["BKCAL Status", pid.bkcalShort, state.bkcalBroken ? "v-bad" : (pid.aoNotCas || pid.windupClamped ? "v-warn" : "v-good")]]
     },
     PID_CND_TRIP: {
-      type: "INTERLOCK TRACKING (#4 — FBR PDF p. 234 & p. 413)",
+      type: "INTERLOCK TRACKING (#4 — FBR PDF pp. 244, 250 & p. 413)",
       title: "CND_INTERLOCK Wired Backward to PID1/TRK_IN_D",
-      role: "Monitors process high-high pressure trip. When True, wires OUT_D = 1 into PID1/TRK_IN_D, forcing PID1 actual mode to LO (Local Override) and clamping OUT := TRK_VAL (0.0% closed)!",
-      paths: [["OUT_D to TRK_IN_D", "Gray dotted feedback wire (#4 back to #2)"]],
+      role: "Monitors process high-high pressure trip. When True, wires OUT_D = 1 into PID1/TRK_IN_D, forcing PID1 actual mode to LO (Local Override) and clamping OUT := TRK_VAL (0.0% closed; 50.0% on split-range pH!). Always check BOTH Track Enable & Track in Manual (in OOS mode!) and set TRACK_OPT = Track if Bad (default Use Last Good Value is NOT preserved on controller switchover!).",
+      paths: [["OUT_D to TRK_IN_D", "Gray dotted feedback wire (#4 back to #2)"], ["TRACK_OPT (FBR PDF p. 250)", "Set 'Track if Bad' so Bad TRK_IN_D.ST fail-safe forces LO!"]],
       expr: `'//PT_101/AI1/HI_HI_ACT.CV' = True`,
       live: [["Execution Order", "#4", "v-info"], ["TRK_IN_D", state.pidTrkTrip ? "True (LO at 0%)" : "False", state.pidTrkTrip ? "v-bad" : "v-good"]]
     },
@@ -7360,46 +7486,46 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     CAS_AI_TT: {
       type: "MASTER SENSOR (#1)",
       title: "AI_TT (Reactor Temperature)",
-      role: "Measures reactor temperature (°C) and feeds Master PID_TIC (#2). Master loop is slow (temperature), while Slave loop (steam flow) is fast — classic Cascade architecture!",
-      paths: [["OUT → PID_TIC/IN", "Wired live temperature measurement"]],
+      role: "Measures slow reactor batch temperature (°C) and feeds Master PID_TIC (#2). Master loop responds over minutes, while inner Slave steam flow loop responds 3x to 5x faster in seconds!",
+      paths: [["OUT to PID_TIC/IN", "Wired live temperature measurement"]],
       expr: `(* Master PV = Reactor Temperature *)`,
       live: [["Temp PV", `${state.casTempPv} °C`, "v-info"], ["Temp SP", `${cas.tempSp} °C`, "v-info"]]
     },
     CAS_TIC_BLK: {
-      type: "MASTER PID (#2 — CASCADE PRIMARY)",
-      title: "PID_TIC (Master Temperature PID)",
-      role: "Runs in AUTO and outputs a Flow Setpoint (gpm) to Slave PID_FIC/CAS_IN! Whenever Slave PID_FIC drops out of CAS (to AUTO, MAN, or IMan), PID_FIC's BKCAL_OUT tells PID_TIC 'Not Invited', forcing Master PID_TIC into IMan so it tracks bumplessly without winding up!",
-      paths: [["OUT → PID_FIC/CAS_IN", "Master output becomes Slave's Cascade Setpoint"], ["BKCAL_IN", "Gray dotted feedback wire from PID_FIC/BKCAL_OUT (#3 → #2)"]],
-      expr: `(* Tip: Enable FRSIPID_OPTS 'Dynamic Reset Limit' on Master PID\n   to use Slave PV for external reset feedback (FBR p. 238)! *)`,
-      live: [["TIC Target / Actual", `${state.casTicTarget} / ${cas.ticActual}`, cas.ticActual === "AUTO" ? "v-good" : "v-warn"], ["Flow SP Out", `${cas.flowSp} gpm`, "v-info"]]
+      type: "MASTER PID (#2 — CASCADE PRIMARY • FBR PDF pp. 238, 245)",
+      title: "PID_TIC (Master Temperature PID & Dynamic Reset Limiting)",
+      role: "Runs in AUTO and outputs a desired Steam Flow Setpoint (0..120 gpm, matching Slave PV_SCALE) to Slave PID_FIC/CAS_IN! Pair Master FRSIPID_OPTS 'Dynamic Reset Limiting' with Slave CONTROL_OPTS 'Use PV for BKCAL_OUT' so Master reset dynamically tracks actual delivered steam flow without winding up! Whenever Slave leaves CAS, Hop 2 BKCAL_OUT sends 'Not Invited' to park Master PID_TIC in bumpless IMan.",
+      paths: [["OUT to PID_FIC/CAS_IN", "Master output becomes Slave's Cascade Setpoint (gpm)"], ["BKCAL_IN", "Hop 2 gray dotted feedback wire from PID_FIC/BKCAL_OUT (#3 back to #2)"]],
+      expr: `(* Place PID_TIC in OOS (OS) to edit FRSIPID_OPTS: *)\nDynamic Reset Limiting = ${state.casDynReset} (FBR PDF pp. 238, 245)\nOUT_SCALE = 0..120 gpm (matches Slave PID_FIC/PV_SCALE!)`,
+      live: [["TIC Target / Actual", `${state.casTicTarget} / ${cas.ticActual}`, cas.ticActual === "AUTO" ? "v-good" : "v-warn"], ["Flow SP Out", `${cas.flowSp} gpm${cas.ficSpLimActive ? " (Clamped @ 80!)" : ""}`, (!state.casDynReset && state.casValveClamp) ? "v-bad" : "v-info"], ["Dynamic Reset Limiting", state.casDynReset ? "ON ✓" : "OFF ⚠ (Winds to 120!)", state.casDynReset ? "v-good" : "v-bad"]]
     },
     CAS_FIC_BLK: {
-      type: "SLAVE PID (#3 — CASCADE SECONDARY)",
-      title: "PID_FIC (Slave Steam Flow PID)",
-      role: "Runs in CAS mode, obeying Master PID_TIC's Flow SP while rapidly rejecting steam header pressure disturbances before reactor temperature ever moves! Passes AO_VLV's limit/mode status right back up to Master PID_TIC via BKCAL_OUT.",
-      paths: [["CAS_IN", "Receives Flow SP from Master PID_TIC/OUT"], ["BKCAL_OUT → PID_TIC/BKCAL_IN", "Propagates NotInvited or LimHigh up to Master!"]],
-      expr: `(* If operator puts FIC in AUTO or MAN, cascade breaks cleanly:\n   FIC BKCAL_OUT = NotInvited -> Master TIC drops to IMan! *)`,
-      live: [["FIC Target / Actual", `${state.casFicTarget} / ${cas.ficActual}`, cas.ficActual === "CAS" ? "v-good" : "v-warn"], ["Valve Out", `${cas.ficOut}%`, "v-info"], ["BKCAL_OUT", cas.ficBkcalStatus, "v-info"]]
+      type: "SLAVE PID (#3 — 3-5x FASTER INNER LOOP • FBR PDF pp. 243–244, 249)",
+      title: "PID_FIC (Slave Steam Flow PID & Obey SP lim if Cas)",
+      role: "Runs in CAS mode, obeying Master PID_TIC's Flow SP while rapidly rejecting -20% steam header pressure sags in 1–3 seconds before reactor temperature ever moves! Checking CONTROL_OPTS 'Obey SP lim if Cas or RCas' enforces SP_HI_LIM (80 gpm test!) in CAS and sends 'Limited High' up Hop 2 BKCAL_OUT to clamp Master windup even below 100% valve travel! Note: SP_RATE_UP/DN on PID applies ONLY in Auto (FBR PDF p. 249).",
+      paths: [["CAS_IN", "Receives Flow SP from Master PID_TIC/OUT (Bad CAS_IN sheds to AUTO/MAN, FBR p. 243)"], ["BKCAL_OUT to PID_TIC/BKCAL_IN", "Propagates NotInvited, LimHigh, or Slave PV ('Use PV for BKCAL_OUT') up to Master!"]],
+      expr: `(* Editable in OOS only (FBR PDF p. 244): *)\nObey SP lim if Cas or RCas = True  |  SP_HI_LIM = ${state.casFicSpLim80 ? "80.0 gpm (CLAMPING!)" : "120.0 gpm"}\nUse PV for BKCAL_OUT = True`,
+      live: [["FIC Target / Actual", `${state.casFicTarget} / ${cas.ficActual}`, cas.ficActual === "CAS" ? "v-good" : "v-warn"], ["SP_WRK / Steam PV", `${cas.flowSp} / ${cas.steamFlowPv} gpm`, cas.ficSpLimActive ? "v-warn" : "v-info"], ["Valve Out / BKCAL", `${cas.ficOut}% (${cas.ficBkcalStatus})`, "v-info"]]
     },
     CAS_AO_BLK: {
-      type: "FINAL CONTROL ELEMENT (#4)",
+      type: "FINAL CONTROL ELEMENT (#4 — BOTTOM-UP CASCADE ANCHOR)",
       title: "AO_VLV (Steam / Process Control Valve)",
-      role: "Final Analog Output block driving the physical valve. If AO_VLV drops to MAN or hits 100% HI-LIM, its BKCAL_OUT signal ripples BACKWARDS up the entire gray dotted feedback chain to prevent windup on every upstream PID!",
-      paths: [["BKCAL_OUT", "Feeds back to Slave PID_FIC (Tab 1) or CTLSL1 (Tab 2)"]],
+      role: "Final Analog Output block driving the physical valve. Always close cascades BOTTOM-UP (AO_VLV to CAS first, then Slave PID_FIC to CAS)! If AO_VLV drops to MAN (45%), 'NotInvited' ripples BACKWARDS up Hop 1 (#4 to #3) and Hop 2 (#3 to #2) — dropping BOTH PIDs (or CTLSL1 + both Override PIDs on Tab 2!) into bumpless IMan!",
+      paths: [["BKCAL_OUT", "Feeds back to Slave PID_FIC (Tab 1) or CTLSL1/BKCAL_IN (Tab 2)"]],
       expr: `(* Single valve limit or MAN mode protects the ENTIRE upstream chain via BKCAL! *)`,
       live: [["AO Mode", cas.aoActual, cas.aoActual === "CAS" ? "v-good" : "v-warn"], ["Valve Pos", `${state.tab === "cas2" ? cas.ctlslOut : cas.aoOut}%`, "v-info"]]
     },
     CAS_CTLSL_BLK: {
-      type: "CONTROL SELECTOR (#3 — FBR pp. 185–189)",
-      title: "CTLSL1 (Low-Select Override Controller)",
-      role: "Real DeltaV Control Selector (CTLSL) block! Compares SEL_1 (Normal Flow PID) and SEL_2 (High-Pressure Override PID) using SEL_TYPE = LOW, sending the lower signal to AO_VLV. Crucially, CTLSL1 sends separate BKCAL_SEL1 and BKCAL_SEL2 feedback wires back to BOTH PIDs so the unselected PID tracks and NEVER winds up! (FBR p. 187 gotcha: if ANY connected SEL input goes BAD, CTLSL1 drops from AUTO to MAN!)",
+      type: "CONTROL SELECTOR (#3 — FBR PDF pp. 185–191)",
+      title: "CTLSL1 (Low-Select Override • 4 Modes Only • Exact Pin Spelling)",
+      role: "Official DeltaV Control Selector (CTLSL) block! Four critical FBR rules: (1) Inputs use underscores (SEL_1..SEL_3) while back-calc outputs have NO underscore before the digit (BKCAL_SEL1..BKCAL_SEL3), and CTLSL has NO SELECTED parameter! (2) Supports ONLY 4 modes: OOS, IMan, Man, Auto (NO Cas mode!). (3) Non-selected BKCAL_SELx outputs send winning OUT + 'Not Selected, High Limited' (for Low-Select) so standby PIDs NEVER wind up. (4) Per FBR PDF p. 187, ANY Bad status on connected SEL_1..3 in Auto automatically sheds CTLSL1 to Man!",
       paths: [
-        ["SEL_1 / SEL_2", "Wired from PID_FLOW/OUT and PID_HI_PRESS/OUT"],
-        ["BKCAL_SEL1 / BKCAL_SEL2", "Gray dotted anti-windup wires back to BOTH PIDs!"]
+        ["SEL_1 / SEL_2 (underscores!)", "Wired from PID_FLOW/OUT and PID_HI_PRESS/OUT"],
+        ["BKCAL_SEL1 / BKCAL_SEL2 (no _!)", "Gray dotted 'Not Selected, High Limited' anti-windup wires back to BOTH PIDs!"]
       ],
-      expr: `SEL_TYPE = LOW (min of SEL_1 and SEL_2)\nModes: OOS, IMan, Man, Auto (FBR p. 187)\nBad SEL_1/2/3 in Auto -> actual mode sheds to Man!`,
+      expr: `SEL_TYPE = Low  |  Supported Modes: OOS, IMan, Man, Auto (NO Cas!)\nNon-selected BKCAL_SELx = OUT [GoodCascade: Not Selected, High Limited]\nAny Bad SEL_1..3 in Auto sheds MODE.ACTUAL to Man (FBR PDF p. 187)!`,
       live: [
-        ["CTLSL1 Actual Mode", cas.ctlslActual, cas.ctlslActual === "AUTO" ? "v-good" : "v-bad"],
+        ["CTLSL1 Mode (TGT/ACT)", state.casCalcMinBug ? "CALC (NO MODE!)" : `${state.casCtlslTarget} / ${cas.ctlslActual}`, cas.ctlslActual === "AUTO" ? "v-good" : "v-bad"],
         ["Winning Input", cas.ctlslActual !== "AUTO" ? cas.ctlslActual : (cas.overrideActive ? "SEL_2 (HI-PRESS!)" : "SEL_1 (FLOW)"), cas.overrideActive ? "v-bad" : "v-good"],
         ["OUT to AO_VLV", `${cas.ctlslOut}%`, "v-info"]
       ]
@@ -7407,18 +7533,18 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     CAS_OVR_FLOW: {
       type: "NORMAL CONTROL PID (#1 — OVERRIDE LOOP)",
       title: "PID_FLOW (Normal Flow Controller)",
-      role: "Runs the valve during normal operation. When Discharge Pressure exceeds 8.5 bar and PID_HI_PRESS takes over through CTLSL1, BKCAL_SEL1 clamps PID_FLOW so it cannot wind up to 100% while unselected!",
-      paths: [["OUT → CTLSL1/SEL_1", "Normal flow demand"], ["BKCAL_IN ← CTLSL1/BKCAL_SEL1", "Prevents reset windup during pressure override"]],
-      expr: `(* When unselected by CTLSL1, BKCAL_SEL1 clamps integral windup! *)`,
-      live: [["Flow Demand", `${cas.flowPidOut}%`, "v-info"], ["BKCAL_SEL1", cas.sel1Bkcal, cas.overrideActive ? "v-warn" : "v-good"]]
+      role: "Controls flow during normal operation (6.5 bar < 8.5 bar). When Discharge Pressure exceeds 8.5 bar and PID_HI_PRESS wins Low-Select, CTLSL1/BKCAL_SEL1 sends '43.0% | Not Selected, High Limited' to clamp PID_FLOW; if CTLSL1 enters MAN, IMan, or OOS, PID_FLOW drops to bumpless IMan!",
+      paths: [["OUT to CTLSL1/SEL_1", "Normal flow demand"], ["BKCAL_IN from CTLSL1/BKCAL_SEL1", "Prevents reset windup during pressure override"]],
+      expr: `(* When non-selected by CTLSL1 Low-Select, BKCAL_SEL1 = Not Selected, High Limited! *)`,
+      live: [["Mode / Flow Demand", `${cas.flowPidMode} / ${cas.flowPidOut}%`, "v-info"], ["BKCAL_SEL1", cas.sel1Bkcal, (cas.overrideActive || cas.flowPidMode !== "AUTO") ? "v-warn" : "v-good"]]
     },
     CAS_OVR_PRESS: {
       type: "OVERRIDE PID (#2 — HIGH-PRESSURE GUARD)",
       title: "PID_HI_PRESS (High Discharge Pressure Override)",
-      role: "Sits quietly in standby while Discharge Pressure is safely below 8.5 bar (BKCAL_SEL2 keeps it from winding up!). The moment pressure rises above 8.5 bar, its output drops below PID_FLOW and seamlessly wins CTLSL1's LOW-select to pinch the valve back!",
-      paths: [["OUT → CTLSL1/SEL_2", "Pinches valve when Disch Press > 8.5 bar"], ["BKCAL_IN ← CTLSL1/BKCAL_SEL2", "Keeps PID_HI_PRESS primed & windup-free in standby!"]],
-      expr: `(* Override SP = 8.5 bar; if Press Sensor .ST goes BAD, CTLSL1 drops to MAN! *)`,
-      live: [["Disch Press", `${state.casPressPv.toFixed(1)} bar (${state.casPressSt})`, cas.pressBad || cas.overrideActive ? "v-bad" : "v-good"], ["Override Out", `${cas.pressPidOut}%`, "v-info"], ["BKCAL_SEL2", cas.sel2Bkcal, "v-info"]]
+      role: "Sits primed in standby at 72.4% while Discharge Pressure is safely at 6.5 bar because CTLSL1/BKCAL_SEL2 sends '72.4% | Not Selected, High Limited' (FBR PDF p. 188)! On the very first scan pressure crosses 8.5 bar (e.g. 9.5 bar), PID_HI_PRESS drops to 43.0% and wins Low-Select — whereas a rookie CALC MIN block has zero BKCAL pins, letting PID_HI_PRESS wind to +240% (stuck at 94.0%)!",
+      paths: [["OUT to CTLSL1/SEL_2", "Pinches valve when Disch Press > 8.5 bar"], ["BKCAL_IN from CTLSL1/BKCAL_SEL2", "Holds PID_HI_PRESS at 72.4% (NotSelected, LimHigh) in standby!"]],
+      expr: `(* Override SP = 8.5 bar; if Press Sensor .ST goes BAD, CTLSL1 sheds Auto to Man! *)`,
+      live: [["Mode / Disch Press", `${cas.pressPidMode} / ${state.casPressPv.toFixed(1)} bar (${state.casPressSt})`, cas.pressBad || cas.overrideActive ? "v-bad" : "v-good"], ["Override Out", `${cas.pressPidOut}%`, state.casCalcMinBug ? "v-bad" : "v-info"], ["BKCAL_SEL2", cas.sel2Bkcal, state.casCalcMinBug ? "v-bad" : "v-info"]]
     },
 
     // --- MODULE 6: 3WT-0001-NEUT (REAL PLANT PCSD EM — CH. 11) ---
@@ -7769,20 +7895,20 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["BFI1/OUT_INT vs FIRST_OUT", state.dcBfiStage === 1 ? "OUT_INT=6 | FIRST_OUT=2!" : (state.dcBfiStage === 2 ? "OUT_INT=0 | FIRST_OUT=2 (Latched!)" : "0 | 0 (Clear)"), state.dcBfiStage > 0 ? "v-bad" : "v-good"], ["NOT1 to DC1/INTERLOCK_D", state.dcIlock ? "1 (Healthy)" : "0 (TRIP — LO!)", state.dcIlock ? "v-good" : "v-bad"]]
     },
     ISEL1_BLK: {
-      type: "INPUT SELECTOR BLOCK (#1 — FBR pp. 201–202)",
-      title: "ISEL1 — 2-out-of-3 Redundant Sensor Selector (SELECT_TYPE = MID)",
-      role: "Selects MAX, MIN, MID (median), FIRST_GOOD, or AVG of up to 4 redundant sensors (IN_1..IN_4) with OP_SELECT (0 = Auto) and DISABLE_1..4 calibration bypasses. Automatically ignores any BAD input and averages the remaining 2 healthy sensors! Never use ISEL for PID outputs (use CTLSL with BKCAL_SEL1..3).",
-      paths: [["SELECT_TYPE = MID", "Rejects high/low drift outliers even while .ST = GOOD"], ["DISABLE_1..4", "Cleanly excludes a sensor during maintenance calibration"]],
-      expr: `ISEL1/SELECT_TYPE = MID | OP_SELECT = 0\nActive Result: ${pid.isel.out} (${pid.isel.rule})`,
-      live: [["Selected Source", pid.isel.sel, "v-info"], ["OUT.CV / .ST", `${pid.isel.out} (${pid.isel.st})`, "v-good"]]
+      type: "INPUT SELECTOR BLOCK (#1 — FBR PDF pp. 200–206 / Book pp. 184–190)",
+      title: "ISEL1 — 2-out-of-3 Redundant Sensor Selector (SELECT_TYPE = Middle)",
+      role: "Supports 3 modes (OOS, Man, Auto) and 6 SELECT_TYPE algorithms (First Good, Minimum, Maximum, Middle, Average, Hot Backup) across IN_1..IN_4 with DISABLE_1..4, OP_SELECT (0 = Auto; 1..4 = direct input override — Case 10F!), and MIN_GOOD quorum check (usable < MIN_GOOD sets OUT.ST & SELECTED.ST = Bad!). Contrast with mode-less SGSL (IN1..IN16 no underscore, max/min/avg only) and CTLSL (SEL_1..3 + BKCAL_SEL1..3 for PID outputs).",
+      paths: [["SELECT_TYPE = Middle", "Rejects Good drift outliers AND auto-excludes Bad or DISABLE_n inputs"], ["OP_SELECT / MIN_GOOD", "Keep OP_SELECT = 0 for 2oo3 voting; set MIN_GOOD = 2 so double fault flags Bad"]],
+      expr: `ISEL1/SELECT_TYPE = Middle | OP_SELECT = ${state.iselOpSelect} | MIN_GOOD = 2\nActive Result: ${pid.isel.out} (${pid.isel.rule})`,
+      live: [["Selected / Quorum", pid.isel.sel, state.iselOpSelect === 2 ? "v-warn" : "v-info"], ["OUT.CV / .ST", `${pid.isel.out} [${pid.isel.st}]`, "v-good"]]
     },
     COMP_BLK: {
-      type: "COMPOSITE FUNCTION BLOCK (CONFIG pp. 377–381)",
-      title: "COMP_PMP_ILOCK — Embedded vs. Linked Library Composite",
-      role: "CRITICAL PLANT SAFETY CHECK: Before editing ANY Composite block in Control Studio, check whether it is EMBEDDED (lives only inside this single CM/EM) or LINKED (references a shared Library Composite Class—editing it changes all 45 pumps across the plant!). Right-click → Drill Down to inspect live internal blocks (like BFI1 First-Out) executing at parent slot #5!",
-      paths: [["Special Items Palette", "Input/Output Parameters inside the Composite become outer □ pins"], ["Drill Down / Push Up", "Right-click Composite → Drill Down; click Push Up arrow to return"]],
-      expr: `Class Scope: ${state.compLinked ? "LINKED Library Class (affects 45 CMs!)" : "EMBEDDED (local to this CM only)"}\nView: ${state.compDrilled ? "Drilled Down Inside Composite" : "Parent Sheet View"}`,
-      live: [["Composite Type", state.compLinked ? "LINKED (Library!)" : "EMBEDDED (Local)", state.compLinked ? "v-warn" : "v-good"], ["View Mode", state.compDrilled ? "Inside Composite" : "Parent Diagram", "v-info"]]
+      type: "COMPOSITE FUNCTION BLOCK & BFI1 (CONFIG PDF pp. 374–384 • FBR PDF pp. 407–410)",
+      title: "COMP_PMP_ILOCK (#5) — Embedded vs. Linked Class & Binary BFI1 First-Out",
+      role: "CRITICAL PLANT SAFETY CHECK: Before editing ANY Composite block, check whether it is EMBEDDED (both structure & params local to this 1 CM/EM) or LINKED (structural diagram lives in DeltaV Library—editing updates all 45 pumps!). To customize 1 pump safely Off-Line: Right-click Composite > Convert > To Embedded. Inside, BFI1 weights IN_D1..16 in binary (1, 2, 4, 8...), snapshots OUT_INT into FIRST_OUT on the first trip while ARM_TRAP != 0, and clears on BFI1/RESET_IN.CV := 1!",
+      paths: [["Special Items Palette", "Input/Output Parameters inside Composite become outer □ pins"], ["Drill Down / Convert", "On-Line: Right-click > Drill Down (Push Up to return) | Off-Line: Convert > To Embedded"]],
+      expr: `Class Scope: ${state.compLinked ? "LINKED Library Class (structural edit affects 45 CMs!)" : "EMBEDDED (Convert > To Embedded — local to this CM only)"}\nBFI1 Telemetry: OUT_INT = ${state.compBfiStage === 1 ? "6 (2+4)" : "0"} | FIRST_OUT = ${state.compBfiStage === 1 ? "2 (IN_D2: SEAL_LO!)" : "0"} | ILOCK_OK = ${state.compBfiStage === 1 ? "0 (LO!)" : "1"}`,
+      live: [["Composite Type", state.compLinked ? "LINKED (Library!)" : "EMBEDDED (Local)", state.compLinked ? "v-warn" : "v-good"], ["BFI1 FIRST_OUT / OUT_INT", state.compBfiStage === 1 ? "FIRST_OUT=2 | OUT_INT=6!" : "0 | 0 (Healthy)", state.compBfiStage === 1 ? "v-bad" : "v-good"]]
     },
     LS_GEM_CARD: {
       type: "DELTAV LIVE HMI ↔ CONTROL STUDIO (LIVE pp. 16, 22, 46, 51)",
@@ -8079,16 +8205,17 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     push("mod", "PID1$GAIN / PID1$RESET", "1.25 / 10.0 s/rpt", "GoodNonCascade (128)", "Class Linked ($)", "Param Shortcut ($)", "Unwired Box Type #4 (Preserves Class!)");
     push("mod", "HI_FLOW_ALM", state.pidPv > 95 ? "True (1 — ALARM!)" : "False (0 — Normal)", "GoodNonCascade (128)", "False", "Wired from CND_HI_FLOW (□ Left)", "Output Param • Boolean (To Higher Level)", state.pidPv > 95 ? "pv-bad" : "pv-ok");
     push("sel", "AI1 Checkpoints (FV / PV / OUT)", `FV=${pid.aiFieldVal}% | PV=${pid.aiPvVal} | OUT=${pid.aiOutVal}${state.aiDirectLtype ? "%" : "gpm"}`, pid.aiOutStText, `MODE=${state.ai1Mode}`, `L_TYPE=${state.aiDirectLtype ? "Direct⚠" : "Indirect✓"}`, "Ch. 8.1.3: FV tracks wire/SIM; MAN=Const freezes PID I!", pid.aiBad || state.aiDirectLtype ? "pv-bad" : (state.ai1Mode !== "AUTO" ? "pv-warn" : ""));
-    push("sel", "PID1/PV.CV & PID1/IO_IN", `${pid.effPv} gpm (IO_IN=${state.pidIoInTrap ? "CH99!" : "Unassigned"})`, "GoodNonCascade", "Wired from AI1/OUT", `Action=${state.pidDirectAct ? "Direct(-)" : "Reverse(+)"}`, "PID Block (#2) • FBR PDF p.232 IO_IN Rule", state.pidIoInTrap ? "pv-bad" : "");
+    push("sel", "PID1/PV.CV & PID1/IO_IN", `${pid.effPv} gpm (IO_IN=${state.pidIoInTrap ? "CH99!" : "Unassigned"})`, pid.aiBad && !state.pidIoInTrap ? "BadSensorFail (16)" : "GoodNonCascade", "Wired from AI1/OUT", `Action=${state.pidDirectAct ? "Direct(-)" : "Reverse(+)"}`, "PID Block (#2) • FBR PDF p.232 IO_IN Rule", (state.pidIoInTrap || pid.aiBad) ? "pv-bad" : "");
     push("sel", "PID1/CONTROL_OPTS & STATUS_OPTS", `TrkEn=ON, TrkMan=${state.pidTrkInMan ? "ON" : "OFF⚠"}, TgtManBad=${state.pidBadTgtMan ? "ON" : "OFF"}`, "GoodNonCascade", "Edit in OOS Only!", `OUT=${pid.pidOut}%`, "Bitstring Options (FBR PDF pp. 234, 241)", pid.trkDefeatedByMan ? "pv-bad" : "");
     push("sel", "AO1 Checkpoints (SP_WRK / OUT / IO)", `SP_WRK=${pid.aoSpWrk}% | OUT=${pid.aoOut}% (${pid.aoMa} mA)`, pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodNonCascade", `IncToClose=${state.aoIncToClose ? "ON" : "OFF"}`, `MODE=${state.aoTarget}/${pid.aoActual} (Vlv ${pid.aoValveOpenPct}%)`, "Ch. 8.1.3: Inv in CAS; MAN sets raw OUT!", pid.aoStuckCasAuto ? "pv-bad" : (state.aoIncToClose && pid.aoActual === "MAN" ? "pv-warn" : ""));
     push("sel", "AO1/BKCAL_OUT to PID1/BKCAL_IN", state.bkcalBroken ? "UNWIRED! (AO1 stuck CAS/AUTO)" : `${pid.bkcalVal}% | ${pid.bkcalStatus}`, state.bkcalBroken ? "BadNotConnected" : (pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodCascade (192)"), "5-Step Init Ack", state.aoDvcErr ? "DVC=4-20mA ERR!" : (state.bkcalBroken ? "BROKEN WIRE!" : "DVC=% OK"), "Gray Dotted Feedback Wire (#3 back to #2)", (pid.aoConfigErr || state.bkcalBroken) ? "pv-bad" : (pid.aoNotCas || pid.windupClamped ? "pv-warn" : "pv-ok"));
-    push("sel", "ISEL1/OUT & COMP_PMP_ILOCK", `${pid.isel.out} (${pid.isel.sel})`, "GoodNonCascade", "SELECT_TYPE=MID", state.compLinked ? "LINKED Class (45!)" : "EMBEDDED Local", "Ch. 10 Selector & Composite (#5)");
+    push("sel", "ISEL1/OUT & COMP_PMP_ILOCK", `${pid.isel.out} (${pid.isel.sel}) | FO=${state.compBfiStage === 1 ? "2 (OUT_INT=6!)" : "0"}`, pid.isel.st, `OP_SELECT=${state.iselOpSelect} | MIN_GOOD=2`, state.compLinked ? "LINKED Class (45!)" : "EMBEDDED Local", "Ch. 10 ISEL1 (#1) & COMP/BFI1 (#5)", (state.iselOpSelect === 2 || state.compBfiStage === 1) ? "pv-warn" : "");
   } else if (m === "cascade") {
-    push("mod", "PID_TIC (#2 Master)", `ACT: ${cas.ticActual} | OUT: ${cas.flowSp} gpm`, "GoodCascade", "AUTO (SP=180°C)", `DynRstLim=${state.casDynReset ? "ON✓" : "OFF⚠"}`, "Master PID → Slave CAS_IN", cas.ticActual === "IMan" ? "pv-warn" : "pv-ok");
-    push("mod", "PID_FIC (#3 Slave)", `ACT: ${cas.ficActual} | PV: ${cas.steamFlowPv} gpm → ${cas.ficOut}%`, "GoodCascade", "CAS", `HdrSag=${state.casSteamSag ? "-20% (+13% Vlv)" : "0%"}`, "Fast Inner Loop (3–5x Faster!)", cas.ficActual !== "CAS" ? "pv-warn" : "pv-ok");
-    push("sel", "CTLSL1 (#3 Low-Select)", `ACT: ${cas.ctlslActual} | OUT: ${cas.ctlslOut}%`, cas.pressBad ? "Bad Shed→MAN" : "GoodCascade", "SEL_TYPE=LOW", state.casCalcMinBug ? "⚠ CALC MIN (No BKCAL!)" : "CTLSL1 Official", "Override Selector (FBR p185–189)", cas.calcWindupHazard || cas.pressBad ? "pv-bad" : "");
-    push("sel", "BKCAL_SEL1 / BKCAL_SEL2", `${cas.sel1Bkcal} / ${cas.sel2Bkcal}`, "GoodCascade", "Anti-Windup", `PressPID=${cas.pressPidOut}%`, "Gray Dotted Standby Clamping Wires", state.casCalcMinBug ? "pv-bad" : "");
+    push("mod", "PID_TIC (#2 Master)", `TGT:${state.casTicTarget} | ACT:${cas.ticActual} | FlowSP:${cas.flowSp} gpm`, "GoodCascade (192)", "AUTO (SP=180°C)", `DynRstLim=${state.casDynReset ? "ON✓" : "OFF⚠"}`, "Master PID wired to Slave CAS_IN (0..120 gpm)", (!state.casDynReset && state.casValveClamp) ? "pv-bad" : (cas.ticActual === "IMan" || cas.ficSpLimActive ? "pv-warn" : "pv-ok"));
+    push("mod", "PID_FIC (#3 Slave • 3-5x Fast)", `TGT:${state.casFicTarget} | ACT:${cas.ficActual} | PV:${cas.steamFlowPv} gpm | OUT:${cas.ficOut}%`, "GoodCascade (192)", `SP_HI_LIM=${state.casFicSpLim80 ? "80.0!" : "120.0"}`, `HdrSag=${state.casSteamSag ? "-20% (+13% Vlv)" : "0%"} | BKCAL=${cas.ficBkcalStatus}`, "Obey SP lim if Cas + Use PV for BKCAL_OUT (FBR p.244)", cas.ficActual !== "CAS" || cas.ficSpLimActive ? "pv-warn" : "pv-ok");
+    push("sel", "AO_VLV (#4 Final Valve)", `TGT:${state.casAoTarget} | ACT:${cas.aoActual} | OUT:${state.tab === "cas2" ? cas.ctlslOut : cas.aoOut}%`, "GoodCascade (192)", "CAS", `Hop1 BKCAL=${cas.aoBkcalStatus}`, "Close Bottom-Up (AO_VLV to CAS first!)", cas.aoNotCas || state.casValveClamp ? "pv-warn" : "pv-ok");
+    push("sel", "CTLSL1 (#3 Low-Select)", `TGT:${state.casCtlslTarget} | ACT:${cas.ctlslActual} | OUT:${cas.ctlslOut}%`, cas.ctlslActual === "OOS" ? "BadOutOfService" : (cas.pressBad ? "Bad Shed to MAN" : "GoodCascade (192)"), "4 Modes: OOS/IMan/Man/Auto", state.casCalcMinBug ? "⚠ CALC MIN (No BKCAL!)" : "SEL_TYPE=Low (No Cas!)", "Official Control Selector (FBR PDF pp. 185–190)", cas.calcWindupHazard || cas.pressBad || cas.ctlslActual === "OOS" ? "pv-bad" : (cas.ctlslActual !== "AUTO" ? "pv-warn" : "pv-ok"));
+    push("sel", "BKCAL_SEL1 / BKCAL_SEL2", `SEL1=[${cas.sel1Bkcal}] | SEL2=[${cas.sel2Bkcal}]`, cas.ctlslActual === "OOS" ? "BadOutOfService" : "GoodCascade", "No '_' before 1/2/3!", `FlowPID=${cas.flowPidMode} | PressPID=${cas.pressPidMode}(${cas.pressPidOut}%)`, "Gray Dotted NotSelected + LimHigh Standby Wires", state.casCalcMinBug || cas.ctlslActual === "OOS" ? "pv-bad" : "");
   } else if (m === "pwneut") {
     push("mod", "A_COMMAND / A_TARGET / A_PV", `${pw.activeCmd === "OFF" ? "Undefined" : pw.activeCmd} / ${pw.activeCmd} / ${pw.activeCmd}`, "GoodNonCascade", "OFF (Complete)", "A_TIME=23.001s | TIME=1.62e6s", "PCSD _EM_CMD32_140 (3N1-CTR-03)");
     push("mod", "HOLD_REQ & OPR_CMD_MASK", `HOLD_REQ=${pw.holdReq} | MASK=47`, "GoodNonCascade", "True in OFF/HOLD", "1+2+4+8+32 (Bit4 DISCH=0!)", "ACQ_REL (#1) Arbitration & Mode-Lock", !pw.holdReq ? "pv-warn" : "pv-ok");
@@ -8811,89 +8938,140 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws10: {
       mod: "cascade",
-      csClick: "Real Control Studio: Open CASCADE_201 and trace each gray dotted feedback wire from a BKCAL_OUT pin back to the upstream BKCAL_IN pin (#4 to #3, then #3 to #2), plus CTLSL1 BKCAL_SEL1..2.",
+      csClick: "Real Control Studio: Open CASCADE_201 > View > Parameter View > inspect Master PID_TIC (FRSIPID_OPTS: Dynamic Reset Limiting), Slave PID_FIC (CONTROL_OPTS: Obey SP lim if Cas or RCas & Use PV for BKCAL_OUT), and CTLSL1 (4 modes OOS/IMan/Man/Auto, SEL_1..3 & BKCAL_SEL1..3).",
       labs: [
         {
-          id: "10a", title: "Lab 10A: -20% Steam Header Sag Rejection & Dynamic Reset Limit",
-          steps: "Click '⚡ Load Lab' (Temp = 180°C). Click 'Steam Hdr: Normal' so it reads 'Steam Hdr: -20% SAG!': the Slave flow loop opens the valve +13% before the temperature moves. Then click 'Valve: Normal' so it reads 'Valve: HI-LIM 100%!' (valve clamped), and click 'DynRst: ON ✓' so it reads 'DynRst: OFF ⚠': the Master winds the Flow SP up to 120 gpm.",
-          watch: "Tab 1: the Master PID_TIC (#2) OUT is wired to the Slave PID_FIC (#3) CAS_IN, and the FIC OUT is wired to AO1 (#4). Watch the Dynamic Reset Limit windup guard.",
-          focusControls: ["btnCasSteamSag", "btnCasClamp", "btnCasDynRst"],
-          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casTempPv = 180; state.tab = "cas1"; state.selectedId = "CAS_FIC_BLK"; state.notice = ""; },
+          id: "10a", title: "Lab 10A: -20% Steam Sag Rejection, Slave 'Obey SP lim if Cas' (80 gpm) & Master Dynamic Reset Limit",
+          steps: "Click '⚡ Load Lab' (Tab 1 at 180°C). 1) Click 'Steam Hdr: Normal' ('Steam Hdr: -20% SAG!') and click 'PID_FIC (Slave) (#3)' on the sheet: fast Slave boosts AO_VLV +13.0% (to 63.7%) to hold 65.0 gpm before Temp moves! Click 'Steam Hdr: -20% SAG!' back to Normal. 2) Drag 'Temp PV' cold to 160°C, click 'FIC SP Lim: 120' ('FIC SP Lim: 80 gpm!'), and click 'PID_TIC (Master) (#2)' to prove FBR p.244 'Obey SP lim if Cas' (Slave clamps SP_WRK=80 gpm at 62.4% valve & sends LimHigh up Hop 2!), then click 'FIC SP Lim' back to 120. 3) Click 'Valve: Normal' ('Valve: HI-LIM 100%!') and toggle 'DynRst: ON ✓' to 'DynRst: OFF ⚠'.",
+          watch: "Tab 1 PID_TIC (#2) & PID_FIC (#3) + Param View: +13% steam sag rejection, 80 gpm Slave SP_HI_LIM Hop-2 LimHigh clamp, and 120 gpm windup when Dynamic Reset Limiting is OFF.",
+          focusControls: ["btnCasSteamSag", "casTempSlider", "btnCasFicSpLim", "btnCasClamp", "btnCasDynRst"],
+          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casTempPv = 180; state.tab = "cas1"; state.showParamView = true; state.selectedId = "CAS_AI_TT"; state.notice = ""; },
           checks: [
-            { ok: state.module === "cascade" && state.casSteamSag && cas.steamFlowPv === cas.flowSp, label: "Steam Sag Rejected: Slave boosted +13% before Temp moved!" },
-            { ok: state.module === "cascade" && state.casValveClamp && !state.casDynReset, label: "Dynamic Reset Limit OFF: Master wound Flow SP to 120.0 gpm!" }
+            { ok: state.module === "cascade" && state.casSteamSag && cas.steamFlowPv === cas.flowSp && labSeen("CAS_FIC_BLK"), label: "Steam Sag Rejected on PID_FIC (#3): Slave boosted +13.0% before Temp moved!" },
+            { ok: state.module === "cascade" && cas.ficSpLimActive && cas.flowSp === 80 && cas.ficBkcalStatus === "LimHigh" && labSeen("CAS_TIC_BLK"), label: "FBR p.244 'Obey SP lim if Cas' Proven on PID_TIC (#2): Clamped at 80.0 gpm (LimHigh)!" },
+            { ok: state.module === "cascade" && state.casValveClamp && !state.casDynReset && cas.flowSp === 120, label: "Case 9D Proven (DynRst=OFF): Master wound Flow SP all the way to 120.0 gpm!" }
           ]
         },
         {
-          id: "10b", title: "Lab 10B: Single vs Double IMan Ripple Along Both BKCAL Wires (Tab 1)",
-          steps: "Click '⚡ Load Lab' (Tab 1). Set 'FIC (Slave):' to 'AUTO (breaks cascade!)' and watch the Master TIC enter IMan. Set it back to 'CAS', then set 'AO1:' to 'MAN' and watch BOTH the FIC and the TIC enter IMan.",
-          watch: "Tab 1: two gray dotted BKCAL feedback wires, one from AO1 (#4) back to the Slave FIC (#3) and one from the FIC back to the Master TIC (#2). One break gives a single IMan; AO1 in MAN ripples IMan up both levels.",
+          id: "10b", title: "Lab 10B: Single-Hop vs Two-Hop IMan Ripple & Bumpless Bottom-Up Cascade Closure (Tab 1)",
+          steps: "Click '⚡ Load Lab' (Tab 1). 1) Set 'FIC (Slave):' to 'AUTO (breaks cascade!)' and click 'PID_TIC (Master) (#2)' to verify Hop 2 NotInvited parks Master TIC in IMan (60 gpm) while AO_VLV stays in CAS. 2) Return 'FIC (Slave):' to 'CAS', then set 'AO1:' to 'MAN' and click 'AO_VLV (#4)': watch NotInvited ripple across Hop 1 AND Hop 2 so BOTH PID_FIC and PID_TIC enter IMan! 3) Return 'AO1:' to 'CAS' to prove bumpless bottom-up cascade closure!",
+          watch: "Tab 1 Hop 1 (#4 back to #3) and Hop 2 (#3 back to #2) gray dotted BKCAL feedback wires + Param View TGT/ACT columns.",
           focusControls: ["selCasFicMode", "selCasAoMode"],
-          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.tab = "cas1"; state.selectedId = "CAS_TIC_BLK"; state.notice = ""; },
+          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.tab = "cas1"; state.showParamView = true; state.selectedId = "CAS_AI_TT"; state.notice = ""; },
           checks: [
-            { ok: state.module === "cascade" && state.casFicTarget !== "CAS" && cas.ticActual === "IMan", label: "Slave FIC left CAS, so the Master TIC entered IMan via BKCAL!" },
-            { ok: state.module === "cascade" && state.casAoTarget === "MAN" && cas.ficActual === "IMan" && cas.ticActual === "IMan", label: "AO1 in MAN: Double IMan rippled through BOTH FIC & TIC!" }
+            { ok: state.module === "cascade" && state.casFicTarget !== "CAS" && cas.ticActual === "IMan" && labSeen("CAS_TIC_BLK"), label: "Single-Hop Break Inspected on PID_TIC (#2): Slave left CAS, parking Master in IMan!" },
+            { ok: state.module === "cascade" && state.casAoTarget === "MAN" && cas.ficActual === "IMan" && cas.ticActual === "IMan" && labSeen("CAS_AO_BLK"), label: "Two-Hop Ripple Inspected on AO_VLV (#4): AO1=MAN dropped BOTH FIC & TIC into IMan!" },
+            { ok: Boolean(state.wsDoneChecks["ws10:10b:1"]) && state.module === "cascade" && cas.aoActual === "CAS" && cas.ficActual === "CAS" && cas.ticActual === "AUTO", label: "Bottom-Up Closure Proven: Returned AO_VLV & PID_FIC to CAS for bumpless AUTO/CAS/CAS!" }
           ]
         },
         {
-          id: "10c", title: "Lab 10C: CTLSL1 Smooth Override vs Broken CALC MIN & Bad-PT Shed",
-          steps: "Click '⚡ Load Lab' (Tab 2 at 9.5 bar). Click CTLSL1 (#3) on the sheet and confirm the pressure override pinches the valve to 43%. Click 'Sel: CTLSL1 ✓' so it reads 'Sel: CALC MIN (BUG!)': a plain CALC MIN has no BKCAL_SEL feedback, so the valve stays at 72.4% and the override fails. Click it again to restore CTLSL1, then click 'Press .ST: GOOD' so it reads 'Press .ST: BAD'.",
-          watch: "Tab 2 CTLSL1 (#3): the gray dotted BKCAL_SEL_1 and BKCAL_SEL_2 feedback wires disappear with CALC MIN; a Bad SEL_2 input sheds CTLSL1 to MAN.",
-          focusControls: ["btnCasCalcBug", "btnCasPressSt", "casPressSlider"],
-          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casPressPv = 9.5; state.tab = "cas2"; state.selectedId = "CAS_AO_BLK"; state.notice = ""; },
+          id: "10c", title: "Lab 10C: Official CTLSL1 ('NotSelected, LimHigh' Clamping) vs Rookie CALC MIN Windup Disaster (Tab 2)",
+          steps: "Click '⚡ Load Lab' (Tab 2 at normal 6.5 bar). 1) Click standby 'PID_HI_PRESS (Override) (#2)' on the sheet: confirm PID_FLOW (72.4%) wins SEL_1 while BKCAL_SEL2 sends '72.4% | NotSelected, LimHigh' (FBR p.188) to prevent standby windup! 2) Drag 'Disch Press' to 9.5 bar (> 8.5 bar) and click 'CTLSL1 (LOW Select) (#3)' to confirm instant first-scan pinch to 43.0%. 3) While at 9.5 bar, click 'Sel: CTLSL1 ✓' ('Sel: CALC MIN (BUG!)') to prove Case 9C (+240% windup leaves valve stuck at 72.4%!).",
+          watch: "Tab 2 BKCAL_SEL1 & BKCAL_SEL2 ('NotSelected, LimHigh') vs red broken wire on CALC MIN (stuck at 94.0%, leaving 72.4% burst hazard!).",
+          focusControls: ["casPressSlider", "btnCasCalcBug"],
+          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casPressPv = 6.5; state.tab = "cas2"; state.showParamView = true; state.selectedId = "CAS_OVR_FLOW"; state.notice = ""; },
           checks: [
-            { ok: state.module === "cascade" && state.tab === "cas2" && !state.casCalcMinBug && cas.overrideActive && labSeen("CAS_CTLSL_BLK"), label: "Clicked CTLSL1: pressure override pinched the valve to 43% & clamped the Flow PID" },
-            { ok: state.module === "cascade" && cas.calcWindupHazard, label: "CALC MIN Bug Proven: Wound-up Press PID failed to catch 9.5 bar spike!" },
-            { ok: state.module === "cascade" && cas.pressBad && cas.ctlslActual === "MAN", label: "FBR p.187 Proven: Bad SEL_2 input shed CTLSL1 from AUTO to MAN!" }
+            { ok: state.module === "cascade" && state.tab === "cas2" && !state.casCalcMinBug && state.casPressPv <= 8.5 && !cas.overrideActive && labSeen("CAS_OVR_PRESS"), label: "Standby Clamping Inspected on PID_HI_PRESS (#2): BKCAL_SEL2 sent '72.4% | NotSelected, LimHigh'!" },
+            { ok: state.module === "cascade" && state.tab === "cas2" && !state.casCalcMinBug && cas.overrideActive && cas.ctlslOut === 43 && labSeen("CAS_CTLSL_BLK"), label: "First-Scan Takeover Inspected on CTLSL1 (#3): 9.5 bar pinched valve straight to 43.0%!" },
+            { ok: state.module === "cascade" && state.tab === "cas2" && cas.calcWindupHazard, label: "Case 9C CALC MIN Bug Proven: Zero BKCAL_SEL pins wound Press PID to 94% (valve stuck @ 72.4%)!" }
+          ]
+        },
+        {
+          id: "10d", title: "Lab 10D: All 4 Official CTLSL1 Modes (Auto/Man/OOS/IMan) & Case 9B Bad-SEL_2 Shed (Tab 2)",
+          steps: "Click '⚡ Load Lab' (Tab 2 at 6.5 bar). 1) Click 'Press .ST: GOOD' ('Press .ST: BAD') and click 'CTLSL1 (LOW Select) (#3)' to prove FBR p.187: Bad SEL_2 sheds CTLSL1 from AUTO to MAN (55.0%) & parks PID_FLOW in IMan; click back to 'GOOD'. 2) Change 'CTLSL1:' dropdown from 'AUTO' to 'MAN (50% NI)' or 'OOS (Bad)' (confirming CTLSL has only 4 modes — never Cas!), then return 'CTLSL1:' to 'AUTO'. 3) Set 'AO1:' to 'MAN' and click 'AO_VLV (#4)' to see CTLSL1 + both PIDs all enter IMan (45.0%)!",
+          watch: "Tab 2 CTLSL1 (#3) MODE.ACTUAL across AUTO, MAN (55% Bad shed / 50% op), OOS (Bad), and two-hop IMan (45% from AO_VLV).",
+          focusControls: ["btnCasPressSt", "selCasCtlslMode", "selCasAoMode"],
+          setup: () => { state.module = "cascade"; state.online = true; document.getElementById("btnCasReset").click(); state.casPressPv = 6.5; state.tab = "cas2"; state.showParamView = true; state.selectedId = "CAS_OVR_FLOW"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "cascade" && state.tab === "cas2" && cas.pressBad && cas.ctlslActual === "MAN" && labSeen("CAS_CTLSL_BLK"), label: "Case 9B (FBR p.187) Proven on CTLSL1 (#3): Bad SEL_2 shed CTLSL1 from AUTO to MAN (55%)!" },
+            { ok: state.module === "cascade" && state.tab === "cas2" && state.casCtlslTarget !== "AUTO" && cas.flowPidMode === "IMan", label: "Tested CTLSL1 MAN (50% NI) or OOS (Bad): Confirmed 4-mode limit (no Cas) & upstream IMan!" },
+            { ok: state.module === "cascade" && state.tab === "cas2" && state.casCtlslTarget === "AUTO" && !cas.pressBad && state.casAoTarget === "MAN" && cas.ctlslActual === "IMan" && cas.flowPidMode === "IMan" && cas.pressPidMode === "IMan" && labSeen("CAS_AO_BLK"), label: "Two-Hop Selector IMan Proven on AO_VLV (#4): CTLSL1 + both PIDs all tracked 45.0% in IMan!" }
+          ]
+        },
+        {
+          id: "10e", title: "Lab 10E: Wired CAS vs Supervisory RCAS Setpoint Ramp on Real-Plant 3WT-0001-AIC002 & AI02RMP",
+          steps: "Click '⚡ Load Lab' (opens 3WT-0001-AIC002 Tab '3. AI02AVG + AI02RMP Ecosystem [RCAS]' in active TREAT). 1) Click '3WT-0001-AI02RMP (DEV19 #20)' and '3WT-0001-AIC002 (DEV17 #18)' on the sheet to inspect why PID SP_RATE_UP/DN (Auto-only, FBR p.249) requires external AI02RMP driving RCAS_IN. 2) Click 'AVG/RMP: TREAT ✓' (or click the right-hand HMI card) so it reads 'AVG/RMP: IMG_1154 OFF!' to verify clamped BKCAL_OUT = 10 (_SP_HI_LIM = 10) initializes AI02RMP bumplessly!",
+          watch: "3WT-0001-AIC002 Tab 3 DEV19 AI02RMP + DEV17 AIC002 + right-hand IMG_1154 purple LO faceplate snapshot (BKCAL_OUT = 10).",
+          focusControls: ["btnSpltRmp"],
+          setup: () => { state.module = "splt"; state.online = true; document.getElementById("btnSpltReset").click(); state.tab = "sp3"; state.showParamView = true; state.selectedId = "SP_DEV18_AVG"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "splt" && state.tab === "sp3" && labSeen("SP_DEV19_RMP", "SP_DEV17_AIC"), label: "Inspected DEV19 AI02RMP & DEV17 AIC002: External RCAS ramp beats Auto-only PID SP_RATE_DN!" },
+            { ok: state.module === "splt" && state.tab === "sp3" && state.spOffSnap, label: "IMG_1154 OFF Snapshot Verified: Clamped BKCAL_OUT = 10 (_SP_HI_LIM=10) primes AI02RMP bumplessly!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 10: On a pump override loop, why did CTLSL1 drop from AUTO to MAN when the discharge PT failed BAD while Flow FT was still GOOD?",
-        answer: "Per FBR p. 187, if ANY connected SEL_1..3 input goes Bad while CTLSL is in Auto, CTLSL automatically sheds to MAN so an unprotected pipe cannot burst!"
+        prompt: "Fix-It 10: Three startup defects on CASCADE_201: (1) CND tested '//CASCADE_201/CTLSL1/MODE.ACTUAL' = CAS AND '//CASCADE_201/CTLSL1/SELECTED.CV' = 2; (2) Master PID_TIC drove Slave PID_FIC/SP_WRK to 115 gpm past PID_FIC/SP_HI_LIM = 80 gpm; (3) SP_RATE_DN = 0.1 on PID_FIC failed to ramp cascade SP changes.",
+        answer: "(1) CTLSL supports ONLY OOS, IMan, Man, Auto (never Cas!) and has NO SELECTED parameter (FBR pp. 187–190): test ('//CASCADE_201/CTLSL1/MODE.ACTUAL' = AUTO) AND ('//CASCADE_201/PID_HI_PRESS/OUT.CV' < '//CASCADE_201/PID_FLOW/OUT.CV'). (2) Place PID_FIC in OOS and check CONTROL_OPTS 'Obey SP lim if Cas or RCas' (FBR p. 244). (3) On PID blocks, SP_RATE_UP/DN applies ONLY in Auto (FBR p. 249) — use an external RAMP block or Ramp CM driving RCAS_IN!"
       }
     },
     ws11: {
       mod: "pid",
-      csClick: "Real Control Studio: PID1 > CONTROL_OPTS (Track Enable + Track in Manual) | ISEL1 (SELECT_TYPE=MID) | Right-click Composite > Drill Down.",
+      csClick: "Real Control Studio: PID1 (in OOS) > CONTROL_OPTS (Track Enable + Track in Manual) + TRK_VAL + TRACK_OPT | ISEL1 (SELECT_TYPE, OP_SELECT, MIN_GOOD) | Right-click Composite > Drill Down (Off-Line: Convert > To Embedded).",
       labs: [
         {
-          id: "11a", title: "Lab 11A: Case 10A Live — Operator MAN Defeating TRK_IN_D = 1",
-          steps: "Click '⚡ Load Lab' (TRK_IN_D tripped, PID1 tracking in LO at 0.0%). Set 'PID1 Target:' to 'MAN', as an operator would: with Track in Man ON, PID1 stays in purple LO at 0.0%. Then click 'Track in Man: ON ✓' to turn it OFF and watch MAN open the valve to 60% while the trip is still active.",
-          watch: "Tab 1 PID1 (#2): MODE.ACTUAL jumps from purple LO (0.0%) to operator MAN (60.0%) while the pump trip is still active.",
-          focusControls: ["selPidMode", "btnPidTrkMan"],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.pidTrkTrip = true; state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.notice = ""; },
+          id: "11a", title: "Lab 11A: Case 10A Live — TRK_IN_D = 1, Track in Man Hazard & Recovery",
+          steps: "Click '⚡ Load Lab' (FIC_101 Tab 1: TRK_IN_D tripped, PID1 in purple LO at 0.0%). Set 'PID1 Target:' to 'MAN' while 'Track in Man: ON ✓' (stays locked in LO 0.0%). Next click 'Track in Man: ON ✓' to turn it OFF and watch MAN open AO1 to 60.0% during an active trip! Finally re-enable 'Track in Man: ON ✓', set 'PID1 Target:' to 'AUTO', and click 'TRK_IN_D: TRIP (LO)!' to clear back to AUTO.",
+          watch: "Tab 1 PID1 (#2): MODE.ACTUAL locked in purple LO (0.0%) vs 60.0% MAN escape when Track in Manual is unchecked, then clean AUTO recovery.",
+          focusControls: ["selPidMode", "btnPidTrkMan", "btnPidTrk"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.pidTrkTrip = true; state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.labSeen = {}; delete state.wsDoneChecks["ws11:11a:2"]; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && pid.pidActual === "LO" && state.pidTarget === "MAN", label: "Safe (Track in Man=ON): PID1 locked in LO (0.0%) despite MAN!" },
-            { ok: state.module === "pid" && pid.trkDefeatedByMan, label: "Hazard Proven (Track in Man=OFF): Valve opened to 60% during trip!" }
+            { ok: state.module === "pid" && pid.pidActual === "LO" && state.pidTarget === "MAN", label: "Safe (Track in Man=ON): PID1 stayed locked in purple LO (0.0%) despite MAN!" },
+            { ok: state.module === "pid" && pid.trkDefeatedByMan, label: "Hazard Proven (Track in Man=OFF): Operator MAN opened valve to 60.0% during trip!" },
+            { ok: Boolean(state.wsDoneChecks["ws11:11a:1"]) && state.module === "pid" && state.pidTrkInMan && !state.pidTrkTrip && pid.pidActual === "AUTO", label: "Re-armed Track in Man ON & cleared TRK_IN_D for bumpless AUTO recovery!" }
           ]
         },
         {
-          id: "11b", title: "Lab 11B: 2-out-of-3 Redundant Sensor Voting Inside ISEL1 (Tab 4)",
-          steps: "Click '⚡ Load Lab' (opens Tab 4 Strip A) and click ISEL1 Scenario buttons on the canvas to test 450°C runaway outlier rejection, BAD ✕ auto-exclusion, and DISABLE_2=1!",
-          watch: "Tab 4 Top Strip: ISEL1 (SELECT_TYPE = MID) median voter + Good inputs remaining.",
-          focusControls: [],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "ISEL1_BLK"; state.notice = ""; },
+          id: "11b", title: "Lab 11B: Split-Range TRK_VAL = 50% Safe Deadband vs 0% Acid Dump (AIC002)",
+          steps: "Click '⚡ Load Lab' (opens real-plant 3WT-0001-AIC002 Tab 2). Click 'TRK_IN_D: Clear' so it reads 'TRK_IN_D: ACTIVE (LO)' with 'TRK_VAL: 50% (Safe)' (both Acid OUT_1 = 0% and Base OUT_2 = 0%). Next click 'TRK_VAL: 50% (Safe)' so it reads 'TRK_VAL: 0% (ACID DUMP!)' to witness 100% Acid wide open! Finally click 'SPLTR1 (#3)' on the sheet to inspect IN_ARRAY = [0, 49, 51, 100].",
+          watch: "3WT-0001-AIC002 Tab 2: 50% deadband (both valves 0%) vs 0% full-speed Acid dump on V-curve SPLTR1.",
+          focusControls: ["btnSpltTrk", "btnSpltTrkVal"],
+          setup: () => { state.module = "splt"; state.online = true; document.getElementById("btnSpltReset").click(); state.tab = "sp2"; state.selectedId = "SP_PID_BLK"; state.labSeen = {}; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && state.tab === "pid4" && state.iselScenario === 1, label: "Scenario 2: ISEL1 MID rejected 450°C runaway outlier!" },
-            { ok: state.module === "pid" && state.tab === "pid4" && state.iselScenario >= 2, label: "Scenario 3/4: ISEL1 auto-excluded BAD ✕ or DISABLE_n sensor!" }
+            { ok: state.module === "splt" && state.spTrkTrip && state.spTrkSafe && sp.pidActual === "LO" && sp.acidOut === 0 && sp.baseOut === 0, label: "Safe LO @ TRK_VAL=50%: Both AO_ACID (OUT_1) & AO_BASE (OUT_2) held at 0%!" },
+            { ok: state.module === "splt" && sp.acidDumpHazard, label: "Case 10C Proven: TRK_VAL=0% dumped 100% full-open Acid during LO shutdown!" },
+            { ok: state.module === "splt" && labSeen("SP_SPLTR_BLK"), label: "Inspected SPLTR1 V-curve [0,49,51,100] to [100,0,0,100] on sheet!" }
           ]
         },
         {
-          id: "11c", title: "Lab 11C: Linked Class (45 CMs!) vs Embedded Composite Drill Down",
-          steps: "Click '⚡ Load Lab' (Tab 4, bottom Strip B). Click '🔍 Right-Click > Drill Down' on COMP_PMP_ILOCK to look inside at its □ pins and BFI1. Then click '⚠ LINKED Class (45 Pumps!)' so it reads '✓ EMBEDDED (This CM Only)' and compare the blast radius of each choice.",
-          watch: "Tab 4 Bottom Strip: Internal Composite diagram (BFI1 first-out) + Linked Library Class blast-radius badge.",
+          id: "11c", title: "Lab 11C: ISEL1 2oo3 Median Voting, BAD ✕ Exclusion & Case 10F OP_SELECT",
+          steps: "Click '⚡ Load Lab' (FIC_101 Tab 4 Strip A). Click Scenario '2. C Drifts 450°C' (Middle rejects Good outlier, outputting 180.4°C) and Scenario '3. C Breaks BAD ✕' or '4. DISABLE_2 = 1' (auto-excludes & averages remaining 2!). Then click '✓ OP_SELECT = 0 (Auto MID)' at top-right of Strip A to force '⚠ OP_SELECT = 2 (Locks IN_2!)' and prove Case 10F!",
+          watch: "Tab 4 Strip A: ISEL1 (SELECT_TYPE = Middle, MIN_GOOD = 2) 2oo3 voter vs OP_SELECT = 2 manual lock.",
           focusControls: [],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "COMP_BLK"; state.notice = ""; },
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "ISEL1_BLK"; state.labSeen = {}; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && state.tab === "pid4" && state.compDrilled, label: "Drilled down inside COMP_PMP_ILOCK to inspect □ pins & BFI1!" },
-            { ok: state.module === "pid" && state.tab === "pid4" && !state.compLinked, label: "Compared LINKED Class (45 CMs!) vs EMBEDDED Local Composite!" }
+            { ok: state.module === "pid" && state.tab === "pid4" && state.iselScenario === 1 && state.iselOpSelect === 0, label: "Scenario 2: ISEL1 Middle rejected 450°C Good outlier (180.4°C)!" },
+            { ok: state.module === "pid" && state.tab === "pid4" && state.iselScenario >= 2 && state.iselOpSelect === 0, label: "Scenario 3/4: ISEL1 auto-excluded BAD ✕ (180.25°C) or DISABLE_2 (180.0°C)!" },
+            { ok: state.module === "pid" && state.tab === "pid4" && state.iselOpSelect === 2, label: "Case 10F Proven: OP_SELECT = 2 bypassed Middle voting & locked IN_2!" }
+          ]
+        },
+        {
+          id: "11d", title: "Lab 11D: Linked (45 CMs!) vs Embedded Composite & BFI1 Binary FIRST_OUT",
+          steps: "Click '⚡ Load Lab' (FIC_101 Tab 4 Strip B). Click '⚠ LINKED Class (45 Pumps!)' so it reads '✓ EMBEDDED (This CM Only)'. Next click '🔍 Right-Click > Drill Down' to open COMP_PMP_ILOCK (#5), and click '⚡ Sim Cascaded Seal+Flow Trip' inside the purple composite box to watch BFI1 latch FIRST_OUT = 2 (SEAL_LO) while OUT_INT climbs to 6 (2+4)!",
+          watch: "Tab 4 Strip B: Linked vs Embedded blast radius + Special Items □ pins + BFI1 binary FIRST_OUT = 2 + NOT1 inverting to ILOCK_OK = 0.",
+          focusControls: [],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid4"; state.selectedId = "COMP_BLK"; state.labSeen = {}; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.tab === "pid4" && !state.compLinked, label: "Compared LINKED Library Class (45 CMs!) vs EMBEDDED (Convert > To Embedded)!" },
+            { ok: state.module === "pid" && state.tab === "pid4" && state.compDrilled, label: "Drilled down inside COMP_PMP_ILOCK (#5) to inspect Special Items □ pins!" },
+            { ok: state.module === "pid" && state.tab === "pid4" && state.compDrilled && state.compBfiStage === 1, label: "Cascaded trip: BFI1 latched binary FIRST_OUT = 2 (SEAL_LO) while OUT_INT = 6!" }
+          ]
+        },
+        {
+          id: "11e", title: "Lab 11E: Real-Plant Linked MONITOR/OAR Composite & DEV18 AI02AVG (3WT-0001-NEUT)",
+          steps: "Click '⚡ Load Lab' (opens live plant 3WT-0001-NEUT Tab 3). Click '4. 🔍 OAR (Wired CND1!)' (or block #9 OAR, Linked Library class C_OAR_ENG_EM_V01) to verify TIME (0) wired into CND1 (#1)'s exposed TIME_DURATION pin! Then switch to Tab '2. 19 DEVs & Params' and click 'DEV18: 3WT-0001-AI02AVG' (SM_18 = 0) to verify why _ENABLE_AVG = 0 holds 7.84 pH in OFF!",
+          watch: "3WT-0001-NEUT Tab 3 Linked Library Composite OAR (exposed CND1/TIME_DURATION) + Tab 2 DEV18 AI02AVG 2-probe averager.",
+          focusControls: [],
+          setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); state.tab = "pw3"; state.pwMonDrill = "parent"; state.selectedId = "PW_MONITOR_SM"; state.labSeen = {}; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pwneut" && state.tab === "pw3" && state.pwMonDrill === "oar", label: "Drilled into Linked Composite OAR (C_OAR_ENG_EM_V01): TIME(0) wired to CND1/TIME_DURATION!" },
+            { ok: state.module === "pwneut" && state.tab === "pw2" && state.selectedId === "PW_DEV_18", label: "Inspected DEV18 (3WT-0001-AI02AVG, SM_18=False): _ENABLE_AVG=0 holds 7.84 pH in OFF!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 11: Before modifying logic inside COMP_PMP_ILOCK on CM_PMP_101, what 1 property in Hierarchy View prevents accidentally changing 44 other pumps?",
-        answer: "Verify Embedded vs. Linked Composite (CONFIG pp. 377–381)! Linked Composites live in Library and update EVERY CM/EM referencing that class."
+        prompt: "Fix-It 11: (1) How do you modify COMP_PMP_ILOCK on 1 of 45 linked pumps without changing the other 44? (2) On BFI1, FIRST_OUT = 4 and OUT_INT = 12 — which input tripped first? (3) Which PID1/TRACK_OPT prevents losing LO on a Bad wire across controller switchover?",
+        answer: "(1) Off-Line Right-click Composite > Convert > To Embedded (CONFIG PDF p. 383)! (2) Binary weights 1,2,4,8: FIRST_OUT = 4 means IN_D3 tripped first (OUT_INT = 12 = IN_D3 + IN_D4 active now); clear via BFI1/RESET_IN.CV := 1! (3) TRACK_OPT = Track if Bad (FBR PDF p. 250 — default Use Last Good Value is lost on switchover!)."
       }
     },
     ws12: {
@@ -9447,6 +9625,7 @@ function render() {
     document.getElementById("selCasTicMode").value = state.casTicTarget;
     document.getElementById("selCasFicMode").value = state.casFicTarget;
     document.getElementById("selCasAoMode").value = state.casAoTarget;
+    document.getElementById("selCasCtlslMode").value = state.casCtlslTarget;
     document.getElementById("casTempSlider").value = state.casTempPv;
     document.getElementById("casTempLbl").textContent = `${state.casTempPv} °C`;
     document.getElementById("casPressSlider").value = state.casPressPv;
@@ -9455,6 +9634,9 @@ function render() {
     const btnSag = document.getElementById("btnCasSteamSag");
     btnSag.textContent = state.casSteamSag ? "Steam Hdr: -20% SAG!" : "Steam Hdr: Normal";
     btnSag.className = state.casSteamSag ? "sim-btn warn" : "sim-btn";
+    const btnFsl = document.getElementById("btnCasFicSpLim");
+    btnFsl.textContent = state.casFicSpLim80 ? "FIC SP Lim: 80 gpm!" : "FIC SP Lim: 120";
+    btnFsl.className = state.casFicSpLim80 ? "sim-btn warn" : "sim-btn ok";
     const btnDr = document.getElementById("btnCasDynRst");
     btnDr.textContent = state.casDynReset ? "DynRst: ON ✓" : "DynRst: OFF ⚠";
     btnDr.className = state.casDynReset ? "sim-btn ok" : "sim-btn active-toggle";
@@ -9469,21 +9651,33 @@ function render() {
     btnPs.className = cas.pressBad ? "sim-btn active-toggle" : "sim-btn";
 
     const banner = document.getElementById("diagBanner");
-    let lvl = (cas.pressBad || cas.overrideActive) ? "alert" : ((cas.ticActual === "IMan" || state.casValveClamp) ? "warn" : "ok");
+    let lvl = (cas.pressBad || cas.overrideActive || cas.calcWindupHazard || cas.ctlslActual === "OOS" || (!state.casDynReset && state.casValveClamp)) ? "alert" : ((cas.ticActual === "IMan" || state.casValveClamp || cas.ficSpLimActive || cas.ctlslActual !== "AUTO") ? "warn" : "ok");
     banner.className = "diag-banner " + lvl;
     const defCasMsg = state.tab === "cas2"
-      ? (cas.pressBad
-          ? `CTLSL1 SHED TO MAN (FBR p. 187): Bad status on SEL_2 (Pressure Override) automatically forced CTLSL1 from AUTO to MAN!`
-          : cas.overrideActive
-            ? `PRESSURE OVERRIDE ACTIVE (${state.casPressPv.toFixed(1)} > 8.5 bar)! CTLSL1 LOW-select chose PID_HI_PRESS (${cas.pressPidOut}%) and clamped PID_FLOW via BKCAL_SEL1!`
-            : `NORMAL LOW-SELECT: PID_FLOW (${cas.flowPidOut}%) wins CTLSL1; BKCAL_SEL2 holds PID_HI_PRESS windup-free in standby!`)
+      ? (cas.calcWindupHazard
+          ? `CASE 9C OVERPRESSURE FAILURE: CALC MIN has ZERO BKCAL_SEL pins — standby PID_HI_PRESS wound to +240% (stuck at 94.0%), leaving valve wide at 72.4% at ${state.casPressPv.toFixed(1)} bar!`
+          : cas.ctlslActual === "OOS"
+            ? `CTLSL1 OUT OF SERVICE (FBR PDF p. 188): All CTLSL1 outputs are Bad: Out of Service, forcing both upstream PIDs into IMan!`
+            : cas.pressBad
+              ? `CASE 9B (FBR PDF p. 187): Bad status on SEL_2 (Pressure Override) automatically shed CTLSL1 from AUTO to MAN (55.0%) & parked PID_FLOW in IMan!`
+              : cas.ctlslActual === "IMan"
+                ? `TWO-HOP SELECTOR IMan (FBR PDF p. 188): AO_VLV in MAN (45.0%) forced CTLSL1 into IMan, passing 45.0% | NotInvited to BOTH PID_FLOW & PID_HI_PRESS!`
+                : cas.ctlslActual === "MAN"
+                  ? `CTLSL1 IN MAN (50.0%): CTLSL1 sends 50.0% | NotInvited on BKCAL_SEL1 & BKCAL_SEL2, parking both upstream PIDs in bumpless IMan!`
+                  : cas.overrideActive
+                    ? `PRESSURE OVERRIDE ACTIVE (${state.casPressPv.toFixed(1)} > 8.5 bar)! CTLSL1 Low-Select chose PID_HI_PRESS (${cas.pressPidOut}%) and clamped PID_FLOW via BKCAL_SEL1 (NotSelected, LimHigh)!`
+                    : `NORMAL LOW-SELECT: PID_FLOW (${cas.flowPidOut}%) wins CTLSL1; BKCAL_SEL2 sends '${cas.sel2Bkcal}' so PID_HI_PRESS stays windup-free in standby!`)
       : (cas.aoNotCas
-          ? `DOUBLE IMan RIPPLE: AO_VLV is in MAN → 'NotInvited' rippled up BOTH gray dotted BKCAL wires forcing BOTH FIC and TIC into IMan!`
+          ? `TWO-HOP IMan RIPPLE: AO_VLV is in MAN (45%) — 'NotInvited' rippled up Hop 1 AND Hop 2 forcing BOTH PID_FIC and PID_TIC into IMan!`
           : cas.ticActual === "IMan"
-            ? `MASTER IN IMan: Slave FIC left CAS (${cas.ficActual}) → BKCAL (#3 → #2) forced Master TIC into IMan so it tracks bumplessly!`
+            ? `MASTER IN IMan: Slave PID_FIC left CAS (${cas.ficActual}) — Hop 2 BKCAL (#3 back to #2) forced Master PID_TIC into bumpless IMan!`
             : state.casValveClamp
-              ? `CASCADE ANTI-WINDUP: Valve clamped @ 100% → 'LimHigh' propagated up BOTH gray dotted BKCAL wires to freeze both PIDs!`
-              : `CASCADE CLOSED: Master TIC (${cas.ticActual}) → Flow SP ${cas.flowSp} gpm → Slave FIC (${cas.ficActual}) → AO_VLV (${cas.aoOut}%).`);
+              ? (state.casDynReset
+                  ? `CASCADE ANTI-WINDUP: Valve clamped @ 100% — 'LimHigh' + Dynamic Reset Limiting froze both PIDs!`
+                  : `CASE 9D MASTER WINDUP: Dynamic Reset Limiting is OFF — Master PID_TIC wound Flow SP all the way to 120.0 gpm!`)
+              : cas.ficSpLimActive
+                ? `OBEY SP LIM IF CAS (FBR PDF p. 244): Slave PID_FIC clamped SP_WRK = 80.0 gpm (62.4% valve) and sent 'LimHigh' up Hop 2 to freeze Master windup!`
+                : `CASCADE CLOSED: Master TIC (${cas.ticActual}) wires Flow SP ${cas.flowSp} gpm to Slave FIC (${cas.ficActual}) wiring ${cas.aoOut}% to AO_VLV.`);
     document.getElementById("diagText").textContent = state.notice || defCasMsg;
     document.getElementById("diagMetrics").textContent = state.tab === "cas2"
       ? `CTLSL1: ${cas.ctlslActual} | FlowPID: ${cas.flowPidOut}% | PressPID: ${cas.pressPidOut}% | Valve: ${cas.ctlslOut}%`
@@ -9871,16 +10065,41 @@ document.getElementById("schematic").addEventListener("click", (e) => {
       document.getElementById("btnSpltRmp").click();
       return;
     }
+    const iselOp = target.getAttribute("data-iselop");
+    if (iselOp === "toggle") {
+      state.iselOpSelect = state.iselOpSelect === 2 ? 0 : 2;
+      state.selectedId = "ISEL1_BLK";
+      state.notice = state.iselOpSelect === 2
+        ? "CASE 10F (FBR PDF p. 203): Set ISEL1/OP_SELECT := 2 — direct input selection overrides SELECT_TYPE = Middle and locks onto TT_201B (IN_2)!"
+        : "Restored ISEL1/OP_SELECT := 0 — automatic 2-out-of-3 Middle voting active!";
+      render();
+      return;
+    }
     const iselIdx = target.getAttribute("data-isel");
     if (iselIdx !== null) {
       state.iselScenario = parseInt(iselIdx, 10);
+      state.selectedId = "ISEL1_BLK";
       state.notice = "";
       render();
       return;
     }
     const compAct = target.getAttribute("data-compaction");
-    if (compAct === "drill") { state.compDrilled = !state.compDrilled; render(); return; }
-    if (compAct === "link") { state.compLinked = !state.compLinked; render(); return; }
+    if (compAct === "drill") { state.compDrilled = !state.compDrilled; state.selectedId = "COMP_BLK"; render(); return; }
+    if (compAct === "link") { state.compLinked = !state.compLinked; state.selectedId = "COMP_BLK"; render(); return; }
+    if (compAct === "bfitrip") {
+      state.compBfiStage = 1;
+      state.selectedId = "COMP_BLK";
+      state.notice = "Cascaded Pump Trip (FBR PDF p. 408): SEAL_LO (IN_D2, weight 2) tripped at t=1.0s, latching FIRST_OUT = 2! Secondary FLOW_LO (IN_D3, weight 4) at t=2.0s raised OUT_INT = 6 while FIRST_OUT stayed frozen at 2!";
+      render();
+      return;
+    }
+    if (compAct === "bfireset") {
+      state.compBfiStage = 0;
+      state.selectedId = "COMP_BLK";
+      state.notice = "Cleared faults to 0 and pulsed '//CM_PMP_101/BFI1/RESET_IN.CV' := 1 — FIRST_OUT reset to 0 and ILOCK_OK restored to 1!";
+      render();
+      return;
+    }
     const lsPol = target.getAttribute("data-lspol");
     if (lsPol) { state.lsDlPolicy = lsPol; state.notice = ""; render(); return; }
     const lsAct = target.getAttribute("data-lsaction");
@@ -10419,7 +10638,12 @@ document.getElementById("btnAoIncClose").addEventListener("click", () => {
     : "Restored AO1 IO_OPTS to Direct (0–100% open = 4–20 mA).";
   render();
 });
-document.getElementById("selPidMode").addEventListener("change", (e) => { state.pidTarget = e.target.value; state.notice = ""; render(); });
+document.getElementById("selPidMode").addEventListener("change", (e) => {
+  state.pidTarget = e.target.value;
+  if (state.pidTarget === "MAN") state.pidManHoldOut = 50.0;
+  state.notice = "";
+  render();
+});
 document.getElementById("selAoMode").addEventListener("change", (e) => { state.aoTarget = e.target.value; state.notice = ""; render(); });
 document.getElementById("pidSpSlider").addEventListener("input", (e) => { state.pidSp = parseFloat(e.target.value); state.notice = ""; render(); });
 document.getElementById("pidPvSlider").addEventListener("input", (e) => { state.pidPv = parseFloat(e.target.value); state.notice = ""; render(); });
@@ -10439,12 +10663,16 @@ document.getElementById("btnAiLtype").addEventListener("click", () => {
   render();
 });
 document.getElementById("btnPidAiSt").addEventListener("click", () => {
+  const prevPid = computePidDerived();
+  if (state.pidAiSt === "GOOD" && prevPid.pidActual === "AUTO") {
+    state.pidManHoldOut = prevPid.pidOut;
+  }
   state.pidAiSt = state.pidAiSt === "GOOD" ? "BAD" : "GOOD";
   if (state.pidAiSt === "BAD" && state.pidBadTgtMan && state.pidTarget === "AUTO") {
     state.pidTarget = "MAN";
-    state.notice = "STATUS_OPTS 'Target to Manual if Bad IN' = ON (FBR p. 240): Bad AI1 latched PID1/MODE.TARGET := MAN so repairing AI1 will NOT auto-resume AUTO unexpectedly!";
+    state.notice = `STATUS_OPTS 'Target to Manual if Bad IN' = ON (FBR PDF p. 241): Bad AI1 (0.00 mA / -25.0%) latched PID1/MODE.TARGET := MAN holding ${state.pidManHoldOut.toFixed(1)}% so repairing AI1 will NOT auto-resume AUTO unexpectedly!`;
   } else if (state.pidAiSt === "GOOD" && state.pidBadTgtMan && state.pidTarget === "MAN") {
-    state.notice = "AI1 .ST recovered to GOOD — because 'Target to Manual if Bad IN' was ON, PID1 stayed safely in MAN until an operator selects AUTO!";
+    state.notice = `AI1 .ST recovered to GOOD — because 'Target to Manual if Bad IN' was ON, PID1 stayed safely latched in MAN (${state.pidManHoldOut.toFixed(1)}% hold) until an operator explicitly selects AUTO!`;
   } else {
     state.notice = "";
   }
@@ -10497,8 +10725,8 @@ document.getElementById("btnPidReset").addEventListener("click", () => {
   state.ai1Mode = "AUTO"; state.pidTarget = "AUTO"; state.aoTarget = "CAS"; state.aoIncToClose = false; state.pidSp = 80; state.pidPv = 75;
   state.pidAiSt = "GOOD"; state.pidHiLim = false; state.pidTrkTrip = false;
   state.pidDirectAct = false; state.pidTrkInMan = true; state.pidIoInTrap = false;
-  state.aiDirectLtype = false; state.pidBadTgtMan = false; state.aoDvcErr = false; state.bkcalBroken = false;
-  state.iselScenario = 0; state.compDrilled = false; state.compLinked = true;
+  state.aiDirectLtype = false; state.pidBadTgtMan = false; state.aoDvcErr = false; state.bkcalBroken = false; state.pidManHoldOut = 50.0;
+  state.iselScenario = 0; state.iselOpSelect = 0; state.compDrilled = false; state.compLinked = true; state.compBfiStage = 0;
   state.selectedId = state.tab === "pid4" ? "ISEL1_BLK" : "PID1_BLK";
   state.notice = "Reset FIC_101 to normal AUTO/CAS closed-loop flow control.";
   render();
@@ -10508,6 +10736,18 @@ document.getElementById("btnPidReset").addEventListener("click", () => {
 document.getElementById("selCasTicMode").addEventListener("change", (e) => { state.casTicTarget = e.target.value; state.notice = ""; render(); });
 document.getElementById("selCasFicMode").addEventListener("change", (e) => { state.casFicTarget = e.target.value; state.notice = ""; render(); });
 document.getElementById("selCasAoMode").addEventListener("change", (e) => { state.casAoTarget = e.target.value; state.notice = ""; render(); });
+document.getElementById("selCasCtlslMode").addEventListener("change", (e) => {
+  state.casCtlslTarget = e.target.value;
+  state.tab = "cas2";
+  state.selectedId = "CAS_CTLSL_BLK";
+  rebuildTabs();
+  state.notice = state.casCtlslTarget === "MAN"
+    ? "CTLSL1 IN MAN (FBR PDF p. 187): CTLSL1 outputs 50.0% (GoodCascade, Constant) and sends '50.0% | NotInvited' on BKCAL_SEL1 & BKCAL_SEL2, parking both PIDs in IMan!"
+    : state.casCtlslTarget === "OOS"
+      ? "CTLSL1 IN OOS (FBR PDF p. 188): All CTLSL1 outputs set to Bad: Out of Service! Notice CTLSL supports only OOS, IMan, Man, Auto (NO Cas mode!)."
+      : "Returned CTLSL1 to AUTO — active Low-Select override restored.";
+  render();
+});
 document.getElementById("casTempSlider").addEventListener("input", (e) => { state.casTempPv = parseFloat(e.target.value); state.notice = ""; render(); });
 document.getElementById("casPressSlider").addEventListener("input", (e) => { state.casPressPv = parseFloat(e.target.value); state.notice = ""; render(); });
 document.getElementById("btnCasSteamSag").addEventListener("click", () => {
@@ -10518,14 +10758,24 @@ document.getElementById("btnCasSteamSag").addEventListener("click", () => {
     : "Steam Header pressure restored to normal.";
   render();
 });
+document.getElementById("btnCasFicSpLim").addEventListener("click", () => {
+  state.casFicSpLim80 = !state.casFicSpLim80;
+  state.tab = "cas1";
+  state.selectedId = "CAS_FIC_BLK";
+  rebuildTabs();
+  state.notice = state.casFicSpLim80
+    ? "CH. 9.1.2 (FBR PDF p. 244): Set Slave PID_FIC SP_HI_LIM = 80.0 gpm with CONTROL_OPTS 'Obey SP lim if Cas or RCas' = True! Drag Temp PV cold (e.g. 160°C) to watch Slave clamp SP_WRK=80 gpm & send LimHigh up Hop 2!"
+    : "Restored Slave PID_FIC SP_HI_LIM = 120.0 gpm.";
+  render();
+});
 document.getElementById("btnCasClamp").addEventListener("click", () => { state.casValveClamp = !state.casValveClamp; state.notice = ""; render(); });
 document.getElementById("btnCasPressSt").addEventListener("click", () => { state.casPressSt = state.casPressSt === "GOOD" ? "BAD" : "GOOD"; state.notice = ""; render(); });
 document.getElementById("btnCasDynRst").addEventListener("click", () => {
   state.casDynReset = !state.casDynReset;
   state.selectedId = "CAS_TIC_BLK";
   state.notice = state.casDynReset
-    ? "Enabled FRSIPID_OPTS 'Dynamic Reset Limit' on Master PID_TIC (FBR p. 238) — Slave's actual flow PV limits Master integral windup!"
-    : "Disabled 'Dynamic Reset Limit'! Clamp Valve to 100% to see Master PID_TIC wind its Flow SP all the way to 120.0 gpm!";
+    ? "Enabled FRSIPID_OPTS 'Dynamic Reset Limiting' on Master PID_TIC (FBR PDF pp. 238, 245) — Slave's actual flow PV limits Master integral windup!"
+    : "Disabled 'Dynamic Reset Limiting'! Clamp Valve to 100% to see Master PID_TIC wind its Flow SP all the way to 120.0 gpm!";
   render();
 });
 document.getElementById("btnCasCalcBug").addEventListener("click", () => {
@@ -10539,9 +10789,9 @@ document.getElementById("btnCasCalcBug").addEventListener("click", () => {
   render();
 });
 document.getElementById("btnCasReset").addEventListener("click", () => {
-  state.casTicTarget = "AUTO"; state.casFicTarget = "CAS"; state.casAoTarget = "CAS";
+  state.casTicTarget = "AUTO"; state.casFicTarget = "CAS"; state.casAoTarget = "CAS"; state.casCtlslTarget = "AUTO";
   state.casTempPv = 176; state.casPressPv = 6.5; state.casValveClamp = false; state.casPressSt = "GOOD"; state.casSteamSag = false;
-  state.casDynReset = true; state.casCalcMinBug = false;
+  state.casFicSpLim80 = false; state.casDynReset = true; state.casCalcMinBug = false;
   state.selectedId = state.tab === "cas2" ? "CAS_CTLSL_BLK" : "CAS_FIC_BLK";
   state.notice = "Reset CASCADE_201 to healthy closed-loop cascade / normal flow selection.";
   render();
@@ -10988,6 +11238,12 @@ window.addEventListener("resize", fitToView);
   }
   if (q.get("lens") === "1") state.showComboLens = true;
   if (q.get("pv") === "1") state.showParamView = true;
+  if (q.get("bkbroken") === "1") state.bkcalBroken = true;
+  if (q.get("calcbug") === "1") { state.casCalcMinBug = true; state.casPressPv = 9.5; }
+  if (q.get("ficsplim") === "1") { state.casFicSpLim80 = true; state.casTempPv = 160; }
+  if (q.get("compdrill") === "1") { state.compDrilled = true; state.selectedId = "COMP_BLK"; }
+  if (q.get("bfitrip") === "1") { state.compBfiStage = 1; }
+  if (q.get("iselop") === "2") { state.iselOpSelect = 2; }
 })();
 rebuildTabs();
 render();
