@@ -913,6 +913,25 @@ const DECODE_DRILLS = [
       { text: "Because .ST only ranges from 0 to 63 on analog inputs.", ok: false }
     ],
     takeaway: "Continuous FBD Pull reads handle up to 1,000–2,000/s with BadNoCommNUV & .CST protection; blind Push writes max <= 20/s and freeze stale when links fail!"
+  },
+  {
+    id: "d14",
+    level: "Decode 14 • Resetting a Stored SFC Assignment (Ch. 4.1.1)",
+    title: "Why [R] Fails on Stored Assignment Actions (CONFIG p. 85)",
+    context: "Found as a [P] Pulse action in S20_TRIM_CLOSE stopping an active [S] Stored Assignment A2 from S10_CHARGE_OPEN",
+    tokens: [
+      { t: "'S10_CHARGE_OPEN/A2/ACTIVE.CV'", cls: "tok-path", tip: "Step-relative path addressing Action A2's built-in ACTIVE parameter inside step S10_CHARGE_OPEN! Per CONFIG p. 85, [R] resets stored Boolean/Non-Boolean actions ONLY — setting ACTIVE := False is the ONLY way to stop a stored Assignment action!" },
+      { t: ":=", cls: "tok-op", tip: "Structured Text write assignment (configured with a [P] Pulse qualifier in every parallel branch)." },
+      { t: "False;", cls: "tok-kw", tip: "Immediately deactivates stored Assignment A2 so S10 stops writing 'vlvnc-sp:OPEN' over S20's 'vlvnc-sp:CLOSE'!" }
+    ],
+    question: "Why did the engineer write 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False; instead of adding an [R] Reset action in S20_TRIM_CLOSE?",
+    options: [
+      { text: "Because in Official DeltaV (CONFIG pp. 79, 85), [R] resets stored Boolean or Non-Boolean actions only — setting 'STEP/ACTION/ACTIVE' to False is the ONLY way to reset a stored Assignment action!", ok: true },
+      { text: "Because [R] only works inside State-Driven Equipment Modules.", ok: false },
+      { text: "Because ACTIVE.CV automatically deletes Action A2 from the offline configuration database.", ok: false },
+      { text: "Because [N] Non-stored actions keep running after a step exits unless ACTIVE.CV is cleared.", ok: false }
+    ],
+    takeaway: "[N] assignments stop executing on step exit (retaining their last written value), whereas [S] Stored assignments keep executing every scan until 'STEP/ACTION/ACTIVE.CV' := False; stops them!"
   }
 ];
 
@@ -1082,6 +1101,21 @@ const BUILD_DRILLS = [
     chips: ["'//LIC_201/AI1/OUT.CST'", "'//LIC_201/AI1/OUT.ST'", ">=", "=", "GOOD", "BAD"],
     canon: "'//LIC_201/AI1/OUT.CST' >= GOOD",
     validate: (norm) => norm === "'//lic_201/ai1/out.cst'>=good" || norm === "'lic_201/ai1/out.cst'>=good"
+  },
+  {
+    id: "b16",
+    level: "Forge 16 • Step-Scoped [P] Pulse Confirm (Ch. 4.1.2)",
+    kind: "cond",
+    title: "Verify S0_IDLE Pulse Confirm Finished Without Failing",
+    prompt: "In Ch. 4.1.2 (CONFIG p. 86), [P] Confirm tracking parameters live ON THE STEP (never at '^/') — and on timeout PENDING_CONFIRMS still drops to 0 while CONFIRM_FAIL latches True! Write the transition testing 'S0_IDLE/PENDING_CONFIRMS.CV' = 0 AND 'S0_IDLE/CONFIRM_FAIL.CV' = False.",
+    hint: "('S0_IDLE/PENDING_CONFIRMS.CV' = 0) AND ('S0_IDLE/CONFIRM_FAIL.CV' = False)",
+    chips: ["'S0_IDLE/PENDING_CONFIRMS.CV'", "'^/PENDING_CONFIRMS.CV'", "=", "0", "AND", "'S0_IDLE/CONFIRM_FAIL.CV'", "False"],
+    canon: "('S0_IDLE/PENDING_CONFIRMS.CV' = 0) AND ('S0_IDLE/CONFIRM_FAIL.CV' = False)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'s0_idle/pending_confirms.cv'=0and's0_idle/confirm_fail.cv'=false"
+          || stripped === "'s0_idle/pending_confirms.cv'=0and's0_idle/confirm_fail.cv'=0";
+    }
   }
 ];
 
@@ -1218,6 +1252,18 @@ const DEBUG_DRILLS = [
     chips: ["'//CM_TANK_WT/AI1/OUT.CV'", "'//CM_TANK_WT/AO1/OUT.CV'", ">=", "<=", "1250.0"],
     canon: "'//CM_TANK_WT/AI1/OUT.CV' >= 1250.0",
     validate: (norm) => norm === "'//cm_tank_wt/ai1/out.cv'>=1250.0" || norm === "'//cm_tank_wt/ai1/out.cv'>=1250" || norm === "'cm_tank_wt/ai1/out.cv'>=1250.0" || norm === "'cm_tank_wt/ai1/out.cv'>=1250"
+  },
+  {
+    id: "x12",
+    level: "Bug Hunt 12 • SFC Step-Timer Exact-Equality Trap (Ch. 4.1.2)",
+    kind: "cond",
+    title: "S20_TRIM_CLOSE Hangs Forever Whenever a Download Occurs!",
+    symptom: "During a busy scan / partial download, S20_TRIM_CLOSE's elapsed timer jumped from 4.9 s to 5.1 s — and this Transition missed 5.0 s and hung the batch forever!",
+    buggy: "'S20_TRIM_CLOSE/TIME.CV' = 5",
+    whyBug: "Per DeltaV System Configuration p. 79 (Ch. 4.1.2), NEVER test 'STEP/TIME.CV' = N! Controller load or download jitter can step from 4.9 to 5.1, missing '= 5' permanently — always use '>='!",
+    chips: ["'S20_TRIM_CLOSE/TIME.CV'", ">=", "=", "<=", "5"],
+    canon: "'S20_TRIM_CLOSE/TIME.CV' >= 5",
+    validate: (norm) => norm === "'s20_trim_close/time.cv'>=5" || norm === "'s20_trim_close/time.cv'>=5.0"
   }
 ];
 

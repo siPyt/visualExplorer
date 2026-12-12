@@ -108,8 +108,7 @@ Note: the OOS mode constant in expressions is **`OS`**, not `OOS` (CONFIG p82).
 - **Both** Command-Driven and State-Driven EMs are driven by **`A_COMMAND`** (named-set type). The named set needs a
   mandatory **255** entry (undefined/idle).
 - Standard EM parameters: **`A_COMMAND`**, **`A_TARGET`** (command currently executing), **`A_PV`** (command/state
-  completed without error; anything other than the 255 word), `A_ABT_ON_NEW_CMD`, `A_CMD_CHANGED`, `A_RESTART`,
-  `A_RESTART_REQ` (7009 p462–464).
+  completed without error; anything other than the 255 word), **`A_ABT_ON_NEW_CMD`** (**default `FALSE`**: changing `A_COMMAND` sets `A_CMD_CHANGED = TRUE` and finishes the active command before starting the new one unless user logic terminates on `A_CMD_CHANGED = TRUE`; when `TRUE`, aborts the active command immediately and starts the new one), **`A_RESTART`** (faceplate *Restart Current Command* button sets `TRUE`; aborts and reruns from start **regardless** of `A_ABT_ON_NEW_CMD`), and **`A_RESTART_REQ`** (aborts immediately only if `A_ABT_ON_NEW_CMD = TRUE`) (7009 p462–465).
 - **Command-Driven:** hierarchy shows `COMMAND_00001`, `COMMAND_00002`, … each an **SFC** (7009 p440). EM-TANK201 also lists
   `MONITOR` (contents not described in the docs we have). Faceplate shows State (e.g. Complete), Time, Error (7009 p469).
 - **State-Driven:** configured as an **Items × States table**. Each item has a **Write parameter path** and a

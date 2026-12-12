@@ -6578,10 +6578,10 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
   const map = {
     // --- MODULE 1: EM_TANK_CHARGE ---
     EPH_HANDSHAKE: {
-      type: "TOP BOUNDARY (UNIT PHASE ↔ EM — 7009 p462, 7016 p70)",
-      title: "Unit Phase (\"EPH\") ↔ EM Handshake",
-      role: "The owning Unit Phase / Phase Logic (which ISA-88 calls EPH; DeltaV Explorer calls it Phase Class / Unit Phase) acquires EM_TANK_CHARGE, writes 'em_charge:CHARGE' to A_COMMAND plus RECIPE_WT, and waits for A_PV = 'em_charge:CHARGE'. Note: Hold, Restart, and Abort belong to the Unit Phase (HOLD_LOGIC, RESTART_LOGIC, ABORT_LOGIC, FAIL_MONITOR — 7016 p70, p202)!",
-      paths: [["^/A_COMMAND", "Standard EM command parameter (255 = Idle mandatory, 7009 p462)"], ["^/A_TARGET", "Command currently executing"], ["^/A_PV", "Updates from Idle to CHARGE once command completes without error"]],
+      type: "TOP BOUNDARY (UNIT PHASE ↔ EM — 7009 pp462–465, 7016 p70)",
+      title: "Unit Phase (\"EPH\") ↔ Command-Driven EM Engine Handshake",
+      role: "The owning Unit Phase / Phase Logic (ISA-88 EPH; DeltaV Phase Class / Unit Phase) acquires EM_TANK_CHARGE, writes 'em_charge:CHARGE' to A_COMMAND plus RECIPE_WT, and waits for A_PV = 'em_charge:CHARGE'. CRITICAL 7009 p463 RULE: Standard EM parameter A_ABT_ON_NEW_CMD defaults to FALSE (a mid-charge STOP/HOLD command in A_COMMAND waits until CHARGE finishes unless A_ABT_ON_NEW_CMD = TRUE or user logic exits on A_CMD_CHANGED = TRUE!). Also: A_RESTART aborts/reruns immediately, whereas A_RESTART_REQ obeys A_ABT_ON_NEW_CMD.",
+      paths: [["^/A_COMMAND & ^/A_TARGET", "Requested command vs. currently executing SFC (255 = Idle mandatory, 7009 p462)"], ["^/A_PV", "Updates from Idle to CHARGE ONLY once SFC crosses Termination (═╧═) without error"], ["^/A_ABT_ON_NEW_CMD", "Set TRUE so HOLD/STOP aborts active S10 immediately (Default = FALSE, 7009 p463!)"]],
       expr: `'//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;\n'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';\n(* Transition waits for: *)\n'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'`,
       live: [["A_COMMAND / A_TARGET", `${d.aCommand} / ${d.aTarget}`, "v-info"], ["A_PV", d.aPv, d.aPv === "CHARGE" ? "v-good" : "v-info"], ["Phase State", state.emState, state.emState === "RUNNING" ? "v-good" : "v-warn"]]
     },
@@ -6690,18 +6690,20 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       type: "PATTERN 2 — FBD CONDITION BLOCK (#1, FBR p413–416)",
       title: "CND1 — Pre-Start Permissive Gate",
       role: "Verified FBR p415: CND blocks have NO input pins (OUT_D only)! All operands sit inside the expression (dotted lines on the sheet are study-aid pointers). Also note TWO critical DeltaV rules: (1) DC1 supports only CAS and AUTO target modes (no MAN — FBR p427); (2) Always test '>= GOOD' because '= GOOD' only matches GoodNonCascade and misses GoodCascade (CONFIG p81)!",
-      paths: [["//CM_FEED_XV/DC1/MODE.ACTUAL", "CAS (follows EM) vs AUTO (operator local) vs LO (interlocked)"], ["//CM_TANK_WT/AI1/OUT.ST", ">= GOOD (128..255, CONFIG p81)"]],
-      expr: `('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS)\nAND ('^/TARGET_WT.CV' > 0.0)\nAND ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD)\nAND ('^/HI_HI_LVL.CV' = 0)`,
+      paths: [["//CM_TANK_WT/AI1/MODE.ACTUAL", "!= OS (AI1 supports OOS; DC1 does NOT — FBR p31, p427)"], ["//CM_FEED_XV/DC1/MODE.ACTUAL", "CAS (follows EM) vs AUTO (operator local) vs LO (interlocked)"], ["//CM_TANK_WT/AI1/OUT.ST", ">= GOOD (128..255, CONFIG p81)"]],
+      expr: `('//CM_TANK_WT/AI1/MODE.ACTUAL' != OS)\nAND ('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS)\nAND ('^/TARGET_WT.CV' > 0.0)\nAND ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD)\nAND ('^/HI_HI_LVL.CV' = 0)`,
       csExpr: {
         winTitle: "CND1: Expression [On-Line]",
         tree: [
           { indent: 0, ok: d.permReady, text: "AND" },
+          { indent: 1, ok: state.scaleSt !== "BAD", text: "'//CM_TANK_WT/AI1/MODE.ACTUAL' != OS" },
           { indent: 1, ok: d.permValveCas, text: "'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS" },
           { indent: 1, ok: d.permTargetOk, text: "'^/TARGET_WT.CV' > 0.0" },
           { indent: 1, ok: d.permScaleGood, text: "'//CM_TANK_WT/AI1/OUT.ST' >= GOOD" },
           { indent: 1, ok: d.permHiHiClear, text: "'^/HI_HI_LVL.CV' = 0" }
         ],
         watch: [
+          ["//CM_TANK_WT/AI1/MODE.ACTUAL", state.scaleSt === "BAD" ? "AUTO (Fault)" : "AUTO", "Good"],
           ["//CM_FEED_XV/DC1/MODE.ACTUAL", state.valveMode, state.valveMode === "CAS" ? "GoodCascade" : "GoodNonCascade"],
           ["^/TARGET_WT.CV", d.targetWt.toFixed(1), "Good"],
           ["//CM_TANK_WT/AI1/OUT.ST", state.scaleSt, state.scaleSt === "BAD" ? "BadSensorFailure" : "Good"],
