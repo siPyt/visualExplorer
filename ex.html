@@ -1046,6 +1046,124 @@ const DECODE_DRILLS = [
       { text: "IN_D1 and IN_D3 tripped first (1 + 3 = 4), and IN_D6 is currently bypassed.", ok: false }
     ],
     takeaway: "Never read BFI/FIRST_OUT as a 1..16 slot index! BFI snapshots binary-weighted OUT_INT (1, 2, 4, 8, 16...), so FIRST_OUT = 4 is IN_D3 (and FIRST_OUT = 8 is IN_D4)!"
+  },
+  {
+    id: "d21",
+    level: "Decode 21 • Why .ST >= GOOD Beats .ST = GOOD on GoodCascade Signals (Ch. 0.6)",
+    title: "Testing Signal Health Across Both GoodNonCascade (128..191) and GoodCascade (192..255)",
+    context: "Found in a batch permissive CND expression checking sensor health before opening CM_FEED_XV (CONFIG p. 81 • FBR p. 43)",
+    tokens: [
+      { t: "'//CM_TANK_WT/AI1/OUT.ST'", cls: "tok-path", tip: "Opens Box 1 (CM_TANK_WT), Box 2 (block AI1), Box 3 (parameter OUT), and Box 4 (.ST — the 8-bit 0..255 health score, NOT the kg number .CV!)." },
+      { t: ">=", cls: "tok-op", tip: "CRITICAL OPERATOR: Per CONFIG p. 81, '= GOOD' matches ONLY 128..191 (GoodNonCascade) and returns FALSE on 192..255 (GoodCascade)! Using '>=' catches all healthy Good values 128..255!" },
+      { t: "GOOD", cls: "tok-kw", tip: "Unquoted DeltaV status constant (base value 128). Values 0..63 = Bad (Red ✕), 64..127 = Uncertain (Blue ?), 128..191 = GoodNonCascade, 192..255 = GoodCascade." }
+    ],
+    question: "Suppose an upstream cascade block outputs a completely healthy signal with .ST = 200 (GoodCascade). What happens if a rookie writes '= GOOD' instead of '>= GOOD'?",
+    options: [
+      { text: "'= GOOD' evaluates FALSE because '= GOOD' only tests 128..191 (GoodNonCascade) — '>= GOOD' is required to pass both GoodNonCascade (128..191) and GoodCascade (192..255)!", ok: true },
+      { text: "'= GOOD' and '>= GOOD' behave identically for every status value above 128.", ok: false },
+      { text: "'.ST = 200' indicates a broken load-cell wire (-25% open circuit), so both tests return FALSE.", ok: false },
+      { text: "GOOD must be written inside single quotes with a Named-Set colon ('status:GOOD').", ok: false }
+    ],
+    takeaway: "Memorize the 4 DeltaV .ST bands (0..63 Bad, 64..127 Uncertain, 128..191 GoodNonCascade, 192..255 GoodCascade) and ALWAYS test healthy status with '>= GOOD'!"
+  },
+  {
+    id: "d22",
+    level: "Decode 22 • Standard EM A_ABT_ON_NEW_CMD Default-FALSE Trap (Ch. 1.1.2 & Course 7009 p. 463)",
+    title: "Controlled Early Exit When a New A_COMMAND Arrives Mid-Charge",
+    context: "Found on an alternate SFC branch transition inside COMMAND_00001 when A_ABT_ON_NEW_CMD is left at its Official DeltaV factory default FALSE (Course 7009 pp. 462–464)",
+    tokens: [
+      { t: "('^/A_CMD_CHANGED.CV' = TRUE)", cls: "tok-path", tip: "Standard Command-Driven EM status flag pulsed TRUE when a new command (e.g. 'em_charge:FLUSH') is written to A_COMMAND!" },
+      { t: "AND", cls: "tok-kw", tip: "Combines the new-command arrival flag with the EM's abort-on-new-command option setting." },
+      { t: "('^/A_ABT_ON_NEW_CMD.CV' = FALSE)", cls: "tok-path", tip: "CRITICAL 7009 p. 463 RULE: A_ABT_ON_NEW_CMD defaults to FALSE! When FALSE, writing a new command to A_COMMAND does NOT abort the active SFC automatically — COMMAND_00001 keeps running to Termination unless logic branches on A_CMD_CHANGED = TRUE (or you set A_ABT_ON_NEW_CMD = TRUE)!" }
+    ],
+    question: "While EM_TANK_CHARGE is actively filling in S10_CHARGE_OPEN with A_ABT_ON_NEW_CMD = FALSE (factory default) and NO A_CMD_CHANGED branch in its SFC, what happens if a Unit Phase writes '//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:FLUSH';?",
+    options: [
+      { text: "A_CMD_CHANGED pulses TRUE, yet A_TARGET stays 'CHARGE' and COMMAND_00001 keeps pouring solvent until it crosses Termination before FLUSH can start!", ok: true },
+      { text: "COMMAND_00001 aborts immediately on that scan regardless of A_ABT_ON_NEW_CMD.", ok: false },
+      { text: "DeltaV rejects the write with a Configuration Error and forces the EM into Out of Service.", ok: false },
+      { text: "A_PV immediately becomes 'em_charge:FLUSH' even while the feed valve stays open.", ok: false }
+    ],
+    takeaway: "Memorize Course 7009 pp. 463–464: A_ABT_ON_NEW_CMD defaults to FALSE (and gates A_RESTART_REQ too), whereas the faceplate Restart button (A_RESTART = TRUE) aborts and reruns from start regardless!"
+  },
+  {
+    id: "d23",
+    level: "Decode 23 • Pattern 2 ACT1 Emergency Brake vs. S10 [N] Execution Race (Ch. 2.1.1b & FBR p. 400)",
+    title: "Why ACT1 Must Latch FAIL_REQ := 1 Alongside CAS_SP := CLOSE",
+    context: "Found inside EM_TANK_CHARGE → Pattern 2 → ACT1 (#3), wired from CND2/OUT_D (#2) (Section 2.1.1b Execution Race & FBR pp. 400–401)",
+    tokens: [
+      { t: "'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';", cls: "tok-path", tip: "Commands the feed valve CM front-door Cascade Setpoint closed on the exact scan CND2 trips (without waiting for the SFC!)." },
+      { t: "'^/FAIL_REQ.CV'", cls: "tok-path", tip: "EM-level failure latch monitored every scan by the owning Unit Phase's FAIL_MONITOR composite." },
+      { t: ":=", cls: "tok-op", tip: "ACT blocks evaluate ':=' assignments every scan while IN_D = True, and leave the target at its last written value when IN_D drops back to False (FBR p. 400)!" },
+      { t: "1;", cls: "tok-num", tip: "CRITICAL SECOND LINE: Signals FAIL_MONITOR to transition the Phase into Holding/Held immediately — halting S10_CHARGE_OPEN so S10's [N] OPEN write cannot fight ACT1!" }
+    ],
+    question: "What goes wrong during an active fill in S10_CHARGE_OPEN if an engineer deletes '^/FAIL_REQ.CV' := 1; from ACT1, leaving only '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';?",
+    options: [
+      { text: "Because the Phase is never signaled to Hold, S10_CHARGE_OPEN stays active and its [N] action writes 'vlvnc-sp:OPEN' right back on every scan, causing dangerous OPEN/CLOSE valve chatter!", ok: true },
+      { text: "Control Studio refuses to compile an ACT block unless it contains at least two ':=' assignment statements.", ok: false },
+      { text: "ACT1 automatically resets CAS_SP.CV back to OPEN as soon as CND2/OUT_D returns to False.", ok: false },
+      { text: "Bad status on ACT1/IN_D prevents ACT1 from executing its expression.", ok: false }
+    ],
+    takeaway: "Always pair continuous Pattern 2 safe-state overrides with '^/FAIL_REQ.CV' := 1; (or Phase/EM Hold) so active SFC [N] actions stop fighting the safety trip — and remember ACT ignores IN_D.ST and retains its last written value!"
+  },
+  {
+    id: "d24",
+    level: "Decode 24 • Official 4-Tier Mode Priority Collision: Why IMan Outranks LO (Ch. 3.1.2 & FBR pp. 31–35)",
+    title: "Predicting PID1/MODE.ACTUAL When AO1 OOS Collides With Active TRK_IN_D",
+    context: "Found in a regulatory loop diagnostic CND block checking FIC_101 during maintenance while a process tracking interlock is active (Section 3.1.2 & Mastery Problem 6B)",
+    tokens: [
+      { t: "('//FIC_101/AO1/MODE.ACTUAL' = OS)", cls: "tok-path", tip: "Downstream Analog Output block AO1 is in Out of Service (spelled OS in DeltaV ST, CONFIG p. 82!), sending BadOutOfService backward on BKCAL_OUT into PID1/BKCAL_IN." },
+      { t: "AND", cls: "tok-kw", tip: "Both override conditions collide simultaneously on PID1 (#2)!" },
+      { t: "('//FIC_101/PID1/TRK_IN_D.CV' = TRUE)", cls: "tok-path", tip: "Safety tracking trigger requesting Priority Tier 3 Local Override (LO) at TRK_VAL = 0.0%." },
+      { t: "AND ('//FIC_101/PID1/MODE.ACTUAL' = IMAN)", cls: "tok-path", tip: "CRITICAL FBR pp. 31–35 PRIORITY ORDER: Tier 1 OOS (OS) > Tier 2 IMan (IMAN from downstream BKCAL_IN) > Tier 3 LO (TRK_IN_D) > Tier 4 Normal Target!" }
+    ],
+    question: "On FIC_101, if an instrument tech places downstream AO1 into Out of Service (OOS) at the exact same moment PID1/TRK_IN_D = TRUE is requesting Local Override (LO), which mode wins on '//FIC_101/PID1/MODE.ACTUAL'?",
+    options: [
+      { text: "IMan wins over LO! Per Official DeltaV mode calculation priority (FBR pp. 31–35), Tier 2 Initialization Manual (from downstream AO1 OOS on BKCAL_IN) outranks Tier 3 Local Override (from TRK_IN_D = 1)!", ok: true },
+      { text: "LO wins over IMan, because TRK_IN_D outranks even OOS and IMan on a PID block.", ok: false },
+      { text: "PID1 stays in AUTO because two simultaneous mode overrides cancel each other out.", ok: false },
+      { text: "Control Studio rejects the expression because Out of Service must be spelled OOS rather than OS.", ok: false }
+    ],
+    takeaway: "Memorize the Official DeltaV 4-Tier Mode Priority (FBR pp. 31–35): 1. OOS (ST: OS) > 2. IMan (ST: IMAN) > 3. LO > 4. Normal MODE.TARGET (Man / Auto / Cas / RCas / ROut)!"
+  },
+  {
+    id: "d25",
+    level: "Decode 25 • Official CND Internal Chain: PRE_OUT_D = 1 vs DISABLE = True Trap (Ch. 4.2.2 & FBR pp. 414–415)",
+    title: "Why CND5 Shows All Green ✓ & PRE_OUT_D = 1 While OUT_D Stays Frozen at 0!",
+    context: "Observed in Parameter View on EM_TANK_CHARGE block #9 CND5 (TIME_DURATION = 10.0 s) after CM_FEED_XV jammed physically OPEN for 15.0 seconds inside S20_TRIM_CLOSE (Case 4C Symptom 1 & Mastery Problem 4A)",
+    tokens: [
+      { t: "('CND5/TIMER.CV' >= 10.0)", cls: "tok-path", tip: "CND5's condition stayed continuously True without a single-scan False flicker for 15.0 seconds, exceeding TIME_DURATION = 10.0 s." },
+      { t: "AND ('CND5/PRE_OUT_D.CV' = TRUE)", cls: "tok-path", tip: "Official FBR p. 415: Once TIME_DURATION expires, CND sets internal parameter PRE_OUT_D = 1 — and PRE_OUT_D IGNORES DISABLE!" },
+      { t: "AND ('CND5/DISABLE.CV' = TRUE)", cls: "tok-kw", tip: "Maintenance left CND5/DISABLE = True after loop checkout! The DISABLE switch sits AFTER PRE_OUT_D and right BEFORE OUT_D." },
+      { t: "AND ('CND5/OUT_D.CV' = FALSE)", cls: "tok-bad", tip: "Because DISABLE = True blocks the final gate, output pin OUT_D stays frozen at 0 (suppressing '^/VALVE_MISMATCH_ALM') even though the On-Line Expression Tree is 100% green ✓!" }
+    ],
+    question: "On CND5 (TIME_DURATION = 10.0 s), a jammed valve keeps the mismatch expression continuously True for 15.0 s while maintenance left 'CND5/DISABLE.CV' = True. What values appear on TIMER.CV, PRE_OUT_D.CV, and OUT_D.CV?",
+    options: [
+      { text: "TIMER.CV = 15.0 s, PRE_OUT_D.CV = 1 (True), and OUT_D.CV = 0 (False) — per FBR p. 415, PRE_OUT_D sets after TIME_DURATION and ignores DISABLE, whereas DISABLE = True blocks OUT_D!", ok: true },
+      { text: "TIMER.CV stays frozen at 0.0 s and both PRE_OUT_D.CV and OUT_D.CV stay 0 whenever DISABLE = True.", ok: false },
+      { text: "PRE_OUT_D.CV = 0 and OUT_D.CV = 1, because DISABLE only blocks PRE_OUT_D.", ok: false },
+      { text: "Both PRE_OUT_D.CV = 1 and OUT_D.CV = 1, because DISABLE only exists on ACT blocks.", ok: false }
+    ],
+    takeaway: "Inside Official DeltaV CND blocks (FBR pp. 414–415), the expression feeds TIMER >= TIME_DURATION, which sets internal PRE_OUT_D before passing through the DISABLE gate to output pin OUT_D! (By contrast, official ACT blocks have NO DISABLE parameter at all and ignore IN_D.ST whenever IN_D.CV = 1, FBR p. 401!)"
+  },
+  {
+    id: "d26",
+    level: "Decode 26 • Official FAIL_MONITOR Root-Cause Latch & Reserved phase_failures (Ch. 5.1.1 & Course 7016 pp. 205–210)",
+    title: "Why BLOCK1 Guards '/+/FAIL_INDEX.CV' With '= 0' & Maps Into 4..254",
+    context: "Found inside BLOCK1 (CALC #8) on a Unit Phase's continuous FAIL_MONITOR FBD sheet downstream of BFI1 (#6) and MESSAGE (#7) (Section 5.1.1 Figure 5.1)",
+    tokens: [
+      { t: "IF ('^/BFI1/OUT_D.CV' = TRUE)", cls: "tok-path", tip: "Live logical OR output of BFI1 inside the same FAIL_MONITOR composite ('^/' resolves to FAIL_MONITOR)." },
+      { t: "AND ('/+/FAIL_INDEX.CV' = 0)", cls: "tok-path", tip: "CRITICAL ROOT-CAUSE GUARD: '/+/' resolves directly to the owning Unit Phase root (CONFIG p. 69), and '= 0' ensures only the FIRST fault code latches before HOLD_LOGIC disables CND blocks!" },
+      { t: "THEN '/+/FAIL_INDEX.CV' := '^/MESSAGE/OUT1.CV';", cls: "tok-kw", tip: "Writes user failure index 4..254 from MESSAGE (0..3 and 255 are system-reserved in phase_failures: 1=Watchdog, 2=Write Req, 3=Switchover!). Setting FAIL_INDEX != 0 automatically drives the Phase into HOLDING!" },
+      { t: "END_IF;", cls: "tok-kw", tip: "Without an ELSE branch, FAIL_INDEX stays latched until the operator clicks 'Clear Failures' on the Phase Command faceplate (and RESTART_LOGIC pulses BFI1/RESET_IN := 1)." }
+    ],
+    question: "Inside a Unit Phase's FAIL_MONITOR composite, why does MESSAGE map binary BFI1/FIRST_OUT values (1, 2, 4, 8...) starting at integer 4 instead of 1, and what happens the scan '/+/FAIL_INDEX.CV' becomes non-zero?",
+    options: [
+      { text: "Indexes 0..3 and 255 are system-reserved in the global phase_failures Named Set (0=Ok, 1=Watchdog, 2=Write Req, 3=Switchover), so user failures must use 4..254 — and any non-zero FAIL_INDEX automatically transitions the RUNNING Unit Phase into HOLDING!", ok: true },
+      { text: "Indexes 1..3 are reserved for Manual mode only, and setting FAIL_INDEX != 0 forces the Phase straight to ABORTED.", ok: false },
+      { text: "BFI1/FIRST_OUT outputs sequential integers 4, 5, 6 directly without needing a MESSAGE CALC block.", ok: false },
+      { text: "Prefix '/+/' points to the DeltaV Area root rather than the Phase Logic Module root.", ok: false }
+    ],
+    takeaway: "In Official DeltaV Batch (Course 7016 pp. 204–211, 229): '/+/' resolves to the Unit Phase root, user phase_failures use 4..254 (run Download > Setup Data after editing!), and RESTART_LOGIC must clear BOTH '//#ALIAS#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;!"
   }
 ];
 
@@ -1312,6 +1430,82 @@ const BUILD_DRILLS = [
       const stripped = norm.replace(/[()]/g, "");
       return stripped === "'//fic_101/isel1/out.st'>=goodand'//fic_101/isel1/op_select.cv'=0and'//fic_101/pid1/mode.actual'!=lo";
     }
+  },
+  {
+    id: "b23",
+    level: "Forge 23 • Status-Guarded Tank Weight Cutoff Transition (Ch. 0.6 & 0.9)",
+    kind: "cond",
+    title: "Pair Tank Weight (.CV >= 600.0) With Its Health Check (.ST >= GOOD)",
+    prompt: "Never trust a measurement's .CV without checking its .ST! Write the SFC cutoff transition verifying CM_TANK_WT/AI1/OUT is healthy (>= GOOD) AND tank gross weight has reached at least 600.0 kg: ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD) AND ('//CM_TANK_WT/AI1/OUT.CV' >= 600.0).",
+    hint: "('//CM_TANK_WT/AI1/OUT.ST' >= GOOD) AND ('//CM_TANK_WT/AI1/OUT.CV' >= 600.0)",
+    chips: ["'//CM_TANK_WT/AI1/OUT.ST'", ">=", "GOOD", "AND", "'//CM_TANK_WT/AI1/OUT.CV'", "600.0", "="],
+    canon: "('//CM_TANK_WT/AI1/OUT.ST' >= GOOD) AND ('//CM_TANK_WT/AI1/OUT.CV' >= 600.0)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return (
+        stripped === "'//cm_tank_wt/ai1/out.st'>=goodand'//cm_tank_wt/ai1/out.cv'>=600.0" ||
+        stripped === "'//cm_tank_wt/ai1/out.st'>=goodand'//cm_tank_wt/ai1/out.cv'>=600"
+      );
+    }
+  },
+  {
+    id: "b24",
+    level: "Forge 24 • Unit Phase EM Completion Wait Transition (Ch. 1.1.1 & Course 7009 p. 462)",
+    kind: "cond",
+    title: "Wait for Confirmed EM Termination on A_PV — Never A_TARGET or A_COMMAND!",
+    prompt: "Inside UNIT_PHASE_CHARGE's RUN_LOGIC SFC, after commanding EM_TANK_CHARGE to run 'em_charge:CHARGE', write the transition waiting for confirmed error-free SFC Termination on '//EM_TANK_CHARGE/A_PV.CV'.",
+    hint: "'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'",
+    chips: ["'//EM_TANK_CHARGE/A_PV.CV'", "'//EM_TANK_CHARGE/A_TARGET.CV'", "'//EM_TANK_CHARGE/A_COMMAND.CV'", "=", ":=", "'em_charge:CHARGE'", "'em_charge:Idle'"],
+    canon: "'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'",
+    validate: (norm, raw) => norm === "'//em_tank_charge/a_pv.cv'='em_charge:charge'" && (!raw || cleanQuotes(raw).includes("'em_charge:CHARGE'"))
+  },
+  {
+    id: "b25",
+    level: "Forge 25 • Class Parameter Shortcut '$' Front-Door Write (Ch. 2.5.1 & 2.5.4)",
+    kind: "assign",
+    title: "Write Adaptive Loop Gain Through FIC_101's Exposed Parameter Shortcut ($)",
+    prompt: "In Section 2.5.4, FIC_101 is an instance of a Library Control Module Class that exposes PID1/GAIN at the CM front door as Parameter Shortcut 'PID1$GAIN' (preserving class inheritance!). Write the action setting '//FIC_101/PID1$GAIN.CV' to 1.25.",
+    hint: "'//FIC_101/PID1$GAIN.CV' := 1.25;",
+    chips: ["'//FIC_101/PID1$GAIN.CV'", "'//FIC_101/GAIN.CV'", ":=", "=", "1.25", "95.0", ";"],
+    canon: "'//FIC_101/PID1$GAIN.CV' := 1.25;",
+    validate: (norm) => norm === "'//fic_101/pid1$gain.cv':=1.25"
+  },
+  {
+    id: "b26",
+    level: "Forge 26 • Cross-Controller Receiving-Node .CST Guard (Ch. 3.4.3 & CONFIG p. 206)",
+    kind: "cond",
+    title: "Guard Cross-Controller Tank Cutoff With Receiving-Node .CST >= GOOD",
+    prompt: "On Controller 2, write a CND condition checking that remote Controller 1 level transmitter '//LIC_201/AI1/OUT.CST' (receiving-node communication status, which catches dead network links even when remote .ST freezes!) is healthy ('>= GOOD') AND '//LIC_201/AI1/OUT.CV' is greater than or equal to 4800.0.",
+    hint: "('//LIC_201/AI1/OUT.CST' >= GOOD) AND ('//LIC_201/AI1/OUT.CV' >= 4800.0)",
+    chips: ["(", "'//LIC_201/AI1/OUT.CST'", "'//LIC_201/AI1/OUT.CV'", ">=", "=", "GOOD", ")", "AND", "4800.0"],
+    canon: "('//LIC_201/AI1/OUT.CST' >= GOOD) AND ('//LIC_201/AI1/OUT.CV' >= 4800.0)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//lic_201/ai1/out.cst'>=goodand'//lic_201/ai1/out.cv'>=4800.0"
+          || s === "'//lic_201/ai1/out.cst'>=goodand'//lic_201/ai1/out.cv'>=4800";
+    }
+  },
+  {
+    id: "b27",
+    level: "Forge 27 • Resetting a Stored [S] SFC Assignment Action (Ch. 4.1.1 & CONFIG pp. 79, 84–85)",
+    kind: "assign",
+    title: "Stop Stored Assignment S10_CHARGE_OPEN/A2 Because [R] Cannot Reset Assignments!",
+    prompt: "Per Official DeltaV System Configuration pp. 79, 84–85, qualifier [R] (Reset) only resets stored Boolean or Non-Boolean actions — NEVER stored Assignment (':=') actions! Write the exact Assignment statement inside S20_TRIM_CLOSE that stops stored Assignment action A2 of step S10_CHARGE_OPEN by setting 'S10_CHARGE_OPEN/A2/ACTIVE.CV' to False.",
+    hint: "'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;",
+    chips: ["'S10_CHARGE_OPEN/A2/ACTIVE.CV'", "'^/A2/ACTIVE.CV'", ":=", "=", "False", "True", ";"],
+    canon: "'S10_CHARGE_OPEN/A2/ACTIVE.CV' := False;",
+    validate: (norm) => norm === "'s10_charge_open/a2/active.cv':=false" || norm === "'s10_charge_open/a2/active.cv':=0"
+  },
+  {
+    id: "b28",
+    level: "Forge 28 • Module-Relative Sibling Composite First-Out Reset (Ch. 5.1.1 & Course 7016 p. 220; FBR p. 393)",
+    kind: "assign",
+    title: "Reset Sibling FAIL_MONITOR's BFI1/FIRST_OUT Latch From RESTART_LOGIC",
+    prompt: "Inside a step of a Unit Phase's RESTART_LOGIC composite, write the assignment using a module-relative leading slash ('/', CONFIG p. 64) that clears sibling composite FAIL_MONITOR's first-out latch by setting '/FAIL_MONITOR/BFI1/RESET_IN.CV' to 1 (per FBR p. 393, BFI1 automatically resets RESET_IN back to 0 at the end of the scan!).",
+    hint: "'/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;",
+    chips: ["'/FAIL_MONITOR/BFI1/RESET_IN.CV'", "'^/BFI1/RESET_IN.CV'", "'/FAIL_MONITOR/BFI1/RESET_IN_D.CV'", ":=", "=", "1", "0", ";"],
+    canon: "'/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;",
+    validate: (norm) => norm === "'/fail_monitor/bfi1/reset_in.cv':=1" || norm === "'/fail_monitor/bfi1/reset_in.cv':=true"
   }
 ];
 
@@ -1536,6 +1730,82 @@ const DEBUG_DRILLS = [
     chips: ["'//CM_PMP_101/BFI1/RESET_IN.CV'", "'//CM_PMP_101/BFI1/RESET_IN_D.CV'", ":=", "1", "0", ";"],
     canon: "'//CM_PMP_101/BFI1/RESET_IN.CV' := 1;",
     validate: (norm) => norm === "'//cm_pmp_101/bfi1/reset_in.cv':=1"
+  },
+  {
+    id: "x19",
+    level: "Bug Hunt 19 • Triple Beginner Action Bug: '=', Case-Sensitive Named Set & ';' (Ch. 0.2 & 0.9)",
+    kind: "assign",
+    title: "Step S20 Close Command Fails With 3 Classic Chapter 0 Mistakes!",
+    symptom: "A beginner wrote this line in Step S20_TRIM_CLOSE to command CM_FEED_XV's 3-box front-door CAS_SP closed, hitting three Section 0.9 mistakes at once: '=' instead of ':=', wrong Named-Set capitalization ('VLVNC-SP:close' instead of 'vlvnc-sp:CLOSE'), and a missing trailing semicolon ';'!",
+    buggy: "'//CM_FEED_XV/CAS_SP.CV' = 'VLVNC-SP:close'",
+    whyBug: "1) Actions require ':=' assignment (not '=' comparison); 2) Named Sets are strictly case-sensitive ('vlvnc-sp:CLOSE', FBR p. 78); 3) Every action statement ends with ';'.",
+    chips: ["'//CM_FEED_XV/CAS_SP.CV'", ":=", "=", "'vlvnc-sp:CLOSE'", "'VLVNC-SP:close'", ";"],
+    canon: "'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';",
+    validate: (norm, raw) => norm === "'//cm_feed_xv/cas_sp.cv':='vlvnc-sp:close'" && (!raw || cleanQuotes(raw).includes("'vlvnc-sp:CLOSE'"))
+  },
+  {
+    id: "x20",
+    level: "Bug Hunt 20 • 3-Tier Command Bug: Wrong Module Tier, '=' & Unquoted Named Set (Ch. 1.1.1)",
+    kind: "assign",
+    title: "Unit Phase RUN_LOGIC Command Action Fails to Launch EM_TANK_CHARGE!",
+    symptom: "A rookie tried to start EM_TANK_CHARGE from UNIT_PHASE_CHARGE's RUN_LOGIC SFC, but pointed at child valve CM_FEED_XV (which has no A_COMMAND parameter!), used '=' instead of ':=', forgot single quotes around the Named-Set constant 'em_charge:CHARGE', and omitted ';'!",
+    buggy: "'//CM_FEED_XV/A_COMMAND.CV' = em_charge:CHARGE",
+    whyBug: "1) Unit Phases command the Equipment Module ('//EM_TANK_CHARGE/A_COMMAND.CV'), never a single-valve CM; 2) Actions require ':=' and trailing ';'; 3) Named-Set constants must be single-quoted ('em_charge:CHARGE').",
+    chips: ["'//EM_TANK_CHARGE/A_COMMAND.CV'", "'//CM_FEED_XV/A_COMMAND.CV'", ":=", "=", "'em_charge:CHARGE'", ";"],
+    canon: "'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';",
+    validate: (norm, raw) => norm === "'//em_tank_charge/a_command.cv':='em_charge:charge'" && (!raw || cleanQuotes(raw).includes("'em_charge:CHARGE'"))
+  },
+  {
+    id: "x21",
+    level: "Bug Hunt 21 • Illegal ':=' Assignment Inside a Condition (CND) Block (Ch. 2.4.1 & CONFIG p. 62)",
+    kind: "cond",
+    title: "CND Block Rejects Expression Because Engineer Typed ':=' Instead of '='!",
+    symptom: "A rookie tried to test whether local start-permissive flag '^/PERM_READY.CV' equals TRUE inside a CND block (or SFC Transition), but typed the ':=' assignment operator and a trailing semicolon ';' — which Control Studio rejects because CND/Transition expressions can only evaluate True/False conditions!",
+    buggy: "'^/PERM_READY.CV' := TRUE;",
+    whyBug: "Per DeltaV Configuration p. 62 (and Section 2.4.1), ':=' assignment is illegal inside a CND block or SFC Transition! Use '=' comparison with no trailing semicolon: '^/PERM_READY.CV' = TRUE.",
+    chips: ["'^/PERM_READY.CV'", "=", ":=", "TRUE", "FALSE"],
+    canon: "'^/PERM_READY.CV' = TRUE",
+    validate: (norm) => norm === "'^/perm_ready.cv'=true" || norm === "'^/perm_ready.cv'=1"
+  },
+  {
+    id: "x22",
+    level: "Bug Hunt 22 • Illegal '/* */' Comment & Non-Selectable LO Target Mode (Ch. 3.1 & 3.4.3)",
+    kind: "assign",
+    title: "ACT Block Fails Compilation With Slash-Star Comment & MODE.TARGET := LO!",
+    symptom: "In Section 3.4.3 Mastery Check #4, an engineer copied a foreign-language snippet using '/* ... */' comments and tried forcing feed valve CM_FEED_XV into Local Override by writing LO to '//CM_FEED_XV/DC1/MODE.TARGET'! Remove the illegal '/* ... */' comment and request valid Cascade mode (CAS) on '//CM_FEED_XV/DC1/MODE.TARGET'.",
+    buggy: "/* Acquire Valve */ '//CM_FEED_XV/DC1/MODE.TARGET' := LO;",
+    whyBug: "1) Slash-star '/* ... */' comments are illegal in DeltaV ST — use '(* ... *)' or 'REM ...' (CONFIG p. 83)! 2) Per FBR p. 31 & p. 427, LO and IMan are automatic override states ONLY and NEVER selectable in MODE.TARGET (a standard DC block permits ONLY AUTO and CAS as target modes)!",
+    chips: ["'//CM_FEED_XV/DC1/MODE.TARGET'", ":=", "CAS", "AUTO", "LO", ";"],
+    canon: "'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;",
+    validate: (norm) => norm.replace(/\(\*[\s\S]*?\*\)/g, "") === "'//cm_feed_xv/dc1/mode.target':=cas"
+  },
+  {
+    id: "x23",
+    level: "Bug Hunt 23 • Step-Scoped [P] Pulse Confirms & TIME.CV >= Jitter Rule (Ch. 4.1.2 & CONFIG pp. 79, 86)",
+    kind: "cond",
+    title: "Transition T30_SHUT_OK Fails Parser & Misses Both 5s Timeout and Scan Jitter!",
+    symptom: "In Chapter 4 Mastery Problem 5, an engineer wrote this Transition below S20_TRIM_CLOSE to verify a confirmed [P] action in S20_TRIM_CLOSE succeeded without timing out AND that S20_TRIM_CLOSE ran for at least 5 seconds. Fix all 3 bugs: remove '/* ... */', check BOTH step-scoped 'S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0 AND 'S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False (never '^/'), and use '>= 5' on 'S20_TRIM_CLOSE/TIME.CV'!",
+    buggy: "/* Check Shut */ ('^/PENDING_CONFIRMS.CV' = 0) AND ('S20_TRIM_CLOSE/TIME.CV' = 5)",
+    whyBug: "1) '/* ... */' is illegal in DeltaV ST! 2) Confirm tracking parameters live on the SFC Step ('S20_TRIM_CLOSE/PENDING_CONFIRMS.CV', never '^/'), and after a timeout PENDING_CONFIRMS still drops to 0 while CONFIRM_FAIL latches True — so you MUST check BOTH! 3) Exact '= 5' misses 5.0 s on scan/download jitter (jumping from 4.9 to 5.1, CONFIG p. 79) — always use '>= 5'!",
+    chips: ["(", "'S20_TRIM_CLOSE/PENDING_CONFIRMS.CV'", "'S20_TRIM_CLOSE/CONFIRM_FAIL.CV'", "'S20_TRIM_CLOSE/TIME.CV'", "=", ">=", "0", "False", "5", ")", "AND"],
+    canon: "('S20_TRIM_CLOSE/PENDING_CONFIRMS.CV' = 0) AND ('S20_TRIM_CLOSE/CONFIRM_FAIL.CV' = False) AND ('S20_TRIM_CLOSE/TIME.CV' >= 5)",
+    validate: (norm) => {
+      const s = norm.replace(/\(\*[\s\S]*?\*\)/g, "").replace(/[()]/g, "");
+      return s === "'s20_trim_close/pending_confirms.cv'=0and's20_trim_close/confirm_fail.cv'=falseand's20_trim_close/time.cv'>=5"
+          || s === "'s20_trim_close/pending_confirms.cv'=0and's20_trim_close/confirm_fail.cv'=0and's20_trim_close/time.cv'>=5";
+    }
+  },
+  {
+    id: "x24",
+    level: "Bug Hunt 24 • Overfill Trap #2: Phase-Root '/+/' & '$phase_restart_types:Continue' (Ch. 5.1.2 & Course 7016 pp. 196, 220)",
+    kind: "assign",
+    title: "RESTART_LOGIC Re-Runs Initialization From Step 1 & Fails Phase-Root Path!",
+    symptom: "Even with zero START_WT lines in RESTART_LOGIC, Held batches re-enter Step 1 of RUN_LOGIC and overfill by +200 kg — and this line inside RESTART_LOGIC has 3 bugs! Fix '^/' (inside a nested composite it misses the Phase root — use '/+/'), replace '=' with ':=' in an Action, and set system Named Set '$phase_restart_types:Continue' (with leading '$') instead of 'From_Start'!",
+    buggy: "'^/RESTART_TYPE.CV' = 'phase_restart_types:From_Start'",
+    whyBug: "1) Inside nested composite RESTART_LOGIC, '^/' points only one container up rather than Phase root '/+/' (CONFIG p. 69)! 2) Actions require ':=' rather than '='! 3) System Named Sets require leading '$' ('$phase_restart_types'), and resuming mid-batch without repeating Step 1 tare requires ':Continue' rather than ':From_Start' (Course 7016 p. 220)!",
+    chips: ["'/+/RESTART_TYPE.CV'", "'^/RESTART_TYPE.CV'", ":=", "=", "'$phase_restart_types:Continue'", "'$phase_restart_types:From_Start'", ";"],
+    canon: "'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';",
+    validate: (norm) => norm === "'/+/restart_type.cv':='$phase_restart_types:continue'"
   }
 ];
 
@@ -1677,6 +1947,16 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Path Error (Ch. 0.5 / 3.4.3): A DC block has CAS_IN_D and SP_D — NO parameter named CAS_SP! CAS_SP lives on the CM front door ('//CM_NAME/CAS_SP.CV')." };
   }
 
+  // Catch EM-root '^/PENDING_CONFIRMS' instead of step-scoped 'STEP_NAME/PENDING_CONFIRMS'
+  if (/'\^\/(PENDING_CONFIRMS|FAILED_CONFIRMS|CONFIRM_FAIL)\b/i.test(s)) {
+    return { ok: false, msg: "Path Error (CONFIG PDF p. 86 • Ch. 4.1.2): Pulse confirm parameters live on the SFC Step itself ('STEP_NAME/PENDING_CONFIRMS.CV' & 'STEP_NAME/CONFIRM_FAIL.CV'), NEVER at EM root '^/'!" };
+  }
+
+  // Catch illegal '//#ALIAS#.IGN' syntax on Unit Class Alias Ignore field (Course 7016 p. 74)
+  if (/'\/\/[^']*\.IGN'|'#[^']*#\.IGN'/i.test(s) || /#[^']*\.IGN'/i.test(s)) {
+    return { ok: false, msg: "Alias .IGN Exception (Course 7016 p. 74 • Ch. 5.0 #9): Reading or writing an alias Ignore (.IGN) field uses a single leading '/' and ZERO '#' hash marks (e.g., '/SAMPLE_VLV.IGN' := TRUE;)!" };
+  }
+
   // Check quoted bare keywords like 'CAS', 'BAD', 'GOOD' (note: 'SetName:Value' with ':' IS valid!)
   if (/'(CAS|MAN|AUTO|OS|OOS|LO|RCAS|IMAN|GOOD|BAD|UNC|TRUE|FALSE)'/i.test(s)) {
     return { ok: false, msg: "DeltaV Quirk: Mode, Status & Boolean keywords (CAS, AUTO, MAN, OS, GOOD, BAD, UNC, True, False) are UNQUOTED in expressions — only Named Sets ('SetName:Value') and parameter paths use single quotes!" };
@@ -1696,14 +1976,17 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Condition Error: Transitions & CND blocks test equality with '=' — never ':='!" };
   }
 
-  // Catch writing to read-only MODE.ACTUAL
+  // Catch writing to read-only MODE.ACTUAL or writing non-selectable LO / IMAN to MODE.TARGET (FBR p. 31)
   if (expectedKind === "assign" && /mode\.actual'\s*:=/i.test(s)) {
     return { ok: false, msg: "Writability Error (Ch. 3.4.3): MODE.ACTUAL is strictly read-only! Request mode changes via MODE.TARGET := ... instead." };
   }
+  if (expectedKind === "assign" && /mode\.target'\s*:=\s*(lo|iman)\b/i.test(s)) {
+    return { ok: false, msg: "Official Mode Error (FBR p. 31): LO and IMan are automatic override states ONLY — they can NEVER be written to MODE.TARGET!" };
+  }
 
-  // Warn specifically on MODE.TARGET in a condition
-  if (expectedKind === "cond" && /mode\.target/i.test(s)) {
-    return { ok: false, msg: "Engineering Trap: Checking MODE.TARGET only checks what was requested! Check MODE.ACTUAL to prove the block is truly in CAS." };
+  // Warn specifically on MODE.TARGET alone in a condition (unless paired with MODE.ACTUAL to detect Target/Actual mismatch!)
+  if (expectedKind === "cond" && /mode\.target/i.test(s) && !/mode\.actual/i.test(s)) {
+    return { ok: false, msg: "Engineering Trap: Checking MODE.TARGET alone only checks what was requested! Check MODE.ACTUAL (or pair TARGET with ACTUAL to detect mismatch)." };
   }
 
   // Warn specifically on '.ST = GOOD' or '.CST = GOOD' instead of '>= GOOD' (CONFIG p81)
@@ -2010,7 +2293,7 @@ function renderBuildOrDebugMode(stage, isDebug) {
       return;
     }
     const norm = normalizeExpr(raw);
-    if (drill.validate(norm)) {
+    if (drill.validate(norm, raw)) {
       saved.solved[drill.id] = true;
       saved.streak = (saved.streak || 0) + 1;
       saveProgress();

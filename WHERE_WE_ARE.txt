@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
-                          Ch. 2–10 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 1–11;
-                          Visual Explorer 15 Workshops / 68 Labs / 150 Checkpoints;
-                          Expression Forge 60 Drills; reference.pdf Ch. 0–12 Sync)
+Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0–2, Ch. 4 & Ch. 5 [3 WS / 12 Labs Each] & Ch. 3 [3 WS / 14 Labs!],
+                          Ch. 6–10 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 0A–11;
+                          Visual Explorer 9 Modules / 31 Views • 27 Workshops / 113 Labs / 290 Checkpoints;
+                          Expression Forge 78 Drills; reference.pdf Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -28,10 +28,13 @@ sharpest engineer in the room — with zero made-up syntax and zero guessing.
 HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 ----------------------------------------------------
 1. Visual Explorer (index.html — launch anytime by typing 'run' in terminal):
-   Interactive visual Control Studio trainer with 9 selectable modules (30 views):
-   - EM_TANK_CHARGE (Command-Driven EM — 5 tabs incl. Full Control Studio Combo,
-     #1->#3->#2 1-scan delay overshoot toggle, CALC .ST omission trap, Stop &
-     RESTART_LOGIC Re-Tare +200 kg overfill lab, and DC1 LO mid-charge trip)
+   Interactive visual Control Studio trainer with 9 selectable modules (31 views):
+   - EM_TANK_CHARGE (Command-Driven EM — 6 tabs incl. Full Control Studio Combo,
+     Tab 6 Ch. 0 Signal & Baton X-Ray [4-20 mA 0..5000 kg loop math, 4-box vs 3-box
+     front-door decoder, 4 .ST bands 0/80/128/200, 3-step DC1 baton pass, operator
+     AUTO faceplate SP_D & 0..3s mid-stroke freeze], #1->#3->#2 1-scan delay
+     overshoot toggle, CALC .ST omission trap, Stop & RESTART_LOGIC Re-Tare +200 kg
+     overfill lab, and DC1 LO mid-charge trip)
    - EM_XFER_HDR (State-Driven EM — 4 tabs incl. 8-Row Items x States & Combo #1..#6,
      1.5s valve-travel anti-dead-head pump gate, operator AUTO mode lockout,
      overpressure/Bad-.ST trip + Case 7D [N] vs [P] write-contention toggle, and
@@ -73,11 +76,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 68 labs, 150
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 27 workshops, 113 labs, 290
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
-   index.html?ws=ws1 through ws14, plus ws3b.
+   index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6 through ws14.
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
    - Gray dotted/dashed (#475569) = REAL DeltaV feedback wires (next-scan delay)
@@ -85,22 +88,25 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 60 self-tested drills across 4 modes + live Section Progress
+   trainer with 78 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (20 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+   - Mode 1: Decode Cold (26 drills — incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD
+     vs = GOOD, Ch. 1.1.2 A_ABT_ON_NEW_CMD=FALSE + A_CMD_CHANGED trap, Ch. 2.1.1b ACT1 FAIL_REQ:=1 latch, Ch. 3.1.2 IMan > LO priority, Ch. 4.2.2 CND5 PRE_OUT_D=1 vs DISABLE=True bypass trap, Ch. 5.1.1 FAIL_MONITOR BLOCK1 4..254 root-cause latch, FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
      vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
      Stored Assignment ACTIVE:=False, Unit Alias '//#CHARGE_EM#/' + '/+/',
      DC1 CAS + FAIL_ACTIVE hardware-jam proof, Subordinate '^/CM_DRIB_XV/PV.ST',
      5-step BKCAL AO1 TARGET=CAS / ACTUAL=AUTO stall, CTLSL1 AUTO takeover,
      & BFI1 binary-weighted FIRST_OUT=4 vs OUT_INT=6 root-cause decoder)
-   - Mode 2: Forge Builder (22 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+   - Mode 2: Forge Builder (28 drills — incl. Ch. 0.6/0.9 status-guarded
+     .ST >= GOOD AND .CV >= 600.0 cutoff, Ch. 1.1.1 Unit Phase A_PV completion wait, Ch. 2.5.4 Class '$' Shortcut PID1$GAIN.CV, Ch. 3.4.3 Cross-Controller .CST >= GOOD guard, Ch. 4.1.1 Stored Assignment 'S10_CHARGE_OPEN/A2/ACTIVE.CV':=False, Ch. 5.1.1 '/FAIL_MONITOR/BFI1/RESET_IN.CV':=1, AIC002/_REQ_MODE.CV := RCAS;,
      AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
      PENDING_CONFIRMS/CONFIRM_FAIL, official '/SAMPLE_VLV.IGN' := TRUE;,
      Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check,
      EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override, FIC_101 3-block
      readiness, CASCADE_201 4-block closed-loop cascade readiness check, &
      FIC_101 ISEL1 2oo3 quorum + OP_SELECT=0 + PID1 != LO permissive)
-   - Mode 3: Fix the Bug (18 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+   - Mode 3: Fix the Bug (24 drills — incl. Ch. 0.9 3-bug CAS_SP := 'vlvnc-sp:CLOSE';,
+     Ch. 1.1.1 3-tier Unit Phase A_COMMAND action fix, Ch. 2.4.1 CND '=' vs ':=' fix, Ch. 3.1/3.4.3 illegal '/* */' & MODE.TARGET := LO fix, Ch. 4.1.2 step-scoped PENDING_CONFIRMS+CONFIRM_FAIL & TIME.CV>=5 fix, Ch. 5.1.2 '/+/RESTART_TYPE.CV':='$phase_restart_types:Continue' fix, AI02AVG/_ENABLE_AVG.CV := 1;,
      DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
      STEP/TIME.CV >= 5 jitter rule, RESTART_LOGIC FAIL_REQ:=0 vs re-tare,
      DC1 Cascade hardware-jam mode check, EM Class '^/' vs '//' contained CM fix,
@@ -116,9 +122,9 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    .TARGET vs .ACTUAL, FBD vs SFC scan-by-scan, 10 mistakes & 10-problem quiz)
    + Chapters 1–12 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability
    Tiers), Section 8.1.3 (AI1/OUT vs AO1/OUT Checkpoints & Increase-to-Close MAN
-   trap), 100% 5-Box Pedagogy, Vector SVGs across Ch. 0–12 + Field Guide, 36+
-   worked Mastery Drills, 15 Deep Correlated Visual Explorer Engineering Workshops,
-   25-Question Mastery Exam & Appendix A/C.
+   trap), 100% 5-Box Pedagogy, Vector SVGs across Ch. 0–12 + Field Guide, 39+
+   worked Mastery Drills, 27 Deep Correlated Visual Explorer Engineering Workshops
+   (113 Guided Labs / 290 Checkpoints), 25-Question Mastery Exam & Appendix A/C.
    Rebuild anytime via: .\build-pdf.ps1
    Companion Quick-Recall Sheet: reference.html, built into reference.pdf
    (Chapters 0–12 Memorization Reference + 9-Block Pin Cheat Sheet, linked from
@@ -529,10 +535,34 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       and verbatim BFI1 binary-weighted OUT_INT / FIRST_OUT / ARM_TRAP / RESET_IN), Sec. 10.4 (10-Scan Trace,
       3-Bug Wrong-vs-Right Clinic, Cases 10A–10F), Workshop 11 expanded 3 -> 5 lesson-grade labs (11A–11E), and
       Chapter 10 Mastery Drill expanded 3 -> 6 problems!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–10 deep sync, arrow-free Ch. 8–10)
-  * index.html (Visual Explorer — 9 modules / 30 views [incl. FIC_101 Tab 4 ISEL1 OP_SELECT=2 & COMP_PMP_ILOCK
-    interactive BFI1 FIRST_OUT=2], 15 workshops / 68 labs / 150 checkpoints)
-  * ex.html (Expression Forge — 60 self-tested drills: 20 Decode, 22 Build, 18 Bug Hunt + Mode 4)
+    + Chapter 0 Deep 10+ Workshop Expansion (3 Themed Workshops WS 0A, WS 0B, WS 0C × 4 Deep Labs = 12 Guided Labs /
+      34 Checkpoints + brand-new EM_TANK_CHARGE Tab 6 'Ch. 0 Signal & Baton X-Ray' live test bench + d21/b23/x19)!
+    + Chapter 1 Deep 10+ Workshop Expansion (3 Themed Workshops WS 1A, WS 1B, WS 1C × 4 Deep Labs = 12 Guided Labs /
+      35 Checkpoints + live Course 7009 pp. 462–465 A_ABT_ON_NEW_CMD / A_CMD_CHANGED / A_RESTART_REQ vs A_RESTART &
+      3-Tier Direct-CM Chatter bench on Tab 1 + live 0.5s/1.0s/2.0s Scan Rate × Feedback-Lag bench on Tab 3 +
+      Sec. 1.2.3 Intentional BKCAL vs Accidental Forward Dashed Wire table + Cases 1C–1D + 6-Problem Mastery Drill + d22/b24/x20)!
+    + Chapter 2 Deep 10+ Workshop Expansion (3 Themed Workshops WS 2A, WS 2B, WS 2C × 4 Deep Labs = 12 Guided Labs /
+      35 Checkpoints + live Sec. 2.1.1b ACT1 FAIL_REQ:=1 Omission S10 [N] Execution-Race toggle on Tab 2 + live FBR p. 454
+      XFR1/SELECTOR Worse-Status BAD .ST toggle on Tab 3 + live Sec. 2.5.1 Delete Unwired MODE Front-Door toggle on
+      FIC_101 Tab 3 + 6-Problem Mastery Drill + d23/b25/x21)!
+    + Chapter 3 Deep 10+ Workshop Expansion (3 Themed Workshops WS 3A [5], WS 3B [5], WS 3C [4] = 14 Guided Labs /
+      36 Checkpoints + live Sec. 3.4.3 / Case 3D Continuous FBD Pull vs Blind Push + Inter-Controller .CST Link-Loss bench
+      on FIC_101 Tab 3 + live Tier-2 AI1 AUTO-overwrite vs MAN-hold write bench & Official FBR pp. 31–35 IMan > LO priority
+      fix on FIC_101 Tab 1 + all 20 Ch. 3 tables upgraded to ch4-tbl + d24/b26/x22)!
+    + Chapter 4 Deep 10+ Workshop Expansion (3 Themed Workshops WS 4A [4], WS 4B [4], WS 4C [4] = 12 Guided Labs /
+      33 Checkpoints + live Stored Assignment [S] vs [R] / ACTIVE.CV:=False & Step-Scoped [P] PENDING_CONFIRMS/CONFIRM_FAIL
+      pills on Tab 1 + live FBR p. 401 ACT1 IN_D=1 BadNoComm .ST pill on Tab 2 + live FBR p. 454 XFR1 BAL_TIME=30s ramp bug
+      pill on Tab 3 + live FBR p. 415 CND5 DISABLE=True vs PRE_OUT_D=1 bypass pill on Tab 4 + all Ch. 4 tables ch4-tbl + d25/b27/x23)!
+    + Chapter 5 Deep 10+ Workshop Expansion (3 Themed Workshops WS 5A [4], WS 5B [4], WS 5C [4] = 12 Guided Labs /
+      28 Checkpoints + live FAIL_MONITOR BFI1/FIRST_OUT & FAIL_INDEX 4..6 + Case 5C FAIL_REQ:=0 Bounce & Stale FIRST_OUT
+      pills + Overfill Trap #2 From_Start vs TARE_CAPTURED pill + Case 5D 4201 Shared-Header Hijack pill + 7016 p. 74
+      '/CHARGE_EM.IGN' vs '//#CHARGE_EM#.IGN' SyntaxErr pill on Tab 1 + d26/b28/x24)!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 0–10 deep sync, strictly 10 pages)
+  * index.html (Visual Explorer — 9 modules / 31 views [incl. EM_TANK_CHARGE Tab 6 Ch. 0 Signal & Baton X-Ray,
+    Tab 1/3 Ch. 1 A_* & Scan-Rate benches, Tab 2/3 & FIC_101 Tab 3 Ch. 2/3 Race/Worse-Status/Unwired-MODE/Pull-Push-.CST benches,
+    Tab 1–4 Ch. 4 Stored-[S]/Confirm/ACT-Bad-.ST/XFR-BAL_TIME/CND5-DISABLE benches, Tab 1 Ch. 5 FAIL_MONITOR/Trap2/4201/.IGN benches,
+    FIC_101 Tab 4 ISEL1 OP_SELECT=2 / COMP_PMP_ILOCK BFI1], 27 workshops / 113 labs / 290 checkpoints)
+  * ex.html (Expression Forge — 78 self-tested drills: 26 Decode, 28 Build, 24 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 

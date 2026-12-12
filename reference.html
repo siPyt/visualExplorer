@@ -256,8 +256,8 @@
       </tr>
       <tr>
         <td><strong>Standard EM Handshake Parameters</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><code>A_COMMAND</code> = requested command/state (Named Set <strong>MUST include <code>255 = Idle</code></strong>). <code>A_TARGET</code> = command currently executing. <code>A_PV</code> = confirmed completed command/state (stays <code>Idle</code> until finished without error).</td>
-        <td>Top boundary between Unit Phase and EM (<em>7009</em> p. 462).</td>
+        <td><code>A_COMMAND</code> = requested command/state (Named Set <strong>MUST include <code>255 = Idle</code></strong>). <code>A_TARGET</code> = currently executing. <code>A_PV</code> = completed without error. <span class="trap"><code>A_ABT_ON_NEW_CMD</code> defaults to <code>FALSE</code></span> (new cmd pulses <code>A_CMD_CHANGED</code> while finishing active SFC; <code>A_RESTART</code> forces rerun, while <code>A_RESTART_REQ</code> obeys <code>ABT</code>).</td>
+        <td>Top boundary between Unit Phase and EM (<em>7009</em> pp. 462–465).</td>
       </tr>
       <tr>
         <td><strong>EM ↔ CM Boundary</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
@@ -798,7 +798,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 68 Labs + 60-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 31 Views • 27 Workshops / 113 Labs + 78-Drill Expression Forge)</span>
 </div>
 
 </body>
