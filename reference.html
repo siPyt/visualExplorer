@@ -431,7 +431,7 @@
 <div class="ch-block">
   <div class="ch-head">
     <span>Chapter 5: Phase Hold, Restart, Abort &amp; The Golden Tare Rule</span>
-    <span class="ch-sub">Preventing Batch Overfills</span>
+    <span class="ch-sub">6 Phase Composites, FAIL_MONITOR &amp; Preventing Overfills</span>
   </div>
   <table>
     <thead>
@@ -443,19 +443,19 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Where Hold / Restart / Abort Live</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><code>RUN_LOGIC</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, <code>ABORT_LOGIC</code>, and <code>FAIL_MONITOR</code> are <strong>Unit Phase</strong> composite states—NOT standard EM states (<em>7016</em> pp. 70, 202). Any non-zero failure in <code>FAIL_MONITOR</code> automatically sends the Phase to <strong>Holding</strong>.</td>
-        <td><code>DeltaV Explorer → Library → Phase Classes</code> → open in Control Studio → <code>Hierarchy View</code>.</td>
+        <td><strong>6 Unit Phase Composites &amp; <code>FAIL_MONITOR</code> FBD</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>RUN_LOGIC</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code> are SFCs, whereas <strong><code>FAIL_MONITOR</code></strong> is a continuous FBD (active whenever Phase <code>!= IDLE</code>, <em>7016</em> pp. 70, 202–211): step-enabled <code>CND</code>s (<code>DISABLE = 1</code> default) wire into <code>BFI1</code>, and a <code>CALC</code> maps binary <code>FIRST_OUT</code> (<code>1,2,4,8..</code>) to <strong><code>'/+/FAIL_INDEX.CV'</code></strong> in <strong><code>4..254</code></strong> (<code>0..3</code> &amp; <code>255</code> reserved in <code>phase_failures</code>). Any <code>FAIL_INDEX != 0</code> forces <strong><code>HOLDING</code></strong>!</td>
+        <td><code>DeltaV Explorer &gt; Library &gt; Phase Classes</code>, open in Control Studio, inspect <code>Hierarchy View</code>. Run <code>Download &gt; Setup Data</code> after editing <code>phase_failures</code>.</td>
       </tr>
       <tr>
-        <td><strong>The Golden Tare Rule</strong><br/><span class="pill pill-ai">AI Mental Model</span></td>
-        <td>Snapshot <code>START_WT.CV</code> <strong>ONCE</strong> on initial charge start via <code>[P]</code>. <span class="trap">NEVER re-tare inside <code>RESTART_LOGIC</code>!</span> Re-taring after Hold resets <code>NET_WT</code> to <code>0</code> and pumps a full new batch on top of what was already added (e.g., 120 heel + 200 delivered + 500 re-poured = <strong>200 kg overfill!</strong>).</td>
-        <td>Audit <code>RESTART_LOGIC</code>: confirm zero steps overwrite <code>START_WT.CV</code> or zero out totalizers.</td>
+        <td><strong>Golden Tare Rule &amp; Both Overfill Traps</strong><br/><span class="pill pill-ai">Study Pattern</span> + <span class="pill pill-off">Official DeltaV</span></td>
+        <td>Snapshot <code>'^/START_WT.CV'</code> <strong>ONCE</strong> on initial start via <code>[P]</code> guarded by <code>IF ('^/TARE_CAPTURED.CV' = FALSE) THEN ... END_IF;</code>. <span class="trap">Trap #1:</span> writing <code>START_WT.CV</code> (or pulsing flow <strong>Integrator <code>INT1/RESET_IN.CV := 1;</code></strong>, <em>FBR</em> p. 316) in <code>RESTART_LOGIC</code> wipes delivered mass and overfills by exact pre-Hold weight! <span class="trap">Trap #2:</span> leaving <code>RESTART_TYPE</code> at <code>'From_Start'</code> instead of <code>'$phase_restart_types:Continue'</code> (<em>7016</em> p. 220) or re-commanding <code>CHARGE</code> without <code>TARE_CAPTURED</code> re-fires <code>S10 [P]</code> tare!</td>
+        <td>Clear <code>TARE_CAPTURED := FALSE</code> only on normal completion, <code>STOP_LOGIC</code>, or <code>ABORT_LOGIC</code>—never in <code>HOLD</code> or <code>RESTART</code>.</td>
       </tr>
       <tr>
-        <td><strong>Safe Recovery Sequence</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong><code>HOLD_LOGIC</code></strong> closes valve &amp; preserves locked <code>START_WT.CV</code>. <strong><code>RESTART_LOGIC</code></strong> stays blocked by <code>CND1</code> while fault (<code>.ST = BAD</code>) is active; once cleared to <code>GOOD</code>, resumes finishing only <code>REMAINING_WT</code>. <strong><code>ABORT_LOGIC</code></strong> stops all outputs and requires full Reset to <code>S0_IDLE</code>.</td>
-        <td>Test in Visual Explorer: <code>EM_TANK_CHARGE</code> Workshop 5.</td>
+        <td><strong>3-Part Clear &amp; <code>HOLD</code> vs. <code>STOP</code> / <code>ABORT</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Before returning to <code>RUNNING</code>, clear all 3 items: [1] Faceplate <strong>Clear Failures</strong> (<code>FAIL_INDEX := 0</code>), [2] <code>'//#CHARGE_EM#/FAIL_REQ.CV' := 0;</code> (prevents instant <code>HOLDING</code> bounce), and [3] <code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code> (clears <code>FIRST_OUT</code>; <code>BFI1</code> auto-zeroes <code>RESET_IN</code> at end of scan, <em>FBR</em> p. 393). <strong><code>HOLD</code></strong> keeps shared EM acquired (<code>REQUEST := 40nn</code>); <strong><code>STOP</code></strong> and <strong><code>ABORT</code></strong> release EM (<strong><code>42nn</code></strong>, <em>7016</em> p. 239) and permanently block <code>Restart</code>.</td>
+        <td>Unit Aliases use <code>'//#ALIAS#/'</code>, except Ignore flag <strong><code>'/aliasname.IGN'</code></strong> (single <code>/</code>, no <code>#</code>, <em>7016</em> p. 74; hidden from <code>References</code>!).</td>
       </tr>
     </tbody>
   </table>

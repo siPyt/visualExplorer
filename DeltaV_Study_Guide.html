@@ -610,7 +610,7 @@
     <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 15 Deep Lab Worksheets Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
     <span class="meta-pill">9 Lab EMs &amp; CMs / 30 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (42-Drill Expression Forge)</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (45-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -6112,345 +6112,600 @@ END_IF;</div>
      ===================================================================== -->
 <h2 class="page-break">Chapter 5: Phase Hold, Restart, Abort &amp; The Golden Tare Math</h2>
 
-<h3>5.1 Where Hold/Restart Live in DeltaV — And How Bad Restart Logic Overfills Tanks</h3>
+<h3>5.0 End-to-End Architecture Map: How a Unit Phase, Equipment Module &amp; Child Control Modules Coordinate Hold, Restart &amp; Tare</h3>
 <div class="why-box">
-  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Plain-English Mental Model: Why Hold &amp; Restart Live Upstairs in the Unit Phase</div>
-  Think of a real batch plant at 2:00 AM: you are halfway through charging 500 kg of solvent into a reactor when a scale wire comes loose (<code>.ST = BAD</code>) or an operator spots a dripping flange and hits <strong>HOLD</strong>. You do <em>not</em> want to throw away the half-filled batch and start over—you want to <strong>pause safely, fix the problem, and finish only the remaining half!</strong>
-  <br/>In <strong>Official DeltaV</strong> (<em>Course 7016</em> pp. 70, 202), an Equipment Module only knows how to execute commands (<code>A_COMMAND</code>). The <strong>Unit Phase</strong> upstairs owns the ISA-88 batch state machine with separate SFCs for every abnormal path: <code>RUN_LOGIC</code> (normal batch), <code>HOLD_LOGIC</code> (pause safely), <code>RESTART_LOGIC</code> (resume after fault clears), <code>STOP_LOGIC</code> (controlled shutdown), <code>ABORT_LOGIC</code> (emergency stop), and <code>FAIL_MONITOR</code> (continuously watches failure conditions—any non-zero failure automatically sends the Phase to <strong>Holding</strong>!).
+  <div class="box-head"><span class="box-tag tag-why">Official DeltaV vs. Study Example</span> Why Hold, Restart &amp; Failure Monitoring Live Upstairs in the Unit Phase</div>
+  At 2:00 AM during a <code>500.0 kg</code> solvent charge into a reactor that started with a <code>120.0 kg</code> heel, a load-cell wire vibrates loose (<code>'//CM_TANK_WT/AI1/OUT.ST'</code> drops to <code>Bad: SensorFailure</code>) or an operator spots a weeping flange and clicks <strong>Hold</strong>. You cannot dump a half-charged reactor and start over—you must <strong>close the feed valve immediately, lock ownership of the charging equipment, repair the fault, and finish adding only the remaining mass</strong>.
+  <br/>In <strong>Official DeltaV Batch</strong> (<em>Course 7016</em> pp. 67–75, 186–222, 244), a standard <strong>Equipment Module</strong> (such as our <strong>Study Example</strong> <code>EM_TANK_CHARGE</code>) executes equipment commands (<code>A_COMMAND</code>), whereas the <strong>Unit Phase</strong> upstairs (<code>UNIT_PHASE_CHARGE</code>, an instance of a <strong>Phase Class</strong> assigned to Unit Module <code>UM_RX_101</code>) owns the ISA-88 (S88.01) batch state machine and its six separate composite logic sections: <code>RUN_LOGIC</code>, <code>FAIL_MONITOR</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>.
 </div>
 
 <div class="diagram-box">
-  <svg viewBox="0 0 700 246" width="100%" height="236" xmlns="http://www.w3.org/2000/svg">
-    <rect width="700" height="246" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
-    <!-- Tier 1: Unit Phase Upstairs -->
-    <rect x="10" y="8" width="680" height="114" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-    <rect x="11" y="9" width="678" height="19" rx="4" fill="#1e3a8a"/>
-    <text x="20" y="22" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">TIER 1 (UPSTAIRS): UNIT PHASE [UNIT_PHASE_CHARGE] — Owns ISA-88 State Machine &amp; All 6 Logic Sections (7016 pp. 70, 202)</text>
+  <svg viewBox="0 0 720 334" width="100%" height="322" xmlns="http://www.w3.org/2000/svg">
+    <rect width="720" height="334" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
 
-    <!-- RUN_LOGIC -->
-    <rect x="18" y="34" width="136" height="44" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
-    <text x="86" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#14532d" font-family="Consolas, monospace">RUN_LOGIC (RUNNING)</text>
-    <text x="86" y="59" text-anchor="middle" font-size="6.9" fill="#0f172a">Writes RECIPE_WT &amp; A_COMMAND</text>
-    <text x="86" y="70" text-anchor="middle" font-size="6.9" fill="#0f172a">Waits on A_PV = 'CHARGE'</text>
+    <!-- TIER 1: UNIT PHASE UPSTAIRS -->
+    <rect x="10" y="8" width="700" height="128" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <rect x="11" y="9" width="698" height="19" rx="4" fill="#1e3a8a"/>
+    <text x="20" y="22" fill="#ffffff" font-size="8.2" font-weight="800" font-family="Consolas, monospace">TIER 1 (UPSTAIRS): UNIT PHASE [UNIT_PHASE_CHARGE on UM_RX_101] — ISA-88 State Machine &amp; 6 Composites (7016 pp. 70, 202, 220)</text>
 
-    <!-- FAIL_MONITOR -->
-    <rect x="164" y="34" width="144" height="44" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
-    <text x="236" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#92400e" font-family="Consolas, monospace">FAIL_MONITOR (Every Scan!)</text>
-    <text x="236" y="59" text-anchor="middle" font-size="6.9" fill="#0f172a">Watches FAIL_REQ.CV != 0</text>
-    <text x="236" y="70" text-anchor="middle" font-size="6.9" font-weight="700" fill="#b91c1c">Non-zero triggers HOLDING!</text>
+    <!-- 5 SFC / FBD boxes in Tier 1 -->
+    <rect x="18" y="33" width="134" height="50" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+    <text x="85" y="45" text-anchor="middle" font-size="7.8" font-weight="800" fill="#14532d" font-family="Consolas, monospace">RUN_LOGIC [SFC]</text>
+    <text x="85" y="56" text-anchor="middle" font-size="6.7" fill="#0f172a">Acquires EM (REQUEST:=40nn)</text>
+    <text x="85" y="66" text-anchor="middle" font-size="6.7" fill="#0f172a">Tracks '/+/STEP_INDEX.CV'</text>
+    <text x="85" y="76" text-anchor="middle" font-size="6.7" fill="#14532d" font-weight="700">Waits A_PV = 'em_charge:CHARGE'</text>
 
-    <!-- HOLD_LOGIC -->
-    <rect x="318" y="34" width="118" height="44" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
-    <text x="377" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#92400e" font-family="Consolas, monospace">HOLD_LOGIC (HELD)</text>
-    <text x="377" y="59" text-anchor="middle" font-size="6.9" fill="#0f172a">Closes CM_FEED_XV safely</text>
-    <text x="377" y="70" text-anchor="middle" font-size="6.9" font-weight="700" fill="#15803d">Keeps EM &amp; START_WT!</text>
+    <rect x="158" y="33" width="142" height="50" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+    <text x="229" y="45" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400e" font-family="Consolas, monospace">FAIL_MONITOR [FBD]</text>
+    <text x="229" y="56" text-anchor="middle" font-size="6.7" fill="#0f172a">Scans every cycle when != IDLE</text>
+    <text x="229" y="66" text-anchor="middle" font-size="6.7" fill="#0f172a">CNDs + BFI1 + CALC sets</text>
+    <text x="229" y="76" text-anchor="middle" font-size="6.7" font-weight="800" fill="#b91c1c">FAIL_INDEX (4..254) != 0: HOLD!</text>
 
-    <!-- RESTART_LOGIC -->
-    <rect x="446" y="34" width="124" height="44" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-    <text x="508" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#065f46" font-family="Consolas, monospace">RESTART_LOGIC</text>
-    <text x="508" y="59" text-anchor="middle" font-size="6.9" fill="#0f172a">Checks PERM_READY = TRUE</text>
-    <text x="508" y="70" text-anchor="middle" font-size="6.9" font-weight="800" fill="#b91c1c">NEVER re-tares START_WT!</text>
+    <rect x="306" y="33" width="132" height="50" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <text x="372" y="45" text-anchor="middle" font-size="7.8" font-weight="800" fill="#92400e" font-family="Consolas, monospace">HOLD_LOGIC [SFC]</text>
+    <text x="372" y="56" text-anchor="middle" font-size="6.7" fill="#0f172a">Disables Phase CNDs, pauses</text>
+    <text x="372" y="66" text-anchor="middle" font-size="6.7" fill="#0f172a">Closes CM_FEED_XV w/ confirm</text>
+    <text x="372" y="76" text-anchor="middle" font-size="6.7" font-weight="800" fill="#15803d">Keeps EM Owner &amp; START_WT!</text>
 
-    <!-- STOP / ABORT -->
-    <rect x="578" y="34" width="104" height="44" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
-    <text x="630" y="47" text-anchor="middle" font-size="7.8" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">STOP / ABORT</text>
-    <text x="630" y="59" text-anchor="middle" font-size="6.8" fill="#0f172a">Releases EM (Idle)</text>
-    <text x="630" y="70" text-anchor="middle" font-size="6.8" font-weight="800" fill="#991b1b">Terminal (No Restart!)</text>
+    <rect x="444" y="33" width="142" height="50" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="515" y="45" text-anchor="middle" font-size="7.8" font-weight="800" fill="#065f46" font-family="Consolas, monospace">RESTART_LOGIC [SFC]</text>
+    <text x="515" y="56" text-anchor="middle" font-size="6.7" fill="#0f172a">RESTART_TYPE := 'Continue'</text>
+    <text x="515" y="66" text-anchor="middle" font-size="6.7" fill="#0f172a">Clears FAIL_REQ &amp; BFI1/RESET_IN</text>
+    <text x="515" y="76" text-anchor="middle" font-size="6.7" font-weight="800" fill="#b91c1c">NEVER overwrites START_WT!</text>
 
-    <!-- State Transition Strip -->
-    <rect x="18" y="84" width="664" height="31" rx="3" fill="#ffffff" stroke="#93c5fd"/>
-    <text x="350" y="97" text-anchor="middle" font-size="7.0" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">Recoverable Loop: RUNNING enters HOLDING on Fault/Hold, parks in HELD, resumes via RESTARTING to RUNNING &amp; COMPLETE</text>
-    <text x="350" y="109" text-anchor="middle" font-size="7.0" fill="#991b1b" font-family="Consolas, monospace">Terminal Paths: RUNNING/HELD enters STOPPING then STOPPED (Reset Req'd) | ANY STATE enters ABORTING then ABORTED</text>
+    <rect x="592" y="33" width="110" height="50" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+    <text x="647" y="45" text-anchor="middle" font-size="7.5" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">STOP / ABORT [SFC]</text>
+    <text x="647" y="56" text-anchor="middle" font-size="6.6" fill="#0f172a">STOP: Orderly + Release</text>
+    <text x="647" y="66" text-anchor="middle" font-size="6.6" fill="#0f172a">ABORT: Zero-delay slam</text>
+    <text x="647" y="76" text-anchor="middle" font-size="6.6" font-weight="800" fill="#991b1b">Terminal (No Restart!)</text>
 
-    <!-- Handshake Arrows Between Tiers -->
-    <line x1="135" y1="122" x2="135" y2="152" stroke="#1d4ed8" stroke-width="1.8"/>
-    <polygon points="131,149 139,149 135,156" fill="#1d4ed8"/>
-    <text x="142" y="136" font-size="6.9" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</text>
-    <text x="142" y="147" font-size="6.9" fill="#334155" font-family="Consolas, monospace">'//EM_TANK_CHARGE/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</text>
+    <!-- Phase Parameters Strip -->
+    <rect x="18" y="89" width="684" height="40" rx="3" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="26" y="102" font-size="6.9" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">Batch Input (Green): '/+/RECIPE_WT.CV' (500.0 kg) | Report (Yellow): '/+/RPT_ACTUAL_WT.CV' | Alias: '//#CHARGE_EM#/' (Ignore: '/CHARGE_EM.IGN')</text>
+    <text x="26" y="114" font-size="6.9" fill="#0f172a" font-family="Consolas, monospace">Recoverable Loop: RUNNING enters HOLDING on Hold or FAIL_INDEX != 0, rests in HELD, Clear Failures + Restart runs RESTARTING back to RUNNING</text>
+    <text x="26" y="125" font-size="6.9" fill="#991b1b" font-family="Consolas, monospace">Terminal Paths: Stop runs STOPPING to STOPPED (releases EM) | Abort runs ABORTING to ABORTED from ANY active state (requires Reset to IDLE)</text>
 
-    <line x1="470" y1="156" x2="470" y2="126" stroke="#15803d" stroke-width="1.8" stroke-dasharray="4,2"/>
-    <polygon points="466,129 474,129 470,122" fill="#15803d"/>
-    <text x="478" y="136" font-size="6.9" font-weight="700" fill="#15803d" font-family="Consolas, monospace">A_PV = 'CHARGE' (Done)</text>
-    <text x="478" y="147" font-size="6.9" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">FAIL_REQ.CV = 1 (Fault!)</text>
+    <!-- Solid Handshake Lines Tier 1 <-> Tier 2 -->
+    <line x1="128" y1="136" x2="128" y2="168" stroke="#1d4ed8" stroke-width="1.8"/>
+    <polygon points="124,164 132,164 128,171" fill="#1d4ed8"/>
+    <text x="136" y="149" font-size="6.8" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">'//#CHARGE_EM#/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</text>
+    <text x="136" y="160" font-size="6.8" fill="#334155" font-family="Consolas, monospace">'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</text>
 
-    <!-- Tier 2: Equipment Module Downstairs -->
-    <rect x="10" y="156" width="680" height="82" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-    <rect x="11" y="157" width="678" height="19" rx="4" fill="#0f766e"/>
-    <text x="20" y="170" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">TIER 2 (DOWNSTAIRS): EQUIPMENT MODULE [EM_TANK_CHARGE] — Locks Golden Tare &amp; Drives Child CMs</text>
+    <line x1="468" y1="171" x2="468" y2="139" stroke="#15803d" stroke-width="1.8"/>
+    <polygon points="464,143 472,143 468,136" fill="#15803d"/>
+    <text x="476" y="149" font-size="6.8" font-weight="700" fill="#15803d" font-family="Consolas, monospace">'//#CHARGE_EM#/A_PV.CV' = 'em_charge:CHARGE'</text>
+    <text x="476" y="160" font-size="6.8" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">'//#CHARGE_EM#/FAIL_REQ.CV' = 1 (Trips FAIL_MONITOR)</text>
 
-    <rect x="20" y="182" width="212" height="48" rx="4" fill="#ffffff" stroke="#0f766e"/>
-    <text x="126" y="195" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">S10_CHARGE_OPEN [P] Pulse Tare</text>
-    <text x="126" y="208" text-anchor="middle" font-size="7.0" fill="#0f172a" font-family="Consolas, monospace">'^/START_WT.CV' := 120.0 kg</text>
-    <text x="126" y="221" text-anchor="middle" font-size="6.9" font-weight="700" fill="#15803d">Snapshotted ONCE on initial batch start!</text>
+    <!-- TIER 2: EQUIPMENT MODULE MIDDLE -->
+    <rect x="10" y="171" width="700" height="82" rx="5" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+    <rect x="11" y="172" width="698" height="19" rx="4" fill="#0f766e"/>
+    <text x="20" y="185" fill="#ffffff" font-size="8.2" font-weight="800" font-family="Consolas, monospace">TIER 2 (MIDDLE): EQUIPMENT MODULE [EM_TANK_CHARGE] — Locks Golden Tare Once &amp; Runs Continuous FBD Every Scan</text>
 
-    <rect x="244" y="182" width="222" height="48" rx="4" fill="#ffffff" stroke="#0f766e"/>
-    <text x="355" y="195" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">CALC1 (#2) — Continuous Every Scan</text>
-    <text x="355" y="208" text-anchor="middle" font-size="7.0" fill="#0f172a" font-family="Consolas, monospace">NET_WT := 'IN2.CV' - '^/START_WT.CV';</text>
-    <text x="355" y="221" text-anchor="middle" font-size="7.0" fill="#0f172a" font-family="Consolas, monospace">'OUT1.ST' := 'IN2.ST'; (Copies Bad ✕!)</text>
+    <rect x="18" y="196" width="224" height="50" rx="4" fill="#ffffff" stroke="#0f766e"/>
+    <text x="130" y="208" text-anchor="middle" font-size="7.4" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">S10_CHARGE_OPEN [P] + One-Time Latch</text>
+    <text x="130" y="219" text-anchor="middle" font-size="6.8" fill="#0f172a" font-family="Consolas, monospace">'^/START_WT.CV' := 120.0 kg (TARE_CAPTURED)</text>
+    <text x="130" y="230" text-anchor="middle" font-size="6.8" fill="#15803d" font-weight="700">A_ABT_ON_NEW_CMD.CV = TRUE (7009 p. 462)</text>
+    <text x="130" y="241" text-anchor="middle" font-size="6.7" fill="#475569">Cleared ONLY on Complete, Stop, or Abort!</text>
 
-    <rect x="478" y="182" width="202" height="48" rx="4" fill="#ffffff" stroke="#0f766e"/>
-    <text x="579" y="195" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">CND2 (#2) Wired to ACT1 (#3)</text>
-    <text x="579" y="208" text-anchor="middle" font-size="7.0" fill="#b91c1c" font-family="Consolas, monospace">Closes '//CM_FEED_XV/CAS_SP.CV'</text>
-    <text x="579" y="221" text-anchor="middle" font-size="7.0" fill="#0f172a" font-family="Consolas, monospace">Sets '^/FAIL_REQ.CV' := 1; (Trips HOLD)</text>
+    <rect x="250" y="196" width="224" height="50" rx="4" fill="#ffffff" stroke="#0f766e"/>
+    <text x="362" y="208" text-anchor="middle" font-size="7.4" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">XFR1 (#1) + CALC1 (#2) + CND3 (#3)</text>
+    <text x="362" y="219" text-anchor="middle" font-size="6.8" fill="#0f172a" font-family="Consolas, monospace">NET_WT := 'IN2.CV' - '^/START_WT.CV';</text>
+    <text x="362" y="230" text-anchor="middle" font-size="6.8" fill="#0f172a" font-family="Consolas, monospace">'OUT1.CV' := 'IN1.CV' - NET_WT; (REM_WT)</text>
+    <text x="362" y="241" text-anchor="middle" font-size="6.8" fill="#b91c1c" font-family="Consolas, monospace">'OUT1.ST' := 'IN2.ST'; (Propagates BAD!)</text>
+
+    <rect x="482" y="196" width="220" height="50" rx="4" fill="#ffffff" stroke="#0f766e"/>
+    <text x="592" y="208" text-anchor="middle" font-size="7.4" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">CND2 (#2) Solid Wire to ACT1 (#3)</text>
+    <text x="592" y="219" text-anchor="middle" font-size="6.8" fill="#b91c1c" font-family="Consolas, monospace">'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</text>
+    <text x="592" y="230" text-anchor="middle" font-size="6.8" fill="#0f172a" font-family="Consolas, monospace">'^/FAIL_REQ.CV' := 1; (Latched until cleared!)</text>
+    <text x="592" y="241" text-anchor="middle" font-size="6.7" fill="#475569">CND1 (#1) gates Start &amp; Restart (PERM_READY)</text>
+
+    <!-- Solid Handshake Lines Tier 2 <-> Tier 3 -->
+    <line x1="130" y1="253" x2="130" y2="278" stroke="#0f766e" stroke-width="1.8"/>
+    <polygon points="126,274 134,274 130,281" fill="#0f766e"/>
+    <text x="138" y="269" font-size="6.8" font-weight="700" fill="#0f766e" font-family="Consolas, monospace">'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN' / 'CLOSE';</text>
+
+    <line x1="468" y1="281" x2="468" y2="256" stroke="#334155" stroke-width="1.8"/>
+    <polygon points="464,260 472,260 468,253" fill="#334155"/>
+    <text x="476" y="269" font-size="6.8" font-weight="700" fill="#334155" font-family="Consolas, monospace">'//CM_TANK_WT/AI1/OUT.CV' &amp; '.ST' | '//CM_FEED_XV/PV.CV'</text>
+
+    <!-- TIER 3: CHILD CONTROL MODULES DOWNSTAIRS -->
+    <rect x="10" y="281" width="700" height="46" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+    <text x="20" y="295" font-size="7.9" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">TIER 3 (DOWNSTAIRS): CHILD CONTROL MODULES — Field I/O Execution &amp; Status Generation</text>
+    <text x="20" y="309" font-size="6.9" fill="#1e293b" font-family="Consolas, monospace">[CM_FEED_XV / DC1] MODE.ACTUAL = CAS (No MAN mode! FBR p. 427) | CAS_SP.CV drives physical solenoid | PV.CV confirms 'vlvnc-pv:CLOSED'</text>
+    <text x="20" y="321" font-size="6.9" fill="#1e293b" font-family="Consolas, monospace">[CM_TANK_WT / AI1] OUT.CV = Gross Vessel Weight (120.0 to 620.0 kg) | OUT.ST = GoodNonCascade (&gt;= GOOD) vs. Bad: SensorFailure (&lt;= BAD)</text>
   </svg>
-  <div class="diagram-caption">Figure 5.1: Official DeltaV Two-Tier Batch Architecture — How the Unit Phase's 6 logic composites coordinate with <code>EM_TANK_CHARGE</code> while preserving <code>'^/START_WT.CV'</code> across <code>HOLD</code> and <code>RESTART</code>.</div>
+  <div class="diagram-caption">Figure 5.0: Three-Tier Batch Hold/Restart &amp; Golden Tare Architecture — Showing how the Unit Phase's six composites (<em>Course 7016</em> pp. 70, 202, 220), <code>EM_TANK_CHARGE</code>, and child Control Modules preserve <code>'^/START_WT.CV'</code> across mid-charge faults.</div>
 </div>
-<p><strong>Important Architecture Fact (<em>7016</em> pp. 70, 202):</strong> Because <code>HOLD_LOGIC</code> pauses <code>EM_TANK_CHARGE</code> and <code>RESTART_LOGIC</code> resumes it later, your tare math must survive that interruption intact!</p>
-<p>In almost every batch plant, <code>CM_TANK_WT</code> measures <strong>total gross vessel weight</strong> (vessel heel + previous ingredients). If the tank starts with a <code>100.0 kg</code> heel and the recipe adds <code>500.0 kg</code>, stopping at <code>500.0 kg</code> gross would short-charge the batch by 100 kg:</p>
 
-<div class="code-box"><span class="cmt">(* Executed ONCE via [P] Pulse on S10_CHARGE_OPEN — NEVER inside RESTART_LOGIC! *)</span>
-<span class="str">'^/START_WT.CV'</span>     <span class="kw">:=</span> <span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span>;         <span class="cmt">(* Locks at 100.0 kg *)</span>
-<span class="cmt">(* Inside CALC1 (#2) — solved every Scan *)</span>
-NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span class="str">'IN3.CV'</span>;
-<span class="str">'OUT1.CV'</span>           <span class="kw">:=</span> <span class="str">'IN1.CV'</span> - NET_WT;
-<span class="str">'OUT1.ST'</span>           <span class="kw">:=</span> <span class="str">'IN2.ST'</span>;                          <span class="cmt">(* Propagate Bad status! *)</span></div>
+<p>Before diving into failure math, inspect what every single piece in Figure 5.0 does, whether it steps sequentially or scans every cycle, where to open it in Control Studio, and <strong>what exact plant failure occurs if you delete or misconfigure it</strong>:</p>
 
-<p><strong>Proof by Numbers (Why You NEVER Re-Tare on Restart):</strong> Suppose you start at <code>100.0 kg</code> heel (<code>'^/START_WT.CV' = 100.0</code>) targeting <code>500.0 kg</code> net addition (<code>600.0 kg</code> final gross). At <code>'//CM_TANK_WT/AI1/OUT.CV' = 300.0</code> (<code>200.0 kg</code> added), the Phase goes to <strong>Hold</strong> to check a pump strainer, then executes <strong>Restart</strong>:</p>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:18%;">Architecture Piece &amp; Tier</th>
+      <th style="width:19%;">Plain-English Job &amp; Execution Cadence</th>
+      <th style="width:34%;">Exact Control Studio Path &amp; Complete Verified DeltaV Syntax</th>
+      <th style="width:29%;">Exact Plant Failure If Deleted or Misconfigured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. <code>RUN_LOGIC</code></strong><br/>(Unit Phase Composite SFC, <em>Official DeltaV</em>, <em>7016</em> pp. 70, 186–190)</td>
+      <td>Executes normal batch recipe sequence during <code>RUNNING</code>. <strong>Steps sequentially</strong> one active SFC step(s) per scan.</td>
+      <td><code>DeltaV Explorer &gt; Library &gt; Phase Classes &gt; [Phase] &gt; Open &gt; Hierarchy View &gt; RUN_LOGIC</code>:<br/><code>'/+/STEP_INDEX.CV' := 3;</code><br/><code>'//#CHARGE_EM#/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</code><br/><code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</code></td>
+      <td>Without <code>'/+/STEP_INDEX.CV'</code> milestones, <code>HOLD_LOGIC</code> and <code>RESTART_LOGIC</code> cannot tell whether the Unit Phase was held before taring (Step 1) or mid-charge (Step 3), causing restarts to repeat initialization steps.</td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>FAIL_MONITOR</code></strong><br/>(Unit Phase Composite FBD, <em>Official DeltaV</em>, <em>7016</em> pp. 202–211)</td>
+      <td>Watches process failure conditions and writes <code>FAIL_INDEX</code>. <strong>Scans continuously every cycle</strong> whenever Phase is <strong>not <code>IDLE</code></strong>.</td>
+      <td><code>Hierarchy View &gt; FAIL_MONITOR</code>: <code>CND1..CND5</code> (<code>DISABLE.CV = 1</code> default) wire via solid lines to <code>BFI1/IN_D1..5</code>; <code>CALC</code> converts <code>BFI1/FIRST_OUT</code> to <code>'/+/FAIL_INDEX.CV'</code> (<code>4..254</code> in <code>phase_failures</code> Named Set).</td>
+      <td>If <code>CND</code> blocks are left at default <code>DISABLE.CV = 1</code>, <code>FAIL_MONITOR</code> stays blind during <code>RUNNING</code>; if <code>CALC</code> outputs reserved indexes <code>0..3</code> or <code>255</code>, operator screens display system Watchdog/Switchover text instead of the field fault.</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>HOLD_LOGIC</code></strong><br/>(Unit Phase Composite SFC, <em>Official DeltaV</em>, <em>7016</em> pp. 108, 194, 216–218)</td>
+      <td>Drives equipment to a safe paused state during <code>HOLDING</code> until reaching <code>HELD</code>. <strong>Steps sequentially.</strong></td>
+      <td><code>Hierarchy View &gt; HOLD_LOGIC</code>: disables Phase <code>CND</code>s (<code>DISABLE.CV := 1;</code>), pauses retentive timers (<code>START.CV := 0;</code>), branches on <code>'/+/FAIL_INDEX.CV' != 0</code> and <code>'/+/STEP_INDEX.CV'</code>, closes <code>CM_FEED_XV</code> with confirm, and <strong>keeps <code>EM</code> acquired</strong>.</td>
+      <td>If <code>HOLD_LOGIC</code> releases shared Equipment Module ownership or resets <code>START_WT.CV</code>, a parallel reactor Unit Phase steals the shared header mid-batch or erases how much solvent is already inside the vessel.</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>RESTART_LOGIC</code></strong><br/>(Unit Phase Composite SFC, <em>Official DeltaV</em>, <em>7016</em> pp. 109, 196, 220–221)</td>
+      <td>Clears latches, verifies permissives, re-enables monitors, and resumes during <code>RESTARTING</code>. <strong>Steps sequentially.</strong></td>
+      <td><code>Hierarchy View &gt; RESTART_LOGIC</code>:<br/><code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code><br/><code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code><br/><code>'//#CHARGE_EM#/FAIL_REQ.CV' := 0;</code></td>
+      <td>If <code>RESTART_LOGIC</code> overwrites <code>START_WT.CV</code>, the reactor overfills by the exact pre-Hold mass added. If it forgets <code>FAIL_REQ.CV := 0</code>, the Phase bounces straight back into <code>HOLDING</code>; if it forgets <code>BFI1/RESET_IN.CV := 1</code>, <code>FIRST_OUT</code> keeps reporting the old fault code on future trips!</td>
+    </tr>
+    <tr>
+      <td><strong>5. <code>STOP_LOGIC</code></strong><br/>(Unit Phase Composite SFC, <em>Official DeltaV</em>, <em>7016</em> p. 112)</td>
+      <td>Orderly, permanent cancellation (<code>STOPPING</code> to <code>STOPPED</code>). <strong>Steps sequentially.</strong></td>
+      <td><code>Hierarchy View &gt; STOP_LOGIC</code>: closes feed valve with confirm, stops agitator after settle, writes <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:Idle';</code>, and releases shared <code>EM</code> (<code>'/+/REQUEST.CV' := 4201;</code>).</td>
+      <td>If an operator clicks <strong>Stop</strong> thinking it means "temporary pause," <code>STOP_LOGIC</code> releases the Equipment Module and ends the run in <code>STOPPED</code>—DeltaV Batch permanently rejects <strong>Restart</strong> from <code>STOPPED</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>ABORT_LOGIC</code></strong><br/>(Unit Phase Composite SFC, <em>Official DeltaV</em>, <em>7016</em> p. 113)</td>
+      <td>Immediate emergency shutdown (<code>ABORTING</code> to <code>ABORTED</code>) from any active state. <strong>Steps sequentially.</strong></td>
+      <td><code>Hierarchy View &gt; ABORT_LOGIC</code>: single-scan zero-delay safety slam writing <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code>, then releases equipment.</td>
+      <td>Putting 5-second drain timers or slow confirm waits inside <code>ABORT_LOGIC</code> keeps valves or pumps energized during a flange rupture or emergency trip. Cannot Restart; requires full Reset to <code>IDLE</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>RESTART_TYPE</code> &amp; <code>STEP_INDEX</code></strong><br/>(<em>Official DeltaV</em>, <em>7016</em> pp. 186, 196–197, 220)</td>
+      <td>Controls where <code>RUN_LOGIC</code> resumes when <code>RESTARTING</code> transitions back to <code>RUNNING</code>.</td>
+      <td>System Named Set <code>$phase_restart_types</code>:<br/><code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code> (resumes interrupted step) vs. <code>'$phase_restart_types:From_Start'</code> (re-enters top of <code>RUN_LOGIC</code>).</td>
+      <td>Leaving <code>RESTART_TYPE</code> at <code>'From_Start'</code> when <code>STEP_INDEX</code> is already in the charging step re-runs Step 1 initialization and re-tares the scale from the top of <code>RUN_LOGIC</code> even if <code>RESTART_LOGIC</code> itself had zero tare code!</td>
+    </tr>
+    <tr>
+      <td><strong>8. Batch Input (Green) &amp; Report (Yellow) Params</strong><br/>(<em>Official DeltaV</em>, <em>7016</em> pp. 67, 242–243; <em>CONFIG</em> p. 69)</td>
+      <td>Transfers recipe setpoints down from Batch Executive and actual results back up for batch history.</td>
+      <td><code>Phase Class &gt; Parameters</code>: Input (green) read via <code>'/+/RECIPE_WT.CV'</code>; Report (yellow) written at completion via <code>'/+/RPT_ACTUAL_WT.CV' := '//#CHARGE_EM#/DELIVERED_WT.CV';</code> (<code>/+/</code> resolves to Phase root).</td>
+      <td>Using bare <code>'^/'</code> inside a nested composite inside a Phase misses the Phase root (<code>'/+/'</code> always resolves cleanly to the Phase Logic Module root); forgetting to write Report parameters before <code>RUN_LOGIC</code> ends records <code>0.0 kg</code> in the Batch Historian.</td>
+    </tr>
+    <tr>
+      <td><strong>9. Unit Class Aliases &amp; <code>.IGN</code> Exception</strong><br/>(<em>Official DeltaV</em>, <em>7016</em> pp. 64, 74)</td>
+      <td>Maps one reusable Phase Class onto Reactor 101, 102, and 103 hardware dynamically per Unit Module.</td>
+      <td><code>Unit Classes &gt; Aliases</code> + <code>UM_RX_101 &gt; Aliases</code>:<br/>External alias path: <code>'//#CHARGE_EM#/A_COMMAND.CV'</code><br/><strong>One Official Exception (Ignore flag):</strong> <code>'/CHARGE_EM.IGN' := TRUE;</code> (single <code>/</code>, <strong>no <code>#</code></strong>!).</td>
+      <td>Writing <code>'//#CHARGE_EM#.IGN'</code> fails Control Studio syntax check! Also, DeltaV Explorer right-click <code>References</code> does <strong>not</strong> list <code>'//#ALIAS#'</code> paths—deleting an aliased EM parameter breaks Phases silently at runtime.</td>
+    </tr>
+    <tr>
+      <td><strong>10. Shared Resource Arbitration &amp; Unit Phase Properties</strong><br/>(<em>Official DeltaV</em>, <em>7016</em> pp. 239–247; <em>FILL</em> p. 10)</td>
+      <td>Locks single-owner shared headers or Equipment Modules (<code>Max Owners = 1</code>) via Equipment ID <code>nn</code>; keeps Phase loaded in controller.</td>
+      <td>Acquire writes <code>'/+/REQUEST.CV' := 4001;</code> (<code>40nn</code>) and waits <code>'/+/REQUEST.CV' = 0</code>; <strong>Release writes <code>4201</code> (<code>42nn</code>)</strong> (phase-to-phase sync uses <code>52nn</code> send / <code>55nn</code> wait). On Unit Phase <code>Properties</code>, set <code>Phase Type = Controller</code> &amp; check <code>Always in memory</code>.</td>
+      <td>Advancing before <code>'/+/REQUEST.CV' = 0</code> commands equipment owned by another Unit Module; leaving <code>Phase Type = Disabled</code> skips controller download, and unchecking <code>Always in memory</code> risks memory-allocation startup failure mid-batch.</td>
+    </tr>
+    <tr>
+      <td><strong>11. Faceplate <code>Clear Failures</code> &amp; EM <code>A_ABT_ON_NEW_CMD</code></strong><br/>(<em>Official DeltaV</em>, <em>7016</em> p. 222; <em>7009</em> p. 462)</td>
+      <td>Operator clears <code>FAIL_INDEX</code> on the Phase Command faceplate; EM allows new command preemption.</td>
+      <td>Batch Operator Interface Phase Command faceplate button <strong>Clear Failures</strong> resets <code>'/+/FAIL_INDEX.CV'</code> to <code>0</code>. Downstairs on <code>EM_TANK_CHARGE</code>, <code>'^/A_ABT_ON_NEW_CMD.CV' = TRUE</code> allows <code>HOLD</code> to preempt <code>CHARGE</code>.</td>
+      <td>If operator clicks <strong>Restart</strong> before clicking <strong>Clear Failures</strong>, <code>FAIL_INDEX</code> remains non-zero. If <code>EM_TANK_CHARGE</code> was left at default <code>A_ABT_ON_NEW_CMD = FALSE</code>, <code>HOLD_LOGIC</code> sending <code>A_COMMAND := 'HOLD'</code> is ignored while <code>CHARGE</code> is still running!</td>
+    </tr>
+    <tr>
+      <td><strong>12. Golden Tare Register (<code>^/START_WT.CV</code>)</strong><br/>(<em>Study Example Pattern</em> on Official <code>[P]</code> + <code>CALC</code>)</td>
+      <td>Snapshots pre-charge vessel heel once so <code>CALC1</code> measures true net mass added across any Hold/Restart.</td>
+      <td><code>S10_CHARGE_OPEN</code> <code>[P]</code> Action guarded by latch:<br/><code>IF ('^/TARE_CAPTURED.CV' = FALSE) THEN '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; '^/TARE_CAPTURED.CV' := TRUE; END_IF;</code></td>
+      <td>Using <code>[N]</code> instead of <code>[P]</code> overwrites <code>START_WT.CV</code> every scan (<code>NET_WT = 0.0</code> forever, tank overflows!). Omitting <code>TARE_CAPTURED</code> allows re-issued <code>CHARGE</code> commands on Restart to re-snapshot <code>320.0 kg</code> and overfill by <code>+200.0 kg</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>5.1 Inside <code>FAIL_MONITOR</code>, the Double-Latch Reset &amp; the Two Ways Bad Restart Logic Overfills Tanks</h3>
+
+<h4>5.1.1 Exact Control Studio FBD Anatomy of <code>FAIL_MONITOR</code> (<em>Course 7016</em> pp. 202–211, 220–222)</h4>
+<p>In <strong>Official DeltaV Batch</strong>, <code>FAIL_MONITOR</code> is <strong>not</strong> an SFC—when you click <code>FAIL_MONITOR</code> in Control Studio's left-hand <strong>Hierarchy View</strong>, the right-hand <strong>Diagram View</strong> opens a continuous <strong>Function Block Diagram (FBD)</strong> sheet that executes every scan whenever the Unit Phase is in any state other than <code>IDLE</code> (<em>Course 7016</em> p. 211). Whenever <code>FAIL_MONITOR</code> sets the Phase's built-in <code>'/+/FAIL_INDEX.CV'</code> parameter to any non-zero integer, the Phase state machine automatically transitions from <code>RUNNING</code> into <code>HOLDING</code>.</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 720 248" width="100%" height="240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="720" height="248" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <rect x="8" y="8" width="704" height="19" rx="4" fill="#92400e"/>
+    <text x="18" y="21" fill="#ffffff" font-size="8.2" font-weight="800" font-family="Consolas, monospace">CONTROL STUDIO FBD: UNIT_PHASE_CHARGE / FAIL_MONITOR — Solid Same-Scan Wires (CONFIG p. 368; Course 7016 pp. 204–211)</text>
+
+    <!-- 5 CND Blocks on Left (Zero input pins! OUT_D on right!) -->
+    <rect x="18" y="36" width="172" height="30" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+    <text x="24" y="48" font-size="7.2" font-weight="800" fill="#92400e" font-family="Consolas, monospace">CND1 (EM_FAIL_REQ) [#1]</text>
+    <text x="24" y="59" font-size="6.5" fill="#0f172a" font-family="Consolas, monospace">'//#CHARGE_EM#/FAIL_REQ.CV' = 1</text>
+    <text x="164" y="53" font-size="6.5" font-weight="700" fill="#92400e" font-family="Consolas, monospace">OUT_D</text>
+
+    <rect x="18" y="72" width="172" height="30" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+    <text x="24" y="84" font-size="7.2" font-weight="800" fill="#92400e" font-family="Consolas, monospace">CND2 (SCALE_BAD) [#2]</text>
+    <text x="24" y="95" font-size="6.5" fill="#0f172a" font-family="Consolas, monospace">'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</text>
+    <text x="164" y="89" font-size="6.5" font-weight="700" fill="#92400e" font-family="Consolas, monospace">OUT_D</text>
+
+    <rect x="18" y="108" width="172" height="30" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+    <text x="24" y="120" font-size="7.2" font-weight="800" fill="#92400e" font-family="Consolas, monospace">CND3 (HI_HI_TRIP) [#3]</text>
+    <text x="24" y="131" font-size="6.5" fill="#0f172a" font-family="Consolas, monospace">'//#CHARGE_EM#/HI_HI_LVL.CV' = 1</text>
+    <text x="164" y="125" font-size="6.5" font-weight="700" fill="#92400e" font-family="Consolas, monospace">OUT_D</text>
+
+    <rect x="18" y="144" width="172" height="30" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+    <text x="24" y="156" font-size="7.2" font-weight="800" fill="#92400e" font-family="Consolas, monospace">CND4 (VLV_MISMATCH) [#4]</text>
+    <text x="24" y="167" font-size="6.5" fill="#0f172a" font-family="Consolas, monospace">'//#CHARGE_EM#/VLV_FAIL.CV' = 1</text>
+    <text x="164" y="161" font-size="6.5" font-weight="700" fill="#92400e" font-family="Consolas, monospace">OUT_D</text>
+
+    <rect x="18" y="180" width="172" height="30" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+    <text x="24" y="192" font-size="7.2" font-weight="800" fill="#92400e" font-family="Consolas, monospace">CND5 (AGIT_STOPPED) [#5]</text>
+    <text x="24" y="203" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace">'//CM_AGIT_MTR/PV.CV'='mtr2-pv:STOPPED'</text>
+    <text x="164" y="197" font-size="6.5" font-weight="700" fill="#92400e" font-family="Consolas, monospace">OUT_D</text>
+
+    <!-- Solid Same-Scan FBD Wires CND1..5 -> BFI1 (CND1 & CND2 shown BOLD active on scale fault!) -->
+    <line x1="190" y1="51" x2="232" y2="62" stroke="#b91c1c" stroke-width="2.5"/>
+    <line x1="190" y1="87" x2="232" y2="82" stroke="#b91c1c" stroke-width="2.5"/>
+    <line x1="190" y1="123" x2="232" y2="102" stroke="#475569" stroke-width="1.4"/>
+    <line x1="190" y1="159" x2="232" y2="122" stroke="#475569" stroke-width="1.4"/>
+    <line x1="190" y1="195" x2="232" y2="142" stroke="#475569" stroke-width="1.4"/>
+
+    <!-- BFI1 Block (#6) -->
+    <rect x="232" y="40" width="142" height="146" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+    <rect x="233" y="41" width="140" height="17" rx="3" fill="#1e3a8a"/>
+    <text x="303" y="53" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff" font-family="Consolas, monospace">BFI1 [Boolean Fan-In #6]</text>
+    <text x="238" y="65" font-size="6.7" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">IN_D1 (wt 1)</text>
+    <text x="238" y="85" font-size="6.7" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">IN_D2 (wt 2)</text>
+    <text x="238" y="105" font-size="6.7" fill="#334155" font-family="Consolas, monospace">IN_D3 (wt 4)</text>
+    <text x="238" y="125" font-size="6.7" fill="#334155" font-family="Consolas, monospace">IN_D4 (wt 8)</text>
+    <text x="238" y="145" font-size="6.7" fill="#334155" font-family="Consolas, monospace">IN_D5 (wt 16)</text>
+    <text x="238" y="174" font-size="6.7" font-weight="800" fill="#059669" font-family="Consolas, monospace">RESET_IN (Latch Clear!)</text>
+    <text x="368" y="88" text-anchor="end" font-size="6.7" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">FIRST_OUT</text>
+    <text x="368" y="132" text-anchor="end" font-size="6.7" font-weight="800" fill="#b91c1c" font-family="Consolas, monospace">OUT_D</text>
+
+    <!-- Solid Wires BFI1 -> MESSAGE (#7) and BLOCK1 (#8) -->
+    <line x1="374" y1="85" x2="412" y2="85" stroke="#b91c1c" stroke-width="2.4"/>
+    <line x1="374" y1="129" x2="564" y2="144" stroke="#b91c1c" stroke-width="2.2"/>
+
+    <!-- MESSAGE CALC Block (#7) -->
+    <rect x="412" y="46" width="136" height="72" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <rect x="413" y="47" width="134" height="17" rx="3" fill="#0f766e"/>
+    <text x="480" y="59" text-anchor="middle" font-size="7.3" font-weight="800" fill="#ffffff" font-family="Consolas, monospace">MESSAGE [CALC #7]</text>
+    <text x="418" y="74" font-size="6.6" fill="#0f172a" font-family="Consolas, monospace">IN1 = FIRST_OUT (1,2,4..)</text>
+    <text x="418" y="86" font-size="6.6" fill="#0f172a" font-family="Consolas, monospace">Maps binary 2^(n-1)</text>
+    <text x="418" y="98" font-size="6.6" font-weight="700" fill="#0f766e" font-family="Consolas, monospace">to 4..254 (0-3,255 rsvd!)</text>
+    <text x="542" y="111" text-anchor="end" font-size="6.7" font-weight="800" fill="#0f766e" font-family="Consolas, monospace">OUT1</text>
+
+    <!-- Solid Wire MESSAGE/OUT1 -> BLOCK1/IN1 -->
+    <line x1="548" y1="108" x2="564" y2="108" stroke="#0f766e" stroke-width="2.2"/>
+
+    <!-- BLOCK1 CALC (#8) -> FAIL_INDEX -->
+    <rect x="564" y="72" width="140" height="94" rx="4" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+    <rect x="565" y="73" width="138" height="17" rx="3" fill="#b91c1c"/>
+    <text x="634" y="85" text-anchor="middle" font-size="7.3" font-weight="800" fill="#ffffff" font-family="Consolas, monospace">BLOCK1 [CALC #8]</text>
+    <text x="570" y="101" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace">IF ('^/BFI1/OUT_D.CV'=TRUE)</text>
+    <text x="570" y="112" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace"> AND ('/+/FAIL_INDEX.CV'=0)</text>
+    <text x="570" y="123" font-size="6.2" fill="#0f172a" font-family="Consolas, monospace">THEN '/+/FAIL_INDEX.CV'</text>
+    <text x="570" y="134" font-size="6.2" font-weight="800" fill="#b91c1c" font-family="Consolas, monospace"> := '^/MESSAGE/OUT1.CV';</text>
+    <text x="570" y="156" font-size="6.5" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">phase_failures: 4..254!</text>
+
+    <!-- Bottom Legend / Reset Strip -->
+    <rect x="18" y="216" width="686" height="24" rx="3" fill="#ecfdf5" stroke="#059669"/>
+    <text x="26" y="231" font-size="6.7" font-weight="700" fill="#065f46" font-family="Consolas, monospace">3-Part Clear (7016 pp. 220–222; FBR p. 393): [1] Repair Fault | [2] Faceplate 'Clear Failures' (FAIL_INDEX:=0) | [3] [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV':=1 &amp; FAIL_REQ:=0</text>
+  </svg>
+  <div class="diagram-caption">Figure 5.1: Official DeltaV <code>FAIL_MONITOR</code> FBD Architecture (<em>Course 7016</em> pp. 204–211) — Five step-enabled <code>CND</code> blocks drive <code>BFI1</code> via solid same-scan wires, latching <code>FIRST_OUT</code> (binary-weighted) and writing <code>'/+/FAIL_INDEX.CV'</code> (<code>4..254</code> in <code>phase_failures</code>).</div>
+</div>
+
+<p>Understand the four official engineering rules baked into Figure 5.1 so a <code>FAIL_MONITOR</code> sheet never surprises you on a live batch unit:</p>
+<ol>
+  <li><strong>Step-Enabled <code>CND</code> Masking (<code>DISABLE.CV = 1</code> Default, <em>Course 7016</em> pp. 209, 212–216; <em>CONFIG</em> p. 64):</strong> Every <code>CND</code> block inside <code>FAIL_MONITOR</code> is configured with <code>DISABLE.CV = 1</code> offline so an expected idle state (such as <code>CM_AGIT_MTR</code> being <code>STOPPED</code> before Step 3 starts it!) does not falsely trip the Phase on Scan 1. Using a module-relative leading slash (<code>'/'</code>, required whenever a step inside <code>RUN_LOGIC</code>, <code>HOLD_LOGIC</code>, or <code>RESTART_LOGIC</code> addresses sibling composite <code>FAIL_MONITOR</code>), <code>RUN_LOGIC</code> selectively writes <code>'/FAIL_MONITOR/AGITATOR_STOPPED/DISABLE.CV' := 0;</code> only during steps where the agitator must run, and <code>HOLD_LOGIC</code> writes <code>DISABLE.CV := 1;</code> across all five <code>CND</code> blocks upon entering Hold.</li>
+  <li><strong>Binary-Weighted <code>BFI1/FIRST_OUT</code> to <code>phase_failures</code> Index <code>4..254</code> (<em>Course 7016</em> pp. 204–206, 210):</strong> As verified in <em>Function Block Reference</em> p. 390, <code>BFI1/FIRST_OUT.CV</code> latches the binary weight (<code>1, 2, 4, 8, 16...</code>) of whichever <code>IN_D1..IN_D16</code> input went True <em>first</em> and holds that first-out latch until <code>BFI1/RESET_IN.CV</code> transitions True. Because indexes <strong><code>0..3</code> and <code>255</code> are system-reserved</strong> in the global <strong><code>phase_failures</code></strong> Named Set (<code>0 = Ok</code>, <code>1 = Watchdog</code>, <code>2 = Write Req.</code>, <code>3 = Switchover</code>), the <code>MESSAGE</code> <code>CALC</code> block maps binary weights into user range <code>4..254</code> and <code>BLOCK1</code> protects the first root-cause code from being overwritten:</li>
+</ol>
+
+<div class="code-box"><span class="cmt">(* MESSAGE [CALC #7] inside FAIL_MONITOR — Converts binary FIRST_OUT (1,2,4,8,16) to 4..254 (7016 pp. 205, 210) *)</span>
+<span class="kw">IF</span> (<span class="str">'IN1.CV'</span> = 1) <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 4;       <span class="cmt">(* phase_failures 4: EM Charge Interlock Fault *)</span>
+<span class="kw">ELSIF</span> (<span class="str">'IN1.CV'</span> = 2) <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 5;    <span class="cmt">(* phase_failures 5: Weigh Scale Status BAD   *)</span>
+<span class="kw">ELSIF</span> (<span class="str">'IN1.CV'</span> = 4) <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 6;    <span class="cmt">(* phase_failures 6: Vessel High-High Level    *)</span>
+<span class="kw">ELSIF</span> (<span class="str">'IN1.CV'</span> = 8) <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 7;    <span class="cmt">(* phase_failures 7: Feed Valve Discrepancy   *)</span>
+<span class="kw">ELSIF</span> (<span class="str">'IN1.CV'</span> = 16) <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 8;   <span class="cmt">(* phase_failures 8: Agitator Stopped Early    *)</span>
+<span class="kw">ELSE</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> 0;
+<span class="kw">END_IF</span>;
+
+<span class="cmt">(* BLOCK1 [CALC #8] — Latches FAIL_INDEX ONLY when FAIL_INDEX is still 0 so root cause is preserved! *)</span>
+<span class="kw">IF</span> (<span class="str">'^/BFI1/OUT_D.CV'</span> = TRUE) <span class="kw">AND</span> (<span class="str">'/+/FAIL_INDEX.CV'</span> = 0) <span class="kw">THEN</span>
+    <span class="str">'/+/FAIL_INDEX.CV'</span> <span class="kw">:=</span> <span class="str">'^/MESSAGE/OUT1.CV'</span>;
+<span class="kw">END_IF</span>;</div>
+
+<ol start="3">
+  <li><strong>Remember Setup Data Download After Editing <code>phase_failures</code> (<em>Course 7016</em> pp. 211, 229):</strong> Whenever you add new text strings (such as <code>4..8</code> above) to <code>Library &gt; Named Sets &gt; phase_failures</code>, saving the Phase Class alone will not display the text on DeltaV Live or Batch Operator Interface faceplates—you must right-click both the <strong>Controller</strong> and the <strong>Workstation</strong> in DeltaV Explorer and execute <strong><code>Download &gt; Setup Data</code></strong> (non-intrusive on a running plant!).</li>
+  <li><strong>The 3-Part Clear &amp; Self-Resetting <code>BFI1/RESET_IN</code> Rule in <code>RESTART_LOGIC</code> (<em>Course 7016</em> pp. 220–222; <em>Function Block Reference</em> p. 393):</strong> Recall from Chapter 4.2.2 that <code>EM_TANK_CHARGE</code>'s <code>ACT1</code> block executes <code>'^/FAIL_REQ.CV' := 1;</code> while <code>CND2</code> is True and <strong>has no false-state action</strong>—so <code>FAIL_REQ.CV</code> remains <code>1</code> even after the scale wire is repaired! Inside <code>FAIL_MONITOR</code>, <code>BFI1/OUT_D</code> is the live logical OR of <code>IN_D1..IN_D5</code> while <code>BFI1/FIRST_OUT</code> holds the latched first-out binary weight (and per <em>FBR</em> p. 393, writing <code>RESET_IN := 1</code> clears <code>FIRST_OUT</code> to <code>0</code> and <strong><code>BFI1</code> automatically resets <code>RESET_IN</code> back to <code>0</code> at the end of that scan</strong>!). Therefore, recovery requires all three clears: (a) operator clicks <strong>Clear Failures</strong> on the Phase Command faceplate (zeroing <code>'/+/FAIL_INDEX.CV'</code>); (b) <code>RESTART_LOGIC</code> writes <code>'//#CHARGE_EM#/FAIL_REQ.CV' := 0;</code> (otherwise re-enabling <code>CND1</code> drives <code>BFI1/OUT_D = True</code> and bounces the Phase straight back into <code>HOLDING</code>!); and (c) <code>RESTART_LOGIC</code> executes <code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code> (otherwise <code>FIRST_OUT</code> stays stuck on the old fault code and misreports any subsequent trip!).</li>
+</ol>
+
+<h4>5.1.2 The Golden Tare Math — And the TWO Real-Plant Traps That Cause <code>+200 kg</code> Restart Overfills</h4>
+<p>In almost every batch plant, <code>CM_TANK_WT</code> measures <strong>total gross vessel weight</strong> (vessel heel + agitator shaft load + previous recipe ingredients). If the vessel starts with a <code>120.0 kg</code> heel and the recipe calls for <code>500.0 kg</code> of solvent, cutting off at <code>500.0 kg</code> gross would short-charge the batch by <code>120.0 kg</code>. That is why <code>EM_TANK_CHARGE</code> snapshots the pre-charge heel once and computes net mass delivered every scan inside <code>CALC1 (#2)</code>:</p>
+
+<div class="code-box"><span class="cmt">(* Inside EM_TANK_CHARGE Step S10_CHARGE_OPEN — [P] Pulse Action with One-Time Tare Latch Guard! *)</span>
+<span class="kw">IF</span> (<span class="str">'^/TARE_CAPTURED.CV'</span> = FALSE) <span class="kw">THEN</span>
+    <span class="str">'^/START_WT.CV'</span>      <span class="kw">:=</span> <span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span>;   <span class="cmt">(* Snapshots 120.0 kg heel ONCE! *)</span>
+    <span class="str">'^/TARE_CAPTURED.CV'</span> <span class="kw">:=</span> TRUE;                        <span class="cmt">(* Cleared ONLY on Complete/Stop/Abort *)</span>
+<span class="kw">END_IF</span>;
+
+<span class="cmt">(* Inside EM_TANK_CHARGE Main FBD CALC1 (#2) — Solved continuously every Scan *)</span>
+NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span class="str">'IN3.CV'</span>;                      <span class="cmt">(* Gross AI1/OUT.CV minus locked START_WT.CV *)</span>
+<span class="str">'OUT1.CV'</span>   <span class="kw">:=</span> <span class="str">'IN1.CV'</span> - NET_WT;                        <span class="cmt">(* REMAINING_WT.CV fed forward to CND3 (#3)  *)</span>
+<span class="str">'OUT1.ST'</span>   <span class="kw">:=</span> <span class="str">'IN2.ST'</span>;                                 <span class="cmt">(* Propagates Bad status so CND3 blocks!     *)</span></div>
+
+<p>When a batch overfills <strong>only on runs that were placed in Hold and Restarted</strong>, novice troubleshooters check only one place—but in real DeltaV plants there are <strong>two distinct configuration bugs</strong> that produce the exact same <code>+200.0 kg</code> reactor overfill:</p>
 <ul>
-  <li><strong>Correct DeltaV Design (Tare Preserved):</strong> <code>'^/START_WT.CV'</code> stays at <code>100.0 kg</code>. On Restart, <code>CALC1</code> computes <code>NET_WT := 300.0 - 100.0</code> (<code>200.0 kg</code>), so <code>'^/REMAINING_WT.CV' = 300.0 kg</code> and the EM stops cleanly at <strong><code>600.0 kg</code></strong>.</li>
-  <li><strong>Broken Design (Re-Taring Inside <code>RESTART_LOGIC</code>):</strong> Executes <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (overwriting tare to <code>300.0 kg</code>)! Now <code>NET_WT</code> resets to <code>0.0 kg</code>, so the EM pumps a <em>brand-new</em> <code>500.0 kg</code> on top of <code>300.0 kg</code>—slamming the vessel to <strong><code>800.0 kg</code> (200 kg overfill!)</strong>.</li>
+  <li><strong>Overfill Trap #1 — Explicit Re-Tare (or Flow-Totalizer Reset) Placed Inside <code>RESTART_LOGIC</code>:</strong> An engineer copy-pasted initialization lines from <code>RUN_LOGIC</code> into <code>RESTART_LOGIC</code>, executing <code>'//#CHARGE_EM#/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (or pulsing <code>'//CM_FLOW_TOT/INT1/RESET_IN.CV' := 1;</code> on an Official DeltaV <strong>Integrator (<code>INT</code>)</strong> block, <em>Function Block Reference</em> p. 316) when the tank already holds <code>320.0 kg</code> (<code>120.0 kg</code> heel + <code>200.0 kg</code> solvent). Overwriting <code>START_WT.CV</code> with <code>320.0 kg</code> wipes <code>NET_WT</code> back to <code>0.0 kg</code> and forces the Equipment Module to pump a brand-new <code>500.0 kg</code> on top of <code>320.0 kg</code>—landing at <strong><code>820.0 kg</code> (<code>+200.0 kg</code> overfill!)</strong>.</li>
+  <li><strong>Overfill Trap #2 — Indirect Re-Entry Into the <code>[P]</code> Tare Step via <code>RESTART_TYPE = 'From_Start'</code> or Re-Issuing <code>A_COMMAND := 'CHARGE'</code> Without <code>TARE_CAPTURED</code>:</strong> Even when <code>RESTART_LOGIC</code> contains zero tare statements, inspect what happens on resume! First, if the Unit Phase performs tare in Step 1 of <code>RUN_LOGIC</code> and <code>RESTART_LOGIC</code> sets <code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:From_Start';</code> (instead of <code>'$phase_restart_types:Continue'</code>, <em>Course 7016</em> p. 220) without branching past Step 1 via <code>'/+/STEP_INDEX.CV'</code>, <code>RUN_LOGIC</code> re-enters Step 1 and fires its <code>[P]</code> tare all over again! Second, if <code>HOLD_LOGIC</code> sent <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:HOLD';</code> (aborting <code>COMMAND_00001</code> via <code>A_ABT_ON_NEW_CMD = TRUE</code>) and <code>RESTART_LOGIC</code> re-sends <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</code>, <code>COMMAND_00001</code> starts fresh at <code>S0_IDLE</code> and steps into <code>S10_CHARGE_OPEN</code> as a brand-new step entry—firing an unguarded <code>[P]</code> tare at <code>320.0 kg</code>! Wrapping <code>'^/START_WT.CV'</code> inside <code>IF ('^/TARE_CAPTURED.CV' = FALSE) THEN ... END_IF;</code> (and resetting <code>'^/TARE_CAPTURED.CV' := FALSE;</code> strictly in <code>S30_AGITATE</code> completion, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>) makes your tare 100% immune to Trap #2.</li>
 </ul>
 
-<div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> Following Every Exact Parameter &amp; Expression Through Workshop 5 (120 kg Heel, Mid-Charge Fault &amp; Safe Restart)</div>
-  Before you click a single button in Workshop 5 below, trace every exact parameter path and expression so you know <em>why</em> every number on the watch card changes:
-  <ol style="margin:4px 0 0;">
-    <li><strong>Before Start (<code>S0_IDLE</code>):</strong> Live scale <code>'//CM_TANK_WT/AI1/OUT.CV'</code> reads <strong><code>120.0 kg</code></strong> (<code>OUT.ST = GoodNonCascade</code>). Target addition <code>'^/TARGET_WT.CV'</code> is <strong><code>500.0 kg</code></strong> net (final gross target = <code>620.0 kg</code>).</li>
-    <li><strong>Start Charge (Enter <code>S10_CHARGE_OPEN</code>):</strong> Step <code>S10_CHARGE_OPEN</code> executes <code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (locking <strong><code>'^/START_WT.CV' = 120.0</code></strong>) and <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>.</li>
-    <li><strong>Mid-Charge (Scale <code>'//CM_TANK_WT/AI1/OUT.CV'</code> reaches <code>320.0 kg</code>):</strong> <code>CALC1</code> computes <code>NET_WT := 320.0 - 120.0 = 200.0 kg</code> and <code>'^/REMAINING_WT.CV' = 500.0 - 200.0 = 300.0 kg</code>.</li>
-    <li><strong>Transmitter Fault (<code>'//CM_TANK_WT/AI1/OUT.ST'</code> degrades from <code>GOOD</code> to <code>BAD</code>):</strong> Pattern 2's <code>CND2 (#2)</code> evaluates <code>('//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD) OR ('^/HI_HI_LVL.CV' = 1)</code> as <code>TRUE</code> and drives its wired output pin <code>CND2/OUT_D</code> into <code>ACT1/IN_D (#3)</code> on the same scan, causing <code>ACT1</code> to immediately execute <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'^/FAIL_REQ.CV' := 1;</code>. Upstairs, <code>FAIL_MONITOR</code> detects <code>FAIL_REQ.CV != 0</code> and transitions the Unit Phase through <code>HOLDING</code> into <strong><code>HELD</code></strong> while <code>'^/START_WT.CV'</code> stays locked at <strong><code>120.0 kg</code></strong>!</li>
-    <li><strong>Blocked Restart While Fault Still Active:</strong> Clicking <code>Restart</code> while <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code> is blocked by <code>CND1</code> (clause <code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code> is <code>FALSE</code>)—preventing pumping blind with a broken scale!</li>
-    <li><strong>Fault Cleared (<code>OUT.ST</code> restored from <code>BAD</code> to <code>GOOD</code>) &amp; Safe Restart:</strong> Now all 4 clauses of <code>CND1</code> evaluate <code>TRUE</code>, <code>RESTART_LOGIC</code> resumes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, and because <code>'^/START_WT.CV'</code> was <strong>never re-tared</strong>, it is still <code>120.0 kg</code>, <code>DELIVERED_WT</code> is still <code>200.0 kg</code>, and <code>'^/REMAINING_WT.CV'</code> is still exact at <code>300.0 kg</code>!</li>
-  </ol>
-</div>
-
 <div class="click-box">
-  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> How to Audit a Plant Phase for the "Re-Tare on Restart" Bug in 10 Seconds</div>
-  In <strong>DeltaV Explorer</strong>, expand <strong><code>Library &gt; Phase Classes</code></strong> (or your Unit's Phase instance) and open the Phase in <strong>Control Studio</strong>. In the left-hand <strong>Hierarchy View</strong>, click <strong><code>RESTART_LOGIC</code></strong> and inspect every step's actions: verify that <strong>NO step inside <code>RESTART_LOGIC</code> executes <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> or resets a flow totalizer to <code>0.0</code>!</strong> Initialization belongs strictly inside the initial start step of <code>RUN_LOGIC</code> (or a <code>[P]</code> action guarded by a one-time latch).
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> 20-Second Audit Checklist for Both Restart Overfill Traps</div>
+  1. In <strong>DeltaV Explorer</strong>, expand <strong><code>Library &gt; Phase Classes &gt; [Your Charge Phase]</code></strong>, right-click and select <strong><code>Open &gt; Open with Control Studio</code></strong>.<br/>
+  2. In left <strong>Hierarchy View</strong>, click <strong><code>RESTART_LOGIC</code></strong> and inspect every step in <strong>Action View</strong>: confirm zero assignments to <code>START_WT.CV</code> or <code>INT1/RESET_IN.CV</code>, and check whether <code>'/+/RESTART_TYPE.CV'</code> is set to <code>'$phase_restart_types:Continue'</code> (or branches on <code>'/+/STEP_INDEX.CV'</code> so initialization steps are skipped when <code>STEP_INDEX &gt;= 3</code>).<br/>
+  3. Next open the paired <strong>Equipment Module</strong> in Control Studio, expand <strong><code>COMMAND_00001 (CHARGE)</code></strong>, click <strong><code>S10_CHARGE_OPEN</code></strong>, and verify its <code>[P]</code> tare action is protected by a one-time boolean latch (<code>'^/TARE_CAPTURED.CV'</code>) that is never cleared by <code>COMMAND_00002 (HOLD)</code>!
 </div>
 
-<table>
-  <thead>
-    <tr><th style="width:16%;">Phase State</th><th style="width:44%;">Immediate Equipment &amp; Sequence Action</th><th>Effect on <code>'^/START_WT.CV'</code> &amp; Recovery</th></tr>
-  </thead>
-  <tbody>
-    <tr><td><strong>HOLD_LOGIC</strong></td><td>Executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and pauses addition safely.</td><td><strong>Preserved (Locked).</strong> Ready for safe <code>RESTART</code> once fault clears.</td></tr>
-    <tr><td><strong>RESTART_LOGIC</strong></td><td>Verifies Pattern 2 permissive <code>'^/PERM_READY.CV' = TRUE</code>, then re-executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>.</td><td><strong>Untouched!</strong> Continues subtracting original pre-charge <code>'^/START_WT.CV'</code>.</td></tr>
-    <tr><td><strong>ABORT_LOGIC</strong></td><td>Emergency stop: executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code>.</td><td>Requires full <strong>Reset</strong> to <code>S0_IDLE</code> before starting a new charge.</td></tr>
-  </tbody>
-</table>
+<h4>5.1.3 Synchronized Scan-by-Scan Numerical Trace: Safe <code>620.0 kg</code> Restart vs. <code>+200.0 kg</code> Re-Tare Overfill vs. Un-Cleared Latch Bounce</h4>
+<p>Follow every parameter across all three tiers on a <code>120.0 kg</code> vessel heel + <code>500.0 kg</code> recipe target (<code>15.0 kg</code> pre-close lead, <code>620.0 kg</code> exact final gross) when a load-cell wire faults at <code>320.0 kg</code>:</p>
 
-<h4>5.1.1 Deep-Dive: All 6 Composite Sections Inside a Real DeltaV Unit Phase (<em>Course 7016</em> pp. 36, 70, 108–113, 202–211)</h4>
-<p>When you open a Unit Phase in Control Studio and expand its left-hand <strong>Hierarchy View</strong>, you will see six separate composite areas working together—plus color-coded batch parameters (<strong>green = Batch Input parameters</strong> like <code>RECIPE_WT</code>; <strong>yellow = Report parameters</strong> like <code>ACTUAL_CHARGED_WT</code>, <em>FILL</em> p. 6) and Unit Aliases (written with <code>#</code> hashes like <code>'//#TANK_LEVEL#'</code> so one Phase Class works on Reactor 101, 102, and 103!):</p>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
-      <th style="width:19%;">Unit Phase Section</th>
-      <th style="width:31%;">When DeltaV Runs It</th>
-      <th style="width:50%;">Exact Example Expressions &amp; Equipment Module Handshake</th>
+      <th style="width:13%;">Timeline Event</th>
+      <th style="width:13%;">Phase State &amp; <code>STEP_INDEX</code></th>
+      <th style="width:12%;">Scale Gross <code>AI1/OUT</code></th>
+      <th style="width:14%;"><code>FAIL_MONITOR</code> &amp; EM Flags</th>
+      <th style="width:24%;">Correct Design (<code>START_WT</code> Locked + Latches Cleared)</th>
+      <th style="width:24%;">Two Classic Plant Bugs (Fault A: Re-Tare | Fault B: Un-Cleared Latch)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong><code>RUN_LOGIC</code></strong></td>
-      <td>Normal batch execution (<code>RUNNING</code> state).</td>
-      <td>First acquires EM ownership, next downloads <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</code>, then issues <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code>, and waits in a transition until <code>'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'</code>.</td>
+      <td><strong>1. Pre-Start (<code>S0_IDLE</code>)</strong></td>
+      <td><code>IDLE</code><br/><code>STEP_INDEX = 0</code></td>
+      <td><code>120.0 kg</code><br/><code>GOOD (128)</code></td>
+      <td><code>FAIL_MONITOR</code> inactive in <code>IDLE</code>; <code>FAIL_REQ = 0</code></td>
+      <td><code>CND1/OUT_D = True</code> (all 5 clauses OK); <code>TARE_CAPTURED = FALSE</code>.</td>
+      <td>Same initial healthy state before operator starts the Unit Phase.</td>
     </tr>
     <tr>
-      <td><strong><code>FAIL_MONITOR</code></strong></td>
-      <td><strong>Always scanning</strong> while Phase runs (<em>7016</em> pp. 202–206)!</td>
-      <td>Checks failure <code>CND</code> blocks (e.g., <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code> or <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code>) feeding a <code>BFI</code> (<code>FIRST_OUT</code>) that sets <strong><code>FAIL_INDEX</code></strong> (<code>4–254</code> in <code>phase_failures</code>; <code>0–3</code> &amp; <code>255</code> reserved). <strong>Any <code>FAIL_INDEX != 0</code> sends the Phase to <code>HOLDING</code>!</strong></td>
+      <td><strong>2. Charge Start (<code>S10</code> Scan 1)</strong></td>
+      <td><code>RUNNING</code><br/><code>STEP_INDEX = 3</code></td>
+      <td><code>120.0 kg</code><br/><code>GOOD (128)</code></td>
+      <td><code>CND1..4</code> enabled (<code>DISABLE := 0</code>); <code>FAIL_INDEX = 0</code></td>
+      <td><code>[P]</code> locks <strong><code>START_WT = 120.0</code></strong> &amp; <code>TARE_CAPTURED := TRUE</code>; <code>NET = 0.0</code>; <code>REM = 500.0</code>; <code>CAS_SP := OPEN</code>.</td>
+      <td>Same initial tare lock (<code>START_WT = 120.0 kg</code>) on initial start.</td>
     </tr>
     <tr>
-      <td><strong><code>HOLD_LOGIC</code></strong></td>
-      <td>Operator clicks Hold OR <code>FAIL_MONITOR</code> trips non-zero.</td>
-      <td>Pauses equipment safely without wiping tare: <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:HOLD';</code> or directly <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code>. Leaves <code>'//EM_TANK_CHARGE/START_WT.CV'</code> untouched!</td>
+      <td><strong>3. Mid-Charge</strong></td>
+      <td><code>RUNNING</code><br/><code>STEP_INDEX = 3</code></td>
+      <td><code>320.0 kg</code><br/><code>GOOD (128)</code></td>
+      <td><code>FIRST_OUT = 0</code><br/><code>FAIL_INDEX = 0</code><br/><code>FAIL_REQ = 0</code></td>
+      <td><code>START_WT = 120.0</code> | <code>NET = 200.0 kg</code> | <code>REM = 300.0 kg</code> (&gt; <code>15.0 kg</code> lead, valve stays <code>OPEN</code>).</td>
+      <td>Uninterrupted batches never hit <code>RESTART_LOGIC</code>, which is why uninterrupted batches still land at <code>620.0 kg</code>!</td>
     </tr>
     <tr>
-      <td><strong><code>RESTART_LOGIC</code></strong></td>
-      <td>Operator clears failures &amp; clicks Restart after fault clears (advancing from <code>HELD</code> through <code>RESTARTING</code> back to <code>RUNNING</code>).</td>
-      <td>Clears latched trip flags (<code>'//EM_TANK_CHARGE/FAIL_REQ.CV' := 0;</code> and <code>BFI1/RESET_IN := 1</code> inside <code>FAIL_MONITOR</code>, <em>7016</em> p. 220), waits on <code>'//EM_TANK_CHARGE/PERM_READY.CV' = TRUE</code>, re-opens <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, and resumes <code>RUN_LOGIC</code>. <strong>NEVER overwrites <code>START_WT.CV</code>!</strong></td>
+      <td><strong>4. Scale Wire Breaks!</strong></td>
+      <td><code>RUNNING</code> enters <code>HOLDING</code></td>
+      <td><code>320.0 kg</code><br/><strong><code>BAD (16)</code></strong></td>
+      <td>EM <code>CND2/ACT1</code> sets <code>FAIL_REQ := 1</code>; <code>FIRST_OUT = 1</code>; <strong><code>FAIL_INDEX := 4</code></strong></td>
+      <td>EM <code>ACT1</code> slams <code>CAS_SP := CLOSE</code> on the same scan! <code>FAIL_INDEX = 4 != 0</code> drives Phase into <code>HOLD_LOGIC</code>.</td>
+      <td><code>HOLD_LOGIC</code> disables Phase <code>CND</code>s, confirms <code>CM_FEED_XV/PV = CLOSED</code>, and parks in <code>HELD</code>.</td>
     </tr>
     <tr>
-      <td><strong><code>STOP_LOGIC</code></strong></td>
-      <td>Controlled operator Stop (finishes safe shutdown; cannot restart).</td>
-      <td>Closes feed valve, stops agitator cleanly, releases EM ownership, and terminates Phase in <code>STOPPED</code>.</td>
+      <td><strong>5. Parked in <code>HELD</code> (Fault Active)</strong></td>
+      <td><code>HELD</code><br/><code>STEP_INDEX = 3</code></td>
+      <td><code>320.0 kg</code><br/><strong><code>BAD (16)</code></strong></td>
+      <td><code>FAIL_INDEX = 4</code><br/><code>FIRST_OUT = 1</code><br/><code>FAIL_REQ = 1</code></td>
+      <td>EM remains owned by <code>UM_RX_101</code>; <strong><code>START_WT = 120.0</code></strong> untouched! Clicking <code>Restart</code> now is blocked by <code>CND1</code>.</td>
+      <td>If <code>HOLD_LOGIC</code> mistakenly wrote <code>REQUEST := 4201</code> (Release), Reactor 102 steals <code>EM_TANK_CHARGE</code> right here!</td>
     </tr>
     <tr>
-      <td><strong><code>ABORT_LOGIC</code></strong></td>
-      <td>Immediate emergency Abort (fastest safe stop).</td>
-      <td>Slams <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code> with zero settling delays; requires full Reset!</td>
-    </tr>
-  </tbody>
-</table>
-
-<h4>5.1.2 Side-by-Side Numerical Proof: Correct Tare vs. Broken <code>RESTART_LOGIC</code> Re-Tare (120 kg Heel + 500 kg Target)</h4>
-<table>
-  <thead>
-    <tr>
-      <th style="width:16%;">Batch Event</th>
-      <th style="width:16%;">Scale Gross<br/><code>AI1/OUT.CV</code></th>
-      <th style="width:34%;">Correct Design (<code>START_WT.CV</code> Locked Once on <code>[P]</code>)</th>
-      <th style="width:34%;">Broken Design (<code>RESTART_LOGIC</code> Re-Tares <code>START_WT.CV</code>!)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>1. Start (<code>S10</code>)</strong></td>
-      <td><code>120.0 kg</code></td>
-      <td><code>START_WT = 120.0</code> | <code>NET = 0.0</code> | <code>REM = 500.0</code></td>
-      <td><code>START_WT = 120.0</code> | <code>NET = 0.0</code> | <code>REM = 500.0</code></td>
+      <td><strong>6. Wire Repaired + <code>Restart</code></strong></td>
+      <td><code>RESTARTING</code> to <code>RUNNING</code></td>
+      <td><code>320.0 kg</code><br/><code>GOOD (128)</code></td>
+      <td>Faceplate <code>Clear Failures</code> sets <code>FAIL_INDEX := 0</code></td>
+      <td><code>RESTART_LOGIC</code> sets <code>RESTART_TYPE := 'Continue'</code>, runs <code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code> &amp; <code>FAIL_REQ := 0</code>, keeps <strong style="color:#15803d;"><code>START_WT = 120.0</code></strong> (<code>REM = 300.0</code>)!</td>
+      <td>• <strong style="color:#b91c1c;">Fault A (Re-Tare):</strong> Sets <code>START_WT := 320.0</code>, wiping <code>NET</code> to <code>0.0</code> &amp; <code>REM := 500.0</code>!<br/>• <strong style="color:#b91c1c;">Fault B (Latch Left 1):</strong> Re-enabled <code>CND1</code> sees <code>FAIL_REQ = 1</code> and immediately re-trips <code>HOLDING</code>!</td>
     </tr>
     <tr>
-      <td><strong>2. Mid-Charge</strong></td>
-      <td><code>320.0 kg</code></td>
-      <td><code>START_WT = 120.0</code> | <code>NET = 200.0</code> | <code>REM = 300.0</code></td>
-      <td><code>START_WT = 120.0</code> | <code>NET = 200.0</code> | <code>REM = 300.0</code></td>
-    </tr>
-    <tr>
-      <td><strong>3. Fault Trips <code>HOLD</code></strong></td>
-      <td><code>320.0 kg</code></td>
-      <td>Valve closed; <code>START_WT</code> stays <strong><code>120.0 kg</code></strong>!</td>
-      <td>Valve closed; <code>START_WT</code> stays <code>120.0 kg</code> during Hold.</td>
-    </tr>
-    <tr>
-      <td><strong>4. Cleared + <code>RESTART</code></strong></td>
-      <td><code>320.0 kg</code></td>
-      <td><strong style="color:#15803d;"><code>START_WT</code> STILL <code>120.0</code>!</strong> <code>NET = 200.0</code> | <code>REM = 300.0</code></td>
-      <td><strong style="color:#b91c1c;"><code>START_WT := 320.0</code>!!</strong> <code>NET</code> resets to <code>0.0</code> | <code>REM = 500.0</code>!!</td>
-    </tr>
-    <tr>
-      <td><strong>5. Final Cutoff</strong></td>
-      <td>Correct: <code>620.0</code><br/>Broken: <code>820.0</code></td>
-      <td>Closes valve at <code>605.0 kg</code>; in-flight tail settles at <strong><code>620.0 kg</code> (exact <code>500.0 kg</code> added!)</strong></td>
-      <td>Keeps pumping past <code>620 kg</code> until <strong><code>820.0 kg (+200.0 kg OVERFILL!)</code></strong>!</td>
+      <td><strong>7. Pre-Close Cutoff &amp; Settle</strong></td>
+      <td><code>RUNNING</code> to <code>COMPLETE</code><br/><code>STEP_INDEX = 0</code></td>
+      <td>Correct: <code>620.0</code><br/>Fault A: <strong><code>820.0</code></strong></td>
+      <td><code>A_PV = 'CHARGE'</code>; writes yellow <code>RPT_ACTUAL_WT</code></td>
+      <td><code>CND3</code> trips at <code>605.0 kg</code> (<code>REM = 15.0</code>); in-flight tail settles at <strong style="color:#15803d;"><code>620.0 kg</code> (<code>500.0 kg</code> net exact!)</strong>. Clears <code>TARE_CAPTURED := FALSE</code> &amp; releases EM.</td>
+      <td>• <strong style="color:#b91c1c;">Fault A:</strong> Keeps pumping past <code>620 kg</code> until <code>805.0 kg</code> cutoff, settling at <strong><code>820.0 kg (+200.0 kg OVERFILL!)</code></strong>.<br/>• <strong style="color:#b91c1c;">Fault B:</strong> Trapped forever in <code>HELD</code> at <code>320.0 kg</code>.</td>
     </tr>
   </tbody>
 </table>
 
-<h4>5.1.3 Full ISA-88 Unit Phase State-Machine Walkthrough: Watching Every State &amp; Parameter Across a Mid-Batch Fault</h4>
-<p>In real plants, engineers constantly confuse <strong>Holding</strong>, <strong>Stopping</strong>, and <strong>Aborting</strong>—or forget which SFC runs when. Trace our 500 kg solvent charge (<code>START_WT = 120.0 kg</code>, target <code>620.0 kg</code> gross) across every ISA-88 Phase transition so you see the exact difference:</p>
-<table>
+<p>To keep operators and engineers aligned during an abnormal event, compare all five ISA-88 Unit Phase execution paths side by side:</p>
+<table class="ch4-tbl">
   <thead>
     <tr>
-      <th style="width:18%;">Phase State &amp; Active SFC</th>
-      <th style="width:22%;">What Triggered It</th>
-      <th style="width:34%;">Exact Actions Inside the Phase &amp; EM</th>
-      <th style="width:26%;">Live Tank Numbers &amp; Next Allowed State</th>
+      <th style="width:18%;">ISA-88 Phase Path &amp; Active Composite</th>
+      <th style="width:22%;">What Triggers It</th>
+      <th style="width:34%;">Exact Equipment, Ownership &amp; Tare Behavior</th>
+      <th style="width:26%;">Allowed Next Command</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>1. <code>RUNNING</code></strong><br/>(<code>RUN_LOGIC</code> + <code>FAIL_MONITOR</code>)</td>
-      <td>Operator / Recipe clicks <strong>Start</strong></td>
-      <td>Acquires <code>EM_TANK_CHARGE</code>; writes <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;</code> and <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code>.</td>
-      <td><code>START_WT = 120.0</code>, <code>GROSS = 320.0</code>, <code>DELIVERED = 200.0</code>, <code>REM = 300.0</code>.</td>
+      <td>Recipe or Operator clicks <strong>Start</strong> from <code>IDLE</code></td>
+      <td>Acquires shared Equipment Module (<code>REQUEST := 40nn</code>, waits <code>= 0</code>), downloads green Batch Inputs (<code>'/+/RECIPE_WT.CV'</code>), locks <code>START_WT.CV</code> once, and runs charge.</td>
+      <td>Completes automatically to <code>COMPLETE</code>, or accepts <code>Hold</code>, <code>Stop</code>, or <code>Abort</code>.</td>
     </tr>
     <tr>
       <td><strong>2. <code>HOLDING</code> to <code>HELD</code></strong><br/>(<code>HOLD_LOGIC</code>)</td>
-      <td>Scale goes <code>BAD</code>, causing wired pair <code>CND2/ACT1</code> to set <code>'^/FAIL_REQ.CV' := 1;</code> so <code>FAIL_MONITOR</code> turns non-zero!</td>
-      <td><code>RUN_LOGIC</code> pauses immediately! <code>HOLD_LOGIC</code> commands <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and waits for <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>. <strong>Does NOT release EM and does NOT clear <code>START_WT</code>!</strong></td>
-      <td>Valve closed; <code>START_WT</code> stays locked at <strong><code>120.0 kg</code></strong>! Phase rests in <code>HELD</code> until tech fixes scale &amp; operator clicks <strong>Restart</strong> (or Stop/Abort).</td>
+      <td>Operator clicks <strong>Hold</strong> OR <code>FAIL_MONITOR</code> sets <code>FAIL_INDEX != 0</code></td>
+      <td>Pauses <code>RUN_LOGIC</code>, disables Phase <code>CND</code>s, pauses retentive timers, closes <code>CM_FEED_XV</code> with confirm. <strong>Keeps EM ownership and preserves <code>START_WT.CV</code>!</strong></td>
+      <td><strong>Clear Failures + Restart</strong> (resumes batch), or terminal <code>Stop</code> / <code>Abort</code>.</td>
     </tr>
     <tr>
       <td><strong>3. <code>RESTARTING</code> to <code>RUNNING</code></strong><br/>(<code>RESTART_LOGIC</code>)</td>
-      <td>Scale fixed (<code>.ST = GOOD</code>) &amp; Operator clicks <strong>Restart</strong></td>
-      <td><code>RESTART_LOGIC</code> verifies permissives (<code>'//CM_TANK_WT/AI1/OUT.ST' &gt;= GOOD</code>, <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code>), re-opens feed valve via <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, and <strong>skips <code>[P] START_WT</code> re-tare!</strong></td>
-      <td><code>START_WT</code> is still <strong><code>120.0</code></strong>, keeping <code>REM = 300.0 kg</code>! Finishes remaining 300 kg smoothly and completes cleanly at <code>620.0 kg</code>!</td>
+      <td>Operator clicks <strong>Restart</strong> from <code>HELD</code></td>
+      <td>Sets <code>RESTART_TYPE := '$phase_restart_types:Continue'</code>, resets <code>BFI1/RESET_IN</code> and EM <code>FAIL_REQ</code>, checks <code>PERM_READY = TRUE</code>, re-enables <code>CND</code>s, re-opens valve <strong>without re-taring</strong>.</td>
+      <td>Returns automatically to <code>RUNNING</code> to finish exact remaining mass.</td>
     </tr>
     <tr>
       <td><strong>4. <code>STOPPING</code> to <code>STOPPED</code></strong><br/>(<code>STOP_LOGIC</code>)</td>
-      <td>Operator clicks <strong>Stop</strong> (controlled batch cancel)</td>
-      <td>Runs orderly shutdown: closes feed valve, confirms <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>, stops agitator after drain/settle, resets <code>A_COMMAND := 'em_charge:Idle'</code>, and <strong>releases <code>EM_TANK_CHARGE</code></strong>.</td>
-      <td><strong>Cannot Restart!</strong> Batch is ended permanently—must be Reset to <code>IDLE</code> before starting a fresh batch.</td>
+      <td>Operator clicks <strong>Stop</strong> (controlled cancellation)</td>
+      <td>Closes valves with confirm, stops motors cleanly, sets <code>A_COMMAND := 'em_charge:Idle'</code>, clears <code>TARE_CAPTURED := FALSE</code>, and <strong>releases EM ownership (<code>42nn</code>)</strong>.</td>
+      <td><strong>Cannot Restart!</strong> Requires <strong>Reset</strong> back to <code>IDLE</code> before starting a new batch.</td>
     </tr>
     <tr>
       <td><strong>5. <code>ABORTING</code> to <code>ABORTED</code></strong><br/>(<code>ABORT_LOGIC</code>)</td>
-      <td>Emergency <strong>Abort</strong> clicked (e.g., leaking flange!)</td>
-      <td>Immediate safety slam—no slow settle timers! Forces <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code> simultaneously, then releases equipment.</td>
-      <td><strong>Cannot Restart!</strong> Fastest possible safe shutdown; requires full engineering/operator clearance &amp; Reset to <code>IDLE</code>.</td>
+      <td>Emergency <strong>Abort</strong> clicked from <em>any</em> active state</td>
+      <td>Zero-delay safety slam of all valves and motors simultaneously, clears <code>TARE_CAPTURED := FALSE</code>, and releases shared Equipment Module ownership.</td>
+      <td><strong>Cannot Restart!</strong> Requires mechanical clearance and <strong>Reset</strong> to <code>IDLE</code>.</td>
     </tr>
   </tbody>
 </table>
 
-<h4>5.2 Real-Plant 2:00 AM Troubleshooting Cases (Chapter 5 Mastery)</h4>
+<h4>5.1.4 Real-Plant Recognition: How Hold, Restart &amp; Quantity Preservation Look Across 4 DeltaV Architectures</h4>
+<p>Not every plant charges vessels with a Command-Driven weigh-scale Equipment Module. Use this crosswalk whenever you open an unfamiliar DeltaV Batch or continuous-batch hybrid controller:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:20%;">DeltaV Plant Architecture</th>
+      <th style="width:26%;">How Normal Quantity / Progress Is Tracked</th>
+      <th style="width:27%;">What <code>HOLD</code> Must Freeze &amp; Preserve</th>
+      <th style="width:27%;">Exact <code>RESTART</code> Trap That Wrecks the Batch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Unit Phase + Command-Driven Weigh-Scale EM</strong><br/>(<code>UNIT_PHASE_CHARGE</code> + <code>EM_TANK_CHARGE</code>)</td>
+      <td><code>S10_CHARGE_OPEN</code> snapshots <code>[P] '^/START_WT.CV'</code> once (guarded by <code>'^/TARE_CAPTURED.CV'</code>); <code>CALC1</code> subtracts <code>START_WT.CV</code> from live gross <code>AI1/OUT.CV</code>.</td>
+      <td>Closes <code>CM_FEED_XV</code>, keeps <code>EM_TANK_CHARGE</code> acquired, leaves <code>'^/START_WT.CV'</code> and <code>'^/TARE_CAPTURED.CV' = TRUE</code> untouched.</td>
+      <td>Overwriting <code>START_WT.CV</code> in <code>RESTART_LOGIC</code>, OR re-commanding <code>CHARGE</code> without <code>TARE_CAPTURED</code> so <code>S10 [P]</code> re-tares at current mid-batch weight!</td>
+    </tr>
+    <tr>
+      <td><strong>2. Unit Phase + State-Driven 2-Stage Valve EM</strong><br/>(<code>CHG_COLOR</code> + <code>EM_2STAGE_VLV</code>, <em>7016</em> pp. 187, 245–246)</td>
+      <td>Zero SFCs inside the EM! Unit Phase snapshots <code>'/+/INIT_LEVEL.CV'</code> once in <code>CAPT_INIT_LVL</code> and branches <code>R_CLR_AMNT &gt; 30</code> (<code>'Bulk'</code> then <code>'Dribble'</code>) vs. <code>&lt;= 30</code> (<code>'Dribble'</code> only).</td>
+      <td><code>HOLD_LOGIC</code> writes <code>'//#COLOR_EM#/A_COMMAND.CV' := 'EM-vlvnc-2stage:CLOSE';</code> (State Table drives Subordinate <code>^/CM_BULK_XV</code> &amp; <code>^/CM_DRIB_XV</code> closed while keeping <code>INIT_LEVEL</code> intact).</td>
+      <td>Overwriting <code>INIT_LEVEL.CV</code> on Restart, OR blindly commanding <code>'Bulk'</code> when remaining volume is already inside the <code>30 gal</code> dribble window!</td>
+    </tr>
+    <tr>
+      <td><strong>3. Flow-Meter Totalizer Charge (Official <code>INT</code> Block)</strong><br/>(<em>Function Block Reference</em> pp. 316–320)</td>
+      <td>Control Module <strong>Integrator (<code>INT</code>)</strong> block integrates flow rate <code>IN_1</code> (<code>TIME_UNIT1</code>) into internal register <code>TOTAL</code> / <code>OUT.CV</code> toward target <code>SP.CV</code> (<code>OUT_PTRIP</code> &amp; <code>OUT_TRIP</code>).</td>
+      <td>Closing the block valve drops flow <code>IN_1.CV</code> to <code>0.0</code>, so <code>INT1/OUT.CV</code> naturally holds accumulated mass (<code>200.0 kg</code>) as long as <code>INT1/RESET_IN.CV = 0</code>!</td>
+      <td>Pulsing <code>'//CM_FLOW_TOT/INT1/RESET_IN.CV' := 1;</code> inside <code>RESTART_LOGIC</code>! Per <em>FBR</em> p. 318, <code>RESET_IN = 1</code> zeroes <code>OUT.CV</code> to <code>0.0</code>, causing the exact same <code>+200.0 kg</code> overfill as re-taring a scale!</td>
+    </tr>
+    <tr>
+      <td><strong>4. Standalone PCSD Command-Driven EM</strong><br/>(<code>3WT-0001-NEUT</code> <code>_EM_CMD32_140</code>, Ch. 11)</td>
+      <td>Continuous <code>SENTINEL_MONITOR</code> &amp; <code>HOLD_MONITOR</code> watch device/timer health; <strong>Retentive Timer (<code>RET</code>)</strong> <code>TMR1</code> accumulates <code>ELAPSED_TIMER</code> while <code>IN_D = True</code> (<em>FBR</em> p. 342).</td>
+      <td>Fault forces <code>COMMAND_00000 (HOLD)</code>, routing down 12 interrupted-command branches (<code>H1000..H5000</code> or <code>H3000R</code>); <code>TMR1/IN_D</code> drops False while <code>RESET_IN = False</code> so <code>ELAPSED_TIMER</code> freezes intact!</td>
+      <td>Pulsing <code>TMR1/RESET_IN := 1</code> during Hold (wiping elapsed treatment time to zero) or restarting <code>TREAT</code> down initial branch <code>S0100</code> instead of recovery branch <code>S0100R</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>5.2 Real-Plant 2:00 AM Troubleshooting Cases (Chapter 5 Mastery)</h3>
 <div class="two-col">
   <div class="card">
-    <h4>Case 5A: "Phase Snapped Into <code>HOLDING</code> by Itself With Nobody Touching the HMI!"</h4>
-    <p><strong>Control Studio Triage:</strong> Open the Unit Phase On-Line and expand <strong><code>FAIL_MONITOR</code></strong> in <code>Hierarchy View</code>! Remember <em>7016</em> p. 202: any non-zero value inside <code>FAIL_MONITOR</code> automatically transitions the Phase to <code>HOLDING</code>. Inspect which condition turned non-zero—for example, <code>'//EM_TANK_CHARGE/FAIL_REQ.CV' = 1</code> driven by Pattern 2's hardwired <code>CND2</code>-to-<code>ACT1</code> pair when <code>'//CM_TANK_WT/AI1/OUT.ST' &lt;= BAD</code>!</p>
+    <h4>Case 5A: "Phase Snapped Into <code>HOLDING</code> at 2:14 AM With Nobody Touching the HMI!"</h4>
+    <p><strong>Control Studio Triage:</strong> First read <code>'/+/FAIL_INDEX.CV'</code> on the Unit Phase faceplate (or On-Line Parameter View) and match it against <code>Library &gt; Named Sets &gt; phase_failures</code> (remember: <code>1..3</code> indicate system Watchdog/Write/Switchover faults, whereas <code>4..254</code> are user process conditions!). Next open the Unit Phase On-Line in Control Studio, click <strong><code>FAIL_MONITOR</code></strong> in <code>Hierarchy View</code>, and check <code>BFI1/FIRST_OUT.CV</code>: a value of <code>1</code> points straight to <code>IN_D1</code> (<code>CND1</code>: <code>'//#CHARGE_EM#/FAIL_REQ.CV' = 1</code>), whereas <code>2</code> points to <code>IN_D2</code> (<code>CND2</code>) and <code>4</code> points to <code>IN_D3</code> (<code>CND3</code>).</p>
   </div>
   <div class="card">
-    <h4>Case 5B: "Only Batches That Were Held Mid-Charge Overfill the Reactor!"</h4>
-    <p><strong>Control Studio Triage:</strong> Normal uninterrupted batches hit exact target weight every time, proving <code>RUN_LOGIC</code> and <code>CALC1</code> are fine. Open the Unit Phase, click <strong><code>RESTART_LOGIC</code></strong> in <code>Hierarchy View</code>, and inspect every step's Action View! You will spot a rogue line <code>[P] '//EM_TANK_CHARGE/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (or a command re-entering <code>S10_CHARGE_OPEN</code> without a one-time latch!). Remove tare re-initialization from <code>RESTART_LOGIC</code>.</p>
+    <h4>Case 5B: "Uninterrupted Batches Hit <code>620.0 kg</code> Exact, But Held Batches Overfill by <code>150–300 kg</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Uninterrupted batches prove <code>CALC1</code> and <code>CND3</code> pre-close tuning are healthy. Check <strong>both</strong> Restart traps: (1) open <code>RESTART_LOGIC</code> and delete any direct write to <code>START_WT.CV</code> or <code>INT1/RESET_IN.CV := 1;</code>; (2) check whether <code>RESTART_LOGIC</code> leaves <code>RESTART_TYPE</code> at <code>'From_Start'</code> or re-issues <code>A_COMMAND := 'em_charge:CHARGE'</code> into an unguarded <code>[P]</code> tare in <code>S10_CHARGE_OPEN</code>—fix by setting <code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code> and adding the <code>'^/TARE_CAPTURED.CV'</code> one-time latch!</p>
+  </div>
+  <div class="card">
+    <h4>Case 5C: "Tech Fixed the Scale, Operator Clicked <code>Restart</code>, and the Phase Bounces Back Into <code>HOLDING</code> (or Reports the Old Fault Code)!"</h4>
+    <p><strong>Control Studio Triage:</strong> Check all <strong>three recovery clears</strong>: (1) if the operator skipped <strong>Clear Failures</strong> on the Phase Command faceplate, <code>'/+/FAIL_INDEX.CV'</code> remained non-zero; (2) if <code>RESTART_LOGIC</code> forgot <code>'//#CHARGE_EM#/FAIL_REQ.CV' := 0;</code> (remember <code>ACT1</code> has no false-state reset!), re-enabled <code>CND1</code> immediately drives <code>BFI1/OUT_D = True</code> and bounces the Phase back into <code>HOLDING</code> within one scan; and (3) if <code>RESTART_LOGIC</code> forgot <code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code> (which <code>BFI1</code> auto-zeroes at end of scan, <em>FBR</em> p. 393), <code>BFI1/FIRST_OUT</code> stays stuck on the previous fault code!</p>
+  </div>
+  <div class="card">
+    <h4>Case 5D: "Operator Clicked <code>STOP</code> Instead of <code>HOLD</code> — Or Reactor 102 Stole Our Shared Charge Header During <code>HELD</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Per ISA-88 and <em>Course 7016</em> p. 239, <code>STOP_LOGIC</code> executes terminal cancellation (releasing Equipment Module ownership via <code>'/+/REQUEST.CV' := 42nn;</code> and parking in <code>STOPPED</code>, where <strong>Restart</strong> is disabled). Conversely, if Reactor 102 hijacked a shared header while Reactor 101 sat in <code>HELD</code>, an engineer mistakenly put a <code>42nn</code> Release action inside Reactor 101's <code>HOLD_LOGIC</code>—shared equipment must stay acquired across <code>HOLD</code> and release only in <code>RUN_LOGIC</code> completion, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>!</p>
   </div>
 </div>
 
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Decoding Unit Phase Batch Parameters (<code>/+/</code>), Unit Aliases (<code>#...#</code>) &amp; Golden Tare Syntax</div>
-  • <strong>Batch Recipe Parameter Copy (<code>RUN_LOGIC</code>):</strong> <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</code> — In a Unit Phase, <code>'/+/RECIPE_WT.CV'</code> reads the green Recipe/Batch Input parameter downloaded from Batch Executive and stamps it into the EM's <code>RECIPE_WT.CV</code> before issuing <code>CHARGE</code>.<br/>
-  • <strong>Unit-Relative Alias Path (Multi-Reactor Phase Class):</strong> <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</code> — Wrapping <code>#CHARGE_EM#</code> in hash marks lets DeltaV resolve the alias dynamically to <code>EM_RX101_CHG</code> on Reactor 101 or <code>EM_RX102_CHG</code> on Reactor 102 without maintaining duplicate Phase code!<br/>
-  • <strong>One-Time Tare Guard:</strong> <code>[P] '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> — Executes on Scan 1 of initial charge entry only; deleting <code>[P]</code> (leaving <code>[N]</code>) overwrites <code>START_WT.CV</code> every scan so <code>NET_WT</code> stays <code>0.0 kg</code> forever, while copying it into <code>RESTART_LOGIC</code> erases all pre-Hold mass!
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Syntax Breakdown</span> Decoding Phase-Root (<code>/+/</code>), Unit Aliases (<code>//#...#/</code>), the <code>.IGN</code> Exception &amp; <code>$phase_restart_types</code></div>
+  • <strong>Phase-Root Recipe Copy (<code>RUN_LOGIC</code>):</strong> <code>'//#CHARGE_EM#/RECIPE_WT.CV' := '/+/RECIPE_WT.CV';</code> — Inside any Phase step or nested Phase composite, <code>'/+/'</code> points directly to the owning Phase Logic Module root (<em>CONFIG</em> p. 69), reading the green Batch Input parameter downloaded by Batch Executive.<br/>
+  • <strong>Unit Class Alias Path vs. Official <code>.IGN</code> Exception (<em>Course 7016</em> p. 74):</strong> Normal alias references are external and use <code>//</code> plus <code>#...#</code> hashes: <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</code>. The <strong>only</strong> exception in DeltaV is reading or writing the Alias <strong>Ignore</strong> field from Phase Logic, which uses a single slash and <strong>no hashes</strong>: <code>'/CHARGE_EM.IGN' := FALSE;</code>!<br/>
+  • <strong>Resume Without Repeating Initialization (<code>RESTART_LOGIC</code>, <em>Course 7016</em> pp. 196, 220):</strong> <code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code> — Instructs the Unit Phase engine to resume <code>RUN_LOGIC</code> where it was interrupted instead of restarting from the top step (<code>'$phase_restart_types:From_Start'</code>).
 </div>
 
 <!-- WORKSHOP 5 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 5: <code>FAIL_MONITOR</code> Mid-Charge Trip, <code>620 kg</code> Safe Restart vs. <code>820 kg</code> (<code>+200 kg</code>!) Re-Tare Overfill &amp; <code>HOLD</code> vs. <code>STOP</code> vs. <code>ABORT</code></span>
+    <span class="ws-title">Workshop 5: <code>FAIL_MONITOR</code> Mid-Charge Trip, <code>620 kg</code> Safe Restart vs. <code>820 kg</code> Re-Tare Overfill, <code>STOP</code>/<code>ABORT</code>, Blocked Restart Gate &amp; PCSD <code>HOLD</code> Branches</span>
     <a class="ws-launch-btn" href="index.html?ws=ws5" target="_blank" title="Open Workshop 5 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
+    <span class="ws-badge">5 Guided Labs • 25 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>EM_TANK_CHARGE</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 5</code></strong>), click <strong><code>Reset</code></strong>, and start on Tab <strong><code>1. Step Flow [SFC]</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Open DeltaV Explorer, navigate to <code>Library &gt; Phase Classes</code>, open the owning Unit Phase in Control Studio, and expand left <code>Hierarchy View</code> to audit all 6 composite logic sections: <code>RUN_LOGIC</code>, <code>FAIL_MONITOR</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>.
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong> and select <strong><code>Workshop 5</code></strong> (or select <strong><code>EM_TANK_CHARGE</code></strong>, open <strong><code>📋 Param View</code></strong>, click <strong><code>Reset</code></strong>, and start on Tab <strong><code>1. Step Flow [SFC]</code></strong>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open DeltaV Explorer, navigate to <code>Library &gt; Phase Classes</code>, open the owning Phase Class in Control Studio, and expand left <code>Hierarchy View</code> to audit all 6 composite logic sections: <code>RUN_LOGIC</code>, <code>FAIL_MONITOR</code>, <code>HOLD_LOGIC</code>, <code>RESTART_LOGIC</code>, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>.
     </div>
     <ol>
       <li><strong>Lab 5A — Mid-Charge <code>FAIL_MONITOR</code> Trip &amp; Safe <code>620.0 kg</code> Golden-Tare Restart (<code>Tare Bug: OFF</code>):</strong>
         <ul>
-          <li>Drag <strong><code>CM_TANK_WT</code></strong> to <strong><code>120 kg</code></strong> (vessel heel), click <strong><code>Next Step ▶</code></strong> (<code>S10_CHARGE_OPEN</code> locks <code>^/START_WT.CV = 120.0 kg</code>), then drag <strong><code>CM_TANK_WT</code></strong> to <strong><code>320 kg</code></strong> (<code>200.0 kg</code> added, <code>300.0 kg</code> remaining).</li>
-          <li>Toggle sensor status from <strong><code>.ST: GOOD</code></strong> to <strong><code>.ST: BAD</code></strong>: verify on Tab <strong><code>2</code></strong> Strip B that <code>CND2 (#2)</code> drove <code>ACT1 (#3)</code> on the exact same scan (<code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE'; '^/FAIL_REQ.CV' := 1;</code>), making Unit Phase <code>FAIL_MONITOR</code> non-zero and transitioning the Phase into <strong><code>HELD</code></strong>!</li>
-          <li>Try clicking <strong><code>Restart</code></strong> while <code>.ST = BAD</code> (blocked by <code>CND1</code>!). Restore <strong><code>.ST: GOOD</code></strong> and click <strong><code>Restart</code></strong>: confirm in <strong><code>📋 Param View</code></strong> that <code>^/START_WT.CV</code> stayed <strong><code>120.0 kg</code></strong>, <code>^/REMAINING_WT.CV = 300.0 kg</code>, and <code>Fill to Cutoff</code> hits <code>605.0 kg</code> (<strong><code>620.0 kg</code> exact settled gross!</strong>).</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (starts <code>S10_CHARGE_OPEN</code> at <code>320.0 kg</code> gross on a locked <code>120.0 kg</code> vessel heel: <code>200.0 kg</code> delivered, <code>300.0 kg</code> remaining).</li>
+          <li>Click <strong><code>.ST: GOOD</code></strong> so it reads <strong><code>.ST: BAD</code></strong>: Pattern 2's <code>CND2 (#2)</code> drives its solid wire into <code>ACT1 (#3)</code> on the exact same scan (<code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE'; '^/FAIL_REQ.CV' := 1;</code>), tripping the Unit Phase's <code>FAIL_MONITOR</code> into <strong><code>HELD</code></strong> while <code>^/START_WT.CV</code> stays locked at <strong><code>120.0 kg</code></strong>!</li>
+          <li>Try clicking <strong><code>Restart</code></strong> while <code>.ST: BAD</code> is active (rejected by <code>CND1</code>!). Click <strong><code>.ST: BAD</code></strong> again to restore <strong><code>.ST: GOOD</code></strong>, then click <strong><code>Restart</code></strong>: confirm <code>^/START_WT.CV</code> remained <code>120.0 kg</code> and Expected Gross stays exact at <strong><code>620.0 kg</code></strong>.</li>
         </ul>
       </li>
       <li><strong>Lab 5B — Reproducing Case 5B's <code>+200.0 kg</code> (<code>820.0 kg</code>!) <code>RESTART_LOGIC</code> Re-Tare Disaster Live:</strong>
         <ul>
-          <li>Click <strong><code>Reset</code></strong>, set scale to <strong><code>120 kg</code></strong>, click <strong><code>Next Step ▶</code></strong>, drag weight to <strong><code>320 kg</code></strong>, and click amber <strong><code>Hold</code></strong> (<code>HELD</code>).</li>
-          <li>Toggle <strong><code>Tare Bug: OFF</code></strong> to <strong><code>Tare Bug: RE-TARE!</code></strong> (simulating a rogue <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> inside <code>RESTART_LOGIC</code>) and click green <strong><code>Restart</code></strong>! Verify in <strong><code>📋 Param View</code></strong>: <code>^/START_WT.CV</code> overwrote itself to <strong><code>320.0 kg</code></strong>, wiping <code>DELIVERED_WT</code> to <code>0.0 kg</code>, resetting <code>REMAINING_WT</code> to <code>500.0 kg</code>, and driving <code>Fill to Cutoff</code> to <code>805.0 kg</code> (<strong><code>820.0 kg</code> = <code>+200.0 kg</code> reactor overfill!</strong>).</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (parked in <code>HELD</code> at <code>320.0 kg</code> with <code>^/START_WT.CV = 120.0 kg</code> and <strong><code>📋 Param View</code></strong> open).</li>
+          <li>Click <strong><code>Tare Bug: OFF</code></strong> so it reads <strong><code>Tare Bug: RE-TARE!</code></strong>, then click <strong><code>Restart</code></strong>: watch <code>RESTART_LOGIC</code> overwrite <code>^/START_WT.CV</code> from <code>120.0 kg</code> to <strong><code>320.0 kg</code></strong>, wiping <code>DELIVERED_WT</code> to <code>0.0 kg</code> and raising Expected Gross to <strong><code>820.0 kg</code></strong>.</li>
+          <li>Click <strong><code>Fill to Cutoff</code></strong>: watch the reactor blow past <code>620.0 kg</code> and keep pumping all the way to <code>805.0 kg</code> cutoff (<strong><code>820.0 kg</code> settled gross = <code>+200.0 kg</code> reactor overfill!</strong>).</li>
         </ul>
       </li>
-      <li><strong>Lab 5C — ISA-88 State Machine Audit: Why <code>STOP</code> (<code>STOP_LOGIC</code>) and <code>ABORT</code> Reject <code>Restart</code>:</strong>
+      <li><strong>Lab 5C — ISA-88 Terminal State Audit: Why <code>STOP</code> (<code>STOP_LOGIC</code>) and <code>ABORT</code> (<code>ABORT_LOGIC</code>) Release the EM &amp; Reject <code>Restart</code>:</strong>
         <ul>
-          <li>Click <strong><code>Reset</code></strong>, click <strong><code>Next Step ▶</code></strong> (<code>S10_CHARGE_OPEN</code>), and click <strong><code>Stop</code></strong>: verify <code>STOP_LOGIC</code> closes <code>CM_FEED_XV</code>, releases <code>EM_TANK_CHARGE</code> (<code>^/A_TARGET.CV = 'em_charge:Idle'</code>), and rejects <strong><code>Restart</code></strong>! Repeat with red <strong><code>Abort</code></strong> (<code>ABORT_LOGIC</code> executes an immediate slam into <code>ABORTED</code>, which also rejects <code>Restart</code>). Click <strong><code>Reset</code></strong>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (running in <code>S10_CHARGE_OPEN</code>), click <strong><code>Stop</code></strong>, and try clicking <strong><code>Restart</code></strong>: verify <code>STOP_LOGIC</code> closed <code>CM_FEED_XV</code>, released <code>EM_TANK_CHARGE</code> (<code>^/A_TARGET.CV = 'em_charge:Idle'</code>), and permanently blocked <code>Restart</code>!</li>
+          <li>Next click <strong><code>Reset</code></strong>, click <strong><code>Next Step ▶</code></strong> to start charging again, and click red <strong><code>Abort</code></strong>: verify <code>ABORT_LOGIC</code> executes an immediate emergency slam into <code>ABORTED</code> with <code>^/A_TARGET.CV = 'em_charge:Idle'</code>.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 5D — Permissive Gate Protection in <code>HELD</code>: Proving <code>CND1</code> Blocks <code>Restart</code> When Field Techs Leave <code>CM_FEED_XV</code> in <code>AUTO</code>:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>2. Continuous FBD</code></strong> running at <code>320.0 kg</code> on a <code>120.0 kg</code> heel). Click <strong><code>HI_HI: Normal</code></strong> so it reads <strong><code>HI_HI: TRIP!</code></strong> to trip <code>CND2</code>/<code>ACT1</code> into <strong><code>HELD</code></strong>.</li>
+          <li>Simulate a field tech switching <code>CM_FEED_XV</code> to local <strong><code>MODE: AUTO</code></strong> during inspection, then click <strong><code>HI_HI: TRIP!</code></strong> to clear the level switch back to <strong><code>HI_HI: Normal</code></strong>. Try clicking <strong><code>Restart</code></strong>, then click <strong><code>CND1</code></strong> on the FBD sheet: verify <code>Restart</code> stays blocked in <code>HELD</code> (preserving <code>^/START_WT.CV = 120.0 kg</code> without mutating tare!) because <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code> is red <code>✗</code>!</li>
+          <li>Switch <code>CM_FEED_XV</code> back to <strong><code>MODE: CAS</code></strong> and click <strong><code>Restart</code></strong>: verify <code>CND1</code> turns <code>True</code> and charging resumes cleanly toward <strong><code>620.0 kg</code></strong>.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 5E — Real-Plant PCSD Comparison: Interrupted-Command <code>HOLD</code> Routing (<code>H3000</code> vs. <code>H3000R</code>) on <code>3WT-0001-NEUT</code>:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens real-plant PCSD Equipment Module <strong><code>3WT-0001-NEUT</code></strong> Tab <strong><code>1. Overview &amp; All 6 SFCs</code></strong> running initial <code>TREAT</code> branch <code>S0100</code>).</li>
+          <li>Click <strong><code>Sentinel: OK</code></strong> so it reads <strong><code>Sentinel: FAULT!</code></strong>: watch continuous <code>SENTINEL_MONITOR</code> force <code>COMMAND_00000 (HOLD)</code> down branch <strong><code>H3000</code></strong> (matching interrupted initial <code>TREAT S0100</code>). Click <strong><code>Sentinel: FAULT!</code></strong> again to restore <strong><code>Sentinel: OK</code></strong>.</li>
+          <li>Now click <strong><code>TREAT: S0100</code></strong> so it switches to parallel Re-Treat recovery branch <strong><code>TREAT: S0100R ↺</code></strong>, then click <strong><code>TMR1: 0/90m</code></strong> to trip <code>HOLD_MONITOR</code>: confirm the 12-branch PCSD <code>HOLD</code> SFC automatically routes down dedicated recovery branch <strong><code>H3000R</code></strong>!</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.5pt;">
+    <table class="ch4-tbl" style="margin:6px 0 8px; font-size:8.5pt;">
       <thead>
         <tr>
-          <th style="width:22%;">Phase Action at <code>320 kg</code></th>
-          <th style="width:24%;"><code>^/START_WT.CV</code> After Action</th>
-          <th style="width:26%;"><code>^/REMAINING_WT.CV</code> &amp; <code>A_TARGET</code></th>
+          <th style="width:24%;">Phase Action at <code>320.0 kg</code></th>
+          <th style="width:23%;"><code>^/START_WT.CV</code> After Action</th>
+          <th style="width:25%;"><code>^/REMAINING_WT.CV</code> &amp; <code>A_TARGET</code></th>
           <th style="width:28%;">Final Vessel Gross / Recovery</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>HOLD</code> then Safe <code>RESTART</code></strong></td>
+          <td><strong><code>HOLD</code> then Safe <code>RESTART</code> (Lab 5A/5D)</strong></td>
           <td><strong><code>120.0 kg</code> (Locked ✓)</strong></td>
           <td><code>300.0 kg</code> | <code>CHARGE</code></td>
           <td><strong><code>620.0 kg</code> (<code>500.0 kg</code> net exact ✓)</strong></td>
         </tr>
         <tr>
-          <td><strong><code>HOLD</code> then Buggy <code>RESTART</code></strong></td>
+          <td><strong><code>HOLD</code> then Buggy <code>RESTART</code> (Lab 5B)</strong></td>
           <td><strong><code>320.0 kg</code> (Re-Tared ⚠️)</strong></td>
           <td><code>500.0 kg</code> | <code>CHARGE</code></td>
           <td><strong><code>820.0 kg</code> (<code>+200.0 kg</code> OVERFILL!!)</strong></td>
         </tr>
         <tr>
-          <td><strong><code>STOP</code> or <code>ABORT</code></strong></td>
-          <td><code>100.0 / 120.0 kg</code> (Ended)</td>
+          <td><strong><code>STOP</code> or <code>ABORT</code> (Lab 5C)</strong></td>
+          <td><code>120.0 kg</code> (Run Ended)</td>
           <td>EM Released: <strong><code>A_TARGET = Idle</code></strong></td>
           <td><strong>Cannot <code>Restart</code></strong> — requires <code>Reset</code>!</td>
         </tr>
@@ -6458,34 +6713,40 @@ NET_WT              <span class="kw">:=</span> <span class="str">'IN2.CV'</span>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Audit Challenge:</strong> Uninterrupted charges hit <code>620.0 kg</code> every time, but any batch paused in <code>HOLD</code> finishes <code>150–300 kg</code> heavy.<br/>
-      <strong>Verified Fix:</strong> Open the Unit Phase in Control Studio, click <code>RESTART_LOGIC</code> in <code>Hierarchy View</code>, and delete <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (confirming <code>RESTART_LOGIC</code> resumes mid-charge without re-entering <code>S10</code>'s <code>[P]</code> tare step!).
+      <strong>🔧 Hands-On Audit Challenge:</strong> Uninterrupted charges hit <code>620.0 kg</code> every time, but any batch paused in <code>HOLD</code> finishes <code>150–300 kg</code> heavy—even though you already deleted <code>START_WT.CV</code> from <code>RESTART_LOGIC</code>!<br/>
+      <strong>Verified Fix:</strong> Check Overfill Trap #2! Set <code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code> inside <code>RESTART_LOGIC</code> (<em>Course 7016</em> p. 220), and guard <code>S10_CHARGE_OPEN</code>'s <code>[P]</code> tare inside <code>EM_TANK_CHARGE</code> with <code>IF ('^/TARE_CAPTURED.CV' = FALSE) THEN ... END_IF;</code> (cleared only on normal completion, <code>STOP_LOGIC</code>, or <code>ABORT_LOGIC</code>) so a re-issued <code>CHARGE</code> command cannot re-snapshot mid-batch weight!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Snapshot tare ONCE on initial start (<code>RUN_LOGIC</code>), never inside <code>RESTART_LOGIC</code>—and teach operators that <strong><code>HOLD</code></strong> pauses a batch for <strong><code>RESTART</code></strong>, whereas <strong><code>STOP</code></strong> permanently ends it!
+      <strong>Engineering Sign-Off:</strong> Snapshot tare ONCE on initial batch start, guard it with a one-time latch, clear both <code>FAIL_REQ</code> and <code>BFI1/RESET_IN</code> inside <code>RESTART_LOGIC</code>, and keep shared Equipment Modules acquired across <code>HOLD</code>!
     </div>
   </div>
 </div>
 
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> The DeltaV Explorer <code>References</code> Blind Spot for Batch Aliases (<code>#...#</code>) &amp; Live Unit Point (<code>UP</code>) Downloads</div>
-  • <strong>Critical Impact-Analysis Blind Spot (<em>Official DeltaV</em>):</strong> In <strong>DeltaV Explorer</strong>, right-clicking an EM or CM and selecting <strong><code>References</code></strong> lists static cross-module paths pointing to that module—<strong>except Batch Unit Aliases (such as <code>'//#CHARGE_EM#/A_COMMAND.CV'</code>) and Dynamic References do NOT appear in the <code>References</code> window!</strong> Always inspect the Unit Module's <code>Aliases</code> folder in DeltaV Explorer before renaming or deleting an EM parameter.<br/>
-  • <strong>Never Download a Running Unit Point (<code>UP</code>) Module (<em>Official DeltaV + Site Practice</em>):</strong> Downloading a Unit Point (<code>UP</code>) module while a unit or batch is running wipes its live stored values back to database defaults! By contrast, right-clicking a controller in DeltaV Explorer and selecting <strong><code>Download &gt; Setup Data</code></strong> is non-intrusive on a running plant and is required whenever you add or edit a <strong><code>Named Set</code></strong> or parameter security level.
+  • <strong>Critical Impact-Analysis Blind Spot (<em>Official DeltaV</em>):</strong> In <strong>DeltaV Explorer</strong>, right-clicking an Equipment Module or Control Module and selecting <strong><code>References</code></strong> lists static external (<code>'//'</code>) paths pointing to that Equipment Module or Control Module—<strong>except Batch Unit Aliases (such as <code>'//#CHARGE_EM#/A_COMMAND.CV'</code>) and Dynamic References do NOT appear in the <code>References</code> window!</strong> Always inspect every Unit Module's <code>Aliases</code> folder in DeltaV Explorer before renaming or deleting an Equipment Module parameter.<br/>
+  • <strong>Never Download a Running Unit Point (<code>UP</code>) Control Module (<em>Official DeltaV + Site Practice</em>):</strong> Downloading a Unit Point (<code>UP</code>) Control Module while a Unit Module or batch is running wipes its live stored values back to offline database defaults! By contrast, right-clicking a controller or workstation in DeltaV Explorer and selecting <strong><code>Download &gt; Setup Data</code></strong> is non-intrusive on a running plant and is required whenever you add or edit a <strong><code>Named Set</code></strong> (such as <code>phase_failures</code>) or parameter security level.
 </div>
 
-<div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 5 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+<div class="check-box" style="break-inside:auto;">
+  <div class="box-head"><span class="box-tag tag-check">Chapter 5 Mastery Drill</span> 6 Applied Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
-    <li><strong>Problem 1 (Overfill Math):</strong> A tank starts at <code>150 kg</code> heel with recipe target <code>400 kg</code> net solvent. At <code>350 kg</code> gross, the Phase enters <code>HOLD</code> and later <code>RESTART</code>s—but an engineer put <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> inside <code>RESTART_LOGIC</code>. What final gross weight will the tank reach, and how many kg did it overfill?</li>
-    <li><strong>Problem 2 (HOLD vs. STOP vs. ABORT):</strong> Mid-charge, an operator sees a small gasket drip and wants to pause, tighten the bolt, and finish adding the remaining 200 kg. Which command MUST they click (<code>HOLD</code>, <code>STOP</code>, or <code>ABORT</code>), and what happens if they accidentally click <code>STOP</code>?</li>
-    <li><strong>Problem 3 (Automatic Trip Mechanism):</strong> Inside a Unit Phase, which exact composite block watches abnormal conditions every scan—and what numeric value inside it automatically drives the Phase into <code>HOLDING</code>?</li>
+    <li><strong>Problem 1 (Weigh-Scale Re-Tare Overfill Math):</strong> A reactor starts at <code>150.0 kg</code> heel with green Batch Input target <code>'/+/RECIPE_WT.CV' = 400.0 kg</code> net solvent. At <code>350.0 kg</code> gross, the Unit Phase enters <code>HELD</code> and later executes <code>RESTART_LOGIC</code>—which contains <code>'//#CHARGE_EM#/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code>. What final gross weight will the reactor reach, and by how many kilograms does it overfill?</li>
+    <li><strong>Problem 2 (<code>HOLD</code> vs. <code>STOP</code> &amp; Shared Header Arbitration):</strong> Mid-charge on shared header Equipment Module ID <code>04</code>, an operator sees a minor flange drip and wants to pause, tighten the bolt, and finish adding the remaining <code>200.0 kg</code>. Why must they click <code>HOLD</code> instead of <code>STOP</code>—and what exact numeric codes does <code>'/+/REQUEST.CV'</code> use to Acquire vs. Release Equipment ID <code>04</code> (and in which logic sections does Release belong)?</li>
+    <li><strong>Problem 3 (<code>FAIL_MONITOR</code> Binary Math &amp; Setup Data):</strong> Inside <code>FAIL_MONITOR</code>, <code>CND3</code> (wired to <code>BFI1/IN_D3</code>) trips first, followed two seconds later by <code>CND5</code> (<code>BFI1/IN_D5</code>). What exact integer does <code>BFI1/FIRST_OUT.CV</code> hold, why can't your <code>MESSAGE</code> <code>CALC</code> block write <code>3</code> straight to <code>'/+/FAIL_INDEX.CV'</code>, and what download must you perform after adding text to <code>phase_failures</code>?</li>
+    <li><strong>Problem 4 (Infinite <code>RESTARTING</code> to <code>HOLDING</code> Bounce &amp; Stale <code>FIRST_OUT</code>):</strong> An instrument tech repairs a broken scale wire (<code>AI1/OUT.ST = GoodNonCascade</code>), and the operator clicks <strong>Restart</strong> from <code>HELD</code>—yet the Unit Phase either bounces straight back into <code>HOLDING</code> or misreports the old fault code on the next trip. List all three clears across the faceplate, <code>EM_TANK_CHARGE</code>, and <code>FAIL_MONITOR</code> (including why <code>BFI1/RESET_IN</code> does not need a second write back to <code>0</code>).</li>
+    <li><strong>Problem 5 (Hidden Overfill Trap #2 &amp; Flow-Totalizer <code>INT</code> Equivalence):</strong> You inspect <code>RESTART_LOGIC</code> and find <em>zero</em> assignments to <code>START_WT.CV</code>, yet Held batches still overfill! Explain how <code>RESTART_TYPE</code> or re-issuing <code>A_COMMAND := 'em_charge:CHARGE'</code> causes <code>S10_CHARGE_OPEN</code> to re-tare anyway, write the <code>TARE_CAPTURED</code> guard that prevents it, and name the exact pin on an Official DeltaV <strong>Integrator (<code>INT</code>)</strong> block that causes the identical overfill if pulsed on Restart.</li>
+    <li><strong>Problem 6 (Unit Class Alias Syntax vs. the <code>.IGN</code> Exception):</strong> Write the exact Structured Text assignment in <code>RUN_LOGIC</code> that commands Unit Alias <code>CHARGE_EM</code>'s <code>A_COMMAND.CV</code> to <code>'em_charge:CHARGE'</code>, then write the exact assignment that sets optional Unit Alias <code>SAMPLE_VLV</code>'s Ignore flag to <code>TRUE</code>—explaining why the delimiters change and why DeltaV Explorer's <code>References</code> search is dangerous here.</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> Correct final gross weight is <code>150 + 400 = 550 kg</code>. Re-taring <code>START_WT.CV := 350 kg</code> in <code>RESTART_LOGIC</code> erases the <code>200 kg</code> already added and forces the EM to pour a fresh <code>400 kg</code> on top of <code>350 kg</code>, reaching <strong><code>750 kg</code> gross</strong> (an overfill of <strong><code>200 kg</code></strong>!).<br/>
-    • <strong>2:</strong> Click <strong><code>HOLD</code></strong> (runs <code>HOLD_LOGIC</code>, keeps <code>EM_TANK_CHARGE</code> acquired and preserves <code>START_WT</code> so <code>RESTART_LOGIC</code> finishes only the remaining 200 kg!). Clicking <strong><code>STOP</code></strong> runs <code>STOP_LOGIC</code>, releases the EM, and permanently terminates the batch (cannot be Restarted!).<br/>
-    • <strong>3:</strong> <strong><code>FAIL_MONITOR</code></strong> (<em>Course 7016</em> p. 202)—any <strong>non-zero</strong> failure value automatically sends the Unit Phase to <code>HOLDING</code>!
+    • <strong>1:</strong> Correct settled gross weight is <code>150.0 + 400.0 = 550.0 kg</code>. Overwriting <code>START_WT.CV := 350.0</code> inside <code>RESTART_LOGIC</code> erases the <code>200.0 kg</code> already delivered and forces the Equipment Module to pump a fresh <code>400.0 kg</code> on top of <code>350.0 kg</code>, landing at <strong><code>750.0 kg</code> gross (<code>+200.0 kg</code> overfill!)</strong>.<br/>
+    • <strong>2:</strong> <strong><code>HOLD</code></strong> pauses safely in <code>HELD</code> while preserving tare and keeping the shared Equipment Module acquired so <strong><code>Restart</code></strong> can finish the remaining <code>200.0 kg</code>; <strong><code>STOP</code></strong> terminates the run in <code>STOPPED</code> (where <code>Restart</code> is permanently rejected). Per <em>Course 7016</em> pp. 239, 247, Acquire writes <code>'/+/REQUEST.CV' := 4004;</code> (<code>40nn</code>, waiting for <code>'/+/REQUEST.CV' = 0</code>), whereas Release writes <strong><code>'/+/REQUEST.CV' := 4204;</code> (<code>42nn</code>)</strong>—which belongs strictly at the end of <code>RUN_LOGIC</code>, <code>STOP_LOGIC</code>, and <code>ABORT_LOGIC</code>, <strong>never</strong> in <code>HOLD_LOGIC</code>!<br/>
+    • <strong>3:</strong> <code>BFI1/FIRST_OUT.CV</code> latches binary weight <code>2^(3-1) = 4</code> (ignoring <code>IN_D5 = 16</code> because <code>IN_D3</code> arrived first, <em>FBR</em> p. 390). You cannot write <code>3</code> to <code>'/+/FAIL_INDEX.CV'</code> because indexes <strong><code>0..3</code> and <code>255</code> are system-reserved</strong> in <code>phase_failures</code> (<code>3 = Switchover</code>; user failures must map to <strong><code>4..254</code></strong>, <em>Course 7016</em> p. 205). After editing <code>phase_failures</code>, execute <strong><code>Download &gt; Setup Data</code></strong> to both the Controller and the Workstation.<br/>
+    • <strong>4:</strong> All three clears are required before re-enabling <code>FAIL_MONITOR</code> <code>CND</code>s: (a) operator clicks <strong>Clear Failures</strong> on the Phase Command faceplate (zeroing <code>'/+/FAIL_INDEX.CV'</code>); (b) <code>RESTART_LOGIC</code> writes <code>'//#CHARGE_EM#/FAIL_REQ.CV' := 0;</code> (clearing the Equipment Module's un-reset <code>ACT1</code> assignment so <code>CND1</code> does not drive live-OR <code>BFI1/OUT_D = True</code> and bounce back into <code>HOLDING</code>); and (c) <code>RESTART_LOGIC</code> executes <code>[P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;</code> (using module-relative leading <code>'/'</code>, <em>CONFIG</em> p. 64; per <em>FBR</em> p. 393, <code>RESET_IN = 1</code> zeroes <code>FIRST_OUT</code> and <code>BFI1</code> automatically resets <code>RESET_IN</code> back to <code>0</code> at the end of each scan!).<br/>
+    • <strong>5:</strong> If <code>RESTART_TYPE</code> is left at <code>'$phase_restart_types:From_Start'</code> (instead of <code>'$phase_restart_types:Continue'</code>), or if <code>HOLD_LOGIC</code> aborted <code>COMMAND_00001</code> (<code>A_ABT_ON_NEW_CMD = TRUE</code>) and <code>RESTART_LOGIC</code> re-issued <code>'em_charge:CHARGE'</code>, <code>S10_CHARGE_OPEN</code> activates fresh and fires an unguarded <code>[P]</code> tare at current mid-batch weight! Guard <code>S10</code>'s <code>[P]</code> action with <code>IF ('^/TARE_CAPTURED.CV' = FALSE) THEN '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; '^/TARE_CAPTURED.CV' := TRUE; END_IF;</code> (clearing <code>TARE_CAPTURED := FALSE</code> only on Complete, Stop, or Abort). On a flow-meter totalizer using an Official DeltaV <strong>Integrator (<code>INT</code>)</strong> block (<em>FBR</em> p. 316), pulsing <strong><code>RESET_IN.CV := 1</code></strong> on Restart zeroes <code>OUT.CV</code> and causes the identical overfill.<br/>
+    • <strong>6:</strong> Normal Unit Class Alias write: <code>'//#CHARGE_EM#/A_COMMAND.CV' := 'em_charge:CHARGE';</code> (external <code>//</code> prefix + <code>#...#</code> hashes). Official Ignore-field exception (<em>Course 7016</em> p. 74): <code>'/SAMPLE_VLV.IGN' := TRUE;</code> (single <code>/</code> and <strong>zero <code>#</code> marks</strong>!). Neither <code>'//#ALIAS#'</code> paths nor Dynamic References show up in DeltaV Explorer's right-click <code>References</code> window, so you must audit every Unit Module's <code>Aliases</code> folder manually before modifying Equipment Module parameters.
   </div>
 </div>
 

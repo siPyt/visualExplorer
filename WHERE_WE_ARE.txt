@@ -65,7 +65,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 53 labs, 108
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 57 labs, 117
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -77,14 +77,17 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 39 self-tested drills across 4 modes + live Section Progress
+   trainer with 45 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (13 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
-     vs OUT in MAN, AO1 Increase-to-Close MAN trap, & cross-controller .CST)
-   - Mode 2: Forge Builder (15 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
-     AI1/FIELD_VAL, DC1/SP_D baton pass, & .CST >= GOOD)
-   - Mode 3: Fix the Bug (11 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
-     DC1/CAS_SP path fix, read-only MODE.ACTUAL, & AI1 vs AO1 units/direction)
+   - Mode 1: Decode Cold (15 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+     vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
+     Stored Assignment ACTIVE:=False, & Unit Alias '//#CHARGE_EM#/' + '/+/')
+   - Mode 2: Forge Builder (17 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+     AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
+     PENDING_CONFIRMS/CONFIRM_FAIL, & official '/SAMPLE_VLV.IGN' := TRUE;)
+   - Mode 3: Fix the Bug (13 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+     DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
+     STEP/TIME.CV >= 5 jitter rule, & RESTART_LOGIC FAIL_REQ:=0 vs re-tare)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
@@ -450,11 +453,21 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       EM CND5 TIME_DURATION vs. Child-CM DC1/FAIL_ACTIVE table), Sec. 4.3.1 (Normal + Broken-Scale &
       Jammed-Valve scan-by-scan traces), Sec. 4.3.2 (4-Style EM Crosswalk), Sec. 4.4 Cases 4A–4D,
       Workshop 4 expanded 3 -> 5 labs (4A–4E), and Chapter 4 Mastery Drill expanded 3 -> 6 problems!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2, Ch. 3 & Ch. 4 deep sync)
+    - Chapter 5 deeply expanded: Sec. 5.0 (3-Tier Unit Phase + EM + Child CM Architecture SVG & 12-Row
+      Piece-by-Piece Deletion-Failure Table covering all 6 Phase Composites, STEP_INDEX, RESTART_TYPE
+      '$phase_restart_types:Continue' vs 'From_Start', Batch Input/Report '/+/', Unit Aliases '//#ALIAS#/'
+      & '/aliasname.IGN' exception, REQUEST 40nn/42nn arbitration, Clear Failures & Golden Tare), Sec. 5.1.1
+      (Exact Control Studio FAIL_MONITOR FBD SVG: CND1..5 DISABLE=1 default -> solid wires to BFI1 ->
+      MESSAGE CALC mapping FIRST_OUT 1,2,4.. to FAIL_INDEX 4..254 in phase_failures + Download > Setup Data
+      & 3-Latch Clear), Sec. 5.1.2 (Two Real-Plant +200 kg Overfill Traps + TARE_CAPTURED latch), Sec. 5.1.3
+      (Synchronized Scan-by-Scan Trace: Safe 620 kg vs +200 kg Overfill vs Latch Bounce), Sec. 5.1.4
+      (4-Architecture Crosswalk incl. Official Integrator INT RESET_IN & PCSD RET TMR1), Sec. 5.2 Cases
+      5A–5D, Workshop 5 expanded 3 -> 5 labs (5A–5E), and Chapter 5 Mastery Drill expanded 3 -> 6 problems!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2, Ch. 3, Ch. 4 & Ch. 5 deep sync)
   * index.html (Visual Explorer — 9 modules / 30 views [incl. CM_PMP_101 Tab 3, EM_TANK_CHARGE 5-clause
-    CND1 + Termination Condition crossbar + A_ABT_ON_NEW_CMD note + CND5 PRE_OUT_D fix], 15 workshops /
-    55 labs / 112 checkpoints)
-  * ex.html (Expression Forge — 42 self-tested drills: 14 Decode, 16 Build, 12 Bug Hunt + Mode 4)
+    CND1 + Termination Condition crossbar + A_ABT_ON_NEW_CMD note + CND5 PRE_OUT_D fix + btnRestart
+    permReady-first tare protection], 15 workshops / 57 labs / 117 checkpoints)
+  * ex.html (Expression Forge — 45 self-tested drills: 15 Decode, 17 Build, 13 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 

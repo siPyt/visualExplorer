@@ -6679,11 +6679,11 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       live: [["Agitator PV", d.agitPvText, d.agitFailActive ? "v-bad" : (d.agitCmdRun ? "v-good" : "v-info")], ["A_PV", d.aPv, d.aPv === "CHARGE" ? "v-good" : (d.agitFailActive ? "v-bad" : "v-info")]]
     },
     GOLDEN_TARE: {
-      type: "ENGINEERING RULE — PHASE HOLD/RESTART & GOLDEN TARE",
-      title: "Phase Hold / Restart & The Golden Tare Rule",
-      role: "In DeltaV Batch (7016 p70, p202), FAIL_MONITOR trips the Unit Phase into HOLD_LOGIC (closing the valve while preserving START_WT.CV). RESTART_LOGIC resumes charging WITHOUT overwriting START_WT.CV so the tank cannot overfill!",
-      paths: [["^/START_WT.CV", "Captured ONCE via [P] on S10_CHARGE_OPEN"], ["^/DELIVERED_WT", "Gross AI1/OUT.CV minus locked START_WT.CV"]],
-      expr: `(* S10_CHARGE_OPEN [P] Action — runs once, NOT in RESTART_LOGIC! *)\n'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';`,
+      type: "ENGINEERING RULE — PHASE HOLD/RESTART & GOLDEN TARE (Ch. 5)",
+      title: "Phase Hold / Restart, Double-Latch Reset & Golden Tare Rule",
+      role: "In Official DeltaV Batch (Course 7016 pp. 70, 196, 202–211, 220; FBR p. 393), FAIL_MONITOR (CND1..5 -> BFI1 -> CALC -> FAIL_INDEX 4..254 in phase_failures) drives the Unit Phase to HOLDING when FAIL_INDEX != 0. HOLD_LOGIC closes CM_FEED_XV while keeping the EM acquired (40nn) and preserving START_WT.CV. RESTART_LOGIC sets '/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';, clears BOTH controller latches ('//#CHARGE_EM#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1; — which BFI1 auto-zeroes at end of scan!), and resumes charging WITHOUT overwriting START_WT.CV (guarded by '^/TARE_CAPTURED.CV')!",
+      paths: [["^/START_WT.CV", "Captured ONCE via [P] + TARE_CAPTURED latch on S10_CHARGE_OPEN"], ["/+/RESTART_TYPE.CV", "'$phase_restart_types:Continue' vs 'From_Start' (7016 p220)"], ["/+/FAIL_INDEX.CV", "4..254 user failures in phase_failures (0..3 & 255 reserved)"]],
+      expr: `(* S10_CHARGE_OPEN [P] Action — guarded by TARE_CAPTURED, NEVER in RESTART_LOGIC! *)\nIF ('^/TARE_CAPTURED.CV' = FALSE) THEN\n  '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';\n  '^/TARE_CAPTURED.CV' := TRUE;\nEND_IF;`,
       live: [["START_WT.CV", `${state.startWt.toFixed(1)} kg`, "v-info"], ["Tare Locked?", state.tareLocked ? "YES" : "NO", "v-good"]]
     },
     CND1: {
@@ -7397,9 +7397,6 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
         ["A_COMMAND / A_PV", "A_COMMAND clears to Undefined on Complete; A_PV stays OFF (IMG_1114)"]
       ],
       expr: `Active Command: ${pw.activeCmd} | A_STATE = Complete\nOFF Step Post-Mortem: 1.005 + 1.996 + 5.999 + 1 + 13.001 = 23.001s (A_TIME)\nHOLD Branches: H1000..H10000 (1 per CMD) + H3000R (TREAT Recovery)`,
-      live: [["Active Cmd (A_PV)", pw.activeCmd, "v-info"], ["HOLD_REQ", pw.holdReq ? "True (Manual Op)" : "False (EM Lock)", "v-info"], ["Failure", pw.anyFailure ? "ACTIVE!" : "False", pw.anyFailure ? "v-bad" : "v-good"]]
-    },
-    PW_EQ_TANK: {
       type: "EQUALIZATION TANK (IMG_1154 • DEV2 / DEV5)",
       title: "Equalization Tank (3WT-0001-LI001 / LAHH001)",
       role: "Receives incoming process waste via 3WT-0001-XV010 (N3026 PW) and 3CIP-3200-XV025. TRANSFER starts when LI001 >= TP001 (50%) and stops when LI001 drops to TP006 (15%, monitored by CND1 #42) or Neutralization Tank hits TP002 (80%).",
@@ -8443,12 +8440,12 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws5: {
       mod: "charge",
-      csClick: "Real Control Studio: Library > Phase Classes > open Unit Phase > inspect FAIL_MONITOR, HOLD_LOGIC, RESTART_LOGIC, STOP_LOGIC, ABORT_LOGIC.",
+      csClick: "Real Control Studio: Library > Phase Classes > open Unit Phase > inspect RUN_LOGIC, FAIL_MONITOR (CNDs + BFI1 + CALC to FAIL_INDEX 4..254), HOLD_LOGIC, RESTART_LOGIC (RESTART_TYPE := 'Continue'), STOP_LOGIC, ABORT_LOGIC.",
       labs: [
         {
           id: "5a", title: "Lab 5A: FAIL_MONITOR Mid-Charge Trip & Safe 620.0 kg Restart",
-          steps: "Click '⚡ Load Lab' (120 kg heel, now at 320 kg in S10). Click '.ST: GOOD' so it reads '.ST: BAD': FAIL_MONITOR trips the Phase to HELD and START_WT stays at 120 kg. Click it again to restore '.ST: GOOD', then click 'Restart'.",
-          watch: "Top diagnostics banner: a BAD scale status trips HELD at once; after restoring GOOD and clicking 'Restart', the final target stays at 620.0 kg.",
+          steps: "Click '⚡ Load Lab' (120 kg heel, now at 320 kg in S10). Click '.ST: GOOD' so it reads '.ST: BAD': Pattern 2 CND2 and ACT1 set FAIL_REQ := 1, FAIL_MONITOR trips the Phase to HELD, and START_WT stays locked at 120 kg. Try clicking 'Restart' while BAD (rejected by CND1), then click '.ST: BAD' again to restore '.ST: GOOD' and click 'Restart'.",
+          watch: "Top diagnostics banner: a BAD scale status trips HELD at once; after restoring GOOD and clicking 'Restart', Expected Gross stays exact at 620.0 kg.",
           focusControls: ["btnScaleSt", "btnRestart"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; state.tab = "p1"; state.selectedId = "GOLDEN_TARE"; state.notice = ""; },
           checks: [
@@ -8458,17 +8455,18 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
         },
         {
           id: "5b", title: "Lab 5B: Case 5B Live — +200.0 kg (820.0 kg!) RESTART_LOGIC Overfill",
-          steps: "Click '⚡ Load Lab' (HELD at 320 kg with a 120 kg heel). Click 'Tare Bug: OFF' so it reads 'Tare Bug: RE-TARE!', then click 'Restart'. RESTART_LOGIC overwrites START_WT with 320 kg and Expected Gross rises to 820.0 kg.",
-          watch: "Parameter View '^/START_WT.CV' jumps from 120.0 kg to 320.0 kg (+200.0 kg reactor overfill).",
-          focusControls: ["btnTareBug", "btnRestart"],
+          steps: "Click '⚡ Load Lab' (HELD at 320 kg with a 120 kg heel). Click 'Tare Bug: OFF' so it reads 'Tare Bug: RE-TARE!', then click 'Restart': RESTART_LOGIC overwrites START_WT with 320 kg and Expected Gross jumps to 820.0 kg. Now click 'Fill to Cutoff' to watch the reactor pump past 620 kg to 805.0 kg cutoff (820.0 kg settled gross!).",
+          watch: "Parameter View '^/START_WT.CV' overwrites from 120.0 kg to 320.0 kg, wiping DELIVERED_WT to 0.0 kg and driving cutoff to 805.0 kg (+200.0 kg overfill).",
+          focusControls: ["btnTareBug", "btnRestart", "btnFillCutoff"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; document.getElementById("btnHold").click(); state.tab = "p1"; state.showParamView = true; state.selectedId = "GOLDEN_TARE"; state.notice = ""; },
           checks: [
-            { ok: state.module === "charge" && state.tareBug && d.expectedFinalGross === 820.0, label: "Re-Tare Bug Proven: START_WT=320 kg lands the charge at 820.0 kg (+200 kg OVER!)" }
+            { ok: state.module === "charge" && state.tareBug && state.emState === "RUNNING" && d.expectedFinalGross === 820.0, label: "Re-Tare Bug Armed on Restart: START_WT=320 kg raised target to 820.0 kg" },
+            { ok: Boolean(state.wsDoneChecks["ws5:5b:0"]) && state.module === "charge" && state.tareBug && state.currentWt >= 805, label: "Overfill Proven at Cutoff: Pumped to 805.0 kg cutoff (820.0 kg settled = +200 kg OVER!)" }
           ]
         },
         {
-          id: "5c", title: "Lab 5C: ISA-88 State Audit — Why STOP & ABORT Reject Restart",
-          steps: "Click '⚡ Load Lab', click 'Stop', and try 'Restart' (it is rejected). Then click 'Reset', click 'Next Step ▶' to start the charge again, and click 'Abort'.",
+          id: "5c", title: "Lab 5C: ISA-88 Terminal State Audit — Why STOP & ABORT Reject Restart",
+          steps: "Click '⚡ Load Lab', click 'Stop', and try 'Restart' (it is rejected and A_TARGET drops to Idle). Then click 'Reset', click 'Next Step ▶' to start the charge again, and click 'Abort'.",
           watch: "Sim bar phase state pill (STOPPED, then ABORTED) and the top-right 3-tier handshake, where '^/A_TARGET.CV' drops to Idle.",
           focusControls: ["btnStop", "btnRestart", "btnReset", "btnNext", "btnAbort"],
           setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); document.getElementById("btnNext").click(); state.tab = "p1"; state.notice = ""; },
@@ -8476,11 +8474,33 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
             { ok: state.module === "charge" && state.emState === "STOPPED" && d.aTarget === "Idle", label: "STOPPED: EM released (A_TARGET = Idle) & Restart blocked!" },
             { ok: state.module === "charge" && state.emState === "ABORTED" && d.aTarget === "Idle", label: "ABORTED: Immediate emergency slam & EM released!" }
           ]
+        },
+        {
+          id: "5d", title: "Lab 5D: Permissive Gate in HELD — Why CND1 Blocks Restart While CM_FEED_XV Is in AUTO",
+          steps: "Click '⚡ Load Lab' (Tab 2 Continuous FBD running at 320 kg on a 120 kg heel). Click 'HI_HI: Normal' so it reads 'HI_HI: TRIP!' to trip HELD. Next switch CM_FEED_XV to 'MODE: AUTO' (simulating local field inspection) and click 'HI_HI: TRIP!' back to 'HI_HI: Normal'. Try clicking 'Restart' and click 'CND1' on the sheet: Restart stays blocked in HELD because DC1/MODE.ACTUAL = CAS is False! Finally switch CM_FEED_XV back to 'MODE: CAS' and click 'Restart'.",
+          watch: "Tab 2 CND1 On-Line Expression Tree: even after HI_HI clears, CND1 blocks Restart until CM_FEED_XV returns to CAS, keeping START_WT locked at 120.0 kg.",
+          focusControls: ["btnHiHi", "selValveMode", "btnRestart"],
+          setup: () => { state.module = "charge"; state.online = true; document.getElementById("btnReset").click(); state.currentWt = 120; state.startWt = 120; state.origStartWt = 120; document.getElementById("btnNext").click(); state.currentWt = 320; state.tab = "p2"; state.selectedId = "CND2"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "charge" && state.emState === "HELD" && !state.hiHi && state.valveMode === "AUTO" && labSeen("CND1") && state.startWt === 120, label: "Cleared HI_HI while valve in AUTO & clicked CND1: Restart blocked with START_WT = 120.0 kg" },
+            { ok: Boolean(state.wsDoneChecks["ws5:5d:0"]) && state.module === "charge" && state.emState === "RUNNING" && state.valveMode === "CAS" && d.expectedFinalGross === 620.0, label: "Restored CM_FEED_XV to CAS & clicked Restart: resumed cleanly toward 620.0 kg!" }
+          ]
+        },
+        {
+          id: "5e", title: "Lab 5E: Real-Plant PCSD Comparison — HOLD Routing (H3000 vs H3000R) on 3WT-0001-NEUT",
+          steps: "Click '⚡ Load Lab' (opens 3WT-0001-NEUT Tab 1 running initial TREAT branch S0100). First click 'Sentinel: OK' so it reads 'Sentinel: FAULT!': SENTINEL_MONITOR forces COMMAND_00000 (HOLD) down branch H3000. Click 'Sentinel: FAULT!' again to clear it. Next click 'TREAT: S0100' so it switches to recovery branch 'TREAT: S0100R ↺', then click 'TMR1: 0/90m' to trip HOLD_MONITOR and watch HOLD route down dedicated recovery branch H3000R!",
+          watch: "3WT-0001-NEUT Tab 1 12-branch HOLD SFC: H3000 handles interrupted initial TREAT (S0100), whereas H3000R handles interrupted Re-Treat recovery (S0100R).",
+          focusControls: ["btnPwSentinel", "btnPwTreatBranch", "btnPwTmr1"],
+          setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); state.pwCmd = "TREAT"; state.pwLastRunCmd = "TREAT"; state.pwTreatRecovery = false; state.tab = "pw1"; state.selectedId = "PW_SFC_ACTIVE"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pwneut" && !state.pwTreatRecovery && state.pwSentinelTrip && pw.holdBranch === "H3000", label: "Initial TREAT (S0100) Sentinel trip routed PCSD HOLD down branch H3000" },
+            { ok: Boolean(state.wsDoneChecks["ws5:5e:0"]) && state.module === "pwneut" && state.pwTreatRecovery && state.pwTmr1Trip && pw.holdBranch === "H3000R", label: "Recovery TREAT (S0100R) Hold-Monitor trip routed PCSD HOLD down branch H3000R" }
+          ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 5: Uninterrupted batches hit 620.0 kg exact, but any batch paused in HOLD finishes 150–300 kg heavy.",
-        answer: "Open Unit Phase > Hierarchy View > RESTART_LOGIC, then delete the rogue '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; line! Tare must run ONCE via [P] on initial RUN_LOGIC start."
+        prompt: "Fix-It 5: Uninterrupted batches hit 620.0 kg exact, but Held batches overfill by 200 kg even after deleting START_WT from RESTART_LOGIC — OR bounce straight back into HOLDING on Restart.",
+        answer: "1) Prevent Trap #2 indirect re-tare: set '/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue'; in RESTART_LOGIC (7016 p220) and guard S10 [P] tare with IF ('^/TARE_CAPTURED.CV' = FALSE) THEN ... END_IF;. 2) Prevent HOLDING bounce & stale FIRST_OUT: click Faceplate 'Clear Failures' AND clear both '//#CHARGE_EM#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1; in RESTART_LOGIC!"
       }
     },
     ws6: {
@@ -9892,14 +9912,20 @@ document.getElementById("btnRestart").addEventListener("click", () => {
     state.noticeLevel = "alert"; render(); return;
   }
   if (state.emState !== "HELD") return;
+  const dCheck = computeChargeDerived();
+  if (!dCheck.permReady) {
+    const reasons = [];
+    if (!dCheck.permValveCas) reasons.push("CM_FEED_XV/DC1/MODE.ACTUAL != CAS");
+    if (!dCheck.permScaleGood) reasons.push("CM_TANK_WT/AI1/OUT.ST < GOOD");
+    if (!dCheck.permHiHiClear) reasons.push("HI_HI_LVL = 1");
+    if (!dCheck.permTargetOk) reasons.push("TARGET_WT <= 0");
+    state.notice = "Cannot Restart yet (CND1 PERM_READY = False): clear " + reasons.join(", ") + " first!";
+    state.noticeLevel = "warn"; render(); return;
+  }
   if (state.tareBug) {
     state.startWt = state.currentWt; // Broken RESTART_LOGIC overwrites START_WT.CV!
   }
   const d = computeChargeDerived();
-  if (!d.permReady) {
-    state.notice = "Cannot Restart yet: restore DC1 CAS mode and GOOD scale status first.";
-    state.noticeLevel = "warn"; render(); return;
-  }
   state.emState = "RUNNING";
   if (state.tareBug) {
     state.notice = `⚠️ TARE BUG IN RESTART_LOGIC! Overwrote START_WT.CV := ${state.startWt.toFixed(1)} kg — EM forgot ${+(state.startWt - state.origStartWt).toFixed(1)} kg already in tank and will OVERFILL to ${d.expectedFinalGross.toFixed(1)} kg!`;

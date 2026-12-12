@@ -932,6 +932,25 @@ const DECODE_DRILLS = [
       { text: "Because [N] Non-stored actions keep running after a step exits unless ACTIVE.CV is cleared.", ok: false }
     ],
     takeaway: "[N] assignments stop executing on step exit (retaining their last written value), whereas [S] Stored assignments keep executing every scan until 'STEP/ACTION/ACTIVE.CV' := False; stops them!"
+  },
+  {
+    id: "d15",
+    level: "Decode 15 • Phase-Root (/+/) & Unit Class Alias (//#...#/) (Ch. 5.0)",
+    title: "Multi-Reactor Phase Class Downloading a Green Batch Input Parameter",
+    context: "Found inside a Unit Phase's RUN_LOGIC step before issuing 'em_charge:CHARGE' (Course 7016 pp. 67, 74; CONFIG p. 69)",
+    tokens: [
+      { t: "'//#CHARGE_EM#/RECIPE_WT.CV'", cls: "tok-path", tip: "External Unit Class Alias path! Per Course 7016 p. 74, every Unit Alias reference is external (starts with '//') and wraps the alias name in '#...#' hashes so one Phase Class resolves dynamically to EM_RX101_CHG on Reactor 101 or EM_RX102_CHG on Reactor 102." },
+      { t: ":=", cls: "tok-op", tip: "Structured Text write assignment inside a Phase Logic step action." },
+      { t: "'/+/RECIPE_WT.CV';", cls: "tok-path", tip: "Phase-root path ('/+/', CONFIG p. 69) reading the green Batch Input parameter RECIPE_WT downloaded by the Batch Executive into this Unit Phase!" }
+    ],
+    question: "What do '//#CHARGE_EM#/' on the left and '/+/' on the right each do when this Phase Class runs on Unit Module UM_RX_101?",
+    options: [
+      { text: "'//#CHARGE_EM#/' dynamically resolves UM_RX_101's Unit Alias to its assigned Charge Equipment Module, and '/+/RECIPE_WT.CV' reads the green Batch Input parameter at the root of the running Unit Phase!", ok: true },
+      { text: "'//#CHARGE_EM#/' is a comment tag ignored by the controller, and '/+/' adds 1.0 kg to RECIPE_WT.CV.", ok: false },
+      { text: "'//#CHARGE_EM#/' automatically shows up in DeltaV Explorer's right-click References window.", ok: false },
+      { text: "'/+/RECIPE_WT.CV' reads a subordinate Control Module one block level up ('^/').", ok: false }
+    ],
+    takeaway: "Unit Class Aliases use '//#ALIAS#/' (except '/aliasname.IGN'!) and do NOT appear in DeltaV Explorer right-click References — while '/+/' always resolves straight to the owning Phase Logic Module root!"
   }
 ];
 
@@ -1116,6 +1135,17 @@ const BUILD_DRILLS = [
       return stripped === "'s0_idle/pending_confirms.cv'=0and's0_idle/confirm_fail.cv'=false"
           || stripped === "'s0_idle/pending_confirms.cv'=0and's0_idle/confirm_fail.cv'=0";
     }
+  },
+  {
+    id: "b17",
+    level: "Forge 17 • The One Official Alias Ignore (.IGN) Exception (Ch. 5.0)",
+    kind: "assign",
+    title: "Set Optional Unit Alias SAMPLE_VLV's Ignore Flag From Phase Logic",
+    prompt: "Per Course 7016 p. 74 (Ch. 5.0), normal Unit Class Aliases use '//#ALIAS#/', EXCEPT when Phase Logic reads or writes an alias's Ignore (.IGN) field — which uses a single leading '/' and NO '#' hash marks! Write the action setting SAMPLE_VLV's Ignore flag to TRUE.",
+    hint: "'/SAMPLE_VLV.IGN' := TRUE;",
+    chips: ["'/SAMPLE_VLV.IGN'", "'//#SAMPLE_VLV#.IGN'", ":=", "=", "TRUE", "FALSE", ";"],
+    canon: "'/SAMPLE_VLV.IGN' := TRUE;",
+    validate: (norm) => norm === "'/sample_vlv.ign':=true" || norm === "'/sample_vlv.ign':=1"
   }
 ];
 
@@ -1264,6 +1294,18 @@ const DEBUG_DRILLS = [
     chips: ["'S20_TRIM_CLOSE/TIME.CV'", ">=", "=", "<=", "5"],
     canon: "'S20_TRIM_CLOSE/TIME.CV' >= 5",
     validate: (norm) => norm === "'s20_trim_close/time.cv'>=5" || norm === "'s20_trim_close/time.cv'>=5.0"
+  },
+  {
+    id: "x13",
+    level: "Bug Hunt 13 • RESTART_LOGIC Re-Tare & Latch Bounce Bug (Ch. 5.1)",
+    kind: "assign",
+    title: "Held Batches Overfill by +200 kg & Re-Trip FAIL_MONITOR!",
+    symptom: "Inside RESTART_LOGIC, an engineer wrote this line thinking they needed to re-initialize the Charge Equipment Module — erasing 200 kg already in the reactor while leaving FAIL_REQ.CV latched at 1! Replace it with the assignment that clears '//#CHARGE_EM#/FAIL_REQ.CV' to 0.",
+    buggy: "'//#CHARGE_EM#/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';",
+    whyBug: "NEVER re-tare START_WT.CV (or pulse INT1/RESET_IN) inside RESTART_LOGIC — that wipes pre-Hold delivered mass to 0 and overfills the vessel! Instead, RESTART_LOGIC must clear the latched trip flag '//#CHARGE_EM#/FAIL_REQ.CV' := 0; (alongside [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;).",
+    chips: ["'//#CHARGE_EM#/FAIL_REQ.CV'", "'//#CHARGE_EM#/START_WT.CV'", ":=", "0", "1", ";"],
+    canon: "'//#CHARGE_EM#/FAIL_REQ.CV' := 0;",
+    validate: (norm) => norm === "'//#charge_em#/fail_req.cv':=0" || norm === "'//#charge_em#/fail_req.cv':=false"
   }
 ];
 
