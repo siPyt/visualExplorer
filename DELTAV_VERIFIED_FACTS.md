@@ -102,21 +102,22 @@ ACTUAL = current mode, PERMITTED, NORMAL. IMan and LO are never selectable targe
 
 Note: the OOS mode constant in expressions is **`OS`**, not `OOS` (CONFIG p82).
 
-## 4. Equipment Modules — 7009 p436–465, 7017 p229–247, 7016 p124–166
+## 4. Equipment Modules — 7009 p436–465, 7017 p229–248, 321, 7016 p124–169, 180, CONFIG p487
 
 - **Seven** algorithm types: FBD, SFC, Command-Driven, State-Driven, Phase Algorithm, Phase with command-driven run logic,
-  Phase with state-driven run logic.
+  Phase with state-driven run logic (7016 pp124–125; 7017 pp229–230; 7009 pp437–438).
 - **Both** Command-Driven and State-Driven EMs are driven by **`A_COMMAND`** (named-set type). The named set needs a
-  mandatory **255** entry (undefined/idle).
+  mandatory **255** entry (undefined/idle, 7016 p124; 7017 p234).
 - Standard EM parameters: **`A_COMMAND`**, **`A_TARGET`** (command currently executing), **`A_PV`** (command/state
-  completed without error; anything other than the 255 word), **`A_ABT_ON_NEW_CMD`** (**default `FALSE`**: changing `A_COMMAND` sets `A_CMD_CHANGED = TRUE` and finishes the active command before starting the new one unless user logic terminates on `A_CMD_CHANGED = TRUE`; when `TRUE`, aborts the active command immediately and starts the new one), **`A_RESTART`** (faceplate *Restart Current Command* button sets `TRUE`; aborts and reruns from start **regardless** of `A_ABT_ON_NEW_CMD`), and **`A_RESTART_REQ`** (aborts immediately only if `A_ABT_ON_NEW_CMD = TRUE`) (7009 p462–465).
-- **Command-Driven:** hierarchy shows `COMMAND_00001`, `COMMAND_00002`, … each an **SFC** (7009 p440). EM-TANK201 also lists
-  `MONITOR` (contents not described in the docs we have). Faceplate shows State (e.g. Complete), Time, Error (7009 p469).
-- **State-Driven:** configured as an **Items × States table**. Each item has a **Write parameter path** and a
-  **Readback parameter path** (module-level parameters only), e.g. `PRODUCT_VLV/CAS_SP.CV` → `PRODUCT_VLV/PV.CV`;
-  each state column holds the value to write (e.g. `= CLOSE`, `= Cascade/`). (7016 p140)
-- Subordinate CMs dragged into an EM can be referenced as internal parameters, e.g. `'^/MTR_403/SP.CV' := 'mtr2-sp:STOP'`
-  (7017 p237, p245).
+  completed without error; anything other than the 255 word), **`A_ERROR`** (CONFIG p487), **`A_ABT_ON_NEW_CMD`** (**default `FALSE`**: changing `A_COMMAND` sets `A_CMD_CHANGED = TRUE` and finishes the active command before starting the new one unless user logic terminates on `A_CMD_CHANGED = TRUE`; when `TRUE`, aborts the active command immediately and starts the new one), **`A_RESTART`** (faceplate *Restart Current Command* button sets `TRUE`; aborts and reruns from start **regardless** of `A_ABT_ON_NEW_CMD`), and **`A_RESTART_REQ`** (aborts immediately only if `A_ABT_ON_NEW_CMD = TRUE`) (7009 pp462–465; 7016 p159).
+- **HMI Datalinks for Command/State-Driven EMs (CONFIG book p487 / PDF p495; 7017 p248):** When creating DeltaV Operate datalinks to read-only `A_*` parameters (`A_PV`, `A_ERROR`, etc.), use Data Link Stamper with **`Data Entry Type = None`** (never use Data Entry Expert on `A_PV`/`A_ERROR`); operator command entry binds to `A_COMMAND.A_CV` (`Multiple Item Select`) or uses the EM faceplate `RUN` button (7009 p465).
+- **Command-Driven:** hierarchy shows `COMMAND_00001`, `COMMAND_00002`, … each an **SFC** (7009 p440; 7016 pp130–132 `BLENDER_COLOR`). EM-TANK201 also lists
+  `MONITOR` (contents not described in the generic docs; verified on live PCSD `3WT-0001-NEUT` in Section 13 below). Faceplate shows State (e.g. Complete), Time, Error (7009 p469).
+- **State-Driven (`BLENDER_OUTLET`, 7016 pp134–140, 164–169):** zero graphical SFC steps/transitions in Control Studio — configured via an **Items × States table** (`Right-click in Items area > Add`) alongside `Diagram View` (`FBD` sheet). Each item pairs a **Write parameter path** and a **Readback parameter path** (**module-level parameters only**, e.g. Write `PRODUCT_VLV/CAS_SP.CV` with Readback `PRODUCT_VLV/PV.CV`, and Write `PRODUCT_VLV/MODE.TARGET` with Readback `PRODUCT_VLV/MODE.ACTUAL`, 7016 p140). Checked cells write and verify readback (`= CLOSE`, `= OPEN`, `= Cascade/`, `= Auto/`); unchecked **`(not written)`** cells skip both write and readback (used in `Auto Mode` so valves hand back to operator `AUTO` without slamming shut while `A_PV` confirms `Auto Mode`, and in `255 = Idle`, 7016 pp140, 166). Because a bare State Table writes all checked rows simultaneously, pumps paired with block valves require an FBD alignment gate or motor CM interlocks/permissives (`MTR-505` / `MTR-605`, 7016 p169).
+- **Subordinate (Contained) CMs, Child CM Front-Door Setup & Unit Class Ownership (7016 pp137–143; 7017 pp236–237, 242–244, 321):**
+  - Dragging a Control Module (or CM Class) onto an Equipment Module (or EM Class) makes it a Subordinate contained module referenced inside the EM's FBD/SFC expressions via container-relative **`'^/MTR_403/SP.CV' := 'mtr2-sp:STOP'`** or **`'^/PRODUCT_VLV/...'`** (7017 p237, p245); `Download > Unit Module and contained modules` downloads the hierarchy together (7017 p321).
+  - Mandatory child CM setup for EM control (7017 p244 Steps 13–17): (1) CM-level input `MODE` as an unwired `Internal Reference` to `DC1/MODE`, (2) CM-level `CAS_SP`/`SP` wired to `DC1/CAS_IN_D`, (3) `DC1/PV_D` wired to CM-level `PV`, and (4) `CAS` enabled in `DC1` Permitted Modes.
+  - Adding Module Classes to a Unit Class (7016 pp142–143): **`Ownership = Private`** converts the module block to a dedicated module on instantiation; **`Ownership = Shared`** creates an unbound module block placeholder that must be bound to a shared module instance; **`Allow variant module to be substituted on module instances`** allows substituting another module with identical interface parameter names and types.
 
 **How logic commands a valve/motor CM (7016 p37–40):**
 ```

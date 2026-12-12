@@ -502,7 +502,7 @@
 <div class="ch-block">
   <div class="ch-head">
     <span>Chapter 7: State-Driven Equipment Modules (<code>EM_XFER_HDR</code> &amp; <code>EM_2STAGE_VLV</code>)</span>
-    <span class="ch-sub">Items × States Table (Course 7016)</span>
+    <span class="ch-sub">Items × States Table, Subordinate <code>'^/'</code> CMs &amp; Contention Rules (7016 / 7017 / CONFIG)</span>
   </div>
   <table>
     <thead>
@@ -514,19 +514,19 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>ZERO Graphical SFCs!</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>State-Driven EMs have <strong>NO SFC steps or transitions</strong>—they use an <strong><code>Items | States</code> spreadsheet</strong> alongside the continuous FBD sheet (<em>7016</em> p. 140). <em>AI Mental Model ("3-in-1 Table"):</em> One grid bundles Patterns 1, 3 (<code>MODE.TARGET</code> rows), and 4 (Write + Readback), leaving only Pattern 2 safety/watchdogs on the FBD sheet.</td>
-        <td>Click the State Table in <code>Hierarchy View</code> for the grid; click Diagram View for FBD watchdogs.</td>
+        <td><strong>7 EM Algorithms — Yet ZERO Graphical SFCs!</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Of DeltaV's 7 EM algorithms (<em>7016</em> pp. 124–125), a <strong>State-Driven EM has NO graphical SFC steps or transitions</strong>—Control Studio replaces SFCs with a <strong>State Table (<code>Items</code> area + <code>State Values</code> grid)</strong> alongside <code>Diagram View</code> (<code>FBD</code> sheet, <em>7016</em> pp. 139–140). <em>AI Mental Model ("3-in-1 Table"):</em> Bundles Patterns 1, 3 (<code>MODE.TARGET</code> rows), and 4 (Write + Readback), leaving Pattern 2 watchdogs/interlocks on the FBD sheet.</td>
+        <td><code>Hierarchy View &gt; State Table</code> vs. <code>Diagram View</code>; HMI <code>A_PV</code>/<code>A_ERROR</code>: <code>Data Entry = None</code> (<em>CONFIG</em> p. 487).</td>
       </tr>
       <tr>
-        <td><strong>CM-Level Paths ONLY</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Every State Table row's Write &amp; Readback path <strong>must be CM-level front-door</strong> (<code>CM/CAS_SP.CV</code> → <code>CM/PV.CV</code>; <code>CM/MODE.TARGET</code> → <code>CM/MODE.ACTUAL</code>)—deep block paths like <code>/DC1/MODE</code> are forbidden! (That's why the unwired <code>MODE</code> Internal Reference box in Ch. 2.5 is mandatory!)</td>
-        <td><code>= Cascade/</code> or <code>= Auto/</code> means "write this value AND verify Readback matches."</td>
+        <td><strong>Bare CM-Level Table Paths vs. <code>'^/'</code> &amp; <code>'//'</code> FBD ST</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>State Table rows accept <strong>bare CM-level paths only</strong> (Write <code>CM/CAS_SP.CV</code> paired with Readback <code>CM/PV.CV</code>; Write <code>CM/MODE.TARGET</code> paired with Readback <code>CM/MODE.ACTUAL</code> — no quotes, no <code>//</code>, no <code>/DC1/</code>, <em>7016</em> p. 140). Child CMs need: (1) unwired <code>MODE</code> Internal Ref to <code>DC1/MODE</code>, (2) <code>CAS_SP</code> wired to <code>DC1/CAS_IN_D</code>, (3) <code>DC1/PV_D</code> wired to <code>PV</code>, (4) <code>CAS</code> Permitted (<em>7017</em> p. 244). On the EM FBD sheet, use <strong><code>'^/CM_DRIB_XV/...'</code></strong> for Subordinate contained CMs (<em>7017</em> p. 237) vs. <strong><code>'//CM_HDR_XV101/...'</code></strong> for Standalone Plant-Area CMs.</td>
+        <td><code>= Cascade/</code> or <code>= Auto/</code> writes in Phase A AND checks Readback in Phase B.</td>
       </tr>
       <tr>
-        <td><strong><code>A_PV</code> Confirmation &amp; <code>(not written)</code> Cells</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong><code>A_PV</code> drops to <code>Idle (255)</code></strong> whenever <em>any</em> checked row's Readback disagrees (jammed valve or operator in <code>AUTO</code>). Unchecked <strong><code>(not written)</code></strong> cells neither write nor check readback—used in <code>Auto Mode</code> to hand valves back to operators without slamming them shut, and in <code>Idle (255)</code>!</td>
-        <td>Quick rule: timed stages = Command-Driven; instant lineup = State-Driven.</td>
+        <td><strong>Live Every-Scan <code>A_PV</code>, <code>(not written)</code> &amp; Contention</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Named Set requires <strong><code>255 = Idle</code></strong>. Phase B evaluates an every-scan Readback AND-Gate: <strong><code>^/A_PV.CV</code> drops to <code>Idle (255)</code> immediately</strong> if any checked row mismatches (unlike Command-Driven <code>A_PV</code> latching on SFC <code>Termination</code>). Unchecked <strong><code>(not written)</code></strong> cells skip BOTH Phase A &amp; Phase B (bumpless <code>Auto Mode</code> handback!). Gate pumps via FBD <code>CND_PATH_OK</code> or motor <code>DC1</code> permissives (<em>7016</em> p. 169), and command <code>A_COMMAND</code> from Unit Phases with <strong><code>[P]</code></strong> (never <code>[N]</code> fighting <code>ACT_SAFE_CLOSE</code>!).</td>
+        <td><code>CND_ALIGN_ALM</code> uses <code>TIME_DURATION = 8.0 s</code> so normal valve strokes don't nuisance-alarm.</td>
       </tr>
     </tbody>
   </table>
@@ -793,7 +793,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 58 Labs + 48-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 62 Labs + 51-Drill Expression Forge)</span>
 </div>
 
 </body>

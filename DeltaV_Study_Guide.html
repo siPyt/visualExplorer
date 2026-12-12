@@ -610,7 +610,7 @@
     <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 15 Deep Lab Worksheets Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
     <span class="meta-pill">9 Lab EMs &amp; CMs / 30 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (48-Drill Expression Forge)</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (51-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -646,7 +646,7 @@
     <strong>Ch. 5–6:</strong> Phase Hold/Restart, Golden Tare Math &amp; 60s Triage
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">2 Workshops • 6 Labs</span><br />
+    <span class="tag done">2 Workshops • 10 Labs</span><br />
     <strong>Ch. 7:</strong> State-Driven EMs (Items × States, 4-Pattern Folding &amp; 2-Stage Valve)
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
@@ -7110,7 +7110,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   2. <strong><code>'//CM_FEED_XV/DC1/OUT_D.CV'</code> vs. <code>'//CM_FEED_XV/DC1/FV_D.CV'</code> + <code>FAIL_ACTIVE.CV</code>:</strong> When <code>MODE.ACTUAL = CAS</code>, <code>OUT_D</code> commands the 24 VDC solenoid, and <code>FAIL_ACTIVE = TRUE</code>, software is 100% innocent—call field instrument maintenance.<br/>
   3. <strong><code>'//FIC_101/PID1/MODE.TARGET'</code> vs. <code>'//FIC_101/PID1/MODE.ACTUAL'</code> (<code>MAN</code> vs. <code>IMan</code>, <em>Course 7017</em> p. 27):</strong> <code>ACTUAL = MAN</code> points <strong>upstream</strong> to <code>AI1/OUT.ST</code>; <code>ACTUAL = IMan</code> points <strong>downstream</strong> along gray dashed <code>BKCAL_IN</code> to <code>AO1</code>!<br/>
   4. <strong><code>'//CM_TANK_WT/AI1/FIELD_VAL.CV'</code> vs. <code>'//CM_TANK_WT/AI1/OUT.CV'</code> + Yellow <code>?</code> (<code>BLOCK_ERR</code>):</strong> Catches a forgotten <code>MAN</code> override (<code>.ST = 131 Constant</code>) or <code>SIMULATE</code> flag (<code>BLOCK_ERR = Simulate Active</code>) hiding real wire changes.<br/>
-  5. <strong><code>CND/PRE_OUT_D.CV</code> vs. <code>CND/OUT_D.CV</code> (+ <code>DISABLE.CV</code>):</strong> <code>PRE_OUT_D = TRUE</code> with <code>OUT_D = FALSE</code> proves either a <code>TIME_DURATION</code> timer is actively counting down or <code>DISABLE.CV = 1</code> is masking the condition!
+  5. <strong><code>CND/TIMER.CV</code>, <code>CND/PRE_OUT_D.CV</code> &amp; <code>CND/OUT_D.CV</code> (+ <code>DISABLE.CV</code>, <em>FBR</em> PDF pp. 414–415):</strong> <code>TIMER.CV &gt; 0</code> with <code>PRE_OUT_D = FALSE</code> and <code>OUT_D = FALSE</code> proves a <code>TIME_DURATION</code> delay is actively counting up; <code>PRE_OUT_D = TRUE</code> with <code>OUT_D = FALSE</code> proves <code>DISABLE.CV = TRUE</code> is bypassing the tripped condition!
 </div>
 
 <!-- WORKSHOP 6 -->
@@ -7228,30 +7228,201 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 </div>
 
 <!-- =====================================================================
-     CHAPTER 7: STATE-DRIVEN EQUIPMENT MODULES (EM_XFER_HDR)
+     CHAPTER 7: STATE-DRIVEN EQUIPMENT MODULES (EM_XFER_HDR & EM_2STAGE_VLV)
      ===================================================================== -->
 <h2 class="page-break">Chapter 7: State-Driven Equipment Modules — EM_XFER_HDR &amp; EM_2STAGE_VLV</h2>
 
 <div class="callout warn">
-  <div class="callout-title">Critical Myth-Buster: ZERO Graphical SFC Steps or Transitions in a State-Driven EM!</div>
-  Older lecture slides (including Emerson Course <em>7016</em> p. 125) loosely describe State-Driven EMs as <em>"single step or value"</em> logic, which misleads many engineers into picturing a 1-step graphical SFC chart per state. <strong>In actual Control Studio (<em>7016</em> pp. 139–140), when you open a State-Driven EM there are NO graphical SFC charts, NO Step boxes, and NO Transition crossbars at all.</strong> Control Studio replaces SFCs completely with a spreadsheet-style <strong>Items Area + State Values Table</strong> alongside the EM's continuous <code>FBD</code> wire sheet!
+  <div class="callout-title">Critical Myth-Buster (Official DeltaV): Seven EM Algorithm Types — Yet ZERO Graphical SFC Steps in a State-Driven EM!</div>
+  Official Emerson manuals list <strong>seven</strong> algorithm types when creating an Equipment Module Class (<em>Course 7016</em> pp. 124–125; <em>Course 7017</em> pp. 229–230; <em>Course 7009</em> pp. 437–438): (1) <code>Function Block Diagram</code>, (2) <code>Sequential Function Chart (SFC)</code>, (3) <code>Command-Driven</code>, (4) <code>State-Driven</code>, (5) <code>Phase Algorithm</code>, (6) <code>Phase with command-driven run logic</code>, and (7) <code>Phase with state-driven run logic</code>.
+  <br/>Because lecture slides loosely summarize State-Driven Equipment Modules as <em>"SFC code based on states... when a single step or value is needed"</em>, first-time engineers often hunt for a 1-step graphical SFC chart per state. <strong>In real Control Studio (<em>Course 7016</em> pp. 139–140), opening a State-Driven Equipment Module reveals ZERO graphical SFC charts, ZERO Step boxes, and ZERO Transition crossbars.</strong> Control Studio compiles state selection behind a spreadsheet-style <strong>State Table (<code>Items</code> area + <code>State Values</code> table)</strong> paired with the Equipment Module's continuous <strong><code>Diagram View</code> (<code>FBD</code> wire sheet)</strong>!
 </div>
 
-<h3>7.1 How a Real State-Driven EM Is Configured in Control Studio (Items × States Table)</h3>
-<div class="why-box">
-  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Plain-English Intuition: Why Build a Spreadsheet Instead of an SFC?</div>
-  Think about a pipe manifold that routes solvent to either Tank A, Tank B, or the CIP drain using 3 valves and 1 pump. There is <em>no</em> multi-minute sequence of timed steps—you simply want all devices to snap into one clean lineup (<code>ROUTE_TANK_A</code> = XV101 Open, XV102 Closed, XV103 Closed, Pump Running) and tell the Phase upstairs <em>"lineup confirmed!"</em> once every limit switch agrees.
-  <br/>If you built that with SFCs, you would write 4 separate SFC charts plus dozens of readback <code>CND</code> blocks. <strong>Official DeltaV's State-Driven EM</strong> turns the entire job into <strong>one spreadsheet (<code>Items × States</code>)</strong>: pick a column via <code>A_COMMAND</code>, DeltaV automatically writes every checked row in that column, checks every row's Readback path for you, and flips <code>A_PV</code> from <code>Idle</code> to that state name the instant every device confirms!
+<h3>7.0 End-to-End Architecture Map &amp; Piece-by-Piece Deletion-Failure Inventory</h3>
+<p>Before inspecting individual rows or Structured Text expressions, look at how all three plant layers fit together when an upstream Unit Phase (or operator faceplate) commands a State-Driven Equipment Module. Every controller scan (typically <code>1.0 s</code>), <strong>two cooperating engines</strong> inside the State-Driven Equipment Module execute side-by-side: (1) the native <strong><code>Items × States</code> Table</strong> (writing checked cells downward to child Control Modules and computing confirmed readback on <code>^/A_PV.CV</code>) and (2) the companion continuous <strong><code>FBD</code> Safety &amp; Watchdog Sheet</strong> (enforcing anti-cross-mix gates, fail-safe pressure overrides, and alignment timeout alarms).</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 740 318" width="100%" height="304" xmlns="http://www.w3.org/2000/svg">
+    <rect width="740" height="318" fill="#f8fafc" stroke="#cbd5e1" rx="5"/>
+
+    <!-- TIER 1: UPSTREAM SUPERVISOR -->
+    <rect x="12" y="10" width="716" height="58" rx="4" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.4"/>
+    <text x="22" y="25" font-size="8.4" font-weight="800" fill="#1e3a8a" font-family="Segoe UI, Arial, sans-serif">TIER 1 — UPSTREAM UNIT PHASE (EPH) OR DELTAV OPERATE FACEPLATE (OFFICIAL DELTAV: 7016 p. 180, 7009 p. 465, CONFIG p. 487)</text>
+    <rect x="22" y="32" width="334" height="28" rx="3" fill="#ffffff" stroke="#60a5fa"/>
+    <text x="30" y="44" font-size="7.5" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">[P] '//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</text>
+    <text x="30" y="55" font-size="7.1" fill="#475569" font-family="Segoe UI, Arial, sans-serif">Pulse write (or Confirm on A_PV.CV / PENDING_CONFIRMS = 0); HMI: A_COMMAND.A_CV</text>
+    <rect x="372" y="32" width="344" height="28" rx="3" fill="#ffffff" stroke="#60a5fa"/>
+    <text x="380" y="44" font-size="7.5" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">Transition: '//EM_XFER_HDR/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</text>
+    <text x="380" y="55" font-size="7.1" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif">Phase FAIL_MONITOR watches ALIGN_ALM.CV &amp; HI_PRESS_TRIP.CV (HMI A_PV: Data Entry=None)</text>
+
+    <!-- TIER 2: STATE-DRIVEN EQUIPMENT MODULE -->
+    <rect x="12" y="78" width="716" height="142" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+    <rect x="13" y="79" width="714" height="18" rx="3" fill="#1e293b"/>
+    <text x="22" y="91" font-size="8.3" font-weight="800" fill="#f8fafc" font-family="Consolas, monospace">TIER 2 — STATE-DRIVEN EQUIPMENT MODULE (EM_XFER_HDR / EM_2STAGE_VLV): TWO COOPERATING SAME-SCAN ENGINES</text>
+
+    <!-- Engine 1: Items x States Table -->
+    <rect x="22" y="103" width="332" height="108" rx="3" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+    <text x="30" y="116" font-size="8.0" font-weight="800" fill="#0369a1" font-family="Segoe UI, Arial, sans-serif">ENGINE 1: Native State Table (Items × States — Zero SFCs!)</text>
+    <text x="30" y="129" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">A_COMMAND (Named Set, 255=Idle) sets active A_TARGET column</text>
+    <rect x="30" y="135" width="316" height="32" rx="2" fill="#ffffff" stroke="#7dd3fc"/>
+    <text x="36" y="147" font-size="7.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">Phase A (Write): Bare CM/CAS_SP.CV &amp; CM/MODE.TARGET</text>
+    <text x="36" y="159" font-size="7.0" fill="#334155" font-family="Segoe UI, Arial, sans-serif">Writes every checked cell (= OPEN, = Cascade/); skips (not written) cells</text>
+    <rect x="30" y="172" width="316" height="32" rx="2" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="36" y="184" font-size="7.2" font-weight="700" fill="#14532d" font-family="Consolas, monospace">Phase B (Readback AND-Gate): Bare CM/PV.CV &amp; CM/MODE.ACTUAL</text>
+    <text x="36" y="196" font-size="7.0" fill="#14532d" font-family="Segoe UI, Arial, sans-serif">All checked rows match? ^/A_PV.CV = State; 1 mismatch drops A_PV to Idle!</text>
+
+    <!-- Engine 2: Companion FBD Sheet -->
+    <rect x="366" y="103" width="352" height="108" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+    <text x="374" y="116" font-size="8.0" font-weight="800" fill="#991b1b" font-family="Segoe UI, Arial, sans-serif">ENGINE 2: Companion Continuous FBD Sheet (Solved #1 to #5 Every Scan)</text>
+    <!-- Row 1: #1 -> #2 -->
+    <rect x="374" y="123" width="128" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <text x="438" y="133" text-anchor="middle" font-size="7.1" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">CND_PATH_OK (#1)</text>
+    <text x="438" y="143" text-anchor="middle" font-size="6.8" fill="#334155">3 Valve PVs Aligned</text>
+    <line x1="502" y1="135" x2="530" y2="135" stroke="#16a34a" stroke-width="2.3"/>
+    <rect x="530" y="123" width="178" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <text x="619" y="133" text-anchor="middle" font-size="7.1" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">ACT_PMP_GATE (#2, IN_D)</text>
+    <text x="619" y="143" text-anchor="middle" font-size="6.8" fill="#334155">Gates CM_XFER_PMP/CAS_SP.CV</text>
+    <!-- Row 2: #3 -> #4 -->
+    <rect x="374" y="152" width="128" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <text x="438" y="162" text-anchor="middle" font-size="7.1" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">CND_HDR_HI (#3)</text>
+    <text x="438" y="172" text-anchor="middle" font-size="6.8" fill="#334155">&gt;6.0 bar OR .ST&lt;=BAD</text>
+    <line x1="502" y1="164" x2="530" y2="164" stroke="#dc2626" stroke-width="2.3"/>
+    <rect x="530" y="152" width="178" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <text x="619" y="162" text-anchor="middle" font-size="7.1" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">ACT_SAFE_CLOSE (#4, IN_D)</text>
+    <text x="619" y="172" text-anchor="middle" font-size="6.8" fill="#334155">'^/A_COMMAND.CV':=HEADER_CLOSED</text>
+    <!-- Row 3: #5 -> ALIGN_ALM -->
+    <rect x="374" y="181" width="194" height="24" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <text x="471" y="191" text-anchor="middle" font-size="7.1" font-weight="700" fill="#0f766e" font-family="Consolas, monospace">CND_ALIGN_ALM (#5, 8.0s)</text>
+    <text x="471" y="201" text-anchor="middle" font-size="6.8" fill="#334155">'^/A_PV.CV' != '^/A_COMMAND.CV'</text>
+    <line x1="568" y1="193" x2="596" y2="193" stroke="#0f766e" stroke-width="2.3"/>
+    <rect x="596" y="183" width="112" height="20" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+    <text x="652" y="196" text-anchor="middle" font-size="7.1" font-weight="700" fill="#134e4a" font-family="Consolas, monospace">^/ALIGN_ALM.CV</text>
+
+    <!-- TIER 3: CHILD CONTROL MODULES -->
+    <rect x="12" y="230" width="716" height="78" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+    <text x="22" y="244" font-size="8.2" font-weight="800" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif">TIER 3 — CHILD CONTROL MODULE FRONT DOOR (7017 p. 244): STANDALONE '//CM_HDR_XV101' VS. SUBORDINATE CONTAINED '^/CM_DRIB_XV'</text>
+    <!-- Inside Child CM -->
+    <rect x="22" y="251" width="136" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+    <text x="90" y="265" text-anchor="middle" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">CM Input: CAS_SP</text>
+    <line x1="158" y1="262" x2="210" y2="262" stroke="#16a34a" stroke-width="2.3"/>
+    <rect x="210" y="249" width="176" height="50" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <rect x="211" y="250" width="174" height="14" fill="#dbeafe"/>
+    <text x="298" y="260" text-anchor="middle" font-size="7.4" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">DC1 (Permitted: CAS + AUTO)</text>
+    <text x="298" y="274" text-anchor="middle" font-size="7.0" fill="#334155" font-family="Consolas, monospace">CAS_IN_D | MODE | PV_D | OUT_D</text>
+    <text x="298" y="286" text-anchor="middle" font-size="6.9" fill="#475569" font-family="Segoe UI, Arial, sans-serif">Drives field solenoid &amp; limit switches</text>
+    <line x1="386" y1="262" x2="436" y2="262" stroke="#0284c7" stroke-width="2.3"/>
+    <rect x="436" y="251" width="126" height="22" rx="2" fill="#ffffff" stroke="#475569"/>
+    <text x="499" y="265" text-anchor="middle" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">CM Output: PV</text>
+
+    <!-- Unwired Internal Reference MODE box -->
+    <rect x="22" y="278" width="166" height="22" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+    <text x="105" y="292" text-anchor="middle" font-size="7.1" font-weight="700" fill="#92400e" font-family="Consolas, monospace">Unwired MODE (Int. Ref: DC1/MODE)</text>
+    <line x1="188" y1="289" x2="210" y2="289" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+    <!-- Legend box at bottom right -->
+    <rect x="574" y="250" width="144" height="50" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+    <line x1="582" y1="264" x2="606" y2="264" stroke="#16a34a" stroke-width="2.3"/>
+    <text x="612" y="267" font-size="6.9" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif">Solid line = Real FBD wire</text>
+    <line x1="582" y1="284" x2="606" y2="284" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="612" y="287" font-size="6.9" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif">Dashed = Unwired Int. Ref</text>
+  </svg>
+  <div class="diagram-caption">Figure 7.0: Complete 3-Tier State-Driven Equipment Module Architecture — Tier 1 Unit Phase handshake, Tier 2 native <code>Items × States</code> Table + continuous <code>FBD</code> safety sheet, and Tier 3 child Control Module front-door parameters (solid lines show real pin-to-pin FBD wires; the dashed amber link shows the unwired <code>MODE</code> Internal Reference tunnel).</div>
 </div>
-<p>Consider a solvent transfer header (<code>EM_XFER_HDR</code>) sitting upstream of Tank A and Tank B with four child Control Modules: <code>CM_HDR_XV101</code> (Tank A inlet valve), <code>CM_HDR_XV102</code> (Tank B inlet valve), <code>CM_HDR_XV103</code> (CIP drain valve), and <code>CM_XFER_PMP</code> (transfer pump), plus line pressure transmitter <code>CM_HDR_PT</code>.</p>
-<p>Verified directly from Emerson Course <em>7016</em> (p. 140) and <em>7009</em> (pp. 437, 462): <strong>both Command-Driven and State-Driven EMs are driven by <code>A_COMMAND</code></strong> (a Named Set with a mandatory <code>255 = Idle</code> entry), <strong><code>A_TARGET</code></strong>, and <strong><code>A_PV</code></strong>. When you open a State-Driven EM in Control Studio, there are <strong>no SFC charts</strong>—instead, you configure an <strong><code>Items | States</code> table</strong> using CM-level Write and Readback paths:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:18%;">Architectural Piece</th>
+      <th style="width:20%;">Where It Lives</th>
+      <th style="width:30%;">Official DeltaV Configuration &amp; Syntax</th>
+      <th style="width:32%;">Exact Plant Failure If Deleted or Misconfigured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. State Named Set (<code>255 = Idle</code>)</strong></td>
+      <td><code>Library &gt; Named Sets</code> bound to <code>A_COMMAND</code></td>
+      <td>Integer states (<code>1..N</code>) plus mandatory <code>255 = Idle</code> entry (<em>Course 7016</em> p. 124; <em>Course 7017</em> p. 234).</td>
+      <td>Control Studio refuses to bind the Named Set to the State-Driven Equipment Module without entry <code>255</code>, because <code>A_PV</code> has no fallback value when readback mismatches!</td>
+    </tr>
+    <tr>
+      <td><strong>2. State Table <code>Items</code> Area</strong></td>
+      <td>EM <code>State Table</code> left pane (<em>7016</em> pp. 139–140)</td>
+      <td>Bare CM-level Write Path (<code>CM_HDR_XV101/CAS_SP.CV</code>) paired with bare CM-level Readback Path (<code>CM_HDR_XV101/PV.CV</code>).</td>
+      <td>Typing quotes, leading <code>//</code>, or 3-level block paths (<code>CM_HDR_XV101/DC1/CAS_IN_D.CV</code>) fails validation; omitting the Readback path forfeits physical limit-switch proof!</td>
+    </tr>
+    <tr>
+      <td><strong>3. Checked Cell (<code>= Value</code>) vs. <code>(not written)</code></strong></td>
+      <td>EM <code>State Values</code> grid columns (<em>7016</em> p. 140)</td>
+      <td>Checked cell writes value &amp; checks Readback (<code>= OPEN</code>, <code>= Cascade/</code>); unchecked cell displays <code>(not written)</code>.</td>
+      <td>Checking <code>CAS_SP = CLOSE</code> inside an <code>Auto Mode</code> column slams live process valves shut during operator handback instead of leaving positions untouched!</td>
+    </tr>
+    <tr>
+      <td><strong>4. Phase B Every-Scan <code>^/A_PV.CV</code> Gate</strong></td>
+      <td>Native State-Driven controller engine</td>
+      <td>Sets <code>^/A_PV.CV</code> to active state only while <strong>all checked rows</strong> match Readback; drops to <code>Idle (255)</code> on any mismatch.</td>
+      <td>If an upstream Unit Phase checks <code>A_TARGET</code> or <code>A_COMMAND</code> instead of <code>A_PV.CV</code>, the batch opens feed or starts reaction while header valves are still mid-stroke!</td>
+    </tr>
+    <tr>
+      <td><strong>5. Child CM <code>MODE</code> Internal Reference &amp; <code>CAS</code></strong></td>
+      <td>Inside each child Control Module (<em>7017</em> p. 244)</td>
+      <td>Unwired CM-level input <code>MODE</code> tunneling to <code>DC1/MODE</code> + <code>CAS</code> checked in <code>DC1</code> Permitted Modes.</td>
+      <td>State Table cannot address <code>DC1/MODE</code> without the CM-level <code>MODE</code> tunnel; if <code>CAS</code> is unchecked in Permitted Modes, <code>MODE.ACTUAL</code> stays in <code>AUTO</code> and <code>A_PV</code> sticks at <code>Idle</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>6. Child CM <code>CAS_SP</code> &amp; <code>PV</code> FBD Wires</strong></td>
+      <td>Inside each child Control Module (<em>7017</em> p. 244)</td>
+      <td>CM-level <code>CAS_SP</code> wired to <code>DC1/CAS_IN_D</code>; <code>DC1/PV_D</code> wired to CM-level <code>PV</code>.</td>
+      <td>Without the <code>CAS_SP</code> wire, State Table writes land on a dead-end parameter; without the <code>PV</code> wire, Readback never sees limit-switch confirmation!</td>
+    </tr>
+    <tr>
+      <td><strong>7. Anti-Cross-Mix Gate (<code>#1</code> to <code>#2</code>)</strong></td>
+      <td>EM <code>Diagram View</code> FBD sheet (<em>Study Example</em>; cf. <em>7016</em> p. 169)</td>
+      <td><code>CND_PATH_OK (#1)</code> solid wire to <code>ACT_PMP_GATE (#2)</code> holding <code>CM_XFER_PMP</code> at <code>STOP</code> until all 3 valve <code>PV.CV</code>s align.</td>
+      <td>Without a valve-alignment gate (or child motor <code>DC1</code> permissive), commanding <code>ROUTE_TANK_A</code> starts the pump on Scan 1 against closed valves or pumps into a stuck-open Tank B valve!</td>
+    </tr>
+    <tr>
+      <td><strong>8. Overpressure &amp; Bad-<code>.ST</code> Trip (<code>#3</code> to <code>#4</code>)</strong></td>
+      <td>EM <code>Diagram View</code> FBD sheet</td>
+      <td><code>CND_HDR_HI (#3)</code> tests <code>OUT.CV &gt; 6.0 OR OUT.ST &lt;= BAD</code> and drives <code>ACT_SAFE_CLOSE (#4)</code> writing <code>HEADER_CLOSED</code>.</td>
+      <td>Omitting <code>OUT.ST &lt;= BAD</code> lets a failed 4–20 mA transmitter frozen at <code>0.0 bar</code> blind the high-pressure trip while the pump dead-heads the pipe rack!</td>
+    </tr>
+    <tr>
+      <td><strong>9. Alignment Timeout (<code>CND_ALIGN_ALM</code>)</strong></td>
+      <td>EM <code>Diagram View</code> FBD sheet (<em>FBR</em> PDF pp. 414–415)</td>
+      <td><code>CND</code> block with <code>TIME_DURATION = 8.0 s</code> on <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code>.</td>
+      <td>With <code>TIME_DURATION = 0 s</code>, every normal <code>2.5 s</code> pneumatic valve stroke triggers a nuisance alarm (and trips the Unit Phase to <code>HOLDING</code>) on Scan 1!</td>
+    </tr>
+    <tr>
+      <td><strong>10. Subordinate <code>'^/'</code> vs. Standalone <code>'//'</code> Paths</strong></td>
+      <td>EM FBD expressions (<em>7016</em> p. 137; <em>7017</em> p. 237)</td>
+      <td>Contained child CMs use <code>'^/CM_DRIB_XV/PV.ST'</code>; shared Plant-Area CMs use <code>'//CM_HDR_XV101/PV.CV'</code>.</td>
+      <td>Hardcoding global <code>'//BL_500_VLV/...'</code> inside a reusable Equipment Module Class causes Unit 600's instance to monitor or trip off Unit 500's hardware!</td>
+    </tr>
+    <tr>
+      <td><strong>11. Unit Phase <code>[P]</code> Command &amp; HMI Datalinks</strong></td>
+      <td>Upstream Unit Phase &amp; DeltaV Operate (<em>CONFIG</em> p. 487)</td>
+      <td>Unit Phase uses <code>[P]</code> Pulse write + <code>FAIL_MONITOR</code>; HMI sets <code>Data Entry Type = None</code> on <code>A_PV</code> / <code>A_ERROR</code>.</td>
+      <td>A continuous <code>[N]</code> write in <code>RUN_LOGIC</code> fights <code>ACT_SAFE_CLOSE</code> on alternating scans during an overpressure trip; Data Entry Expert on <code>A_PV</code> invites illegal operator writes!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>7.1 How a Real State-Driven EM Is Configured in Control Studio (<code>Items × States</code> Table)</h3>
+<div class="why-box">
+  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Plain-English Intuition: Why Build a Spreadsheet Instead of Four Separate SFCs?</div>
+  Think about a solvent distribution manifold (<code>EM_XFER_HDR</code>) that routes solvent to Tank A, Tank B, or the CIP drain using three block valves and one transfer pump. There is <em>no</em> multi-step batch recipe inside the manifold itself—you want every device to snap into one clean target lineup (<code>ROUTE_TANK_A</code> = <code>XV101</code> Open, <code>XV102</code> Closed, <code>XV103</code> Closed, Pump Running) and report <em>"lineup confirmed!"</em> to the Unit Phase upstairs once every physical limit switch agrees.
+  <br/>Building that with Command-Driven SFCs would require four separate SFC charts plus dozens of boilerplate transition checks. <strong>Official DeltaV's State-Driven Equipment Module</strong> turns the entire job into <strong>one <code>Items × States</code> spreadsheet</strong>: write a state to <code>A_COMMAND</code>, DeltaV writes every checked row in that state's column, evaluates every checked row's Readback path every scan, and sets <code>A_PV</code> equal to that state name for exactly as long as every device remains aligned!
+</div>
+
+<p>In our first chapter case study (<em>Study Example</em> built on <em>Course 7016</em> p. 140 rules), shared transfer header <code>EM_XFER_HDR</code> coordinates four standalone Plant-Area Control Modules—<code>CM_HDR_XV101</code> (Tank A inlet valve), <code>CM_HDR_XV102</code> (Tank B inlet valve), <code>CM_HDR_XV103</code> (CIP drain valve), and <code>CM_XFER_PMP</code> (transfer pump)—plus line pressure transmitter <code>CM_HDR_PT</code>. Below is the <strong>complete 8-row <code>Items × States</code> table</strong> with zero shorthand (matching Tab 1 of <code>EM_XFER_HDR</code> in Visual Explorer row-for-row):</p>
 
 <table class="state-tbl">
   <thead>
     <tr>
       <th>Item Name</th>
-      <th>Outbound Write Path (CM-Level)</th>
-      <th>Inbound Readback Path (CM-Level)</th>
+      <th>Write Path (CM-Level)</th>
+      <th>Readback Path (CM-Level)</th>
       <th>1: HEADER_CLOSED</th>
       <th>2: ROUTE_TANK_A</th>
       <th>3: ROUTE_TANK_B</th>
@@ -7259,253 +7430,364 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     </tr>
   </thead>
   <tbody>
-    <tr><td><strong><code>XV101..PMP_MODE</code></strong></td><td><code>&lt;CM&gt;/MODE.TARGET</code></td><td><code>&lt;CM&gt;/MODE.ACTUAL</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td></tr>
+    <tr><td><strong><code>XV101_MODE</code></strong></td><td><code>CM_HDR_XV101/MODE.TARGET</code></td><td><code>CM_HDR_XV101/MODE.ACTUAL</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td></tr>
+    <tr><td><strong><code>XV102_MODE</code></strong></td><td><code>CM_HDR_XV102/MODE.TARGET</code></td><td><code>CM_HDR_XV102/MODE.ACTUAL</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td></tr>
+    <tr><td><strong><code>XV103_MODE</code></strong></td><td><code>CM_HDR_XV103/MODE.TARGET</code></td><td><code>CM_HDR_XV103/MODE.ACTUAL</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td></tr>
+    <tr><td><strong><code>PMP_MODE</code></strong></td><td><code>CM_XFER_PMP/MODE.TARGET</code></td><td><code>CM_XFER_PMP/MODE.ACTUAL</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td><td><code>= Cascade/</code></td></tr>
     <tr><td><strong><code>XV101_SP</code></strong></td><td><code>CM_HDR_XV101/CAS_SP.CV</code></td><td><code>CM_HDR_XV101/PV.CV</code></td><td><code>= CLOSE</code></td><td><code>= OPEN</code></td><td><code>= CLOSE</code></td><td><code>= CLOSE</code></td></tr>
     <tr><td><strong><code>XV102_SP</code></strong></td><td><code>CM_HDR_XV102/CAS_SP.CV</code></td><td><code>CM_HDR_XV102/PV.CV</code></td><td><code>= CLOSE</code></td><td><code>= CLOSE</code></td><td><code>= OPEN</code></td><td><code>= CLOSE</code></td></tr>
     <tr><td><strong><code>XV103_SP</code></strong></td><td><code>CM_HDR_XV103/CAS_SP.CV</code></td><td><code>CM_HDR_XV103/PV.CV</code></td><td><code>= CLOSE</code></td><td><code>= CLOSE</code></td><td><code>= CLOSE</code></td><td><code>= OPEN</code></td></tr>
     <tr><td><strong><code>PMP_SP*</code></strong></td><td><code>CM_XFER_PMP/CAS_SP.CV</code></td><td><code>CM_XFER_PMP/PV.CV</code></td><td><code>= STOP</code></td><td><code>= START*</code></td><td><code>= START*</code></td><td><code>= START*</code></td></tr>
   </tbody>
 </table>
+<p style="font-size:9.8px; color:#475569; margin-top:-4px;"><em>Note on <code>PMP_SP*</code>:</em> Mandatory Named Set state <code>255: Idle</code> leaves all 8 rows <code>(not written)</code>. In active transfer routes (<code>2..4</code>), pump start is gated by companion FBD anti-cross-mix logic <code>CND_PATH_OK (#1)</code> wired to <code>ACT_PMP_GATE (#2)</code> (explained in Section 7.2.2) so <code>CM_XFER_PMP</code> never dead-heads or cross-mixes while valves are still traveling!</p>
 
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> How One State-Table Row Actually Executes Out in the Plant (Closed-Loop Round-Trip!)</div>
-  Never misread the two path columns above as a direct wire from <code>CAS_SP.CV</code> to <code>PV.CV</code>—they are <strong>two separate fields in Control Studio's Items Area</strong> forming a complete closed-loop physical round-trip (<em>Course 7016</em> pp. 139–140):
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> How One State-Table Row Executes Out in the Plant (Closed-Loop Physical Round-Trip!)</div>
+  Never misread the Write Path and Readback Path columns above as a shortcut connecting <code>CAS_SP.CV</code> straight to <code>PV.CV</code>—they are <strong>two separate configuration fields in Control Studio's Items Area</strong> forming a physical round-trip through field hardware (<em>Course 7016</em> pp. 139–140):
   <ol style="margin:3px 0 0;">
-    <li><strong>Outbound Write (EM State Table to Child CM):</strong> When <code>'^/A_COMMAND.CV'</code> is set to <code>ROUTE_TANK_A</code>, Phase A of the State Table writes <code>OPEN</code> into <code>CM_HDR_XV101/CAS_SP.CV</code> (wired inside <code>CM_HDR_XV101</code> to <code>DC1/CAS_IN_D</code>) and writes <code>CAS</code> into <code>CM_HDR_XV101/MODE.TARGET</code> (tunneling via <code>Internal Reference</code> to <code>DC1/MODE.TARGET</code>).</li>
-    <li><strong>Physical Field Travel (Inside <code>CM_HDR_XV101</code> &amp; Pipe Rack):</strong> Because <code>DC1/MODE.ACTUAL = CAS</code>, <code>DC1</code> copies <code>CAS_IN_D</code> onto <code>SP_D</code> and <code>OUT_D</code>, energizing the solenoid valve. While the actuator is physically stroking open (say <code>2.5 seconds</code>), its Open limit switch has not yet closed, so <code>CM_HDR_XV101/PV.CV</code> still reads <code>Travel</code> / <code>CLOSED</code>. During this entire stroke window, Phase B sees <code>PV.CV != OPEN</code> and holds <code>'^/A_PV.CV' = 'em_hdr:Idle'</code> (<code>255</code>).</li>
-    <li><strong>Inbound Readback Confirmation (Limit Switch Back to EM <code>A_PV</code>):</strong> Once the Open limit switch physically closes in the field, <code>DC1/FV_D</code> and wired output <code>CM_HDR_XV101/PV.CV</code> update to <code>OPEN</code>. On that scan, Phase B verifies that <strong>every single checked row's Inbound Readback Path</strong> matches its target cell (including <code>MODE.ACTUAL = CAS</code>!) and automatically promotes <code>'^/A_PV.CV'</code> from <code>Idle (255)</code> to <code>'em_hdr:ROUTE_TANK_A'</code>!</li>
+    <li><strong>Outbound Write (EM State Table to Child Control Module):</strong> When <code>'^/A_COMMAND.CV'</code> is set to <code>'em_hdr:ROUTE_TANK_A'</code>, Phase A of the State Table writes <code>OPEN</code> into <code>CM_HDR_XV101/CAS_SP.CV</code> (wired inside <code>CM_HDR_XV101</code> to <code>DC1/CAS_IN_D</code>) and writes <code>CAS</code> into <code>CM_HDR_XV101/MODE.TARGET</code> (tunneling via unwired <code>Internal Reference</code> to <code>DC1/MODE.TARGET</code>).</li>
+    <li><strong>Physical Field Travel (Inside <code>CM_HDR_XV101</code> &amp; Pipe Rack):</strong> Because <code>DC1/MODE.ACTUAL = CAS</code>, <code>DC1</code> accepts <code>CAS_IN_D</code> into <code>SP_D</code> and drives <code>OUT_D</code> to energize the 24 VDC solenoid. While the pneumatic actuator physically strokes open (say <code>2.5 s</code>), its Open limit switch has not yet made contact, so <code>CM_HDR_XV101/PV.CV</code> still reports <code>CLOSED</code> (or in-transit). Throughout those <code>2.5 s</code>, Phase B sees <code>PV.CV != OPEN</code> and holds <code>'^/A_PV.CV' = 'em_hdr:Idle'</code> (<code>255</code>).</li>
+    <li><strong>Inbound Readback Confirmation (Limit Switch Back to EM <code>A_PV</code>):</strong> The instant the physical Open limit switch closes, <code>DC1/FV_D</code> and wired output <code>CM_HDR_XV101/PV.CV</code> flip to <code>OPEN</code> (and once all three valves align, <code>CM_XFER_PMP/PV.CV</code> confirms <code>RUNNING</code>). On that scan, Phase B verifies that <strong>all 8 checked rows' Readback Paths match</strong> (including all four <code>MODE.ACTUAL = CAS</code> rows!) and promotes <code>'^/A_PV.CV'</code> from <code>Idle (255)</code> to <code>'em_hdr:ROUTE_TANK_A'</code>!</li>
   </ol>
 </div>
 
-<h3>7.2 Native State Table Behavior vs. Custom FBD Safety Logic</h3>
+<h4>7.1.1 Official <code>A_*</code> Parameter Family: How State-Driven EMs Differ From Command-Driven EMs Mid-Run</h4>
+<p>Both Command-Driven and State-Driven Equipment Modules expose the standard <code>A_*</code> Equipment Module interface parameters (<em>Course 7009</em> pp. 462–465; <em>Course 7016</em> p. 159; <em>DeltaV Configuration</em> p. 487), but three subtle behavioral differences separate them on a live controller:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:21%;">Official Parameter</th>
+      <th style="width:39%;">Command-Driven EM Behavior (<em>7009</em> pp. 462–465)</th>
+      <th style="width:40%;">State-Driven EM Behavior (<em>7016</em> pp. 139–140, 164–166)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>A_COMMAND</code> &amp; <code>A_TARGET</code></strong></td>
+      <td>Writing <code>A_COMMAND</code> selects a <code>COMMAND_nnnnn</code> SFC. If <code>A_ABT_ON_NEW_CMD = FALSE</code> (default), <code>A_TARGET</code> finishes the active SFC before starting a newly requested command!</td>
+      <td>No multi-step SFC is in flight—writing a new Named Set state to <code>A_COMMAND</code> switches <code>A_TARGET</code> to the new State Table column immediately on the next scan.</td>
+    </tr>
+    <tr>
+      <td><strong><code>A_PV</code> (Confirmed State)</strong></td>
+      <td>Stays <code>Idle (255)</code> while the SFC runs and updates to the command name when the SFC hits a Step with <code>Termination = True</code>.</td>
+      <td>Evaluated <strong>live every scan</strong> by Phase B's Readback AND-Gate! If a confirmed valve later leaks open or drops to <code>AUTO</code>, <code>A_PV</code> <strong>immediately reverts to <code>Idle (255)</code> on that scan</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>A_ABT_ON_NEW_CMD</code>, <code>A_CMD_CHANGED</code>, <code>A_RESTART</code></strong></td>
+      <td>Govern whether a running multi-step SFC aborts immediately on a new command (<code>A_ABT_ON_NEW_CMD</code>) or reruns from Step 1 (<code>A_RESTART</code> / <code>A_RESTART_REQ</code>).</td>
+      <td>Not needed for multi-step SFC sequencing because every scan already re-evaluates the entire active state column from top to bottom.</td>
+    </tr>
+    <tr>
+      <td><strong>HMI Operate Datalinks (<code>A_COMMAND</code> vs. <code>A_PV</code> / <code>A_ERROR</code>)</strong></td>
+      <td colspan="2"><strong>Official DeltaV Rule (<em>CONFIG</em> p. 487; <em>7017</em> p. 248):</strong> For read-only status parameters like <code>A_PV</code> and <code>A_ERROR</code>, use Data Link Stamper with <code>Data Entry Type = None</code> (never attach Data Entry Expert!). Operator command selection uses the standard Equipment Module faceplate <code>RUN</code> button or a datalink to <code>A_COMMAND.A_CV</code> with <code>Multiple Item Select</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>7.1.2 Subordinate (Contained) Control Modules (<code>'^/'</code>) vs. Standalone Plant-Area Control Modules (<code>'//'</code>) &amp; Unit Class Ownership</h4>
+<p>Look closely at how child Control Modules are organized under an Equipment Module in <strong>DeltaV Explorer</strong>, because this hierarchy choice determines both your FBD expression prefix and how Equipment Module Classes replicate across identical process units (<em>Course 7016</em> pp. 137–143, 164–166; <em>Course 7017</em> pp. 236–237, 242–244):</p>
 <ol>
-  <li><strong>Native State-Driven Confirmation (<code>A_COMMAND</code> Validated Into <code>A_PV</code>):</strong> When <code>A_COMMAND</code> changes to <code>ROUTE_TANK_A</code>, the State-Driven EM writes that column's checked Outbound Write Paths and inspects every checked row's Inbound Readback Path. <strong><code>A_PV</code> stays at <code>Idle (255)</code> until every single row's Readback matches</strong> (including <code>MODE.ACTUAL = CAS</code>!).</li>
-  <li><strong>Custom Anti-Cross-Mix Pump Gate (<code>CND_PATH_OK</code> Hardwired to <code>ACT_PMP_GATE</code>):</strong> On our companion FBD sheet, <code>CM_XFER_PMP</code> is held at <code>'mtr2-sp:STOP'</code> until <code>CND_PATH_OK (#1)</code> proves via <code>PV.CV</code> that <code>XV101 = OPEN</code> <em>and</em> opposing valves <code>XV102</code> &amp; <code>XV103</code> are physically <code>CLOSED</code>—driving wired pin <code>ACT_PMP_GATE/IN_D (#2)</code> so you never cross-contaminate Tank B!</li>
-  <li><strong>Custom Overpressure Override &amp; Alignment Timeout:</strong> Hardwired FBD pair <code>CND_HDR_HI (#3)</code> driving <code>ACT_SAFE_CLOSE (#4)</code> monitors <code>'//CM_HDR_PT/AI1/OUT.CV' &gt; 6.0</code> bar (or <code>.ST &lt;= BAD</code>) and writes <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code>, while <code>CND_ALIGN_ALM</code> uses <code>TIME_DURATION = 8s</code> to alarm if <code>'^/A_PV.CV' != '^/A_COMMAND.CV'</code>.</li>
+  <li><strong>Subordinate (Contained) Control Modules — Used in <code>EM_2STAGE_VLV</code> &amp; <em>Course 7016</em> <code>BLENDER_OUTLET</code>:</strong>
+    <ul>
+      <li><strong>Exact Click Path (<em>Course 7016</em> pp. 137–138; <em>Course 7017</em> pp. 236, 242):</strong> In <strong>DeltaV Explorer</strong>, drag a Control Module (or Control Module Class such as <code>NC_VALVE</code> from <code>Library &gt; Advanced Definitions &gt; Control Module Classes</code>) and drop it directly onto the Equipment Module (or Equipment Module Class), then rename it (for example, <code>PRODUCT_VLV</code> and <code>WASTE_VLV</code>, or <code>CM_BULK_XV</code> and <code>CM_DRIB_XV</code>).</li>
+      <li><strong>How You Reference It:</strong> Inside the State Table <code>Items</code> area, write bare <code>CM_DRIB_XV/CAS_SP.CV</code>. Inside the Equipment Module's FBD <code>CND</code>/<code>ACT</code>/<code>CALC</code> expressions, reference it as an internal contained object using container-relative <strong><code>'^/CM_DRIB_XV/PV.ST'</code></strong> (<em>Course 7017</em> p. 237)! When you instantiate <code>BLENDER_OUTLET</code> onto Blender 500 (<code>BL_500_OUTLET</code>) and Blender 600 (<code>BL_600_OUTLET</code>), every <code>'^/...'</code> reference automatically points to that specific blender's own contained valves—and downloading via <code>Download &gt; Unit Module and contained modules</code> (<em>Course 7017</em> p. 321) pushes the entire tree in one action!</li>
+    </ul>
+  </li>
+  <li><strong>Standalone Plant-Area Control Modules &amp; Unit Class <code>Private</code> vs. <code>Shared</code> Ownership — Used in <code>EM_XFER_HDR</code>:</strong>
+    <ul>
+      <li><strong>When Plants Use It:</strong> A common transfer manifold (<code>EM_XFER_HDR</code>) serves multiple downstream tanks, so its valves (<code>CM_HDR_XV101..103</code>), pump (<code>CM_XFER_PMP</code>), and line transmitter (<code>CM_HDR_PT</code>) live as standalone tags in the Plant Area rather than inside one blender's private hierarchy.</li>
+      <li><strong>How You Reference It &amp; Bind Unit Classes (<em>Course 7016</em> pp. 142–143):</strong> On <code>EM_XFER_HDR</code>'s FBD sheet, FBD blocks address those standalone Plant-Area Control Modules via global root <strong><code>'//CM_HDR_XV101/PV.CV'</code></strong> and <strong><code>'//CM_HDR_PT/AI1/OUT.CV'</code></strong>. Furthermore, when adding an Equipment Module Class or Control Module Class to a <strong>Unit Class</strong> in DeltaV Explorer, setting <code>Ownership = Private</code> automatically creates a dedicated child instance per Unit, whereas setting <code>Ownership = Shared</code> creates an unbound block placeholder that you bind to the shared header instance! Checking <code>Allow variant module to be substituted on module instances</code> (<em>Course 7016</em> p. 143) allows an individual Unit instance to substitute a different Equipment Module or Control Module class later, provided its interface parameter names and data types match.</li>
+    </ul>
+  </li>
+  <li><strong>The Four Mandatory Child Control Module Preparations (<em>Course 7017</em> p. 244 Steps 13–17):</strong> Whether a child Control Module is Subordinate or Standalone, before a State-Driven Equipment Module can drive its <code>DC1</code> block, open the child Control Module in Control Studio and verify all four items: (a) add CM-level input parameter <code>MODE</code> as an <strong>unwired Internal Reference</strong> to <code>DC1/MODE</code>, (b) add CM-level Named Set input <code>CAS_SP</code> (or <code>SP</code>) wired to <code>DC1/CAS_IN_D</code>, (c) add CM-level Named Set output <code>PV</code> wired from <code>DC1/PV_D</code>, and (d) enable <strong><code>CAS</code></strong> in <code>DC1</code>'s Permitted Modes!</li>
+</ol>
+
+<h3>7.2 Native State Table Behavior vs. Companion FBD Safety Sheet &amp; Write-Contention Safeguards</h3>
+<p>A native State Table excels at multi-device setpoint/mode alignment and <code>A_PV</code> readback proof, but it deliberately does <em>not</em> perform conditional timing, analog threshold math, or sequenced pump gating. On <code>EM_XFER_HDR</code>, five continuous blocks on the Equipment Module's companion <strong><code>Diagram View</code> (<code>FBD</code> sheet)</strong> execute every scan alongside the State Table:</p>
+<ol>
+  <li><strong>Anti-Cross-Mix Pump Gate (<code>CND_PATH_OK #1</code> Wired to <code>ACT_PMP_GATE #2</code>):</strong> Holds <code>CM_XFER_PMP</code> at <code>'mtr2-sp:STOP'</code> while block valves are traveling or misaligned, and writes <code>'mtr2-sp:START'</code> only when <code>CND_PATH_OK (#1)</code> proves via physical <code>PV.CV</code> limit switches that the active route's target valve is <code>OPEN</code> <em>and</em> both opposing route valves are physically <code>CLOSED</code>.</li>
+  <li><strong>Fail-Safe Overpressure &amp; Bad-Sensor Override (<code>CND_HDR_HI #3</code> Wired to <code>ACT_SAFE_CLOSE #4</code>):</strong> Checks <code>('//CM_HDR_PT/AI1/OUT.CV' &gt; 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' &lt;= BAD)</code> every scan and forces <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code> so the manifold isolates immediately on either high line pressure or a dead pressure transmitter wire.</li>
+  <li><strong>Travel-Filtered Alignment Watchdog (<code>CND_ALIGN_ALM #5</code>, <code>TIME_DURATION = 8.0 s</code>):</strong> Monitors <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code> (<em>FBR</em> PDF pp. 414–415 / book pp. 398–399). During a normal <code>2.5 s</code> valve stroke, <code>TIMER.CV</code> counts elapsed mismatch seconds while both <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> remain <code>FALSE</code>; only if a valve sticks or stays in <code>AUTO</code> for <code>8.0 s</code> continuously do <code>PRE_OUT_D.CV</code> and <code>OUT_D.CV</code> set <code>TRUE</code>, driving wired output <code>^/ALIGN_ALM.CV</code> to <code>TRUE</code>!</li>
 </ol>
 
 <div class="diagram-box">
-  <svg viewBox="0 0 690 162" width="100%" height="152" xmlns="http://www.w3.org/2000/svg">
-    <rect width="690" height="162" fill="url(#g_p1)" rx="4"/>
-    <rect x="14" y="22" width="182" height="24" fill="#f1f5f9" stroke="#64748b"/>
-    <text x="20" y="37" font-size="7.7" font-weight="700" font-family="Consolas, monospace">XV101 / XV102 / XV103 PV.CV</text>
-    <rect x="14" y="104" width="182" height="24" fill="#f1f5f9" stroke="#64748b"/>
-    <text x="20" y="119" font-size="7.7" font-weight="700" font-family="Consolas, monospace">CM_HDR_PT/AI1/OUT.CV (bar)</text>
+  <svg viewBox="0 0 710 232" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">
+    <rect width="710" height="232" fill="#f8fafc" stroke="#cbd5e1" rx="4"/>
 
-    <line x1="196" y1="34" x2="245" y2="34" stroke="#9333ea" stroke-width="1.6" stroke-dasharray="4,3"/>
-    <line x1="196" y1="116" x2="245" y2="116" stroke="#9333ea" stroke-width="1.6" stroke-dasharray="4,3"/>
+    <!-- Row 1: #1 CND_PATH_OK -> #2 ACT_PMP_GATE -->
+    <rect x="14" y="18" width="192" height="36" rx="2" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="20" y="32" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">Expr Refs: //CM_HDR_XV101..103/PV.CV</text>
+    <text x="20" y="45" font-size="7.0" fill="#475569" font-family="Consolas, monospace">+ '^/A_COMMAND.CV' active route mask</text>
+    <line x1="206" y1="36" x2="238" y2="36" stroke="#9333ea" stroke-width="1.4" stroke-dasharray="4,3"/>
 
-    <rect x="245" y="14" width="155" height="54" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
-    <rect x="246" y="15" width="153" height="14" fill="#dbeafe"/>
-    <text x="322" y="25" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND_PATH_OK (#1, OUT_D)</text>
-    <text x="322" y="48" text-anchor="middle" fill="#334155" font-size="7.8">All 3 Valve PVs Match?</text>
+    <rect x="238" y="12" width="166" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <rect x="239" y="13" width="164" height="14" fill="#dbeafe"/>
+    <text x="321" y="23" text-anchor="middle" fill="#1e3a8a" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CND_PATH_OK (#1, OUT_D)</text>
+    <text x="321" y="38" text-anchor="middle" fill="#334155" font-size="7.3">No input pins (FBR p. 415)</text>
+    <text x="321" y="51" text-anchor="middle" fill="#0f172a" font-size="7.2" font-weight="700">All 3 Valve PVs Match Route?</text>
 
-    <line x1="400" y1="40" x2="442" y2="40" stroke="#16a34a" stroke-width="2.6"/>
+    <line x1="404" y1="37" x2="444" y2="37" stroke="#16a34a" stroke-width="2.6"/>
 
-    <rect x="442" y="14" width="145" height="54" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
-    <rect x="443" y="15" width="143" height="14" fill="#dbeafe"/>
-    <text x="514" y="25" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">ACT_PMP_GATE (#2, IN_D)</text>
-    <text x="514" y="48" text-anchor="middle" fill="#334155" font-size="7.8">CAS_SP := 'mtr2-sp:START'</text>
+    <rect x="444" y="12" width="166" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <rect x="445" y="13" width="164" height="14" fill="#dbeafe"/>
+    <text x="527" y="23" text-anchor="middle" fill="#1e3a8a" font-size="7.8" font-weight="700" font-family="Consolas, monospace">ACT_PMP_GATE (#2, IN_D)</text>
+    <text x="527" y="38" text-anchor="middle" fill="#334155" font-size="7.1" font-family="Consolas, monospace">'//CM_XFER_PMP/CAS_SP.CV'</text>
+    <text x="527" y="51" text-anchor="middle" fill="#14532d" font-size="7.2" font-weight="700" font-family="Consolas, monospace">:= 'mtr2-sp:START';</text>
 
-    <line x1="587" y1="40" x2="606" y2="40" stroke="#9333ea" stroke-width="1.6" stroke-dasharray="4,3"/>
-    <rect x="606" y="28" width="72" height="24" fill="#dcfce7" stroke="#16a34a"/>
-    <text x="611" y="43" font-size="7.5" font-weight="700" fill="#14532d" font-family="Consolas, monospace">PMP CAS_SP</text>
+    <line x1="610" y1="37" x2="630" y2="37" stroke="#9333ea" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <rect x="630" y="22" width="68" height="30" rx="2" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="664" y="35" text-anchor="middle" font-size="7.0" font-weight="700" fill="#14532d" font-family="Consolas, monospace">XFER_PMP</text>
+    <text x="664" y="46" text-anchor="middle" font-size="6.9" font-weight="700" fill="#14532d" font-family="Consolas, monospace">CAS_SP.CV</text>
 
-    <!-- Bottom row -->
-    <rect x="245" y="92" width="155" height="54" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
-    <rect x="246" y="93" width="153" height="14" fill="#dbeafe"/>
-    <text x="322" y="103" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">CND_HDR_HI (#3, OUT_D)</text>
-    <text x="322" y="126" text-anchor="middle" fill="#334155" font-size="7.8">Pressure &gt; 6.0 bar?</text>
+    <!-- Row 2: #3 CND_HDR_HI -> #4 ACT_SAFE_CLOSE -->
+    <rect x="14" y="88" width="192" height="36" rx="2" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="20" y="102" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">Expr Ref: //CM_HDR_PT/AI1/OUT</text>
+    <text x="20" y="115" font-size="7.0" fill="#991b1b" font-family="Consolas, monospace">.CV &gt; 6.0 bar OR .ST &lt;= BAD</text>
+    <line x1="206" y1="106" x2="238" y2="106" stroke="#9333ea" stroke-width="1.4" stroke-dasharray="4,3"/>
 
-    <line x1="400" y1="118" x2="442" y2="118" stroke="#dc2626" stroke-width="2.6"/>
+    <rect x="238" y="82" width="166" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <rect x="239" y="83" width="164" height="14" fill="#fee2e2"/>
+    <text x="321" y="93" text-anchor="middle" fill="#991b1b" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CND_HDR_HI (#3, OUT_D)</text>
+    <text x="321" y="108" text-anchor="middle" fill="#334155" font-size="7.2">Line Overpressure OR</text>
+    <text x="321" y="121" text-anchor="middle" fill="#991b1b" font-size="7.2" font-weight="700">Transmitter .ST &lt;= BAD</text>
 
-    <rect x="442" y="92" width="145" height="54" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
-    <rect x="443" y="93" width="143" height="14" fill="#dbeafe"/>
-    <text x="514" y="103" text-anchor="middle" fill="#1e3a8a" font-size="8.1" font-weight="700" font-family="Consolas, monospace">ACT_SAFE_CLOSE (#4, IN_D)</text>
-    <text x="514" y="126" text-anchor="middle" fill="#334155" font-size="7.8">A_COMMAND := CLOSED</text>
+    <line x1="404" y1="107" x2="444" y2="107" stroke="#dc2626" stroke-width="2.6"/>
 
-    <line x1="587" y1="118" x2="606" y2="118" stroke="#9333ea" stroke-width="1.6" stroke-dasharray="4,3"/>
-    <rect x="606" y="106" width="72" height="24" fill="#fee2e2" stroke="#dc2626"/>
-    <text x="610" y="121" font-size="7.3" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">A_COMMAND</text>
+    <rect x="444" y="82" width="166" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <rect x="445" y="83" width="164" height="14" fill="#fee2e2"/>
+    <text x="527" y="93" text-anchor="middle" fill="#991b1b" font-size="7.8" font-weight="700" font-family="Consolas, monospace">ACT_SAFE_CLOSE (#4, IN_D)</text>
+    <text x="527" y="108" text-anchor="middle" fill="#334155" font-size="7.1" font-family="Consolas, monospace">'^/A_COMMAND.CV' :=</text>
+    <text x="527" y="121" text-anchor="middle" fill="#991b1b" font-size="7.1" font-weight="700" font-family="Consolas, monospace">'em_hdr:HEADER_CLOSED';</text>
+
+    <line x1="610" y1="107" x2="630" y2="107" stroke="#9333ea" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <rect x="630" y="92" width="68" height="30" rx="2" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="664" y="105" text-anchor="middle" font-size="7.0" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">^/A_COMMAND</text>
+    <text x="664" y="116" text-anchor="middle" font-size="6.8" font-weight="700" fill="#991b1b" font-family="Consolas, monospace">.CV Target</text>
+
+    <!-- Row 3: #5 CND_ALIGN_ALM -> ^/ALIGN_ALM -->
+    <rect x="14" y="158" width="192" height="36" rx="2" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="20" y="172" font-size="7.3" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">Expr Refs: '^/A_PV.CV' !=</text>
+    <text x="20" y="185" font-size="7.0" fill="#0f766e" font-family="Consolas, monospace">'^/A_COMMAND.CV' (not Idle)</text>
+    <line x1="206" y1="176" x2="238" y2="176" stroke="#9333ea" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+    <rect x="238" y="152" width="240" height="50" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+    <rect x="239" y="153" width="238" height="14" fill="#ccfbf1"/>
+    <text x="358" y="163" text-anchor="middle" fill="#115e59" font-size="7.8" font-weight="700" font-family="Consolas, monospace">CND_ALIGN_ALM (#5, TIME_DURATION = 8.0 s)</text>
+    <text x="358" y="178" text-anchor="middle" fill="#334155" font-size="7.1">TIMER counts mismatch (&lt; 8.0 s: PRE_OUT_D=0, OUT_D=0);</text>
+    <text x="358" y="191" text-anchor="middle" fill="#115e59" font-size="7.1" font-weight="700">&gt;= 8.0 s sets PRE_OUT_D = 1 &amp; OUT_D = 1 (FBR PDF p. 414)</text>
+
+    <line x1="478" y1="177" x2="536" y2="177" stroke="#0f766e" stroke-width="2.6"/>
+    <rect x="536" y="162" width="162" height="30" rx="2" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="617" y="175" text-anchor="middle" font-size="7.3" font-weight="700" fill="#134e4a" font-family="Consolas, monospace">Wired Output: ^/ALIGN_ALM.CV</text>
+    <text x="617" y="186" text-anchor="middle" font-size="6.8" fill="#115e59" font-family="Segoe UI, Arial, sans-serif">Read by Operator &amp; Phase FAIL_MONITOR</text>
+
+    <!-- Legend strip -->
+    <text x="16" y="220" font-size="7.1" fill="#334155" font-family="Segoe UI, Arial, sans-serif"><tspan font-weight="700" fill="#0f172a">Wire Legend (Official CONFIG p. 360):</tspan> Solid green/red/teal lines = real pin-to-pin FBD wires (OUT_D to IN_D or Output Param); purple dashed callouts = internal ST expression reads/writes (not graphical FBD pins).</text>
   </svg>
-  <div class="diagram-caption">Figure 7.1: EM_XFER_HDR Custom FBD Safety Sheet — Anti-cross-mix pump gate (<code>#1</code> wired to <code>#2</code>) and overpressure override (<code>#3</code> wired to <code>#4</code>).</div>
+  <div class="diagram-caption">Figure 7.1: Complete 5-Block Companion FBD Safety Sheet on <code>EM_XFER_HDR</code> — Anti-cross-mix pump gate (<code>#1</code> wired to <code>#2</code>), overpressure &amp; Bad-sensor override (<code>#3</code> wired to <code>#4</code>), and <code>8.0 s</code> alignment timeout alarm (<code>#5</code> wired to <code>^/ALIGN_ALM.CV</code>).</div>
 </div>
 
-<div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> What Happens When Tank B's Valve Jams Open During a Tank A Transfer? (Exact Full Expressions)</div>
-  Suppose <code>EM_XFER_HDR</code> is actively pumping solvent into Tank A (<code>'^/A_COMMAND.CV' = 'em_hdr:ROUTE_TANK_A'</code>, <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code>). Suddenly, Tank B's inlet valve (<code>CM_HDR_XV102</code>) leaks open so <code>'//CM_HDR_XV102/PV.CV'</code> flips from <code>'vlvnc-pv:CLOSED'</code> to <code>'vlvnc-pv:OPEN'</code>:
-  <ul style="margin:4px 0 0;">
-    <li><strong>In the State Table (Native DeltaV):</strong> Row <code>XV102_SP</code> expects Readback <code>CM_HDR_XV102/PV.CV = CLOSED</code>, but sees <code>OPEN</code>! Because not all rows match anymore, <strong><code>'^/A_PV.CV'</code> immediately drops from <code>'em_hdr:ROUTE_TANK_A'</code> to <code>'em_hdr:Idle'</code> (<code>255</code>)</strong>—instantly alerting the Phase upstairs that alignment is broken.</li>
-    <li><strong>On the Custom FBD Sheet (Same Scan!):</strong> <code>CND_PATH_OK (#1)</code> evaluates <code>FALSE</code>, dropping its wired output into <code>ACT_PMP_GATE (#2)</code> so it stops writing <code>'//CM_XFER_PMP/CAS_SP.CV' := 'mtr2-sp:START';</code> while stop logic executes <code>'//CM_XFER_PMP/CAS_SP.CV' := 'mtr2-sp:STOP';</code> so you never cross-contaminate Tank B!</li>
-    <li><strong>8 Seconds Later:</strong> <code>CND_ALIGN_ALM</code> (<code>TIME_DURATION = 8s</code>) evaluates <code>'^/A_PV.CV' != '^/A_COMMAND.CV'</code> continuously for 8 seconds and drives <code>'^/ALIGN_ALM.CV' := TRUE</code>!</li>
-  </ul>
-</div>
+<h4>7.2.1 Complete Non-Abbreviated FBD Expressions on <code>EM_XFER_HDR</code> (vs. Bare State-Table Paths)</h4>
+<p>Memorize the sharp syntax boundary inside every State-Driven Equipment Module: the <strong><code>Items × States</code> Table</strong> uses bare CM-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>, cell <code>= OPEN</code>, zero single quotes, zero <code>//</code>), whereas <strong>FBD blocks</strong> (<code>CND</code>/<code>ACT</code>/<code>CALC</code>) on the exact same Equipment Module use full DeltaV Structured Text with single quotes, <code>'//'</code> or <code>'^/'</code> prefixes, explicit <code>.CV</code>/<code>.ST</code> fields, and strict <code>=</code> (in <code>CND</code>) vs. <code>:=</code> + <code>;</code> (in <code>ACT</code>):</p>
+<div class="code-box"><span class="cmt">(* 1. CND_PATH_OK (#1) — Complete 3-Route Anti-Cross-Mix Valve Gate (OUT_D only; ':=' is illegal in CND!) *)</span>
+(
+  ((<span class="str">'^/A_COMMAND.CV'</span> = <span class="str">'em_hdr:ROUTE_TANK_A'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV101/PV.CV'</span> = <span class="str">'vlvnc-pv:OPEN'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV102/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV103/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>))
+  <span class="kw">OR</span>
+  ((<span class="str">'^/A_COMMAND.CV'</span> = <span class="str">'em_hdr:ROUTE_TANK_B'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV101/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV102/PV.CV'</span> = <span class="str">'vlvnc-pv:OPEN'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV103/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>))
+  <span class="kw">OR</span>
+  ((<span class="str">'^/A_COMMAND.CV'</span> = <span class="str">'em_hdr:CIP_FLUSH'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV101/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV102/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>)
+    <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV103/PV.CV'</span> = <span class="str">'vlvnc-pv:OPEN'</span>))
+)
 
-<h4>7.2.1 Deep-Dive: Exact Full Expressions on <code>EM_XFER_HDR</code>'s FBD Safety Sheet (vs. State Table Bare Paths)</h4>
-<p>Notice the sharp syntax boundary inside a State-Driven EM: the <strong><code>Items | States</code> Table</strong> uses bare CM-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>, cell <code>= OPEN</code>, NO single quotes, NO <code>//</code>), whereas the <strong>custom FBD blocks</strong> (<code>CND</code>/<code>ACT</code>) on the exact same EM use full DeltaV Structured Text with single quotes, <code>//</code> or <code>^/</code> prefixes, and <code>:=</code> / <code>=</code>!</p>
-<div class="code-box"><span class="cmt">(* 1. CND_PATH_OK (#1) — Anti-Cross-Mix Valve Alignment Gate (OUT_D only; := illegal!) *)</span>
-((<span class="str">'^/A_COMMAND.CV'</span> = <span class="str">'em_hdr:ROUTE_TANK_A'</span>)
-  <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV101/PV.CV'</span> = <span class="str">'vlvnc-pv:OPEN'</span>)
-  <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV102/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>)
-  <span class="kw">AND</span> (<span class="str">'//CM_HDR_XV103/PV.CV'</span> = <span class="str">'vlvnc-pv:CLOSED'</span>))
-
-<span class="cmt">(* 2. ACT_PMP_GATE (#2) — Hardwired from CND_PATH_OK/OUT_D into IN_D (Executes while IN_D = TRUE) *)</span>
+<span class="cmt">(* 2. ACT_PMP_GATE (#2) — Wired from CND_PATH_OK/OUT_D into IN_D (paired with STOP when OUT_D = FALSE) *)</span>
 <span class="str">'//CM_XFER_PMP/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'mtr2-sp:START'</span>;
+<span class="cmt">(* Complementary CALC/ACT path when CND_PATH_OK/OUT_D = FALSE or CND_HDR_HI/OUT_D = TRUE: *)</span>
+<span class="cmt">(* IF NOT 'CND_PATH_OK/OUT_D.CV' THEN '//CM_XFER_PMP/CAS_SP.CV' := 'mtr2-sp:STOP'; END_IF; *)</span>
 
-<span class="cmt">(* 3. CND_HDR_HI (#3) hardwired to ACT_SAFE_CLOSE (#4) — Overpressure Override *)</span>
+<span class="cmt">(* 3. CND_HDR_HI (#3) hardwired to ACT_SAFE_CLOSE (#4) — Overpressure &amp; Bad-Transmitter Override *)</span>
 <span class="cmt">(* CND_HDR_HI expression: *)</span>   (<span class="str">'//CM_HDR_PT/AI1/OUT.CV'</span> &gt; 6.0) <span class="kw">OR</span> (<span class="str">'//CM_HDR_PT/AI1/OUT.ST'</span> &lt;= <span class="kw">BAD</span>)
 <span class="cmt">(* ACT_SAFE_CLOSE expression: *)</span>  <span class="str">'^/A_COMMAND.CV'</span> <span class="kw">:=</span> <span class="str">'em_hdr:HEADER_CLOSED'</span>;
 
-<span class="cmt">(* 4. CND_ALIGN_ALM (#5, TIME_DURATION = 8s) — Alignment Timeout Alarm *)</span>
+<span class="cmt">(* 4. CND_ALIGN_ALM (#5, TIME_DURATION = 8.0 s) — Travel-Filtered Alignment Timeout Alarm *)</span>
 (<span class="str">'^/A_PV.CV'</span> != <span class="str">'^/A_COMMAND.CV'</span>) <span class="kw">AND</span> (<span class="str">'^/A_COMMAND.CV'</span> != <span class="str">'em_hdr:Idle'</span>)</div>
 
+<h4>7.2.2 Two Critical Write-Contention Traps on State-Driven EMs (and How Senior Engineers Solve Both!)</h4>
+<div class="callout warn">
+  <div class="callout-title">Engineering Deep-Dive: Never Let Two Writers Fight Over <code>CAS_SP.CV</code> or <code>A_COMMAND.CV</code>!</div>
+  <ol style="margin:4px 0 0;">
+    <li><strong>Trap 1 — Why Emerson Added the <em>Course 7016</em> p. 169 Pump-Interlock Exercise (<code>PMP_SP*</code> vs. Block-Valve Travel):</strong> Right after building the <code>BLENDER_OUTLET</code> State-Driven Equipment Module, <em>Course 7016</em> p. 169 warns: <em>"The Outlet pumps on Blender 500 and 600 will run whether or not a block valve is open. Using Control Studio, add interlocks and permissive as needed for MTR-505 and MTR-605."</em> Why? Because a raw State Table writes <strong>all checked rows in the column simultaneously on Scan 1</strong>—if row <code>PMP_SP</code> writes <code>= START</code> directly with no gate, the pump starts dead-heading against closed valves during the <code>2.5 s</code> valve stroke! Real plants eliminate that hazard using one of two verified patterns:
+      <ul>
+        <li><strong>Pattern A (EM FBD Gate — Shown Live on <code>EM_XFER_HDR</code> Tab 2):</strong> Leave <code>CM_XFER_PMP/CAS_SP.CV</code> <code>(not written)</code> in the active route columns (or execute <code>CND_PATH_OK</code> / <code>ACT_PMP_GATE</code> + stop logic after the State Table in scan order) so <code>CM_XFER_PMP/CAS_SP.CV</code> stays at <code>'mtr2-sp:STOP'</code> until all three valve <code>PV.CV</code> limit switches align, while <code>CM_XFER_PMP/PV.CV = RUNNING</code> is still required before <code>^/A_PV.CV</code> confirms the route!</li>
+        <li><strong>Pattern B (Child Motor Control Module <code>DC1</code> / <code>DCC</code> Permissive &amp; Interlock — <em>Course 7016</em> p. 169; <em>Course 7017</em> pp. 289–290):</strong> Let the State Table write <code>CM_XFER_PMP/CAS_SP.CV = START</code>, while <code>CM_XFER_PMP</code>'s own <code>DC1</code> Permissive and Process Shutdown Interlock block <code>OUT_D</code> until an outlet route is proven open.</li>
+      </ul>
+    </li>
+    <li><strong>Trap 2 — Upstream Unit Phase <code>[N]</code> Fighting <code>ACT_SAFE_CLOSE</code> on <code>A_COMMAND.CV</code>:</strong> When <code>CND_HDR_HI (#3)</code> trips, <code>ACT_SAFE_CLOSE (#4)</code> executes <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code> every scan while pressure exceeds <code>6.0 bar</code> or <code>.ST &lt;= BAD</code>. If the upstream Unit Phase commanded the header using a continuous <code>[N]</code> action (<code>'//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</code>), the Unit Phase and <code>ACT_SAFE_CLOSE</code> would overwrite <code>A_COMMAND.CV</code> back and forth! Always command Equipment Modules from a Unit Phase with a <strong><code>[P]</code> Pulse action</strong> (optionally using an Action <code>Confirm</code> expression on <code>A_PV.CV</code> and transition <code>'STEP_NAME/PENDING_CONFIRMS.CV' = 0</code>, <em>Course 7016</em> p. 180) and wire the Equipment Module's trip/alarm status into the Unit Phase's <strong><code>FAIL_MONITOR</code></strong> so the Unit Phase transitions cleanly to <code>HOLDING</code>!</li>
+  </ol>
+</div>
+
 <div class="click-box">
-  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Navigating a State-Driven EM in Real Control Studio (<em>Course 7016</em> p. 140)</div>
-  Open the State-Driven EM in <strong>Control Studio</strong> and look in <strong>Hierarchy View</strong>: instead of <code>COMMAND_00001</code> SFC charts, you see the <strong>State Table</strong> (clicking it opens the <strong>Items Area</strong> on the left listing Write/Readback CM-level paths, and the <strong>State Values Table</strong> on the right listing each Named Set column) plus the EM's normal <strong>Diagram View (FBD sheet)</strong> where custom Pattern 2 watchdogs and interlocks live.
+  <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Navigating a State-Driven EM in Real Control Studio (<em>Course 7016</em> pp. 139–140, 164)</div>
+  In <strong>DeltaV Explorer</strong>, right-click the State-Driven Equipment Module and select <strong>Open &gt; Open with Control Studio</strong> (or <strong>Open On-Line with Control Studio</strong>). Look in <strong>Hierarchy View</strong> (left tree): instead of <code>COMMAND_00001</code> SFC sub-blocks, click <strong>State Table</strong> (opening the <strong>Items</strong> area where you right-click &gt; <strong>Add</strong> CM-level Write/Readback paths, and the <strong>State Values</strong> grid where you check/uncheck column cells), then switch to <strong>Diagram View</strong> to inspect the companion continuous <code>FBD</code> wire sheet and any Subordinate Control Module blocks.
 </div>
 
 <!-- WORKSHOP 7 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 7: Two-Phase State Table Scan Engine, Bare-vs.-Quoted Syntax, Anti-Cross-Mix Gate, <code>8.0 s</code> Timeout &amp; Bad-PT Safe Close in <code>EM_XFER_HDR</code></span>
+    <span class="ws-title">Workshop 7: 8-Row State Table Engine, Mode Lockout, Anti-Cross-Mix Pump Gate, <code>8.0 s</code> Timeout, Bad-PT Override &amp; 4-Pattern Studio Audit in <code>EM_XFER_HDR</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws7" target="_blank" title="Open Workshop 7 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 18 Min</span>
+    <span class="ws-badge">5 Guided Labs • 22 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 7</code></strong>), and click <strong><code>Reset Header</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_XFER_HDR</code> in <code>Hierarchy View</code> and click <code>State Table</code> (left <code>Items Area</code> + right <code>State Values Table</code> — zero SFCs!) versus <code>Diagram View</code> FBD safety sheet.
+      • <strong>Visual Explorer:</strong> Select <strong><code>EM_XFER_HDR (State-Driven — Ch. 7)</code></strong>, open <strong><code>🎓 Lab Runner</code></strong> (<strong><code>Workshop 7</code></strong>) alongside <strong><code>📋 Param View</code></strong>, and click <strong><code>Reset Header</code></strong>.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_XFER_HDR</code> in <code>Hierarchy View</code> and toggle between <code>State Table</code> (<code>Items</code> area + <code>State Values</code> grid — zero SFCs!) and <code>Diagram View</code> (<code>#1..#6</code> continuous FBD safety sheet).
     </div>
     <ol>
-      <li><strong>Lab 7A — Two-Phase Scan Engine &amp; Bare-Table vs. Quoted-FBD Syntax Audit:</strong>
+      <li><strong>Lab 7A — Two-Phase 8-Row State Table Engine &amp; Bare-Table vs. Quoted-FBD Syntax Audit:</strong>
         <ul>
-          <li>On Tab <strong><code>1. Items × States Table</code></strong>, click <strong><code>ROUTE_TANK_A</code></strong>. Verify Phase A (writes all 8 checked cells at once) and Phase B (8-row readback AND-gate confirming <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code>).</li>
-          <li>Compare Tab <strong><code>1</code></strong>'s <strong>Bare CM-Level Table Paths</strong> (Outbound Write <code>CM_HDR_XV101/CAS_SP.CV</code> paired with Inbound Readback <code>CM_HDR_XV101/PV.CV</code>, cell <code>= OPEN</code>, <code>= Cascade/</code> — NO quotes, NO <code>//</code>, NO <code>/DC1/</code>) against Tab <strong><code>2</code></strong>'s <strong>Full Quoted FBD Syntax</strong> inside <code>CND_PATH_OK (#1)</code> and <code>ACT_PMP_GATE (#2)</code>.</li>
+          <li>Load <strong><code>Lab 7A</code></strong> on Tab <strong><code>1. Items × States Table</code></strong>. Click <strong><code>ROUTE_TANK_A</code></strong>, inspect all 8 green readback rows confirming <code>'^/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'</code>, then click <strong><code>CIP_FLUSH</code></strong> and verify <code>XV101_SP</code> closes while <code>XV103_SP</code> opens. Contrast Tab 1's bare CM-level paths (<code>CM_HDR_XV101/CAS_SP.CV</code>) against Tab 2's quoted Structured Text inside <code>CND_PATH_OK (#1)</code>.</li>
         </ul>
       </li>
-      <li><strong>Lab 7B — Cross-Contamination Jam &amp; Stepping <code>CND_ALIGN_ALM</code>'s <code>TIME_DURATION = 8.0 s</code> Timer (<code>PRE_OUT_D</code> vs. <code>OUT_D</code>):</strong>
+      <li><strong>Lab 7B — Operator <code>AUTO</code> Mode Lockout on <code>CM_HDR_XV102</code> Blocking <code>ROUTE_TANK_B</code> (Case 7A Live):</strong>
         <ul>
-          <li>While running in <code>ROUTE_TANK_A</code>, toggle <strong><code>XV102: Normal</code></strong> to <strong><code>XV102: STUCK OPEN!</code></strong>. Check <strong><code>📋 Param View</code></strong> &amp; Tabs <strong><code>1–3</code></strong>:
-            <br/>1. Native State Table drops <code>'^/A_PV.CV'</code> to <code>'em_hdr:Idle'</code> on Scan 1 (<code>XV102_SP</code> <code>✗ OPEN != CLOSE</code>).
-            <br/>2. Custom <code>CND_PATH_OK (#1)</code> flips <code>False</code>, stopping <code>CM_XFER_PMP</code> immediately so Tank B is never contaminated!
-            <br/>3. Inspect <code>CND_ALIGN_ALM/TIMER</code> and <code>OUT_D</code> in <strong><code>📋 Param View</code></strong>: with <strong><code>8s Alm: &lt;8s</code></strong> (<code>3.0s / 8.0s</code>), <code>PRE_OUT_D = true</code> while delayed output <code>OUT_D = false</code> (suppressing nuisance alarms during normal valve travel!). Now toggle <strong><code>8s Alm: &lt;8s</code></strong> to <strong><code>8s Alm: &gt;=8s TRIP!</code></strong> (<code>8.5s / 8.0s</code>): <code>OUT_D</code> latches <strong><code>'^/ALIGN_ALM.CV' = True</code></strong>!</li>
+          <li>Load <strong><code>Lab 7B</code></strong> (<code>CM_HDR_XV102</code> left in <code>MODE: AUTO (operator)</code>). Command <strong><code>ROUTE_TANK_B</code></strong> and inspect Tab 1: <strong>two</strong> rows fail readback (<code>XV102_MODE</code> reads <code>✗ AUTO</code> and <code>XV102_SP</code> stays <code>✗ CLOSED</code>), holding <code>CM_XFER_PMP</code> at <code>STOP</code> and <code>'^/A_PV.CV'</code> at <code>Idle</code>! Switch <code>CM_HDR_XV102</code> back to <strong><code>MODE: CAS</code></strong> and watch <code>XV102</code> open, <code>CND_PATH_OK</code> start the pump, and <code>'^/A_PV.CV'</code> confirm <code>ROUTE_TANK_B</code>.</li>
         </ul>
       </li>
-      <li><strong>Lab 7C — Testing BOTH Halves of <code>CND_HDR_HI (#3)</code> (<code>&gt; 6.0 bar</code> Overpressure AND <code>PT .ST &lt;= BAD</code>):</strong>
+      <li><strong>Lab 7C — Cross-Contamination Jam &amp; Stepping <code>CND_ALIGN_ALM</code>'s <code>8.0 s</code> Delay Timer (<code>TIMER</code> vs. <code>PRE_OUT_D</code> / <code>OUT_D</code>):</strong>
         <ul>
-          <li>Click <strong><code>Reset Header</code></strong> and click <strong><code>ROUTE_TANK_A</code></strong>. First drag <strong><code>CM_HDR_PT</code></strong> to <strong><code>6.5 bar</code></strong> (<code>&gt; 6.0 bar</code>): <code>CND_HDR_HI (#3)</code> drives wired <code>ACT_SAFE_CLOSE (#4)</code>, writing <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code>.</li>
-          <li>Drag <strong><code>CM_HDR_PT</code></strong> back to <strong><code>2.5 bar</code></strong>, click <strong><code>ROUTE_TANK_A</code></strong>, and toggle <strong><code>PT .ST: GOOD</code></strong> to <strong><code>PT .ST: BAD ✕</code></strong>: prove the second <code>OR</code> clause (<code>'//CM_HDR_PT/AI1/OUT.ST' &lt;= BAD</code>) ALSO triggers <code>SAFE CLOSE</code> so the header never pumps blind against a dead pressure transmitter! Click <strong><code>Reset Header</code></strong>.</li>
+          <li>Load <strong><code>Lab 7C</code></strong> (<code>ROUTE_TANK_A</code> on Tab 3). Click <strong><code>XV102: Normal</code></strong> so it reads <strong><code>XV102: STUCK OPEN!</code></strong>: <code>'^/A_PV.CV'</code> drops to <code>Idle</code> immediately and <code>CND_PATH_OK (#1)</code> stops <code>CM_XFER_PMP</code> on Scan 1 so Tank B is never cross-contaminated, yet <code>'^/ALIGN_ALM.CV'</code> stays <code>False</code> while <code>TIMER.CV = 3.0 s &lt; 8.0 s</code> (both <code>PRE_OUT_D.CV = 0</code> and <code>OUT_D.CV = 0</code> per <em>FBR</em> PDF pp. 414–415!). Now click <strong><code>8s Alm: &lt;8s</code></strong> so it reads <strong><code>8s Alm: &gt;=8s TRIP!</code></strong> (<code>8.5 s</code>) and confirm <code>PRE_OUT_D.CV = 1</code>, <code>OUT_D.CV = 1</code>, and <code>'^/ALIGN_ALM.CV' = True</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 7D — Testing BOTH Halves of <code>CND_HDR_HI (#3)</code> (<code>PT .ST &lt;= BAD</code> at <code>2.5 bar</code> AND Overpressure <code>&gt; 6.0 bar</code>):</strong>
+        <ul>
+          <li>Load <strong><code>Lab 7D</code></strong> (<code>ROUTE_TANK_A</code> at <code>2.5 bar</code> on Tab 2). First click <strong><code>PT .ST: GOOD</code></strong> so it reads <strong><code>PT .ST: BAD ✕</code></strong>: prove a dead transmitter wire alone forces <code>HEADER_CLOSED</code> even at <code>2.5 bar</code>! Click it again to restore <code>GOOD</code>, then drag <strong><code>CM_HDR_PT (Line Press)</code></strong> above <code>6.0 bar</code> and verify <code>ACT_SAFE_CLOSE (#4)</code> forces <code>HEADER_CLOSED</code>.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 7E — Tab 4 Full Control Studio <code>4-Pattern Lens</code> &amp; Multi-Window On-Line Audit:</strong>
+        <ul>
+          <li>Load <strong><code>Lab 7E</code></strong> on Tab <strong><code>4. Full Control Studio</code></strong>. Click <strong><code>4-Pattern Lens: OFF</code></strong> (or the title-bar lens badge) to turn <strong><code>4-Pattern Lens: ON</code></strong>, click <code>#1 CND_PATH_OK</code> and <code>#6 CND_ALIGN_ALM</code> in the left Explorer tree to inspect their Parameter View properties, and command <strong><code>CIP_FLUSH</code></strong> while tracing all 4 patterns side-by-side.</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.45pt;">
+    <table class="ch4-tbl" style="margin:6px 0 8px;">
       <thead>
         <tr>
-          <th style="width:23%;">Header Fault</th>
-          <th style="width:25%;">State Table <code>A_PV</code></th>
-          <th style="width:26%;">Custom FBD Reaction</th>
+          <th style="width:24%;">Header Scenario</th>
+          <th style="width:24%;">State Table <code>^/A_PV.CV</code></th>
+          <th style="width:26%;">Companion FBD Reaction</th>
           <th style="width:26%;"><code>CND_ALIGN_ALM</code> (<code>8.0 s</code>)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>XV102</code> Stuck (<code>t = 3.0 s</code>)</strong></td>
-          <td>Drops to <code>Idle (255)</code></td>
-          <td><code>CND_PATH_OK=0</code> forces Pump <code>STOP</code></td>
-          <td><code>PRE_OUT_D=1</code>, <strong><code>OUT_D=0</code> (Suppressed)</strong></td>
+          <td><strong><code>XV102</code> in <code>AUTO</code> (<code>ROUTE_TANK_B</code>)</strong></td>
+          <td>Held at <code>Idle (255)</code></td>
+          <td><code>XV102</code> stays <code>CLOSED</code>; Pump held <code>STOP</code></td>
+          <td>Alarms if not returned to <code>CAS</code> within <code>8.0 s</code></td>
         </tr>
         <tr>
-          <td><strong><code>XV102</code> Stuck (<code>t = 8.5 s</code>)</strong></td>
+          <td><strong><code>XV102</code> Stuck Open (<code>t = 3.0 s</code>)</strong></td>
+          <td>Drops to <code>Idle (255)</code> on Scan 1</td>
+          <td><code>CND_PATH_OK = 0</code> forces Pump <code>STOP</code></td>
+          <td><code>TIMER = 3.0 s</code>; <strong><code>PRE_OUT_D = 0</code>, <code>OUT_D = 0</code></strong></td>
+        </tr>
+        <tr>
+          <td><strong><code>XV102</code> Stuck Open (<code>t = 8.5 s</code>)</strong></td>
           <td>Stays <code>Idle (255)</code></td>
           <td>Pump held at <code>STOP</code></td>
-          <td><code>TIMER &gt;= 8s</code> sets <strong><code>ALIGN_ALM = True</code>!</strong></td>
+          <td><code>TIMER &gt;= 8.0 s</code> sets <strong><code>PRE_OUT_D = 1</code> &amp; <code>ALIGN_ALM = True</code></strong></td>
         </tr>
         <tr>
-          <td><strong><code>PT &gt; 6.0</code> OR <code>PT .ST BAD</code></strong></td>
-          <td><code>HEADER_CLOSED</code></td>
-          <td><code>ACT_SAFE_CLOSE</code> forces <code>CLOSED</code></td>
-          <td>All valves isolated; pump <code>STOP</code></td>
+          <td><strong><code>PT &gt; 6.0 bar</code> OR <code>PT .ST &lt;= BAD</code></strong></td>
+          <td>Confirms <code>HEADER_CLOSED</code></td>
+          <td><code>ACT_SAFE_CLOSE</code> forces <code>HEADER_CLOSED</code></td>
+          <td>All 3 valves isolated; Pump held <code>STOP</code></td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
       <strong>🔧 Hands-On Syntax Fix-It:</strong> Someone typed <code>'//CM_HDR_XV101/DC1/MODE.TARGET'</code> inside the State Table's Write Path box and wrote <code>'^/A_PV.CV' := '^/A_COMMAND.CV'</code> inside <code>CND_ALIGN_ALM</code>.<br/>
-      <strong>Verified Fix:</strong> (1) State Tables require bare <strong>CM-level</strong> paths (<code>CM_HDR_XV101/MODE.TARGET</code>, using an unwired <code>Internal Reference</code> inside <code>CM_HDR_XV101</code>). (2) <code>CND</code> blocks forbid <code>:=</code>—use <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code>.
+      <strong>Verified Fix:</strong> (1) State Tables require bare <strong>CM-level</strong> paths (<code>CM_HDR_XV101/MODE.TARGET</code>, backed by an unwired <code>Internal Reference</code> to <code>DC1/MODE</code> inside <code>CM_HDR_XV101</code>). (2) <code>CND</code> blocks forbid <code>:=</code>—write <code>('^/A_PV.CV' != '^/A_COMMAND.CV') AND ('^/A_COMMAND.CV' != 'em_hdr:Idle')</code>.
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Native State Tables handle multi-device writes + <code>A_PV</code> readback confirmation with zero SFCs, while custom hardwired FBD <code>CND</code>-to-<code>ACT</code> pairs add anti-cross-mix gates, <code>TIME_DURATION</code> travel filters, and fail-safe transmitter overrides!
+      <strong>Engineering Sign-Off:</strong> Native State Tables handle simultaneous multi-device writes and every-scan <code>A_PV</code> readback proof with zero SFCs, while hardwired FBD <code>CND</code>-to-<code>ACT</code> pairs add anti-cross-mix pump gating, <code>8.0 s</code> travel filtering, and fail-safe transmitter overrides!
     </div>
   </div>
 </div>
 
 <h3>7.3 How the 4 Patterns Fit Inside a State-Driven EM (The "3-in-1 Table" Insight)</h3>
-<p>Once you see the real <code>Items × States</code> editor, State-Driven EMs become effortless to read—because <strong>DeltaV's State Table bundles three of the four EM patterns into a single grid</strong>, leaving only safety/health checks on the FBD sheet:</p>
+<p>Once you see the real <code>Items × States</code> editor, State-Driven Equipment Modules become effortless to read—because <strong>Official DeltaV's State Table bundles three of our four recurring Equipment Module patterns (<em>AI Mental Model</em> from Chapter 2) into one spreadsheet grid</strong>, leaving only continuous Pattern 2 watchdogs and safety overrides on the FBD sheet:</p>
 
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:24%;">EM Pattern (Job)</th>
-      <th style="width:37%;">How Command-Driven Does It (<code>EM_TANK_CHARGE</code>)</th>
-      <th style="width:39%;">How State-Driven Does It (Course 7016)</th>
+      <th style="width:37%;">Command-Driven EM (<code>EM_TANK_CHARGE</code>)</th>
+      <th style="width:39%;">State-Driven EM (<em>Course 7016</em> pp. 139–140)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>1. State / Step Coordination</strong></td>
-      <td>Multi-step <strong><code>SFC</code></strong> chart (<code>Steps</code> + <code>Transitions</code> + <code>Termination</code>).</td>
-      <td><strong>No SFC!</strong> <code>A_COMMAND</code> selects a column in the <strong>State Values Table</strong> and writes every checked row at once.</td>
+      <td>Multi-step <strong><code>SFC</code></strong> sub-blocks (<code>Steps</code> + <code>Transitions</code> + <code>Termination = True</code>).</td>
+      <td><strong>Zero SFCs!</strong> <code>A_COMMAND</code> selects a column in the <strong>State Values Table</strong> and writes every checked row on that scan.</td>
     </tr>
     <tr>
       <td><strong>2. Permissives &amp; Interlocks</strong></td>
-      <td><code>CND</code> / <code>ACT</code> / <code>CALC</code> blocks on the FBD sheet (surfacing faults to the owning Phase's <code>FAIL_MONITOR</code>).</td>
-      <td>Lives on the <strong>FBD sheet</strong> — every-Scan <code>CND</code>/<code>CALC</code> health watchdogs (catching <code>Bad .ST</code> or wrong CM modes) + safety interlocks forcing <code>A_COMMAND := Close</code>.</td>
+      <td>Continuous <code>CND</code> / <code>ACT</code> / <code>CALC</code> blocks on the FBD sheet (surfacing faults to the Unit Phase's <code>FAIL_MONITOR</code>).</td>
+      <td>Lives on the companion <strong>FBD sheet</strong> — every-scan <code>CND</code>/<code>CALC</code> health watchdogs (catching <code>.ST &lt;= BAD</code> or wrong modes) + interlocks forcing a safe state.</td>
     </tr>
     <tr>
       <td><strong>3. Mode &amp; Value Routing</strong></td>
-      <td><code>XFR</code> / <code>CALC</code> / <code>ACT</code> blocks on the FBD sheet.</td>
-      <td>Folded straight into <strong>rows of the State Table</strong> (such as <code>MODE.TARGET</code> rows setting <code>= Cascade/</code> or <code>= Auto/</code>, or states pushing preset analog setpoints).</td>
+      <td><code>XFR</code> / <code>CALC</code> / <code>ACT</code> blocks or SFC step actions writing <code>MODE.TARGET</code> and analog targets.</td>
+      <td>Folded straight into <strong>rows of the State Table</strong> (<code>MODE.TARGET</code> rows setting <code>= Cascade/</code> or <code>= Auto/</code>, plus preset analog setpoint rows).</td>
     </tr>
     <tr>
       <td><strong>4. CM Command &amp; Feedback</strong></td>
-      <td>Explicit <code>CAS_SP.CV</code> writes in SFC actions paired with manual <code>PV.CV</code> <code>CND</code> checks.</td>
-      <td>Built automatically into each row's <strong>Write Path</strong> (<code>CAS_SP.CV</code>) and <strong>Readback Path</strong> (<code>PV.CV</code>), confirming match status on <code>A_PV</code>!</td>
+      <td>Explicit <code>CAS_SP.CV</code> writes in SFC actions paired with manual <code>PV.CV</code> transition expressions.</td>
+      <td>Built into every row's <strong>Write Path</strong> (<code>CAS_SP.CV</code>) and <strong>Readback Path</strong> (<code>PV.CV</code>), automatically driving <code>^/A_PV.CV</code>!</td>
     </tr>
   </tbody>
 </table>
 
 <div class="callout">
-  <div class="callout-title">Plain-English Breakdown: What Does "<code>MODE.TARGET</code> Writes Fold Into Rows of the State Table" Mean?</div>
-  <p style="margin-bottom:6px;">Think of a valve's <strong><code>MODE</code></strong> as <strong>who is holding the steering wheel</strong>: <strong><code>CAS</code> (Cascade)</strong> means the Equipment Module holds the steering wheel (obeying <code>CAS_SP.CV</code>), while <strong><code>AUTO</code></strong> means the Operator holds the steering wheel (ignoring <code>CAS_SP.CV</code>). Switching who holds the wheel is <strong>Pattern 3 (Mode Routing)</strong>.</p>
-  <ul style="margin:0 0 6px;">
-    <li><strong>Command-Driven way (<code>EM_TANK_CHARGE</code>):</strong> You must write explicit code inside an SFC action or <code>ACT</code> block (<code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>) and separately build a <code>CND</code> or transition check to verify <code>MODE.ACTUAL = CAS</code>.</li>
-    <li><strong>State-Driven way ("folded into rows"):</strong> You write <strong>zero <code>ACT</code> blocks and zero SFC actions</strong> for mode switching. Instead, you simply add a regular row to the <code>Items × States</code> table whose Write path is <code>MODE.TARGET</code> and Readback path is <code>MODE.ACTUAL</code> (such as <code>BULK_MODE</code> right below the <code>BULK_CMD</code> row).</li>
-    <li><strong>Decoding Control Studio's <code>= Cascade/</code> and <code>= Auto/</code> cell syntax (<em>7016</em> p. 140):</strong> The leading <strong><code>=</code></strong> means <em>"write this value to the Write path <strong>and</strong> verify the Readback path matches it before confirming <code>A_PV</code>,"</em> while <strong><code>Cascade/</code></strong> and <strong><code>Auto/</code></strong> are how Control Studio displays mode values (<code>CAS</code> / <code>AUTO</code>) inside a State Table cell.</li>
-    <li><strong>Why this is so powerful on the plant floor:</strong> In <code>Bulk (3)</code>, row <code>BULK_MODE</code> writes <code>= Cascade/</code> and automatically checks <code>MODE.ACTUAL = CAS</code>—if an operator leaves the valve in <code>AUTO</code>, that row fails readback and drops <code>A_PV</code> to <code>Idle (255)</code> with zero extra FBD logic! Conversely, in <code>Auto Mode (4)</code>, row <code>BULK_MODE</code> writes <code>= Auto/</code> while <code>BULK_CMD</code> stays <code>(not written)</code>, handing the steering wheel back to the operator <em>without</em> moving or slamming the valve.</li>
+  <div class="callout-title">Plain-English Breakdown: Decoding <code>= Cascade/</code>, <code>= Auto/</code>, and Mode Rows Inside the State Table</div>
+  <p style="margin-bottom:6px;">Think of a child Control Module's <strong><code>MODE</code></strong> as <strong>who holds the steering wheel</strong>: <strong><code>CAS</code> (Cascade)</strong> gives the wheel to the Equipment Module (obeying <code>CAS_SP.CV</code>), whereas <strong><code>AUTO</code></strong> gives the wheel to the Operator faceplate (ignoring <code>CAS_SP.CV</code>).</p>
+  <ul style="margin:0 0 4px;">
+    <li><strong>Why mode switching folds into table rows:</strong> Instead of writing <code>ACT</code> blocks or SFC step actions to request <code>CAS</code>, you add a row to the <code>Items × States</code> table with Write Path <code>CM_BULK_XV/MODE.TARGET</code> and Readback Path <code>CM_BULK_XV/MODE.ACTUAL</code> (<em>Course 7016</em> p. 140).</li>
+    <li><strong>What <code>= Cascade/</code> and <code>= Auto/</code> mean:</strong> The leading <strong><code>=</code></strong> instructs DeltaV to <em>write this value in Phase A AND require the Readback path to match it in Phase B before confirming <code>A_PV</code></em>; <code>Cascade/</code> and <code>Auto/</code> are Control Studio's cell display strings for <code>CAS</code> and <code>AUTO</code>.</li>
+    <li><strong>Built-in mode diagnostics:</strong> If an operator leaves a valve in <code>AUTO</code> while the Equipment Module commands <code>Bulk (3)</code>, that mode row fails Readback and holds <code>A_PV = Idle (255)</code> automatically—zero extra FBD mode-check blocks required!</li>
   </ul>
 </div>
 
 <div class="callout">
-  <div class="callout-title">Native Verification Note: Where Does <code>FAIL_MONITOR</code> Actually Live?</div>
-  In Course <em>7016</em> (pp. 70, 202), <code>FAIL_MONITOR</code> is a native composite block automatically built into <strong>Unit Phases</strong> (when non-zero, it sends the Phase to <em>Holding</em>). Inside an <strong>Equipment Module</strong>, engineers build equivalent every-Scan watchdog blocks (<code>CND</code> / <code>CALC</code>) directly on the EM's <strong>FBD sheet</strong> to flag a stuck valve, wrong mode, or <code>Bad .ST</code>—and the upstream Unit Phase's <code>FAIL_MONITOR</code> monitors that EM alarm!
+  <div class="callout-title">Official DeltaV Boundary Note: Where Does <code>FAIL_MONITOR</code> Actually Live?</div>
+  In <em>Course 7016</em> (pp. 70, 202), <code>FAIL_MONITOR</code> is a native embedded composite inside a <strong>Unit Phase</strong> (when non-zero, it drives the Unit Phase to <code>HOLDING</code>). A State-Driven <strong>Equipment Module</strong> does not have an automatic <code>FAIL_MONITOR</code> composite—engineers place continuous <code>CND</code>/<code>CALC</code> watchdog blocks (such as <code>CND_ALIGN_ALM</code> or <code>CND_VLV_HEALTH</code>) on the Equipment Module's FBD sheet and monitor those alarm outputs inside the upstream Unit Phase's <code>FAIL_MONITOR</code>!
 </div>
 
-<h3>7.4 Course 7016 Case Study: 2-Stage Valve State-Driven EM (<code>EM_2STAGE_VLV</code>) &amp; <code>(not written)</code> Cells</h3>
-<p>Consider a 2-stage fill valve assembly (<code>CM_BULK_XV</code> + <code>CM_DRIB_XV</code>) modeled as a State-Driven EM with a Named Set of <code>Close = 1</code>, <code>Dribble = 2</code>, <code>Bulk = 3</code>, <code>Auto Mode = 4</code>, and mandatory <code>Idle = 255</code>. Look closely at two critical Control Studio rules demonstrated in this table (<em>7016</em> pp. 140, 166):</p>
-<ol>
-  <li><strong>CM-Level Paths Only:</strong> Every row's Outbound Write Path and Inbound Readback Path must point to a <em>CM-level front-door</em> parameter (writing <code>CM_BULK_XV/CAS_SP.CV</code> and reading back <code>CM_BULK_XV/PV.CV</code>—never deep internal <code>/DC1/</code> pins directly). Inside the CM, <code>CAS_SP</code> wires to <code>DC1/CAS_IN_D</code> and <code>DC1/PV_D</code> wires out to <code>PV</code>.</li>
-  <li><strong>Skipped / <code>(not written)</code> Cells:</strong> Unchecked cells in a state column are left untouched! In <strong><code>Auto Mode (4)</code></strong>, the EM writes <code>= Auto/</code> to both <code>MODE.TARGET</code> rows while leaving <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> as <strong><code>(not written)</code></strong>—cleanly returning both valves to the operator faceplate without slamming them shut! Meanwhile, <strong><code>Idle (255)</code></strong> leaves every cell <code>(not written)</code>.</li>
-</ol>
+<h3>7.4 Course 7016 Case Study: 2-Stage Valve State-Driven EM (<code>EM_2STAGE_VLV</code>), <code>(not written)</code> Cells &amp; Synchronized Scan Trace</h3>
+<p>Our second chapter case study (<code>EM_2STAGE_VLV</code>) models a 2-stage charge valve assembly containing two <strong>Subordinate (nested) Control Modules</strong>—<code>CM_BULK_XV</code> (large main flow valve) and <code>CM_DRIB_XV</code> (small fine-trim valve)—with Named Set states <code>Close = 1</code>, <code>Dribble = 2</code>, <code>Bulk = 3</code>, <code>Auto Mode = 4</code>, and mandatory <code>Idle = 255</code>. Study how <code>EM_2STAGE_VLV</code> demonstrates <strong>unchecked <code>(not written)</code> cells</strong> alongside <strong>Subordinate <code>'^/'</code> FBD watchdogs</strong> (<em>Course 7016</em> pp. 137–140, 164–166):</p>
 
 <table class="state-tbl">
   <thead>
     <tr>
       <th>Item Name</th>
-      <th>Outbound Write Path (CM-Level)</th>
-      <th>Inbound Readback Path (CM-Level)</th>
+      <th>Write Path (CM-Level)</th>
+      <th>Readback Path (CM-Level)</th>
       <th>1: Close</th>
       <th>2: Dribble</th>
       <th>3: Bulk</th>
@@ -7557,141 +7839,285 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </tbody>
 </table>
 
-<p style="font-size:10.5px; color:#475569;"><em>Course 7016 Cross-Reference:</em> In Emerson's actual Course <em>7016</em> labs, <code>BLENDER_COLOR</code> (pp. 126–133) builds a 2-stage valve using a <strong>Command-Driven</strong> EM (<code>EM-vlvnc-2stage</code>), while <code>BLENDER_OUTLET</code> (pp. 134–140, 164–166) builds a 2-valve manifold using a <strong>State-Driven</strong> EM (<code>EM_Outlet_State</code>) with this exact <code>Items × States</code> table and <code>Auto Mode</code> release pattern! <code>EM_2STAGE_VLV</code> in Visual Explorer combines both lessons so you can test <code>Dribble</code>/<code>Bulk</code> alongside <code>Auto Mode</code> <code>(not written)</code> cells live.</p>
+<p style="font-size:10.2px; color:#475569;"><em>Official Course 7016 Cross-Reference:</em> In <em>Course 7016</em>, <code>BLENDER_COLOR</code> (pp. 126–133) builds a 2-stage charge valve as a <strong>Command-Driven</strong> Equipment Module (<code>EM-vlvnc-2stage</code>), whereas <code>BLENDER_OUTLET</code> (pp. 134–140, 164–166) builds a 2-valve outlet manifold (<code>PRODUCT_VLV</code> + <code>WASTE_VLV</code>) as a <strong>State-Driven</strong> Equipment Module (<code>EM_Outlet_State</code>) with this exact 4-row <code>Items × States</code> structure and <code>Auto Mode</code> <code>(not written)</code> release pattern. <code>EM_2STAGE_VLV</code> unites 2-stage <code>Bulk</code>/<code>Dribble</code> staging with State-Driven <code>Auto Mode</code> <code>(not written)</code> handback so you can compare both architectures directly.</p>
 
-<div class="callout good">
-  <div class="callout-title">Quick Rule of Thumb for Reading Course 7016 &amp; Real-Plant EMs</div>
-  <ul style="margin:4px 0 0;">
-    <li><strong>Timed sequential order required?</strong> (<em>first open feed valve, wait until cutoff weight, next close valve and settle, then start agitator</em>): DeltaV uses a <strong>Command-Driven EM</strong>, which <em>does</em> have multi-step <code>SFC</code>s and usually uses all 4 patterns (3 if purely discrete).</li>
-    <li><strong>Instant simultaneous lineup?</strong> (<em>Close, Dribble, Bulk, Route_Tank_A, Auto Mode</em>): DeltaV uses a <strong>State-Driven EM</strong>, which has <strong>zero <code>SFC</code>s</strong>—just the <strong>Items &amp; State Table</strong> (bundling Patterns 1, 3, and 4) plus the <strong>FBD sheet</strong> (where subordinate CMs and Pattern 2 health/interlock blocks live).</li>
-  </ul>
-</div>
+<div class="code-box"><span class="cmt">(* Companion FBD Sheet on EM_2STAGE_VLV — Notice '^/' for Subordinate Contained CMs vs. '//' for Plant-Area Trip CM! *)</span>
+<span class="cmt">(* 1. CND_VLV_HEALTH (#1, wired to ^/VLV_HEALTH_ALM) — Catches Bad .ST, Wrong Mode, or Readback Mismatch: *)</span>
+(<span class="str">'^/CM_DRIB_XV/PV.ST'</span> &lt;= <span class="kw">BAD</span>) <span class="kw">OR</span> (<span class="str">'^/CM_BULK_XV/PV.ST'</span> &lt;= <span class="kw">BAD</span>)
+  <span class="kw">OR</span> ((<span class="str">'^/A_COMMAND.CV'</span> != <span class="str">'em_2stage:Idle'</span>) <span class="kw">AND</span> (<span class="str">'^/A_PV.CV'</span> != <span class="str">'^/A_COMMAND.CV'</span>))
 
-<h4>7.4.0 Inside the Controller Engine: Exactly How DeltaV Evaluates a State Table Scan-by-Scan (Computing <code>A_PV</code>!)</h4>
-<p>Many engineers assume a State Table only writes commands once and forgets about them. In reality, DeltaV runs a <strong>two-phase scan engine</strong> on every single controller heartbeat (e.g., every 1.0 second) for every State-Driven EM:</p>
-<ol>
-  <li><strong>Phase A — Command Execution (Top-to-Bottom Column Write):</strong> The controller looks up the column matching <code>'^/A_TARGET.CV'</code> (for example, Column <code>3: Bulk</code> in <code>EM_2STAGE_VLV</code>). For every row whose cell is <strong>checked</strong> (e.g., <code>= OPEN</code>, <code>= Cascade/</code>), DeltaV writes that value to the row's <strong>Write parameter path</strong> (e.g., <code>CM_BULK_XV/CAS_SP.CV</code>). For every row whose cell is unchecked — displayed as <strong><code>(not written)</code></strong> — DeltaV skips that row completely and leaves the device untouched!</li>
-  <li><strong>Phase B — Automatic <code>A_PV</code> Readback AND-Gate (Every Scan!):</strong> On the very same scan, DeltaV inspects the <strong>Readback parameter path</strong> of every checked row in the active column:
-    <ul>
-      <li><strong>In Column <code>3: Bulk</code> (4 checked rows):</strong> DeltaV internally evaluates:<br/>
-        <code>(CM_BULK_XV/PV.CV = OPEN) AND (CM_DRIB_XV/PV.CV = OPEN) AND (CM_BULK_XV/MODE.ACTUAL = CAS) AND (CM_DRIB_XV/MODE.ACTUAL = CAS)</code>.<br/>
-        Only when <strong>ALL FOUR</strong> match does DeltaV set <code>'^/A_PV.CV' := '2stage:Bulk'</code>! If even <em>one</em> valve drops to <code>AUTO</code> or fails to reach its limit switch, <code>'^/A_PV.CV'</code> immediately drops back to <strong><code>Idle (255)</code></strong>!</li>
-      <li><strong>In Column <code>4: Auto Mode</code> (2 checked rows, 2 <code>(not written)</code> rows):</strong> DeltaV checks ONLY the two mode rows:<br/>
-        <code>(CM_BULK_XV/MODE.ACTUAL = AUTO) AND (CM_DRIB_XV/MODE.ACTUAL = AUTO)</code>.<br/>
-        Because <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> are <code>(not written)</code>, DeltaV neither commands them closed nor checks their <code>PV.CV</code>—so <code>'^/A_PV.CV'</code> cleanly confirms <code>Auto Mode</code> while leaving the valves exactly where they were!</li>
-      <li><strong>In Column <code>255: Idle</code> (0 checked rows):</strong> Every cell is <code>(not written)</code>, so the EM stops issuing state writes and <code>'^/A_PV.CV'</code> stays at <code>Idle (255)</code>.</li>
-    </ul>
-  </li>
-</ol>
+<span class="cmt">(* 2. CND_TANK_TRIP (#2) hardwired to ACT_FORCE_CLOSE (#3) — External Tank High-High Safety Override: *)</span>
+<span class="cmt">(* CND_TANK_TRIP expression: *)</span>    <span class="str">'//CM_TANK_HIHI/PV.CV'</span> = 1
+<span class="cmt">(* ACT_FORCE_CLOSE expression: *)</span>  <span class="str">'^/A_COMMAND.CV'</span> <span class="kw">:=</span> <span class="str">'em_2stage:Close'</span>;</div>
 
-<h4>7.4.1 Real-Plant 2:00 AM Troubleshooting Cases (Chapter 7 Mastery)</h4>
+<h4>7.4.1 Synchronized Scan-by-Scan Numerical Trace Across Normal Travel, Faults &amp; <code>(not written)</code> Handback</h4>
+<p>Follow the controller scan clock second-by-second below to see how Phase A (column writes), Phase B (<code>^/A_PV.CV</code> Readback AND-Gate), and the companion FBD blocks interact across ten real plant moments:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:15%;">Scan Moment</th>
+      <th style="width:17%;"><code>A_COMMAND</code> / <code>A_TARGET</code></th>
+      <th style="width:24%;">Live Child CM Readbacks</th>
+      <th style="width:18%;">Phase B <code>^/A_PV.CV</code></th>
+      <th style="width:26%;">Companion FBD Blocks &amp; Outputs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. <code>t = 0.0 s</code></strong><br/>(<code>EM_XFER_HDR</code>)</td>
+      <td><code>HEADER_CLOSED</code> / <code>HEADER_CLOSED</code></td>
+      <td><code>XV101..103 = CLOSED</code> (<code>CAS</code>), <code>PMP = STOPPED</code> (<code>CAS</code>), <code>PT = 2.5 bar</code> (<code>GOOD</code>)</td>
+      <td><strong><code>HEADER_CLOSED</code></strong><br/>(8/8 rows match)</td>
+      <td><code>CND_PATH_OK = 0</code> (Pump <code>STOP</code>); <code>CND_HDR_HI = 0</code>; <code>PRE_OUT_D = 0</code>, <code>TMR = 0.0 s</code>, <code>ALIGN_ALM = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>t = 1.0 s</code></strong><br/>(Command Tank A)</td>
+      <td><code>ROUTE_TANK_A</code> / <code>ROUTE_TANK_A</code></td>
+      <td><code>XV101</code> stroking (<code>PV = CLOSED</code>), <code>XV102..103 = CLOSED</code>, <code>PMP = STOPPED</code></td>
+      <td><strong><code>Idle (255)</code></strong><br/>(<code>XV101_SP</code> &amp; <code>PMP_SP</code> mismatch)</td>
+      <td><code>CND_PATH_OK = 0</code> holds Pump <code>STOP</code> (no dead-head!); <code>TMR = 1.0 s &lt; 8.0 s</code>, <code>PRE_OUT_D = 0</code>, <strong><code>ALIGN_ALM = 0</code></strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>t = 2.5 s</code></strong><br/>(Valve Limit Hits)</td>
+      <td><code>ROUTE_TANK_A</code> / <code>ROUTE_TANK_A</code></td>
+      <td><code>XV101 = OPEN</code>, <code>XV102..103 = CLOSED</code>, <code>PMP</code> contactor energizing (<code>STOPPED</code>)</td>
+      <td><strong><code>Idle (255)</code></strong><br/>(7/8 match; waiting on Pump <code>PV</code>)</td>
+      <td><strong><code>CND_PATH_OK = 1</code></strong> energizes <code>ACT_PMP_GATE (#2)</code>, writing <code>CM_XFER_PMP/CAS_SP.CV := START</code>; <code>TMR = 2.5 s</code>, <code>ALIGN_ALM = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>t = 3.0 s</code></strong><br/>(Route Confirmed)</td>
+      <td><code>ROUTE_TANK_A</code> / <code>ROUTE_TANK_A</code></td>
+      <td><code>XV101 = OPEN</code>, <code>XV102..103 = CLOSED</code>, <code>PMP = RUNNING</code>, all 4 modes <code>CAS</code></td>
+      <td><strong><code>ROUTE_TANK_A</code></strong><br/>(8/8 rows match!)</td>
+      <td><code>CND_PATH_OK = 1</code> keeps Pump <code>RUNNING</code>; mismatch clears so <code>TMR</code> resets to <code>0.0 s</code>, <code>PRE_OUT_D = 0</code>, <code>ALIGN_ALM = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>5. <code>t = 40.0 s</code></strong><br/>(<code>XV102</code> Leaks Open)</td>
+      <td><code>ROUTE_TANK_A</code> / <code>ROUTE_TANK_A</code></td>
+      <td><code>XV101 = OPEN</code>, <strong><code>XV102 = OPEN</code> (Fault!)</strong>, <code>XV103 = CLOSED</code></td>
+      <td><strong><code>Idle (255)</code></strong><br/>(Instant drop on Scan 1!)</td>
+      <td><strong><code>CND_PATH_OK = 0</code></strong> stops <code>CM_XFER_PMP</code> immediately (zero Tank B cross-mix!); <code>TMR = 1.0 s &lt; 8.0 s</code>, <code>PRE_OUT_D = 0</code>, <code>ALIGN_ALM = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>t = 48.0 s</code></strong><br/>(Jam Persists <code>8 s</code>)</td>
+      <td><code>ROUTE_TANK_A</code> / <code>ROUTE_TANK_A</code></td>
+      <td><code>XV102</code> still stuck <code>OPEN</code>; <code>PMP = STOPPED</code></td>
+      <td><strong><code>Idle (255)</code></strong></td>
+      <td><code>CND_ALIGN_ALM</code> timer reaches <code>8.0 s</code>: <strong><code>PRE_OUT_D = 1</code> &amp; <code>OUT_D = 1</code> set <code>^/ALIGN_ALM.CV = True</code></strong>!</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>t = 60.0 s</code></strong><br/>(<code>PT .ST = BAD</code> @ <code>2.5 bar</code>)</td>
+      <td>Forced to <code>HEADER_CLOSED</code></td>
+      <td><code>CM_HDR_PT = 2.5 bar</code> with <strong><code>OUT.ST = Bad: SensorFailure</code></strong></td>
+      <td><strong><code>HEADER_CLOSED</code></strong><br/>(once valves close)</td>
+      <td><code>CND_HDR_HI = 1</code> (via <code>OUT.ST &lt;= BAD</code>) fires <code>ACT_SAFE_CLOSE</code>, writing <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>8. <code>EM_2STAGE</code></strong><br/>Command <code>Dribble (2)</code></td>
+      <td><code>Dribble (2)</code> / <code>Dribble (2)</code></td>
+      <td><code>CM_BULK_XV = CLOSED</code> (<code>CAS</code>), <code>CM_DRIB_XV = OPEN</code> (<code>CAS</code>, <code>.ST = GOOD</code>)</td>
+      <td><strong><code>Dribble</code></strong><br/>(4/4 checked rows match)</td>
+      <td><code>CND_VLV_HEALTH = 0</code> (<code>VLV_HEALTH_ALM = 0</code>); fine-trim dribble charge active.</td>
+    </tr>
+    <tr>
+      <td><strong>9. <code>EM_2STAGE</code></strong><br/>Switch to <code>Auto Mode (4)</code></td>
+      <td><code>Auto Mode (4)</code> / <code>Auto Mode (4)</code></td>
+      <td><code>BULK_MODE = AUTO</code>, <code>DRIB_MODE = AUTO</code>; <strong><code>CM_DRIB_XV</code> stays <code>OPEN</code>!</strong></td>
+      <td><strong><code>Auto Mode</code></strong><br/>(2/2 checked rows match!)</td>
+      <td><code>BULK_CMD</code> &amp; <code>DRIBBLE_CMD</code> are <code>(not written)</code>—skipped in Phase A &amp; Phase B so Dribble does NOT slam shut!</td>
+    </tr>
+    <tr>
+      <td><strong>10. <code>EM_2STAGE</code></strong><br/>Operator Strokes Both</td>
+      <td><code>Auto Mode (4)</code> / <code>Auto Mode (4)</code></td>
+      <td>Operator opens <code>CM_BULK_XV = OPEN</code> &amp; <code>CM_DRIB_XV = OPEN</code> in <code>AUTO</code></td>
+      <td><strong>Stays <code>Auto Mode</code>!</strong></td>
+      <td>Because <code>CAS_SP</code> rows are <code>(not written)</code>, operator strokes either valve freely without breaking <code>A_PV = Auto Mode</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>7.4.2 Four-Architecture Real-Plant Crosswalk: Choosing the Right Equipment Module Pattern</h4>
+<p>In real Emerson plants and training labs, you will encounter four distinct ways engineers coordinate groups of valves and motors. Use this crosswalk to recognize instantaneously which architecture you are looking at in Control Studio:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:20%;">Design Dimension</th>
+      <th style="width:20%;">1. Shared Header State-Driven EM (<code>EM_XFER_HDR</code>)</th>
+      <th style="width:20%;">2. Contained-CM State-Driven EM (<code>EM_2STAGE_VLV</code> / <em>7016</em> <code>BLENDER_OUTLET</code>)</th>
+      <th style="width:20%;">3. Command-Driven 2-Stage SFC EM (<em>7016</em> <code>BLENDER_COLOR</code>)</th>
+      <th style="width:20%;">4. PCSD Command-Driven EM (<code>3WT-0001-NEUT</code>, Ch. 11)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Primary Engine in Control Studio</strong></td>
+      <td><code>Items × States</code> Table + continuous <code>FBD</code> anti-cross-mix &amp; PT sheet.</td>
+      <td><code>Items × States</code> Table w/ <code>(not written)</code> <code>Auto Mode</code> + <code>FBD</code> health sheet.</td>
+      <td><code>COMMAND_00001..00004</code> graphical <code>SFC</code> charts (<em>7016</em> pp. 130–132).</td>
+      <td><code>IDLE</code> / <code>OFF</code> <code>SFC</code>s + <code>DEV01..DEV11</code> FBD composites + <code>MONITOR</code> composite.</td>
+    </tr>
+    <tr>
+      <td><strong>Child CM Hierarchy &amp; Path Prefix</strong></td>
+      <td>Standalone Plant-Area CMs; bare in table, <code>'//CM_HDR_XV101/...'</code> on FBD.</td>
+      <td>Subordinate contained CMs; bare in table, <code>'^/CM_DRIB_XV/...'</code> on FBD.</td>
+      <td>Subordinate contained <code>COLOR_IN_VLV</code> (<code>2STAGE_VALVE</code> class, <em>7016</em> p. 129).</td>
+      <td>Standalone Plant-Area CMs wired through standardized <code>DEVxx</code> interface blocks.</td>
+    </tr>
+    <tr>
+      <td><strong>How <code>A_PV</code> Confirms</strong></td>
+      <td>Live every-scan AND-Gate across all 8 checked Readback rows.</td>
+      <td>Live every-scan AND-Gate across checked rows (2 rows in <code>Auto Mode</code>, 4 in <code>Bulk</code>).</td>
+      <td>Latches command name when active <code>COMMAND_nnnnn</code> SFC hits <code>Termination = True</code>.</td>
+      <td>SFC termination after <code>DEVxx</code> feedback bits confirm device states.</td>
+    </tr>
+    <tr>
+      <td><strong>Best Real-Plant Use Case</strong></td>
+      <td>Shared solvent/CIP distribution headers with strict anti-cross-mix interlocks.</td>
+      <td>Replicated unit valve manifolds needing zero-SFC snap lineups &amp; bumpless <code>AUTO</code> release.</td>
+      <td>Multi-step timed equipment sequences (purge, pre-wet, dose, settle, post-flush).</td>
+      <td>Large enterprise batch skids standardizing <code>OAR</code>, <code>HOLD_MONITOR</code>, and <code>SENTINEL</code> rollups.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>7.4.3 Four Real-Plant 2:00 AM Troubleshooting Cases (Chapter 7 Mastery)</h4>
 <div class="two-col">
   <div class="card">
     <h4>Case 7A: "<code>EM_XFER_HDR</code> Shows <code>A_COMMAND = ROUTE_TANK_B</code>, Yet <code>A_PV</code> Stays Stuck at <code>Idle</code>!"</h4>
-    <p><strong>Control Studio Triage:</strong> Open <code>EM_XFER_HDR</code> On-Line, click its <strong>State Table</strong> in <code>Hierarchy View</code>, and scan down the <code>ROUTE_TANK_B</code> column against the On-Line Readback column. You immediately spot TWO red rows: <code>XV102_MODE</code> expects <code>= Cascade/</code> but reads <code>AUTO</code>, and <code>XV102_SP</code> expects <code>= OPEN</code> but reads <code>CLOSED</code>! Because an operator left <code>CM_HDR_XV102/DC1/MODE.ACTUAL = AUTO</code>, <code>DC1</code> ignored <code>CAS_IN_D</code> and dropped <code>EM_XFER_HDR</code>'s <code>A_PV</code> to <code>Idle (255)</code>. Return <code>CM_HDR_XV102</code> to <code>CAS</code> so both rows turn green and <code>A_PV</code> confirms <code>ROUTE_TANK_B</code>!</p>
+    <p><strong>Control Studio Triage:</strong> Open <code>EM_XFER_HDR</code> On-Line, click <strong>State Table</strong> in <code>Hierarchy View</code>, and scan down the <code>ROUTE_TANK_B</code> column against On-Line Readback. Two rows show mismatches: <code>XV102_MODE</code> expects <code>= Cascade/</code> but reads <code>AUTO</code>, and <code>XV102_SP</code> expects <code>= OPEN</code> but reads <code>CLOSED</code>! Either an operator placed <code>CM_HDR_XV102/DC1</code> in <code>AUTO</code> after the state write, or <code>CAS</code> was left unchecked in <code>DC1</code>'s Permitted Modes. Restore <code>CM_HDR_XV102</code> to <code>CAS</code> so both rows turn green, <code>CND_PATH_OK</code> starts the pump, and <code>A_PV</code> confirms <code>ROUTE_TANK_B</code>.</p>
   </div>
   <div class="card">
     <h4>Case 7B: "Why Did Switching <code>EM_2STAGE_VLV</code> to <code>Auto Mode (4)</code> Leave the Dribble Valve Open?"</h4>
-    <p><strong>Control Studio Triage:</strong> That is <strong>intentional design</strong>! Open the State Table and inspect Column <code>4: Auto Mode</code>: rows <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code>, while <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> are unchecked <strong><code>(not written)</code></strong> cells. DeltaV neither writes a new command nor requires a readback match on unchecked cells—handing both valves smoothly back to the operator faceplate without slamming an active valve shut!</p>
+    <p><strong>Control Studio Triage:</strong> That is <strong>intentional bumpless-handback design</strong> (<em>Course 7016</em> pp. 140, 166)! Inspect Column <code>4: Auto Mode</code> in the State Table: rows <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code>, while <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> are unchecked <strong><code>(not written)</code></strong> cells. DeltaV neither writes a new <code>CAS_SP.CV</code> command nor checks <code>PV.CV</code> on unchecked cells—handing both valves back to the operator faceplate without slamming an active valve shut!</p>
+  </div>
+</div>
+<div class="two-col" style="margin-top:8px;">
+  <div class="card">
+    <h4>Case 7C: "Blender 600's New Outlet EM Alarms Whenever Blender 500's Valve Loses Air!"</h4>
+    <p><strong>Control Studio Triage:</strong> Open the <code>BLENDER_OUTLET</code> Equipment Module Class FBD watchdog sheet. Instead of referencing the Subordinate contained valve via container-relative <code>'^/PRODUCT_VLV/PV.ST' &lt;= BAD</code>, someone hardcoded global tag <code>'//BL_500_PROD_XV/PV.ST' &lt;= BAD</code>! When the class was instantiated onto Blender 600, its FBD block stayed pointed at Blender 500. Replace <code>'//'</code> with container-relative <code>'^/PRODUCT_VLV/...'</code> in the Equipment Module Class (<em>Course 7017</em> p. 237).</p>
+  </div>
+  <div class="card">
+    <h4>Case 7D: "During a High-Pressure Spike, <code>EM_XFER_HDR/A_COMMAND.CV</code> Chatters Between <code>ROUTE_TANK_A</code> and <code>HEADER_CLOSED</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Write contention! Inside <code>EM_XFER_HDR</code>, <code>ACT_SAFE_CLOSE (#4)</code> writes <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code> while pressure exceeds <code>6.0 bar</code>. Upstairs, the calling Unit Phase used a continuous <code>[N]</code> action (<code>'//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</code>) instead of a <code>[P]</code> Pulse action + <code>FAIL_MONITOR</code>! Change the Unit Phase action qualifier from <code>[N]</code> to <code>[P]</code> and add the header trip to <code>FAIL_MONITOR</code> so the Unit Phase transitions cleanly to <code>HOLDING</code>.</p>
   </div>
 </div>
 
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Bare State-Table Rows vs. Quoted FBD Safety Expressions in the Same State-Driven EM</div>
-  • <strong>Inside the State Table (<code>EM_XFER_HDR</code> / <code>EM_2STAGE_VLV</code>):</strong> Write Path = bare <code>CM_HDR_XV102/CAS_SP.CV</code> | Readback Path = bare <code>CM_HDR_XV102/PV.CV</code> | Cell = <code>= CLOSE</code> (or unchecked <code>(not written)</code>). Zero single quotes, zero <code>//</code>, zero <code>:=</code>!<br/>
-  • <strong>On the Companion FBD Safety Sheet (<code>CND_HDR_HI</code> Hardwired to <code>ACT_SAFE_CLOSE</code>):</strong><br/>
-    Condition: <code>('//CM_HDR_PT/AI1/OUT.CV' &gt; 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' &lt;= BAD)</code> <em>(Quoted <code>'//'</code> + <code>=</code>/<code>&gt;</code>/<code>&lt;=</code>)</em><br/>
-    Action: <code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code> <em>(Quoted <code>'^/'</code> + <code>:=</code> + Named Set + <code>;</code>)</em><br/>
-  • <strong>Subordinate Nested CM Watchdog (<code>EM_2STAGE_VLV</code>):</strong> <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> <em>(Uses <code>'^/'</code> instead of <code>'//'</code> because <code>CM_DRIB_XV</code> is nested inside <code>EM_2STAGE_VLV</code>!)</em>
+  <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Three Path Styles Inside One State-Driven Equipment Module — Never Mix Them Up!</div>
+  • <strong>1. Inside the State Table (<code>Items</code> Area):</strong> Bare CM-level paths — Write <code>CM_DRIB_XV/CAS_SP.CV</code>, Readback <code>CM_DRIB_XV/PV.CV</code>, Cell <code>= OPEN</code> or <code>(not written)</code>. Zero single quotes, zero <code>//</code> or <code>^/</code>, zero <code>/DC1/</code>, zero <code>:=</code>!<br/>
+  • <strong>2. On the EM FBD Sheet Referencing a Subordinate Contained CM:</strong> Quoted container-relative <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> (<code>'^/'</code> starts at the owning Equipment Module and steps into its contained child Control Module).<br/>
+  • <strong>3. On the EM FBD Sheet Referencing a Standalone Plant-Area CM:</strong> Quoted root path <code>'//CM_HDR_PT/AI1/OUT.CV' &gt; 6.0</code> or <code>'//CM_TANK_HIHI/PV.CV' = 1</code> (<code>'//'</code> jumps to any standalone Plant-Area Control Module or Equipment Module by tag).
 </div>
 
 <!-- WORKSHOP 8 -->
 <div class="workshop page-break">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 8: 3-in-1 Pattern Folding, <code>(not written)</code> Operator Handback &amp; Manual Valve Stroke in <code>Auto Mode (4)</code> on <code>EM_2STAGE_VLV</code></span>
+    <span class="ws-title">Workshop 8: Zero-SFC Snap Lineups, <code>(not written)</code> Handback, Mechanical Stuck-Bulk Fault, Subordinate <code>'^/'</code> Watchdog &amp; <code>Idle (255)</code> Audit on <code>EM_2STAGE_VLV</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws8" target="_blank" title="Open Workshop 8 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 16 Min</span>
+    <span class="ws-badge">5 Guided Labs • 20 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>EM_2STAGE_VLV (State-Driven 2-Stage — 7016)</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 8</code></strong>), and click <strong><code>Reset 2-Stage</code></strong>.<br/>
-      • <strong>Official Control Studio Click Path:</strong> Open <code>EM_2STAGE_VLV</code> and inspect its <code>State Table</code> (unchecked <code>(not written)</code> cells in <code>Auto Mode</code> &amp; <code>Idle</code>) alongside Subordinate CMs <code>CM_BULK_XV</code> &amp; <code>CM_DRIB_XV</code> on the FBD sheet (<em>Course 7016</em> pp. 137–140, 166).
+      • <strong>Visual Explorer:</strong> Select <strong><code>EM_2STAGE_VLV (State-Driven 2-Stage — 7016)</code></strong>, open <strong><code>🎓 Lab Runner</code></strong> (<strong><code>Workshop 8</code></strong>) alongside <strong><code>📋 Param View</code></strong>, and click <strong><code>Reset 2-Stage</code></strong>.<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>EM_2STAGE_VLV</code> and inspect its <code>State Table</code> (unchecked <code>(not written)</code> cells in <code>Auto Mode</code> &amp; <code>Idle</code>) alongside Subordinate Control Modules <code>CM_BULK_XV</code> &amp; <code>CM_DRIB_XV</code> on the FBD sheet (<em>Course 7016</em> pp. 137–140, 164–166).
     </div>
     <ol>
       <li><strong>Lab 8A — Zero-SFC Snap Lineup &amp; Phase B 4-Clause Readback AND-Gate:</strong>
         <ul>
-          <li>On Tab <strong><code>1. Items &amp; State Table</code></strong>, click <strong><code>Bulk (3)</code></strong> (<code>Bulk = OPEN</code>, <code>Drib = OPEN</code>, both <code>MODE = Cascade/</code>, <code>^/A_PV.CV = Bulk</code>), then click <strong><code>Dribble (2)</code></strong> (<code>CM_BULK_XV</code> snaps <code>CLOSED</code> while <code>CM_DRIB_XV</code> stays <code>OPEN</code> — zero SFCs!).</li>
+          <li>Load <strong><code>Lab 8A</code></strong> on Tab <strong><code>1. Items &amp; State Table</code></strong>. Command <strong><code>Bulk (3)</code></strong> (all 4 rows turn green and <code>'^/A_PV.CV'</code> confirms <code>Bulk (3)</code>), then switch <code>CM_BULK_XV</code> to <strong><code>MODE: AUTO (operator)</code></strong> and watch <code>BULK_MODE</code> fail readback and immediately drop <code>'^/A_PV.CV'</code> to <code>Idle (255)</code>!</li>
         </ul>
       </li>
-      <li><strong>Lab 8B — Proving <code>(not written)</code> Operator Handback &amp; Live Operator Stroke in <code>Auto Mode (4)</code>:</strong>
+      <li><strong>Lab 8B — Proving <code>(not written)</code> Operator Handback &amp; Live Manual Stroke in <code>Auto Mode (4)</code>:</strong>
         <ul>
-          <li>While in <strong><code>Dribble (2)</code></strong> (<code>Bulk=CLOSED</code>, <code>Drib=OPEN</code>), click <strong><code>Auto Mode (4)</code></strong>: verify in <strong><code>📋 Param View</code></strong> that <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> show <code>(not written)</code> so <code>CM_DRIB_XV</code> <strong>stays OPEN without slamming shut</strong>, while <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> write <code>= Auto/</code> and confirm <strong><code>^/A_PV.CV = Auto Mode</code></strong>!</li>
-          <li>Click <strong><code>Bulk (3)</code></strong>, toggle <strong><code>.ST: BAD</code></strong> on <code>CM_DRIB_XV</code>, and inspect <code>CND_VLV_HEALTH (#1)</code> on Tab <strong><code>2</code></strong> (<code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> — notice <code>'^/'</code> because <code>CM_DRIB_XV</code> is a Subordinate CM nested inside <code>EM_2STAGE_VLV</code>!). Restore <strong><code>.ST: GOOD</code></strong>, test <strong><code>Tank Trip: TRIPPED!</code></strong> (<code>ACT_FORCE_CLOSE</code> writes <code>'^/A_COMMAND.CV' := '2stage:Close';</code>), and inspect Tab <strong><code>3. Full Control Studio</code></strong> with <code>4-Pattern Lens: ON</code>.</li>
+          <li>Load <strong><code>Lab 8B</code></strong> (running in <code>Dribble (2)</code> with <code>CM_DRIB_XV = OPEN</code>). Click <strong><code>Auto Mode (4)</code></strong>: verify <code>CM_DRIB_XV</code> <strong>stays OPEN without slamming shut</strong> because <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> are <code>(not written)</code>, while <code>'^/A_PV.CV'</code> confirms <code>Auto Mode (4)</code>. Next click <strong><code>Op Faceplate: Hold</code></strong> so it reads <strong><code>Op Faceplate: OPEN!</code></strong>—proving the operator can stroke both valves in <code>AUTO</code> while <code>'^/A_PV.CV'</code> stays confirmed!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 8C — Mechanical Valve Jam During Bulk-to-Dribble Transition (<code>Bulk XV: STUCK OPEN!</code>):</strong>
+        <ul>
+          <li>Load <strong><code>Lab 8C</code></strong> (running in <code>Bulk (3)</code>). Click <strong><code>Bulk XV: Normal</code></strong> so it reads <strong><code>Bulk XV: STUCK OPEN!</code></strong>, then command <strong><code>Dribble (2)</code></strong>: inspect Tab 1 where <code>BULK_CMD</code> expects <code>= CLOSE</code> but reads <code>✗ OPEN</code>, dropping <code>'^/A_PV.CV'</code> to <code>Idle (255)</code> and tripping <code>CND_VLV_HEALTH (#1)</code> on Tab 2! Click <strong><code>Bulk XV: STUCK OPEN!</code></strong> again to free the stem and watch <code>Dribble (2)</code> confirm.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 8D — Subordinate Control Module <code>'^/CM_DRIB_XV/PV.ST &lt;= BAD'</code> Watchdog &amp; Tank Trip Safe-Close:</strong>
+        <ul>
+          <li>Load <strong><code>Lab 8D</code></strong> (<code>Bulk (3)</code> on Tab 2). Click <code>CM_DRIB_XV</code> <strong><code>.ST: GOOD</code></strong> so it reads <strong><code>.ST: BAD ✕</code></strong>: <code>CND_VLV_HEALTH (#1)</code> evaluates container-relative <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> and drives <code>'^/VLV_HEALTH_ALM.CV' = True</code>. Then click <strong><code>Tank Trip: Clear</code></strong> so it reads <strong><code>Tank Trip: TRIPPED!</code></strong> and watch <code>CND_TANK_TRIP (#2)</code> fire <code>ACT_FORCE_CLOSE (#3)</code> to force <code>Close (1)</code>.</li>
+        </ul>
+      </li>
+      <li><strong>Lab 8E — Mandatory <code>Idle (255)</code> All-Skipped Column &amp; Tab 3 Full Control Studio <code>4-Pattern Lens</code>:</strong>
+        <ul>
+          <li>Load <strong><code>Lab 8E</code></strong> (<code>Dribble (2)</code> on Tab 1). Command <strong><code>Idle (255)</code></strong> and verify all 4 rows display <code>(not written)</code> so <code>CM_DRIB_XV</code> holds its last position while <code>'^/A_PV.CV'</code> reports <code>Idle (255)</code>. Then switch to Tab <strong><code>3. Full Control Studio</code></strong>, turn <strong><code>4-Pattern Lens: ON</code></strong>, and command <strong><code>Bulk (3)</code></strong> while inspecting the two nested Subordinate Control Module boxes at bottom right.</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.45pt;">
+    <table class="ch4-tbl" style="margin:6px 0 8px;">
       <thead>
         <tr>
           <th style="width:21%;">State Column</th>
-          <th style="width:27%;">Checked Rows Written</th>
+          <th style="width:27%;">Checked Rows Written (Phase A)</th>
           <th style="width:25%;">Unchecked <code>(not written)</code> Rows</th>
-          <th style="width:27%;">Live <code>^/A_PV.CV</code> Behavior</th>
+          <th style="width:27%;">Phase B <code>^/A_PV.CV</code> Proof Rule</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>3: Bulk</code></strong></td>
-          <td><code>BULK/DRIB_CMD = OPEN</code> + <code>MODE = Cascade/</code></td>
+          <td><strong><code>2: Dribble</code> / <code>3: Bulk</code></strong></td>
+          <td><code>BULK_CMD</code>, <code>DRIBBLE_CMD</code> + both <code>MODE = Cascade/</code></td>
           <td>None (all 4 rows checked)</td>
-          <td><code>Bulk</code> only if all 4 readbacks match</td>
+          <td>Confirms only while all 4 Readback paths match &amp; <code>.ST</code> is Good</td>
         </tr>
         <tr>
           <td><strong><code>4: Auto Mode</code></strong></td>
-          <td><code>BULK_MODE = Auto/</code>, <code>DRIB_MODE = Auto/</code></td>
-          <td><strong><code>BULK_CMD</code> &amp; <code>DRIB_CMD</code></strong></td>
-          <td><strong>Stays <code>Auto Mode</code></strong> even as operator strokes valves!</td>
+          <td><code>BULK_MODE = Auto/</code>, <code>DRIBBLE_MODE = Auto/</code></td>
+          <td><strong><code>BULK_CMD</code> &amp; <code>DRIBBLE_CMD</code></strong></td>
+          <td><strong>Stays <code>Auto Mode</code></strong> even as operator strokes valves manually!</td>
         </tr>
         <tr>
           <td><strong><code>255: Idle</code></strong></td>
           <td>None (0 checked rows)</td>
           <td>All 4 rows <code>(not written)</code></td>
-          <td>Always <code>Idle (255)</code> (mandatory Named Set entry)</td>
+          <td>Always reports <code>Idle (255)</code> (mandatory Named Set fallback entry)</td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Path Fix-It:</strong> Why does <code>CND_VLV_HEALTH</code> inside <code>EM_2STAGE_VLV</code> use <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> (<code>'^/'</code>), whereas <code>EM_TANK_CHARGE</code> used <code>'//CM_FEED_XV/PV.CV'</code> (<code>'//'</code>)?<br/>
-      <strong>Verified Answer:</strong> <code>CM_DRIB_XV</code> is a <strong>Subordinate (nested) CM</strong> inside <code>EM_2STAGE_VLV</code>'s own hierarchy. <code>'^/'</code> starts at the EM that owns the <code>CND</code> block, then steps down into its nested CM. <code>CM_FEED_XV</code> is a <strong>Standalone Plant Area CM</strong>, so <code>'//'</code> finds it by its own module tag.
+      <strong>🔧 Hands-On Path Fix-It:</strong> Why does <code>CND_VLV_HEALTH</code> inside <code>EM_2STAGE_VLV</code> use <code>'^/CM_DRIB_XV/PV.ST' &lt;= BAD</code> (<code>'^/'</code>), whereas <code>CND_TANK_TRIP</code> right below it on the exact same FBD sheet uses <code>'//CM_TANK_HIHI/PV.CV' = 1</code> (<code>'//'</code>)?<br/>
+      <strong>Verified Answer:</strong> <code>CM_DRIB_XV</code> is a <strong>Subordinate (contained) Control Module</strong> nested inside <code>EM_2STAGE_VLV</code>'s own hierarchy (<code>'^/'</code> starts at the owning Equipment Module and steps into its contained child), whereas <code>CM_TANK_HIHI</code> is a <strong>Standalone Plant-Area Control Module</strong> sitting outside the Equipment Module (<code>'//'</code> jumps to a top-level Plant-Area tag).
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> Unchecked <code>(not written)</code> cells let State-Driven EMs hand equipment cleanly back to operator <code>AUTO</code> without disturbing live valve positions or losing <code>A_PV</code> confirmation!
+      <strong>Engineering Sign-Off:</strong> Combining Subordinate <code>'^/'</code> Control Modules with unchecked <code>(not written)</code> cells lets you build reusable State-Driven Equipment Module Classes that replicate across identical process units and hand control back to operators bumplessly!
     </div>
   </div>
 </div>
 
 <div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 7 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+  <div class="box-head"><span class="box-tag tag-check">Chapter 7 Mastery Drill</span> 6 Applied Problems — Solve Before Reading the Worked Solutions!</div>
   <ol style="margin:4px 0 4px;">
-    <li><strong>Problem 1 (<code>(not written)</code> Cells):</strong> In <code>EM_2STAGE_VLV</code>, why does the <code>Auto Mode (4)</code> column write <code>= Auto/</code> to <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> while leaving <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> as <strong><code>(not written)</code></strong>?</li>
-    <li><strong>Problem 2 (State Table Path Validation Bug):</strong> An engineer types <code>CM_BULK_XV/DC1/MODE.TARGET</code> as the Write Parameter Path on an Item row in a State-Driven EM—and Control Studio rejects it! Why did it fail, and what must exist inside <code>CM_BULK_XV</code> to make the valid path work?</li>
-    <li><strong>Problem 3 (Predict <code>A_PV</code>):</strong> <code>EM_2STAGE_VLV</code> is commanded to <code>Bulk (3)</code>. On-Line: <code>CM_BULK_XV/PV.CV = OPEN</code>, <code>CM_BULK_XV/MODE.ACTUAL = CAS</code>, <code>CM_DRIB_XV/PV.CV = OPEN</code>, and <code>CM_DRIB_XV/MODE.ACTUAL = AUTO</code>. What exact value does <code>'^/A_PV.CV'</code> display?</li>
+    <li><strong>Problem 1 (<code>(not written)</code> Cells):</strong> In <code>EM_2STAGE_VLV</code>, why does the <code>Auto Mode (4)</code> column write <code>= Auto/</code> to <code>BULK_MODE</code> and <code>DRIBBLE_MODE</code> while leaving <code>BULK_CMD</code> and <code>DRIBBLE_CMD</code> as <strong><code>(not written)</code></strong>—and what happens to <code>'^/A_PV.CV'</code> when an operator then manually opens both valves from the faceplate?</li>
+    <li><strong>Problem 2 (State Table Path Validation &amp; Child CM Setup):</strong> An engineer types <code>CM_BULK_XV/DC1/MODE.TARGET</code> as the Write Parameter Path on an Item row in a State-Driven Equipment Module—and Control Studio rejects it! Why did it fail, and what four things must be configured inside <code>CM_BULK_XV</code> for the State Table to command and verify it?</li>
+    <li><strong>Problem 3 (Predict Live <code>A_PV</code>):</strong> <code>EM_2STAGE_VLV</code> is commanded to <code>Bulk (3)</code>. On-Line: <code>CM_BULK_XV/PV.CV = OPEN</code>, <code>CM_BULK_XV/MODE.ACTUAL = CAS</code>, <code>CM_DRIB_XV/PV.CV = OPEN</code>, and <code>CM_DRIB_XV/MODE.ACTUAL = AUTO</code>. What exact value does <code>'^/A_PV.CV'</code> display, and why does a State-Driven <code>A_PV</code> behave differently from a Command-Driven <code>A_PV</code> if an operator switches to <code>AUTO</code> <em>after</em> the lineup initially confirmed?</li>
+    <li><strong>Problem 4 (Subordinate <code>'^/'</code> vs. Global <code>'//'</code> Class Bug):</strong> You build an Equipment Module Class <code>EM_CLS_OUTLET</code> containing Subordinate Control Module <code>PRODUCT_VLV</code>. On its FBD sheet, you write a <code>CND</code> expression checking <code>'//BL_500_PROD_VLV/PV.ST' &lt;= BAD</code>. What breaks when you instantiate <code>BL_600_OUTLET</code> on Blender 600, and what exact expression fixes the class?</li>
+    <li><strong>Problem 5 (Anti-Cross-Mix &amp; <code>TIME_DURATION</code> Math):</strong> <code>EM_XFER_HDR</code> is running confirmed in <code>ROUTE_TANK_A</code> at <code>3.2 bar</code>. At <code>t = 10.0 s</code>, <code>CM_HDR_XV102</code> (Tank B valve) mechanically drifts off its closed seat so <code>PV.CV</code> ceases to equal <code>'vlvnc-pv:CLOSED'</code>. State the exact values of <code>^/A_PV.CV</code>, <code>CM_XFER_PMP/CAS_SP.CV</code>, <code>CND_ALIGN_ALM/TIMER.CV</code>, <code>CND_ALIGN_ALM/PRE_OUT_D.CV</code>, and <code>^/ALIGN_ALM.CV</code> at <code>t = 12.0 s</code> and at <code>t = 18.5 s</code>.</li>
+    <li><strong>Problem 6 (Write Contention &amp; HMI Datalink Audit):</strong> During commissioning of <code>EM_XFER_HDR</code>, you find two bugs: (a) the calling Unit Phase step uses <code>[N] '//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</code>, and (b) an operator graphic uses DeltaV Data Entry Expert on a datalink bound to <code>EM_XFER_HDR/A_PV.A_CV</code>. Explain what fails in both cases and write the Official DeltaV fix for each.</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> Unchecked cells (<code>(not written)</code>) tell DeltaV <strong>neither to write a new setpoint nor to require a readback match on that row</strong>—handing both valves back to operator <code>AUTO</code> control without slamming an open dribble valve shut while still confirming <code>A_PV = Auto Mode</code>!<br/>
-    • <strong>2:</strong> State-Driven EM tables ONLY accept <strong>CM-level front-door parameter paths</strong> (<code>CM_BULK_XV/MODE.TARGET</code> — never deep block paths containing <code>/DC1/</code>, <em>7016</em> p. 140). Inside <code>CM_BULK_XV</code>, an unwired CM-level <code>MODE</code> <strong>Internal Reference</strong> box must exist tunneling to <code>DC1/MODE</code>!<br/>
-    • <strong>3:</strong> <strong><code>Idle (255)</code>!</strong> Even though both valves are physically <code>OPEN</code>, Row 4 checks <code>CM_DRIB_XV/MODE.ACTUAL = CAS</code>—because <code>DRIB_XV</code> is in <code>AUTO</code>, the AND-gate across all 4 checked rows fails and holds <code>A_PV</code> at <code>Idle (255)</code>!
+    • <strong>1:</strong> Unchecked <code>(not written)</code> cells tell DeltaV <strong>neither to write a setpoint in Phase A nor to check Readback in Phase B</strong> (<em>Course 7016</em> pp. 140, 166). Thus switching from <code>Dribble (2)</code> to <code>Auto Mode (4)</code> hands both valves to operator <code>AUTO</code> without slamming an open valve shut, and <code>'^/A_PV.CV'</code> <strong>stays confirmed at <code>Auto Mode</code></strong> even when the operator strokes both valves manually!<br/>
+    • <strong>2:</strong> State Tables accept <strong>only CM-level parameter paths</strong> (<code>CM_BULK_XV/MODE.TARGET</code> — never 3-level block paths containing <code>/DC1/</code>, <em>Course 7016</em> p. 140). Inside <code>CM_BULK_XV</code> (<em>Course 7017</em> p. 244), you must configure: (1) unwired CM-level input <code>MODE</code> as an <code>Internal Reference</code> to <code>DC1/MODE</code>, (2) CM-level input <code>CAS_SP</code> wired to <code>DC1/CAS_IN_D</code>, (3) <code>DC1/PV_D</code> wired to CM-level output <code>PV</code>, and (4) <code>CAS</code> checked in <code>DC1</code> Permitted Modes.<br/>
+    • <strong>3:</strong> <strong><code>Idle (255)</code>!</strong> Row <code>DRIBBLE_MODE</code> checks <code>CM_DRIB_XV/MODE.ACTUAL = CAS</code>; because it reads <code>AUTO</code>, Phase B's 4-row AND-gate fails. Furthermore, because a State-Driven Equipment Module re-evaluates Phase B <strong>every scan</strong>, stealing <code>AUTO</code> <em>after</em> confirmation drops <code>A_PV</code> back to <code>Idle (255)</code> immediately on that scan (whereas a Command-Driven Equipment Module latches <code>A_PV</code> once its <code>COMMAND_nnnnn</code> SFC terminates until a new command executes).<br/>
+    • <strong>4:</strong> Hardcoding global <code>'//BL_500_PROD_VLV/...'</code> inside the Equipment Module Class makes <code>BL_600_OUTLET</code> monitor Blender 500's valve instead of its own! Fix it with container-relative <strong><code>'^/PRODUCT_VLV/PV.ST' &lt;= BAD</code></strong> (<em>Course 7017</em> p. 237) so every class instance automatically monitors its own Subordinate <code>PRODUCT_VLV</code>.<br/>
+    • <strong>5:</strong> At <strong><code>t = 12.0 s</code></strong> (<code>2.0 s</code> into fault): <code>^/A_PV.CV = 'em_hdr:Idle'</code> (<code>255</code>), <code>CM_XFER_PMP/CAS_SP.CV = 'mtr2-sp:STOP'</code> (stopped immediately at <code>t = 10.0 s</code> by <code>CND_PATH_OK = FALSE</code>), <code>CND_ALIGN_ALM/TIMER.CV = 2.0 s</code>, <strong><code>CND_ALIGN_ALM/PRE_OUT_D.CV = FALSE</code></strong>, and <strong><code>^/ALIGN_ALM.CV = FALSE</code></strong> (per <em>FBR</em> PDF pp. 414–415, both <code>PRE_OUT_D</code> and <code>OUT_D</code> set only after <code>TIME_DURATION</code> expires!). At <strong><code>t = 18.5 s</code></strong> (<code>8.5 s &gt;= 8.0 s</code>): <code>^/A_PV.CV</code> stays <code>Idle</code>, pump stays <code>STOP</code>, <code>TIMER.CV = 8.5 s</code>, <strong><code>CND_ALIGN_ALM/PRE_OUT_D.CV = TRUE</code></strong>, and <strong><code>^/ALIGN_ALM.CV = TRUE</code></strong>!<br/>
+    • <strong>6:</strong> (a) Non-stored <code>[N]</code> writes every scan while the Unit Phase step is active, fighting <code>ACT_SAFE_CLOSE</code> (<code>'^/A_COMMAND.CV' := 'em_hdr:HEADER_CLOSED';</code>) if an overpressure trip occurs! Change <code>[N]</code> to <strong><code>[P]</code></strong> (<code>[P] '//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';</code>) and monitor <code>ALIGN_ALM</code> / <code>HI_PRESS_TRIP</code> in the Unit Phase's <code>FAIL_MONITOR</code>. (b) Per <em>DeltaV Configuration</em> p. 487, never use Data Entry Expert on read-only <code>A_*</code> status parameters like <code>A_PV</code> or <code>A_ERROR</code>—use Data Link Stamper with <strong><code>Data Entry Type = None</code></strong> (and bind operator command entry to <code>A_COMMAND.A_CV</code> or the Equipment Module faceplate <code>RUN</code> button).
   </div>
 </div>
 
 <div class="callout">
-  <div class="callout-title">7.5 Honesty Note: What the Emerson Manuals Verify vs. Plant-Observed PCSD Internals</div>
-  Every core DeltaV rule taught above is verified in our 12 official Emerson PDFs (see <code>DELTAV_VERIFIED_FACTS.md</code>). For total transparency, four minor details are <em>not</em> specified in those generic manuals: (1) the generic Course 7009 docs list an optional <code>MONITOR</code> item inside a Command-Driven EM without detailing its internals—however, on live PCSD plant Equipment Modules like <code>3WT-0001-NEUT</code> (see <strong>Chapter 11</strong>), we verified directly that <code>MONITOR</code> houses <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>FAIL_EXPRESSION</code>, <code>CANCEL_WAIT</code>, and <code>OAR</code>; (2) exact On-Line watch string formatting for <code>MODE</code> (the state table displays <code>= Cascade/</code>); (3) the undocumented rule governing when the tiny calculator icon appears next to an active SFC transition; and (4) minor color/font differences across DeltaV versions.
+  <div class="callout-title">7.5 Honesty Note: What the Official Emerson Manuals Verify vs. Plant-Observed PCSD Internals</div>
+  Every Official DeltaV rule taught in Chapter 7 is verified directly in our cached Emerson manuals (see <code>DELTAV_VERIFIED_FACTS.md</code>: <em>Course 7016</em> pp. 124–169, 180; <em>Course 7017</em> pp. 228–248, 289–290, 321; <em>Course 7009</em> pp. 437–465; <em>DeltaV Configuration</em> pp. 360, 487; <em>Function Block Reference</em> pp. 400, 415–416, 427). For total transparency: (1) <code>EM_XFER_HDR</code> and <code>EM_2STAGE_VLV</code> are <em>Study Examples</em> engineered around those exact official rules so you can test anti-cross-mix gates, <code>TIME_DURATION = 8.0 s</code> timers, and <code>(not written)</code> operator handback live; (2) generic Course 7009 slides mention an optional <code>MONITOR</code> item on Command-Driven Equipment Modules without detailing its internals, whereas on live PCSD plant Equipment Modules such as <code>3WT-0001-NEUT</code> (covered in <strong>Chapter 11</strong>) we verified directly that <code>MONITOR</code> houses <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>FAIL_EXPRESSION</code>, <code>CANCEL_WAIT</code>, and <code>OAR</code>; and (3) minor font/tint styling varies across DeltaV versions.
 </div>
 
 <!-- =====================================================================
@@ -10891,7 +11317,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 48-Drill Expression Forge)</span>
+  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 51-Drill Expression Forge)</span>
 </div>
 
 </body>

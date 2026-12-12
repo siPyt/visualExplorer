@@ -739,7 +739,7 @@ const DECODE_DRILLS = [
     id: "d5",
     level: "Decode 5 • State-Driven Timeout",
     title: "State-Driven EM A_COMMAND vs. A_PV Check",
-    context: "Found inside EM_XFER_HDR → Tab 3 → CND_ALIGN_ALM (Configured with TIME_DURATION = 8s, FBR p413 & 7009 p462)",
+    context: "Found inside EM_XFER_HDR Tab 3 on CND_ALIGN_ALM (Configured with TIME_DURATION = 8.0 s, FBR PDF pp. 414–415 & 7009 p. 462)",
     tokens: [
       { t: "'^/A_PV.CV'", cls: "tok-path", tip: "Standard EM confirmed state parameter (7009 p462). Stays at 'Idle' (255) until every row's Readback path in the Items × States table matches!" },
       { t: "!=", cls: "tok-op", tip: "Not-Equal operator (!=, <>, or ~= are all valid in DeltaV, CONFIG p76)." },
@@ -752,7 +752,7 @@ const DECODE_DRILLS = [
       { text: "Because A_PV only updates once every 8 seconds.", ok: false },
       { text: "So CM_XFER_PMP starts 8 seconds before the valves move.", ok: false }
     ],
-    takeaway: "On any CND block, TIME_DURATION delays OUT_D until the expression stays continuously True for that many seconds (FBR p413)!"
+    takeaway: "On any CND block, TIME_DURATION delays BOTH PRE_OUT_D and OUT_D until the expression stays continuously True for that many seconds (FBR PDF pp. 414–415)!"
   },
   {
     id: "d6",
@@ -970,6 +970,25 @@ const DECODE_DRILLS = [
       { text: "Someone left a Breakpoint active inside an embedded SFC composite.", ok: false }
     ],
     takeaway: "AUTO + FAIL_ACTIVE=False = operator override; LO = safety pin; CAS + FAIL_ACTIVE=True = 100% physical field hardware!"
+  },
+  {
+    id: "d17",
+    level: "Decode 17 • Subordinate Contained CM Watchdog ('^/') (Ch. 7.1.2 & 7.4)",
+    title: "Reusable Equipment Module Class Watchdog Over Contained Child Valves",
+    context: "Found inside EM_2STAGE_VLV Diagram View FBD sheet on CND_VLV_HEALTH (#1) (Course 7016 pp. 137–138; Course 7017 p. 237)",
+    tokens: [
+      { t: "('^/CM_DRIB_XV/PV.ST' <= BAD)", cls: "tok-path", tip: "Container-relative '^/' starts at the owning State-Driven Equipment Module (EM_2STAGE_VLV) and steps down into its Subordinate (contained) child Control Module CM_DRIB_XV to check feedback status <= BAD (0..63)." },
+      { t: "OR", cls: "tok-kw", tip: "Trips the health alarm if EITHER contained child valve reports Bad feedback status." },
+      { t: "('^/CM_BULK_XV/PV.ST' <= BAD)", cls: "tok-path", tip: "Checks the second Subordinate Control Module nested inside EM_2STAGE_VLV without hardcoding a global '//' unit tag!" }
+    ],
+    question: "Why must an Equipment Module Class FBD block use '^/CM_DRIB_XV/PV.ST' instead of a global '//' tag when CM_DRIB_XV was dragged into the Equipment Module?",
+    options: [
+      { text: "Because CM_DRIB_XV is a Subordinate (contained) Control Module inside the EM — using '^/' lets every instantiated unit (such as Blender 500 and Blender 600) automatically monitor its own contained valve instead of another unit's tag!", ok: true },
+      { text: "Because '//' is illegal inside all CND function blocks in Control Studio.", ok: false },
+      { text: "Because State-Driven Equipment Modules require single quotes and '^/' inside the Items × States table.", ok: false },
+      { text: "Because '.ST' can only be read with '^/' and never with '//'.", ok: false }
+    ],
+    takeaway: "State Table Items use bare CM-level paths (CM_DRIB_XV/PV.CV); FBD blocks use '^/CM_DRIB_XV/...' for Subordinate contained CMs and '//TAG/...' for Standalone Plant-Area CMs!"
   }
 ];
 
@@ -1179,6 +1198,21 @@ const BUILD_DRILLS = [
       const stripped = norm.replace(/[()]/g, "");
       return stripped === "'//fic_101/pid1/mode.target'=autoand'//fic_101/pid1/mode.actual'=iman";
     }
+  },
+  {
+    id: "b19",
+    level: "Forge 19 • Overpressure & Bad-Transmitter Safe-Close Override (Ch. 7.2.1)",
+    kind: "cond",
+    title: "Build EM_XFER_HDR's Dual-Clause Line-Pressure & Bad-Sensor Trip (CND_HDR_HI)",
+    prompt: "Inside State-Driven EM_XFER_HDR (Ch. 7.2.1), CND_HDR_HI (#3) wires into ACT_SAFE_CLOSE (#4) to force 'em_hdr:HEADER_CLOSED' whenever line pressure exceeds 6.0 bar OR the pressure transmitter's status degrades to BAD! Write the CND expression testing ('//CM_HDR_PT/AI1/OUT.CV' > 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' <= BAD).",
+    hint: "('//CM_HDR_PT/AI1/OUT.CV' > 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' <= BAD)",
+    chips: ["'//CM_HDR_PT/AI1/OUT.CV'", ">", "6.0", "OR", "AND", "'//CM_HDR_PT/AI1/OUT.ST'", "<=", "BAD"],
+    canon: "('//CM_HDR_PT/AI1/OUT.CV' > 6.0) OR ('//CM_HDR_PT/AI1/OUT.ST' <= BAD)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//cm_hdr_pt/ai1/out.cv'>6.0or'//cm_hdr_pt/ai1/out.st'<=bad"
+          || stripped === "'//cm_hdr_pt/ai1/out.cv'>6or'//cm_hdr_pt/ai1/out.st'<=bad";
+    }
   }
 ];
 
@@ -1355,6 +1389,18 @@ const DEBUG_DRILLS = [
       return stripped === "'//cm_feed_xv/dc1/mode.actual'=casand'//cm_feed_xv/dc1/fail_active.cv'=true"
           || stripped === "'//cm_feed_xv/dc1/mode.actual'=casand'//cm_feed_xv/dc1/fail_active.cv'=1";
     }
+  },
+  {
+    id: "x15",
+    level: "Bug Hunt 15 • EM Class Hardcoded '//' Instead of Subordinate '^/' (Ch. 7.1.2 & Case 7C)",
+    kind: "cond",
+    title: "Cloned Unit 600 EM Alarms Whenever Unit 500's Contained Valve Loses Air!",
+    symptom: "Inside Equipment Module Class EM_2STAGE_VLV (which contains Subordinate Control Module CM_DRIB_XV), someone wrote a root '//' path instead of a container-relative '^/' path! Fix this CND expression so every EM instance monitors its own contained CM_DRIB_XV.",
+    buggy: "'//CM_DRIB_XV/PV.ST' <= BAD",
+    whyBug: "Per Course 7017 p. 237 (Ch. 7.1.2), Subordinate Control Modules dragged into an Equipment Module are referenced inside that EM's FBD expressions via container-relative '^/CM_DRIB_XV/PV.ST' — never global '//'!",
+    chips: ["'^/CM_DRIB_XV/PV.ST'", "'//CM_DRIB_XV/PV.ST'", "<=", ">=", "BAD", "GOOD"],
+    canon: "'^/CM_DRIB_XV/PV.ST' <= BAD",
+    validate: (norm) => norm === "'^/cm_drib_xv/pv.st'<=bad"
   }
 ];
 
