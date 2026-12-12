@@ -549,28 +549,28 @@
     <tbody>
       <tr>
         <td><strong>Standard Loop Flow &amp; Direction</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><code>AI1 (#1)</code> scales 4–20 mA → EU (keep <code>L_TYPE = Indirect</code> for custom <code>OUT_SCALE</code>) → <code>PID1 (#2)</code> computes <code>0–100%</code> <code>OUT</code> → <code>AO1 (#3)</code> drives 4–20 mA valve. <strong>Reverse-Acting</strong> (default) = PV drops below SP → OUT goes UP; <strong><code>Direct_Acting</code></strong> = PV rises → OUT goes UP.</td>
-        <td><span class="trap">FBR p. 232 trap:</span> If <code>PID1</code> has both <code>IO_IN</code> and wired <code>IN</code>, <strong><code>IO_IN</code> wins</strong>!</td>
+        <td><code>AI1 (#1)</code> scales 4–20 mA to EU (<code>L_TYPE = Indirect</code> or <code>Indirect Square Root</code> + <code>LOW_CUT</code>) and wires forward to <code>PID1 (#2)</code> (<code>0–100%</code> <code>OUT</code>), which wires forward to <code>AO1 (#3)</code>. <strong>Reverse-Acting</strong> (default): PV below SP drives OUT UP; <strong><code>Direct_Acting</code></strong>: PV above SP drives OUT UP.</td>
+        <td><span class="trap">FBR PDF p. 232:</span> Assigned <code>PID1/IO_IN</code> beats wired <code>IN</code>! Fast loops use 4–20 mA (8-ch <code>HART_PV</code> = 6 s!).</td>
       </tr>
       <tr>
         <td><strong>All 8 <code>PID</code> Operating Modes</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td><strong>Selectable Targets:</strong> <code>OOS</code> (only mode where <code>CONTROL_OPTS</code>/<code>STATUS_OPTS</code> can be edited!), <code>Man</code> (operator types <code>OUT %</code>), <code>Auto</code> (operator types <code>SP</code>), <code>Cas</code> (follows upstream Master PID), <code>RCas</code>/<code>ROut</code> (supervisory).<br/><strong>Automatic-Only (Never Selectable):</strong> <strong><code>IMan</code></strong> (downstream not in <code>CAS</code>) and <strong><code>LO</code></strong> (<code>TRK_IN_D = True</code>).</td>
-        <td><strong>Bad PV Mode Shed (<em>FBR</em> p. 240):</strong> Bad <code>AI1</code> sheds <code>AUTO → MAN</code> (check <code>Target to Manual if Bad IN</code> to stop auto-resume!).</td>
+        <td><strong>Selectable Targets:</strong> <code>OOS</code> (<code>OS</code> in ST; required to edit <code>CONTROL_OPTS</code>/<code>STATUS_OPTS</code>!), <code>Man</code> (operator types <code>OUT %</code>), <code>Auto</code> (operator types <code>SP</code>), <code>Cas</code> (follows Master PID), <code>RCas</code>/<code>ROut</code>.<br/><strong>Forced-Only:</strong> <strong><code>IMan</code></strong> (downstream out of <code>CAS</code>) and <strong><code>LO</code></strong> (<code>TRK_IN_D = True</code>).</td>
+        <td><strong>Bad PV Shed (<em>FBR</em> PDF pp. 240–241):</strong> Bad <code>AI1</code> sheds <code>AUTO</code> to <code>MAN</code> (check <code>Target to Manual if Bad IN</code> to latch!).</td>
       </tr>
       <tr>
-        <td><strong><code>BKCAL_OUT → BKCAL_IN</code> Feedback Wire</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>Drawn <strong>gray dotted</strong> because <code>AO1 (#3)</code> feeds back to <code>PID1 (#2)</code> (next scan). Carries 4 statuses:<br/>• <code>Non-Limited</code> = normal control.<br/>• <code>Limited High/Low</code> = valve clamped at 100%/0% → freezes integral (<strong>zero windup!</strong>).<br/>• <code>Not Invited</code> = downstream in <code>MAN</code> → forces <code>PID1</code> to <strong><code>IMan</code></strong> tracking actual valve % (<strong>bumpless return!</strong>).<br/>• <code>Bad: OOS</code> = downstream offline → holds <code>IMan</code>.</td>
-        <td><strong>2:00 AM Rule:</strong> See <code>PID = IMan</code>? Trace gray dotted <code>BKCAL_IN</code> <strong>downstream</strong>!</td>
+        <td><strong>Reverse <code>BKCAL_OUT</code> to <code>BKCAL_IN</code> Wire</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Drawn <strong>gray dashed</strong> (<code>#3</code> back to <code>#2</code>, next scan). Executes 5-step <code>Init Req / Init Ack</code> cascade close and carries 4 statuses: <code>Non-Limited</code> (normal); <code>Limited High/Low</code> (freezes integral — <strong>zero windup!</strong>); <code>Not Invited</code> (forces <code>PID1 = IMan</code> tracking valve %); <code>Bad</code> (holds <code>IMan</code>).</td>
+        <td><strong>Case 8E (<em>FBR</em> p. 266):</strong> Unwired <code>BKCAL</code> strands <code>AO1</code> in <code>TGT=CAS / ACT=AUTO</code>! <code>IMan</code> = look downstream.</td>
       </tr>
       <tr>
         <td><strong>Field Traps (<code>AO</code>, HART, DVC, <code>KNL</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>• <strong><code>IO_OPTS: Increase to close</code></strong> inverts 4–20 mA for Air-to-Close (fail-open) valves.<br/>• <strong>Fisher DVC <code>Bad ConfigErr</code></strong> after swap → check AMS Input Range (defaulted to <code>4–20 mA</code> instead of <code>%</code>!).<br/>• <strong><code>HART_FIELD_VAL</code>:</strong> leave EU blank unless intentionally re-ranging transmitter.<br/>• <strong>Nonlinear gain <code>KNL</code></strong> (pH loops) applies to <strong>P + I only — never D</strong>.</td>
-        <td><code>CONTROL_OPTS</code> / <code>FRSIPID_OPTS</code> live in <code>PID1</code>'s bottom <code>Parameter View</code>.</td>
+        <td>• <strong><code>AI1 = MAN</code></strong> stamps limit <code>Constant</code>, which <strong>halts <code>PID1</code> integration</strong> (<em>FBR</em> PDF p. 248)!<br/>• <strong>Fisher DVC <code>Bad: ConfigErr</code></strong> after swap: set AMS Input Range from <code>4–20 mA</code> to <code>%</code>.<br/>• <strong><code>STRUCTURE</code> / <code>BETA</code> / <code>GAMMA</code></strong> shape SP kick; nonlinear <strong><code>KNL</code></strong> applies to <strong>P + I only — never D</strong>.</td>
+        <td>4–20 mA card fail uses <code>FAIL_ACTION_MODE</code>; <code>FSTATE_VAL</code> is Fieldbus <code>AO</code> only (<em>FBR</em> p. 114).</td>
       </tr>
       <tr>
         <td><strong><code>AI1/OUT</code> vs. <code>AO1/OUT</code> &amp; Checkpoints (Ch. 8.1.3)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
-        <td>• <strong>Same Name, Opposite Direction:</strong> <code>AI1/OUT.CV</code> = scaled measurement IN (kg); <code>AO1/OUT.CV</code> = electrical drive % OUT to <code>IO_OUT</code>.<br/>• <strong>AI1 (<em>FBR</em> pp. 93–97):</strong> <code>FIELD_VAL</code> (% of <code>XD_SCALE</code>; <strong>tracks <code>SIMULATE</code></strong> and keeps tracking wire in <code>MAN</code>) → <code>PV</code> (EU + <code>PV_FTIME</code>) → <code>OUT</code> (= <code>PV</code> in <code>AUTO</code>; manual in <code>MAN</code>).<br/>• <strong>AO1 (<em>FBR</em> pp. 105–110):</strong> <code>CAS_IN</code> → <code>SP</code> → <code>SP_WRK</code> (rate-limited in <code>Auto</code> via <code>SP_RATE_UP/DN</code>) → <code>OUT</code>. <code>READBACK</code>/<code>PV</code> = feedback; <code>BKCAL_OUT = SP_WRK</code>.<br/>• <span class="trap">Increase to Close MAN Trap:</span> Inversion applies in <code>CAS</code>/<code>AUTO</code>, <strong>NOT in <code>MAN</code></strong> (typing <code>30</code> in <code>MAN</code> sends <code>8.8 mA</code> = <code>70%</code> open!).</td>
-        <td>Check <code>AI1/FIELD_VAL.CV</code> &amp; <code>OUT.ST &gt;= GOOD</code>; use <code>SP_WRK</code> (never <code>OUT</code>) for desired valve % on fail-open AOs.</td>
+        <td>• <strong>Opposite Direction:</strong> <code>AI1/OUT.CV</code> = scaled measurement IN (kg); <code>AO1/OUT.CV</code> = electrical drive % OUT to <code>IO_OUT</code>.<br/>• <strong><code>AI1</code>:</strong> <code>FIELD_VAL</code> (% of <code>XD_SCALE</code>; <strong>tracks <code>SIMULATE</code></strong>, tracks wire in <code>MAN</code>), then <code>PV</code> (EU + <code>PV_FTIME</code>), then <code>OUT</code>.<br/>• <strong><code>AO1</code>:</strong> <code>CAS_IN</code> to <code>SP</code> to <code>SP_WRK</code> (<code>BKCAL_OUT = SP_WRK</code>) to <code>OUT</code>; <code>READBACK</code>/<code>PV</code> = feedback.<br/>• <span class="trap">Increase to Close MAN Trap:</span> Separate <code>AO1</code> inverts in <code>CAS</code>/<code>AUTO</code>, <strong>NOT in <code>MAN</code></strong> (<code>OUT=30</code> sends <code>8.8 mA</code> = <code>70%</code> open; 1-block <code>PID1/IO_OUT</code> inverts in both!).</td>
+        <td>Check <code>AI1/FIELD_VAL.CV</code> &amp; <code>OUT.ST &gt;= GOOD</code>; use <code>SP_WRK</code> (never <code>OUT</code>) for desired % on fail-open <code>AO1</code>.</td>
       </tr>
     </tbody>
   </table>
@@ -793,7 +793,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 62 Labs + 51-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 30 Views • 15 Workshops / 64 Labs + 54-Drill Expression Forge)</span>
 </div>
 
 </body>

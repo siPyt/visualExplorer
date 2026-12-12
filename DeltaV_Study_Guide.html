@@ -610,7 +610,7 @@
     <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 15 Deep Lab Worksheets Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
     <span class="meta-pill">9 Lab EMs &amp; CMs / 30 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (51-Drill Expression Forge)</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (54-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -650,7 +650,7 @@
     <strong>Ch. 7:</strong> State-Driven EMs (Items × States, 4-Pattern Folding &amp; 2-Stage Valve)
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">6 Workshops • 19 Labs</span><br />
+    <span class="tag done">6 Workshops • 21 Labs</span><br />
     <strong>Ch. 8–12:</strong> PID/BKCAL, Cascade/CTLSL, Tracking/ISEL/Composites, Real Plant <code>3WT-0001-NEUT</code> &amp; Live Safety Lab
   </div>
 </div>
@@ -8140,12 +8140,236 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
      CHAPTER 8: ANALOG CONTROL MODULES, PID LOOPS & BACK-CALCULATION
      ===================================================================== -->
 <h2 class="page-break">Chapter 8: Analog Control Modules, PID Loops &amp; Back-Calculation (<code>FIC_101</code>)</h2>
-<p>In continuous (non-batch) plants, <strong>80%+ of the Control Studio sheets you open will be Analog Regulatory Control Modules</strong>—flow, pressure, level, and temperature loops built around three hardwired function blocks: <strong><code>AI1 (#1)</code> wired forward into <code>PID1 (#2)</code>, which wires forward into <code>AO1 (#3)</code></strong>. Unlike discrete <code>DC</code> valves (which snap <code>OPEN</code> or <code>CLOSE</code>), analog loops throttle continuously from <code>0%</code> to <code>100%</code> and rely on a reverse gray dotted feedback wire—connecting <strong><code>AO1/BKCAL_OUT</code> back into <code>PID1/BKCAL_IN</code></strong>—to prevent integral windup and keep mode transitions 100% bumpless.</p>
+<p>In continuous and batch plants alike, <strong>80%+ of the Control Studio sheets you open will be Analog Regulatory Control Modules</strong>—flow, pressure, level, and temperature loops built around three hardwired function blocks inside one Control Module (<code>CM</code>): <strong><code>AI1 (#1)</code> wired forward into <code>PID1 (#2)</code>, which wires forward into <code>AO1 (#3)</code></strong>. Unlike discrete <code>DC</code> valves (which snap <code>OPEN</code> or <code>CLOSE</code>), analog loops throttle continuously from <code>0.0%</code> to <code>100.0%</code> and rely on an official reverse gray dashed feedback wire—connecting <strong><code>AO1/BKCAL_OUT (#3)</code> backward into <code>PID1/BKCAL_IN (#2)</code></strong>—to execute cascade initialization, prevent integral reset windup, and keep every mode handoff 100% bumpless.</p>
+
+<h3>8.0 End-to-End Analog Regulatory Loop Architecture &amp; Piece-by-Piece Deletion-Failure Map (<code>FIC_101</code>)</h3>
+<p><strong>Plain-English Job (<em>Official DeltaV Architecture</em> + <em>AI Mental Model: 4-Stage Analog Signal &amp; Handshake Map</em>):</strong> Before zooming into individual parameters, trace the complete end-to-end closed-loop Control Module <strong><code>FIC_101</code></strong> in one unified picture. Follow four interacting pathways simultaneously: (1) <strong>Supervisory &amp; HMI Front-Door Tunnels</strong> (unwired <code>Internal Reference</code>, <code>Parameter Shortcut</code>, and <code>External Reference</code> boxes along the top/left edge); (2) <strong>Same-Scan Forward Solid FBD Wires</strong> carrying scaled engineering flow from <code>AI1 (#1)</code> into <code>PID1 (#2)</code> and percentage valve demand into <code>AO1 (#3)</code>; (3) <strong>Physical 4–20 mA / HART Field I/O</strong> via <code>IO_IN</code>, <code>IO_OUT</code>, and <code>IO_READBACK</code> Device Signal Tags (<code>DST</code>s); and (4) <strong>Next-Scan Reverse Gray Dashed Feedback Wires</strong> (<code>#3</code> back to <code>#2</code> for <code>BKCAL</code> anti-windup/initialization, and <code>#4</code> back to <code>#2</code> for <code>TRK_IN_D</code> Local Override tracking).</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 710 342" width="100%" height="328" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ch8ArrK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#0f172a"/></marker>
+      <marker id="ch8ArrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#15803d"/></marker>
+      <marker id="ch8ArrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="ch8ArrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#b91c1c"/></marker>
+      <marker id="ch8ArrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L8,5 L0,9 z" fill="#6b21a8"/></marker>
+    </defs>
+    <rect width="710" height="342" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+
+    <!-- Top Supervisory / HMI / Unwired Front-Door Band -->
+    <rect x="8" y="8" width="694" height="52" rx="4" fill="#faf5ff" stroke="#c084fc" stroke-width="1.2"/>
+    <text x="16" y="21" font-size="7.4" font-weight="800" fill="#5b21b6" font-family="Consolas, monospace">SUPERVISORY EM / PHASE / DELTAV LIVE FACEPLATE + UNWIRED CM FRONT-DOOR BOXES (7017 p. 243 • CONFIG pp. 70, 468)</text>
+    <rect x="16" y="27" width="160" height="26" rx="2" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="22" y="38" font-size="6.8" font-weight="800" fill="#4c1d95" font-family="Consolas, monospace">MODE (Internal Ref)</text>
+    <text x="22" y="48" font-size="6.2" fill="#334155">Aliases PID1/MODE (zero wire!)</text>
+
+    <rect x="184" y="27" width="164" height="26" rx="2" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="190" y="38" font-size="6.8" font-weight="800" fill="#4c1d95" font-family="Consolas, monospace">PID1$GAIN / PID1$RESET</text>
+    <text x="190" y="48" font-size="6.2" fill="#334155">Parameter Shortcut ($ Class)</text>
+
+    <rect x="356" y="27" width="164" height="26" rx="2" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="362" y="38" font-size="6.8" font-weight="800" fill="#4c1d95" font-family="Consolas, monospace">EXT_TANK_LVL (Ext Ref)</text>
+    <text x="362" y="48" font-size="6.2" fill="#334155">FBD Pull (.CST &gt;= GOOD)</text>
+
+    <rect x="528" y="27" width="166" height="26" rx="2" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="534" y="38" font-size="6.8" font-weight="800" fill="#4c1d95" font-family="Consolas, monospace">HI_FLOW_LIM = 95.0 gpm</text>
+    <text x="534" y="48" font-size="6.2" fill="#334155">CM Float read by CND expr</text>
+
+    <!-- Hidden tunnel indicators down into PID1 -->
+    <line x1="96" y1="53" x2="96" y2="68" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <path d="M 96 68 L 280 68 L 280 82" fill="none" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#ch8ArrP)"/>
+    <path d="M 266 53 L 266 82" fill="none" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#ch8ArrP)"/>
+
+    <!-- Field Input Hardware -->
+    <rect x="8" y="96" width="76" height="86" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="46" y="111" text-anchor="middle" font-size="7.1" font-weight="800" fill="#14532d">FT-101 Field</text>
+    <text x="46" y="122" text-anchor="middle" font-size="6.5" fill="#14532d">Flow Sensor</text>
+    <text x="46" y="136" text-anchor="middle" font-size="7.8" font-weight="800" fill="#14532d" font-family="Consolas, monospace">12.00 mA</text>
+    <text x="46" y="149" text-anchor="middle" font-size="6.2" fill="#0f172a">AI CHARM DST</text>
+    <text x="46" y="160" text-anchor="middle" font-size="6.1" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">IO_IN =</text>
+    <text x="46" y="170" text-anchor="middle" font-size="5.9" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">FIELD_VAL_PCT</text>
+    <line x1="84" y1="138" x2="98" y2="138" stroke="#15803d" stroke-width="2" marker-end="url(#ch8ArrG)"/>
+
+    <!-- #1 AI1 Block -->
+    <rect x="100" y="84" width="136" height="122" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+    <rect x="101" y="85" width="134" height="16" fill="#dbeafe"/>
+    <text x="168" y="96" text-anchor="middle" font-size="7.8" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">AI1 (FT-101)</text>
+    <text x="106" y="112" font-size="6.3" fill="#334155" font-family="Consolas, monospace">1. SIMULATE mux (OFF)</text>
+    <text x="106" y="124" font-size="6.3" fill="#1e3a8a" font-weight="700" font-family="Consolas, monospace">2. FIELD_VAL = 50.0%</text>
+    <text x="106" y="136" font-size="6.3" fill="#334155" font-family="Consolas, monospace">3. L_TYPE = Indirect</text>
+    <text x="106" y="147" font-size="6.1" fill="#475569" font-family="Consolas, monospace">   0..100% -&gt; 0..150 gpm</text>
+    <text x="106" y="158" font-size="6.3" fill="#334155" font-family="Consolas, monospace">4. LOW_CUT &amp; PV_FTIME</text>
+    <text x="106" y="170" font-size="6.3" fill="#1e3a8a" font-weight="700" font-family="Consolas, monospace">5. PV = 75.0 gpm</text>
+    <text x="106" y="182" font-size="6.3" fill="#92400e" font-weight="700" font-family="Consolas, monospace">6. MODE = AUTO (MAN=Const)</text>
+    <text x="230" y="150" text-anchor="end" font-size="6.8" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">OUT □</text>
+    <rect x="212" y="190" width="20" height="13" rx="2" fill="#e2e8f0"/><text x="222" y="199" text-anchor="middle" font-size="7.3" font-weight="800" font-family="Consolas, monospace">#1</text>
+
+    <!-- Same-scan Solid FBD Wire #1 -> #2 -->
+    <line x1="236" y1="147" x2="262" y2="147" stroke="#0f172a" stroke-width="2.4" marker-end="url(#ch8ArrK)"/>
+    <text x="249" y="134" text-anchor="middle" font-size="6.1" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">75.0</text>
+    <text x="249" y="142" text-anchor="middle" font-size="5.8" fill="#15803d" font-family="Consolas, monospace">GoodNC</text>
+
+    <!-- #2 PID1 Block -->
+    <rect x="264" y="82" width="184" height="146" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+    <rect x="265" y="83" width="182" height="16" fill="#ccfbf1"/>
+    <text x="356" y="94" text-anchor="middle" font-size="7.9" font-weight="800" fill="#115e59" font-family="Consolas, monospace">PID1 (FIC-101 • All 8 Modes)</text>
+    <text x="270" y="112" font-size="6.3" font-weight="700" fill="#b91c1c" font-family="Consolas, monospace">IO_IN = Unassigned! (wins if set)</text>
+    <text x="270" y="124" font-size="6.3" fill="#0f172a" font-family="Consolas, monospace">SP=80.0 | PV=75.0 | Err=+5.0</text>
+    <text x="270" y="136" font-size="6.2" fill="#334155" font-family="Consolas, monospace">CONTROL_OPTS (OOS): Rev (+),</text>
+    <text x="270" y="146" font-size="6.2" fill="#334155" font-family="Consolas, monospace">  Track En + Track in Man</text>
+    <text x="270" y="157" font-size="6.2" fill="#334155" font-family="Consolas, monospace">STATUS_OPTS: Tgt to Man Bad IN</text>
+    <text x="270" y="168" font-size="6.2" fill="#334155" font-family="Consolas, monospace">STRUCTURE/BETA/GAMMA + KNL(P+I)</text>
+    <text x="270" y="179" font-size="6.2" fill="#0f766e" font-weight="700" font-family="Consolas, monospace">Ext Reset L(s) &lt;- BKCAL_IN</text>
+    <text x="270" y="150" font-size="6.8" font-weight="800" fill="#0f172a" font-family="Consolas, monospace"></text>
+    <text x="269" y="193" font-size="6.6" font-weight="800" fill="#475569" font-family="Consolas, monospace">□ BKCAL_IN</text>
+    <text x="269" y="211" font-size="6.6" font-weight="800" fill="#b91c1c" font-family="Consolas, monospace">□ TRK_IN_D (LO -&gt; 0.0%)</text>
+    <text x="442" y="150" text-anchor="end" font-size="6.8" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">OUT □</text>
+    <rect x="424" y="211" width="20" height="13" rx="2" fill="#e2e8f0"/><text x="434" y="220" text-anchor="middle" font-size="7.3" font-weight="800" font-family="Consolas, monospace">#2</text>
+
+    <!-- Same-scan Solid FBD Wire #2 -> #3 -->
+    <line x1="448" y1="147" x2="476" y2="147" stroke="#0f172a" stroke-width="2.4" marker-end="url(#ch8ArrK)"/>
+    <text x="462" y="134" text-anchor="middle" font-size="6.1" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">57.0%</text>
+    <text x="462" y="142" text-anchor="middle" font-size="5.8" fill="#0f766e" font-family="Consolas, monospace">GoodCas</text>
+
+    <!-- #3 AO1 Block -->
+    <rect x="478" y="84" width="138" height="134" rx="3" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+    <rect x="479" y="85" width="136" height="16" fill="#dbeafe"/>
+    <text x="547" y="96" text-anchor="middle" font-size="7.8" font-weight="800" fill="#1e3a8a" font-family="Consolas, monospace">AO1 (FV-101 • CAS)</text>
+    <text x="483" y="112" font-size="6.5" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">□ CAS_IN -&gt; SP (EU)</text>
+    <text x="484" y="124" font-size="6.2" fill="#334155" font-family="Consolas, monospace">SP_HI/LO_LIM + Auto Rate</text>
+    <text x="484" y="136" font-size="6.3" font-weight="700" fill="#7c2d12" font-family="Consolas, monospace">SP_WRK = 57.0% open</text>
+    <text x="484" y="148" font-size="6.2" fill="#92400e" font-family="Consolas, monospace">IO_OPTS: Inc to Close</text>
+    <text x="484" y="158" font-size="6.0" fill="#b91c1c" font-family="Consolas, monospace">  (active Cas/Auto; NOT Man!)</text>
+    <text x="484" y="170" font-size="6.2" fill="#334155" font-family="Consolas, monospace">READBACK(%) / PV(EU)</text>
+    <text x="610" y="147" text-anchor="end" font-size="6.7" font-weight="800" fill="#0f172a" font-family="Consolas, monospace">OUT □</text>
+    <text x="610" y="191" text-anchor="end" font-size="6.6" font-weight="800" fill="#475569" font-family="Consolas, monospace">BKCAL_OUT □</text>
+    <rect x="592" y="201" width="20" height="13" rx="2" fill="#e2e8f0"/><text x="602" y="210" text-anchor="middle" font-size="7.3" font-weight="800" font-family="Consolas, monospace">#3</text>
+
+    <!-- Field Output Hardware (Fisher DVC) -->
+    <line x1="616" y1="145" x2="628" y2="145" stroke="#15803d" stroke-width="2" marker-end="url(#ch8ArrG)"/>
+    <rect x="630" y="96" width="72" height="96" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+    <text x="666" y="111" text-anchor="middle" font-size="7.0" font-weight="800" fill="#14532d">FV-101 Valve</text>
+    <text x="666" y="122" text-anchor="middle" font-size="6.3" fill="#14532d">AO CHARM DST</text>
+    <text x="666" y="133" text-anchor="middle" font-size="6.2" font-weight="700" fill="#1e3a8a" font-family="Consolas, monospace">IO_OUT</text>
+    <text x="666" y="146" text-anchor="middle" font-size="7.6" font-weight="800" fill="#14532d" font-family="Consolas, monospace">13.12 mA</text>
+    <text x="666" y="159" text-anchor="middle" font-size="6.1" fill="#0f172a">Fisher DVC = %</text>
+    <text x="666" y="170" text-anchor="middle" font-size="5.9" fill="#b91c1c">(4-20mA=CfgErr!)</text>
+    <text x="666" y="182" text-anchor="middle" font-size="6.0" fill="#334155" font-family="Consolas, monospace">IO_READBACK</text>
+
+    <!-- Reverse Gray Dashed BKCAL Wire (#3 AO1/BKCAL_OUT -> #2 PID1/BKCAL_IN) -->
+    <path d="M 616 189 L 623 189 L 623 252 L 246 252 L 246 190 L 262 190" fill="none" stroke="#475569" stroke-width="1.9" stroke-dasharray="4,3" marker-end="url(#ch8ArrB)"/>
+    <rect x="274" y="241" width="334" height="20" rx="3" fill="#ffffff" stroke="#64748b"/>
+    <text x="441" y="250" text-anchor="middle" font-size="6.8" font-weight="800" fill="#1e293b" font-family="Consolas, monospace">GRAY DASHED NEXT-SCAN FEEDBACK (#3 -&gt; #2): AO1/BKCAL_OUT -&gt; PID1/BKCAL_IN</text>
+    <text x="441" y="258" text-anchor="middle" font-size="6.1" fill="#475569" font-family="Consolas, monospace">57.0% + Non-Limited | Limited High/Low (freezes I) | Not Invited / Bad (forces IMan)</text>
+
+    <!-- #4 CND_INTERLOCK + Gray Dashed Feedback Wire (#4 -> #2 TRK_IN_D) -->
+    <rect x="16" y="268" width="196" height="44" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+    <text x="24" y="281" font-size="7.1" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">CND_INTERLOCK (#4 • Zero Input Pins)</text>
+    <text x="24" y="293" font-size="6.3" fill="#0f172a" font-family="Consolas, monospace">'//PT_101/AI1/HI_HI_ACT.CV' = True</text>
+    <text x="24" y="304" font-size="6.1" fill="#7f1d1d">Drives OUT_D = 1 on high pressure trip</text>
+    <rect x="188" y="296" width="20" height="13" rx="2" fill="#fee2e2"/><text x="198" y="305" text-anchor="middle" font-size="7.2" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">#4</text>
+
+    <path d="M 212 288 L 234 288 L 234 208 L 262 208" fill="none" stroke="#b91c1c" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#ch8ArrR)"/>
+    <rect x="244" y="274" width="450" height="36" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="252" y="286" font-size="6.7" font-weight="800" fill="#991b1b" font-family="Consolas, monospace">SAFETY TRACKING FEEDBACK (#4 -&gt; #2): CND_INTERLOCK/OUT_D -&gt; PID1/TRK_IN_D (Next Scan)</text>
+    <text x="252" y="297" font-size="6.2" fill="#334155">Requires CONTROL_OPTS: Track Enable = True AND Track in Manual = True; forces MODE.ACTUAL = LO &amp; OUT := TRK_VAL (0.0%).</text>
+    <text x="252" y="306" font-size="6.1" fill="#475569">Legend: Solid black = same-scan FBD wire (bold non-zero On-Line) | Gray/Red dashed = feedback wire (#high -&gt; #low) | Green = field DST I/O.</text>
+
+    <!-- Bottom Legend Strip -->
+    <text x="14" y="332" font-size="6.5" font-weight="700" fill="#0f172a">Execution Order Rule (CONFIG PDF p. 368): #1 AI1 solves first -&gt; #2 PID1 solves second -&gt; #3 AO1 solves third -&gt; #4 CND_INTERLOCK solves fourth (feedback arrives Scan N+1).</text>
+  </svg>
+  <div class="diagram-caption">Figure 8.0: Complete End-to-End Architecture of Regulatory Control Module <code>FIC_101</code> — Unwired CM front-door aliases at top, physical field I/O channels on left/right, solid forward FBD wires (<code>#1</code> to <code>#2</code> to <code>#3</code>), and reverse next-scan dashed feedback wires (<code>#3</code> to <code>#2</code> <code>BKCAL</code> and <code>#4</code> to <code>#2</code> <code>TRK_IN_D</code>).</div>
+</div>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:18%;">Loop Piece &amp; Order</th>
+      <th style="width:23%;">Plain-English Job &amp; Scan Timing</th>
+      <th style="width:31%;">Control Studio Click Path &amp; Exact DeltaV Configuration / Paths</th>
+      <th style="width:28%;">Exact Plant Failure If Deleted or Misconfigured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. <code>AI1/IO_IN</code> DST &amp; <code>FIELD_VAL</code></strong><br/><em>(Hardware Input)</em></td>
+      <td>Reads the 4–20 mA or HART signal from the AI card/CHARM every Control Module scan (<code>100 ms–1 s</code>) into <code>FIELD_VAL</code> (<code>0–100%</code> of <code>XD_SCALE</code>).</td>
+      <td>Diagram View &gt; click <code>AI1</code> &gt; Parameter View &gt; double-click <code>IO_IN</code> (<code>FIELD_VAL_PCT</code> with <code>XD_SCALE = 0–100%</code>; <em>FBR</em> PDF pp. 93, 101). Path: <code>'//FIC_101/AI1/FIELD_VAL.CV'</code>.</td>
+      <td>Unassigned <code>IO_IN</code> sets <code>BLOCK_ERR = Input Failure/Bad PV</code> and <code>OUT.ST = Bad</code>; choosing digital <code>HART_PV</code> on an 8-channel HART card slows updates to <strong>6 seconds</strong> (<em>FBR</em> PDF p. 102), causing fast flow loops to oscillate!</td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>AI1 (#1)</code> Scaling, <code>LOW_CUT</code> &amp; <code>PV_FTIME</code></strong></td>
+      <td>Converts <code>FIELD_VAL</code> into engineering units (<code>0–150 gpm</code>), clamps near-zero flow noise below <code>LOW_CUT</code> to <code>0.0</code>, and damps turbulence into <code>PV</code>.</td>
+      <td>Click <code>AI1</code> &gt; double-click <code>L_TYPE</code> (<code>Indirect</code> or <code>Indirect Square Root</code>), <code>OUT_SCALE</code> (<code>0..150 gpm</code>), <code>IO_OPTS</code> (<code>Low Cutoff</code> in <code>MAN</code>/<code>OOS</code>), <code>PV_FTIME</code> (<code>1.5 s</code>).</td>
+      <td>Leaving <code>L_TYPE = Direct</code> ignores <code>OUT_SCALE</code> and feeds raw <code>0–100%</code> as if it were <code>gpm</code> (<em>GS22</em> p. 62)! Omitting <code>Low Cutoff</code> on DP orifice flow turns tiny zero drift into ghost flow integration.</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>AI1 (#1)</code> <code>MODE</code> Gate &amp; <code>STATUS_OPTS</code></strong></td>
+      <td>Passes <code>PV</code> to <code>AI1/OUT</code> in <code>AUTO</code>, holds typed override in <code>MAN</code> (stamping limit <code>Constant</code>), or stamps <code>OUT.ST = Bad</code> in <code>OOS</code>.</td>
+      <td>Click <code>AI1</code> &gt; inspect <code>MODE</code>, <code>SIMULATE</code>, <code>STATUS_OPTS</code> (<code>Uncertain if Man mode</code>, editable in <code>OOS</code> only; <em>FBR</em> PDF p. 96). Path: <code>'//FIC_101/AI1/OUT.CV'</code> &amp; <code>.ST</code>.</td>
+      <td>Forgetting <code>AI1</code> in <code>MAN</code> freezes <code>OUT.CV</code> while live flow moves (and <code>Constant</code> limit freezes <code>PID1</code> integral per <em>FBR</em> PDF p. 248); forgetting <code>SIMULATE</code> fools <em>even <code>FIELD_VAL</code></em>!</td>
+    </tr>
+    <tr>
+      <td><strong>4. Solid Forward Wire <code>AI1/OUT</code> to <code>PID1/IN</code></strong></td>
+      <td>Delivers live flow measurement and health status from <code>#1</code> to <code>#2</code> on the <strong>exact same scan</strong>; leave <code>PID1/IO_IN</code> blank!</td>
+      <td>Solid black wire (bold when non-zero On-Line; <em>CONFIG</em> PDF p. 368) from <code>AI1/OUT</code> pin to <code>PID1/IN</code> pin; verify <code>PID1/IO_IN</code> is blank in Parameter View.</td>
+      <td>If a leftover channel remains in <code>PID1/IO_IN</code>, <strong><code>IO_IN</code> silently overrides the wired <code>IN</code> pin</strong> (<em>FBR</em> PDF p. 232), freezing <code>PID1/PV</code> at the dead channel value!</td>
+    </tr>
+    <tr>
+      <td><strong>5. Unwired CM Front-Door Boxes (<code>MODE</code>, <code>$</code>, Pull)</strong></td>
+      <td>Exposes <code>PID1/MODE</code> and class tuning parameters at the Control Module root with zero drawn wires, plus visible FBD Pull inputs.</td>
+      <td>Hierarchy/Parameter View &gt; add <code>MODE</code> (<code>Internal Reference</code> to <code>PID1/MODE</code>; <em>7017</em> p. 243), <code>PID1$GAIN</code> (<code>Parameter Shortcut</code>; <em>CONFIG</em> p. 468), and External Reference Pulls.</td>
+      <td>Deleting <code>MODE</code> Internal Reference breaks State-Driven Equipment Module tables (which allow CM-level paths only; <em>7016</em> p. 140) and standard HMI faceplate mode bindings!</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>PID1 (#2)</code> <code>CONTROL_OPTS</code> &amp; <code>STRUCTURE</code></strong></td>
+      <td>Computes <code>0–100%</code> valve command every scan using Reverse (<code>+</code>) or Direct (<code>-</code>) action, 2-DOF anti-kick weighting, and optional <code>KNL</code> nonlinear gain.</td>
+      <td>Place <code>PID1</code> in <code>OOS</code> &gt; double-click <code>CONTROL_OPTS</code> (<code>Direct Acting</code>, <code>Track Enable</code>, <code>Track in Manual</code>), <code>STRUCTURE</code>, <code>BETA</code>/<code>GAMMA</code>, <code>FRSIPID_OPTS</code> (<em>FBR</em> PDF pp. 231–244).</td>
+      <td>Wrong <code>Direct Acting</code> sign drives the loop to <code>0%</code> or <code>100%</code> runaway immediately; unchecking <code>Track in Manual</code> lets operator <code>MAN</code> defeat a safety <code>LO</code> trip!</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>PID1 (#2)</code> <code>STATUS_OPTS</code> (Bad-PV Shed)</strong></td>
+      <td>Automatically sheds <code>PID1/MODE.ACTUAL</code> to <code>MAN</code> whenever <code>AI1/OUT.ST</code> goes <code>Bad</code>, and optionally latches <code>MODE.TARGET := MAN</code>.</td>
+      <td>Place <code>PID1</code> in <code>OOS</code> &gt; double-click <code>STATUS_OPTS</code> &gt; check <code>Target to Manual if Bad IN</code> (<em>FBR</em> PDF pp. 240–241). Paths: <code>'//FIC_101/PID1/MODE.TARGET'</code> &amp; <code>.ACTUAL</code>.</td>
+      <td>Leaving <code>Target to Manual if Bad IN</code> unchecked leaves <code>MODE.TARGET = AUTO</code> during a broken wire, so the instant a field tech reconnects the wire, <code>PID1</code> <strong>unexpectedly slams back into <code>AUTO</code></strong>!</td>
+    </tr>
+    <tr>
+      <td><strong>8. Solid Wire <code>PID1/OUT</code> to <code>AO1/CAS_IN</code></strong></td>
+      <td>Carries percentage command + <code>GoodCascade</code> status (including <code>Initialization Acknowledged</code> during cascade close) into <code>AO1 (#3)</code> on the same scan.</td>
+      <td>Solid forward FBD wire from <code>PID1/OUT</code> to <code>AO1/CAS_IN</code>; set <code>AO1/MODE.TARGET := CAS</code> (<em>FBR</em> PDF pp. 107, 265–267).</td>
+      <td>Without this wire (or if <code>AO1</code> is left in <code>AUTO</code>/<code>MAN</code>), <code>AO1</code> ignores <code>PID1/OUT</code> completely and the loop runs open-loop!</td>
+    </tr>
+    <tr>
+      <td><strong>9. <code>AO1 (#3)</code> <code>SP_WRK</code> &amp; <code>IO_OPTS: Increase to Close</code></strong></td>
+      <td>Clamps <code>SP</code> via <code>SP_HI_LIM</code>/<code>SP_LO_LIM</code> into <code>SP_WRK</code>, converts to <code>%</code>, and optionally inverts <code>OUT</code> for fail-open air-to-close valves.</td>
+      <td>Place <code>AO1</code> in <code>MAN</code> or <code>OOS</code> &gt; double-click <code>IO_OPTS</code> (<code>Increase to Close</code>, <code>SP-PV Track in Man</code>, <code>Use PV for BKCAL_OUT</code>; <em>FBR</em> PDF pp. 107–108).</td>
+      <td><strong>Manual-Mode Inversion Trap (<em>FBR</em> PDF p. 108):</strong> In <code>MAN</code>, <code>Increase to Close</code> is <em>skipped</em>—typing <code>OUT := 30.0</code> drives <code>8.8 mA</code>, opening a fail-open valve to <strong><code>70.0%</code></strong> instead of <code>30.0%</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>10. <code>AO1/IO_OUT</code>, Fisher DVC &amp; Card Fail Action</strong></td>
+      <td>Drives 4–20 mA / HART current to physical positioner <code>FV-101</code>; channel fail parameters govern output behavior if controller-to-card comms drop.</td>
+      <td>Click <code>AO1</code> &gt; double-click <code>IO_OUT</code>; configure channel <code>FAIL_ACTION_MODE</code> / <code>FAIL_ACTION_VAL</code> / <code>INIT_VAL</code> (Fieldbus uses <code>FSTATE_TIME</code>/<code>FSTATE_VAL</code>; <em>FBR</em> PDF pp. 108–109, 114).</td>
+      <td>Replacement Fisher DVC left at factory <code>4–20 mA</code> instead of <code>%</code> triggers <code>BLOCK_ERR = Configuration Error</code> (<code>OOS</code>), locking <code>PID1</code> in <code>IMan</code> (<em>Tips</em> pp. 50–52)!</td>
+    </tr>
+    <tr>
+      <td><strong>11. Gray Dashed Feedback <code>AO1/BKCAL_OUT</code> to <code>PID1/BKCAL_IN</code></strong></td>
+      <td>Delivers <code>AO1</code>'s working position + 4-state cascade/limit status from <code>#3</code> back to <code>#2</code> at the start of the <strong>next scan</strong>.</td>
+      <td>Wire <code>AO1/BKCAL_OUT</code> backward to <code>PID1/BKCAL_IN</code> (drawn gray dashed automatically because <code>#3 &gt; #2</code>; <em>CONFIG</em> PDF p. 368; <em>FBR</em> PDF pp. 229, 264–267).</td>
+      <td><strong>Double failure if deleted:</strong> (1) <code>AO1</code> never receives <code>Initialization Acknowledged</code> and stays <strong>stuck in <code>Target=CAS / Actual=AUTO</code></strong> (<em>FBR</em> PDF pp. 229, 266), and (2) <code>PID1</code> winds up to <code>+400%</code> during saturation!</td>
+    </tr>
+    <tr>
+      <td><strong>12. Gray Dashed Tracking <code>CND_INTERLOCK</code> (<code>#4</code>) to <code>PID1/TRK_IN_D</code></strong></td>
+      <td>Monitors emergency trip every scan and forces <code>PID1/MODE.ACTUAL = LO</code> with <code>PID1/OUT := TRK_VAL</code> (<code>0.0%</code> safe shut).</td>
+      <td>Wire <code>CND_INTERLOCK/OUT_D (#4)</code> to <code>PID1/TRK_IN_D (#2)</code>; set <code>TRK_VAL = 0.0%</code> (or <code>50.0%</code> on split-range pH loops!; <em>FBR</em> PDF p. 234).</td>
+      <td>Deleting this wire leaves <code>PID1</code> fighting to open the feed valve wide (<code>100%</code>) during a downstream high-pressure or pump trip!</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3>8.1 Anatomy of a Standard Regulatory Loop (<code>AI1</code> Wired to <code>PID1</code> Wired to <code>AO1</code>)</h3>
 <div class="diagram-box">
   <svg viewBox="0 0 690 196" width="100%" height="186" xmlns="http://www.w3.org/2000/svg">
-    <rect width="690" height="196" fill="url(#g_p1)" rx="4"/>
+    <rect width="690" height="196" fill="#f8fafc" stroke="#cbd5e1" rx="4"/>
     <!-- Unwired MODE Internal Reference (7017 p243) -->
     <rect x="14" y="14" width="134" height="22" fill="#f1f5f9" stroke="#64748b"/>
     <text x="19" y="28" font-size="7.3" font-weight="700" font-family="Consolas, monospace">MODE (Int Ref to PID1)</text>
@@ -8195,26 +8419,26 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     <rect x="242" y="162" width="326" height="17" rx="2" fill="#ffffff" stroke="#94a3b8"/>
     <text x="405" y="173" text-anchor="middle" font-size="7.5" font-weight="800" fill="#334155" font-family="Consolas, monospace">GRAY DOTTED FEEDBACK WIRE: #3 AO1/BKCAL_OUT back to #2 PID1/BKCAL_IN</text>
   </svg>
-  <div class="diagram-caption">Figure 8.1: Standard Analog Loop (FIC_101) — Notice why the wire from AO1/BKCAL_OUT back into PID1/BKCAL_IN is drawn gray dotted in real DeltaV: AO1 (#3) executes AFTER PID1 (#2), so back-calculation arrives on the next scan!</div>
+  <div class="diagram-caption">Figure 8.1: Standard Control Studio Diagram View of <code>FIC_101</code> — Notice why the wire from <code>AO1/BKCAL_OUT</code> back into <code>PID1/BKCAL_IN</code> is drawn gray dashed/dotted in Official DeltaV (<em>CONFIG</em> PDF p. 368): <code>AO1 (#3)</code> executes AFTER <code>PID1 (#2)</code>, so back-calculation arrives at the start of the next scan!</div>
 </div>
 
 <div class="why-box">
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Plain-English Job of Each Block in the <code>AI1</code>, <code>PID1</code> &amp; <code>AO1</code> Loop</div>
-  Never let analog acronyms intimidate you—every standard regulatory loop is just three plain-English jobs wired left-to-right:
+  Never let analog acronyms intimidate you—every standard regulatory Control Module is three plain-English jobs wired left-to-right:
   <ul style="margin:3px 0 0;">
-    <li><strong><code>AI1 (#1)</code> — The Translator Coming IN:</strong> Reads the raw 4–20 mA field signal from the flow transmitter, scales it into human units (<code>0–150 gpm</code>), smooths noisy bounce (<code>PV_FTIME = 1.5s</code>), and stamps health status (<code>.ST</code>).</li>
-    <li><strong><code>PID1 (#2)</code> — The Automatic Cruise Control:</strong> Compares what flow you <em>want</em> (<code>SP = 80 gpm</code>) against what flow you <em>have</em> (<code>PV = 75 gpm</code>), and calculates a valve opening command (<code>OUT = 57%</code>). <em>Reverse-Acting</em> means "if PV drops below SP, drive OUT higher to open the valve."</li>
-    <li><strong><code>AO1 (#3)</code> — The Translator Going OUT:</strong> Receives <code>57%</code> on <code>CAS_IN</code> and converts it into a 4–20 mA signal to position the physical control valve—while sending status &amp; actual valve position <em>backwards</em> on <code>BKCAL_OUT</code>!</li>
+    <li><strong><code>AI1 (#1)</code> — The Translator Coming IN:</strong> Reads the raw 4–20 mA field signal from the flow transmitter, scales it into human units (<code>0–150 gpm</code>), smooths noisy bounce (<code>PV_FTIME = 1.5 s</code>), and stamps health status (<code>.ST</code>).</li>
+    <li><strong><code>PID1 (#2)</code> — The Automatic Cruise Control:</strong> Compares what flow you <em>want</em> (<code>SP = 80.0 gpm</code>) against what flow you <em>have</em> (<code>PV = 75.0 gpm</code>), and calculates a valve opening command (<code>OUT = 57.0%</code>). <em>Reverse-Acting</em> means "if PV drops below SP, drive OUT higher to open the supply valve."</li>
+    <li><strong><code>AO1 (#3)</code> — The Translator Going OUT:</strong> Receives <code>57.0%</code> on <code>CAS_IN</code> and converts it into a 4–20 mA signal to position the physical control valve—while sending status and working position <em>backward</em> on <code>BKCAL_OUT</code>!</li>
   </ul>
 </div>
 
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Inspecting a Live PID Loop in Control Studio</div>
-  Open <code>FIC_101</code> in <strong>Control Studio On-Line</strong>, click <strong><code>PID1</code></strong> in <strong>Diagram View</strong>, and scroll the bottom <strong>Parameter View</strong> to inspect <code>MODE</code> (Target vs. Actual), <code>SP</code>, <code>PV</code>, <code>OUT</code>, and <code>BKCAL_IN</code>, or double-click <strong><code>CONTROL_OPTS</code></strong> / <strong><code>STATUS_OPTS</code></strong> (note: changing option checkboxes requires setting <code>PID1</code> to <strong><code>OOS</code></strong> first!).
+  Open Control Module <code>FIC_101</code> in <strong>Control Studio On-Line</strong>, ensure <strong>Parameter View</strong> is checked under the <strong>View</strong> menu, click <strong><code>PID1</code></strong> in <strong>Diagram View</strong> (or press <code>F6</code> to switch panes), and inspect <code>MODE</code> (<code>TARGET</code> vs. <code>ACTUAL</code>), <code>SP</code>, <code>PV</code>, <code>OUT</code>, <code>BKCAL_IN</code>, and <code>BLOCK_ERR</code>. Double-click <strong><code>CONTROL_OPTS</code></strong>, <strong><code>STATUS_OPTS</code></strong>, or <strong><code>FRSIPID_OPTS</code></strong> to view bitstring checkboxes (remember: changing any option on <code>PID1</code> requires placing <code>PID1</code> into <strong><code>OOS</code></strong> first, whereas <code>IO_OPTS</code> on <code>AI1</code> or <code>AO1</code> can be edited in <strong><code>MAN</code> or <code>OOS</code></strong>; <em>FBR</em> PDF pp. 95, 108, 238, 241!).
 </div>
 
 <h4>8.1.1 Complete Signal &amp; Parameter Map Inside <code>FIC_101</code> (Every Wire, Pin &amp; Full Expression Path Together!)</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:14%;">Block (#)</th>
@@ -8225,43 +8449,49 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   <tbody>
     <tr>
       <td><strong><code>AI1 (#1)</code></strong><br/>(Flow Sensor)</td>
-      <td><code>'//FIC_101/AI1/OUT.CV'</code> (gpm)<br/><code>'//FIC_101/AI1/OUT.ST'</code> (Health)<br/><code>'//FIC_101/AI1/L_TYPE'</code> = <code>Indirect</code></td>
-      <td>Reads physical 4–20 mA channel (<code>IO_IN</code>), scales into EU via <code>OUT_SCALE</code> (requires <code>L_TYPE = Indirect</code>!), filters bounce via <code>PV_FTIME = 1.5s</code>, and sends a solid forward FBD wire from <code>AI1/OUT</code> into <code>PID1/IN</code>.</td>
+      <td><code>'//FIC_101/AI1/FIELD_VAL.CV'</code> (%)<br/><code>'//FIC_101/AI1/PV.CV'</code> (gpm)<br/><code>'//FIC_101/AI1/OUT.CV'</code> (gpm)<br/><code>'//FIC_101/AI1/OUT.ST'</code> (Health)</td>
+      <td>Reads physical 4–20 mA channel (<code>IO_IN = FIELD_VAL_PCT</code>, <code>XD_SCALE = 0–100%</code>), scales into engineering units via <code>OUT_SCALE</code> (requires <code>L_TYPE = Indirect</code> or <code>Indirect Square Root</code>!), applies optional <code>LOW_CUT</code> and <code>PV_FTIME = 1.5 s</code> damping, and sends a solid forward FBD wire from <code>AI1/OUT</code> into <code>PID1/IN</code>.</td>
     </tr>
     <tr>
       <td><strong><code>PID1 (#2)</code></strong><br/>(Controller)</td>
-      <td><code>'//FIC_101/PID1/SP.CV'</code> (Target)<br/><code>'//FIC_101/PID1/PV.CV'</code> (Actual)<br/><code>'//FIC_101/PID1/OUT.CV'</code> (0–100%)<br/><code>'//FIC_101/PID1/MODE.ACTUAL'</code></td>
-      <td>Computes valve % from error (<code>SP − PV</code> for Reverse-Acting; <code>PV − SP</code> if <code>CONTROL_OPTS: Direct_Acting</code>). Uses <code>GAINa</code> (normalized PV-to-OUT scale), <code>STRUCTURE</code>/<code>BETA</code>/<code>GAMMA</code> (prevents SP kick), and optional nonlinear <code>KNL</code> (P+I only, never D!). Sends a solid forward FBD wire from <code>PID1/OUT</code> into <code>AO1/CAS_IN</code>.</td>
+      <td><code>'//FIC_101/PID1/SP.CV'</code> (Target)<br/><code>'//FIC_101/PID1/PV.CV'</code> (Actual)<br/><code>'//FIC_101/PID1/OUT.CV'</code> (0–100%)<br/><code>'//FIC_101/PID1/MODE.TARGET'</code><br/><code>'//FIC_101/PID1/MODE.ACTUAL'</code></td>
+      <td>Computes valve % from error (<code>SP − PV</code> for Reverse-Acting; <code>PV − SP</code> if <code>CONTROL_OPTS: Direct_Acting</code>). Uses <code>GAINa</code> (normalized PV-to-OUT scale), <code>STRUCTURE</code>/<code>BETA</code>/<code>GAMMA</code> (prevents SP kick), external reset network <code>L(s)</code> fed by <code>BKCAL_IN</code>, and optional nonlinear <code>KNL</code> (P+I only, never D!). Sends a solid forward FBD wire from <code>PID1/OUT</code> into <code>AO1/CAS_IN</code>.</td>
     </tr>
     <tr>
       <td><strong><code>AO1 (#3)</code></strong><br/>(Control Valve)</td>
-      <td><code>'//FIC_101/AO1/CAS_IN.CV'</code><br/><code>'//FIC_101/AO1/OUT.CV'</code> (0–100%)<br/><code>'//FIC_101/AO1/BKCAL_OUT'</code><br/><code>'//FIC_101/AO1/MODE.ACTUAL'</code></td>
-      <td>In <code>CAS</code>, <code>CAS_IN</code> becomes <code>SP</code> (in <code>PV_SCALE</code> units), is clamped by <code>SP_HI_LIM</code>/<code>SP_LO_LIM</code> into <code>SP_WRK</code>, converted to percent of <code>XD_SCALE</code> (inverted if <code>IO_OPTS: Increase to Close</code>) and stored in <code>OUT</code>, which drives the physical 4–20 mA channel <code>IO_OUT</code> (full walkthrough with numbers in Section 8.1.3). Loops a <strong>reverse gray dotted feedback wire</strong> from <code>#3 AO1/BKCAL_OUT</code> back into <code>#2 PID1/BKCAL_IN</code>!</td>
+      <td><code>'//FIC_101/AO1/CAS_IN.CV'</code><br/><code>'//FIC_101/AO1/SP_WRK.CV'</code><br/><code>'//FIC_101/AO1/OUT.CV'</code> (0–100%)<br/><code>'//FIC_101/AO1/BKCAL_OUT.CV'</code><br/><code>'//FIC_101/AO1/MODE.ACTUAL'</code></td>
+      <td>In <code>CAS</code>, <code>CAS_IN</code> becomes <code>SP</code> (in <code>PV_SCALE</code> units), is clamped by <code>SP_HI_LIM</code>/<code>SP_LO_LIM</code> into <code>SP_WRK</code>, converted to percent of <code>XD_SCALE</code> (inverted if <code>IO_OPTS: Increase to Close</code>, except in <code>MAN</code>!), and stored in <code>OUT</code> to drive physical 4–20 mA channel <code>IO_OUT</code>. Loops a <strong>reverse gray dashed feedback wire</strong> from <code>#3 AO1/BKCAL_OUT</code> back into <code>#2 PID1/BKCAL_IN</code>!</td>
     </tr>
   </tbody>
 </table>
 
 <div class="callout">
-  <div class="callout-title">Real-Plant Analog Loop Internals &amp; Field Traps (<em>PID Ref</em> pp. 2–3 • <em>Getting Started 2022</em> p. 62 • <em>Users Exchange Tips</em> pp. 17, 50–52)</div>
+  <div class="callout-title">Real-Plant Analog Loop Internals &amp; Field Traps (<em>FBR</em> PDF pp. 96, 102, 231–248 • <em>GS22</em> p. 62 • <em>Users Exchange Tips</em> pp. 17, 50–52)</div>
   <ul style="margin:2px 0 0;">
-    <li><strong>PID Anti-Kick &amp; Equation Options:</strong> DeltaV's <code>PID</code> supports both <strong>Standard</strong> and <strong>Series</strong> forms, reverse (<code>+</code>) vs. <code>Direct_Acting</code> (<code>-</code>) in <code>CONTROL_OPTS</code>, and normalized gain <code>GAINa</code> (automatically scaled from <code>PV_SCALE</code> to <code>OUT_SCALE</code>). Parameters <strong><code>STRUCTURE</code></strong>, <strong><code>BETA</code></strong>, and <strong><code>GAMMA</code></strong> weight how much proportional and derivative kick responds to operator <code>SP</code> changes (e.g., PI-on-Error, D-on-PV). On strongly nonlinear loops like pH (<code>3WT-0001-AIC002</code>), enabling <strong><code>Use_Nonlinear_Gain_Modification</code></strong> in <code>FRSIPID_OPTS</code> applies nonlinear gain <code>KNL</code> (error-squared or notched gain) to <strong>P + I only — never D</strong>!</li>
-    <li><strong><code>AI1</code> Engineering Units &amp; HART Trap:</strong> On an <code>AI</code> block, <strong><code>L_TYPE</code></strong> must stay <strong><code>Indirect</code></strong> to define custom Engineering Units in <code>OUT_SCALE</code>. When reading <code>HART_FIELD_VAL</code>, leave EU blank/null/<code>-</code> unless you intend to re-range the transmitter—DeltaV can push range changes down over HART!</li>
-    <li><strong>Fisher DVC Valve Replacement Trap (<code>Bad ConfigErr</code>):</strong> If a technician swaps a Fisher DVC positioner and the AO/PID suddenly locks in <strong><code>Bad ConfigErr</code></strong> and refuses to control, check the DVC's Input Range in AMS: replacement DVCs often default to <strong><code>4–20 mA</code></strong> instead of <strong><code>%</code></strong>!</li>
+    <li><strong>8-Channel HART Digital Poll Trap (<em>FBR</em> PDF p. 102 / book p. 86):</strong> When all 8 channels on a HART Analog Input card are configured for digital HART reads (<code>HART_PV</code>), each channel updates only <strong>every 6 seconds</strong> (<code>0.5 s</code> if only 1 channel on the card uses HART). Never drive a fast flow or pressure loop from digital <code>HART_PV</code>—bind fast closed-loop control to the 4–20 mA signal (<code>FIELD_VAL_PCT</code> or <code>HART_FIELD_VAL</code>) and reserve digital <code>HART_PV</code>/<code>SV</code>/<code>TV</code> for monitoring or slow temperature loops!</li>
+    <li><strong>Why Placing <code>AI1</code> in <code>MAN</code> Automatically Freezes <code>PID1</code> Integral Action (<em>FBR</em> PDF pp. 96, 248):</strong> In <code>MAN</code> mode, <code>AI1</code> sets <code>AI1/OUT.ST</code> to <code>GoodNonCascade</code> with limit sub-status <strong><code>Constant</code></strong>—and <em>FBR</em> PDF p. 248 explicitly states: <em>"A PID block will not integrate if the limit status of PV is CONSTANT."</em> That built-in rule stops <code>PID1</code> from integrating to <code>100%</code> against a frozen manual input! (If you want <code>PID1</code> to shed all the way to <code>MAN</code> whenever <code>AI1</code> is placed in <code>MAN</code>, enable <code>AI1/STATUS_OPTS: Uncertain if Man mode</code> and leave <code>PID1/STATUS_OPTS: Use Uncertain as Good</code> unchecked!)</li>
+    <li><strong><code>AI1</code> Engineering Units, HART Push Trap &amp; Fisher DVC Replacement Trap:</strong> Keep <code>AI1/L_TYPE = Indirect</code> to scale custom Engineering Units in <code>OUT_SCALE</code> (<em>GS22</em> p. 62). On <code>HART_FIELD_VAL</code>, remember DeltaV writes <code>XD_SCALE</code>/<code>OUT_SCALE</code> units down to the HART transmitter (if unsupported, channel status turns <code>Bad</code>; <em>FBR</em> PDF p. 102; <em>Tips</em> p. 17). On Fisher DVC4000/5000/6200 positioners, replacement units shipped at <strong><code>4–20 mA</code></strong> instead of <strong><code>%</code></strong> lock <code>AO1</code> in <strong><code>Bad: Configuration Error</code></strong> (<em>Tips</em> pp. 50–52)—and changing <code>AO1/XD_SCALE</code> on an active DVC requires placing the block in <code>OOS</code> first (<em>FBR</em> PDF p. 108)!</li>
   </ul>
 </div>
 
-<h4>8.1.2 Actually Understanding How <code>AI1</code> Scaling &amp; <code>PID1</code> (P, I, D &amp; Action) Calculate With Real Numbers!</h4>
-<p>Don't treat a <code>PID</code> block like a mysterious black box! Every scan, <code>AI1</code> and <code>PID1</code> perform straightforward arithmetic you can follow by hand:</p>
+<h4>8.1.2 Actually Understanding How <code>AI1</code> Scaling (<code>L_TYPE</code> &amp; <code>LOW_CUT</code>) &amp; <code>PID1</code> (P, I, D, <code>STRUCTURE</code> &amp; Action) Calculate With Real Numbers!</h4>
+<p>Don't treat an <code>AI</code> or <code>PID</code> block like a mysterious black box! Every scan, <code>AI1</code> and <code>PID1</code> perform straightforward arithmetic you can verify with a pocket calculator:</p>
 
-<p><strong>Part A — Inside <code>AI1</code> (How Raw Field 4–20 mA Becomes Engineering Units):</strong></p>
+<p><strong>Part A — Inside <code>AI1</code> (All 4 Official <code>L_TYPE</code> Scaling Modes, Orifice Square-Root Math &amp; <code>LOW_CUT</code>, <em>FBR</em> PDF pp. 94, 102–104):</strong></p>
 <ol style="margin-top:2px;">
-  <li><strong>Raw Field Input (<code>IO_IN</code> Normalized Across <code>XD_SCALE</code>):</strong> Suppose flow transmitter <code>FT-101</code> sends <code>12.0 mA</code> into hardware channel <code>IO_IN</code>. Because <code>12.0 mA</code> sits halfway across the <code>4–20 mA</code> span (<code>(12 − 4) / 16 = 0.50</code>), the I/O subsystem delivers <code>FIELD_VAL = 50.0%</code> of transducer scale <code>XD_SCALE</code>.</li>
-  <li><strong>Engineering Linearization (<code>L_TYPE = Indirect</code> Mapped Onto <code>OUT_SCALE = 0..150 gpm</code>):</strong> Because <code>L_TYPE</code> is set to <code>Indirect</code> (<em>GS22</em> p. 62), <code>AI1</code> linearly interpolates <code>50.0%</code> across <code>OUT_SCALE = 0..150 gpm</code> (<code>0 + 0.50 × 150</code>) to yield <strong><code>75.0 gpm</code></strong>! (If someone accidentally changed <code>L_TYPE</code> to <code>Direct</code>, <code>AI1</code> would bypass <code>OUT_SCALE</code> completely and pass raw <code>50.0%</code> straight out as <code>OUT.CV</code>!)</li>
-  <li><strong>Noise Filtering &amp; Output Wire (<code>PV_FTIME = 1.5 s</code> to <code>AI1/OUT</code>):</strong> Applies a first-order lag filter (reaching 63.2% of a step change in <code>1.5 s</code>) so flow turbulence does not make the valve chatter, then publishes <code>75.0 gpm</code> + status <code>GoodNonCascade</code> out of <code>AI1/OUT</code> over a solid FBD wire into <code>PID1/IN</code>.</li>
+  <li><strong>Raw Field Input (<code>IO_IN</code> Normalized Across <code>XD_SCALE</code>):</strong> Flow transmitter <code>FT-101</code> sends <code>12.00 mA</code> into hardware channel <code>IO_IN = FIELD_VAL_PCT</code> (<code>XD_SCALE = 0–100%</code>). Because <code>12.00 mA</code> sits halfway across the <code>4–20 mA</code> span (<code>(12.00 − 4.00) / 16.00 = 0.50</code>), the I/O card delivers <code>FIELD_VAL = 50.0%</code>.</li>
+  <li><strong>Linear vs. Square-Root Engineering Conversion (<code>L_TYPE</code> Mapped Onto <code>OUT_SCALE</code>):</strong>
+    <ul>
+      <li><strong><code>L_TYPE = Indirect</code> (Linear Scaling — Standard 4–20 mA Transmitters):</strong> Linearly maps <code>50.0%</code> onto <code>OUT_SCALE = 0..150 gpm</code> (<code>0 + 0.50 × 150 = 75.0 gpm</code>).</li>
+      <li><strong><code>L_TYPE = Indirect Square Root</code> + <code>IO_OPTS: Low Cutoff</code> (Differential-Pressure Orifice Flow, <em>FBR</em> PDF p. 104):</strong> On an orifice plate where flow is proportional to <code>√ΔP</code> and square-root extraction is not done inside the transmitter, <code>25.0%</code> differential pressure (<code>8.00 mA</code>) converts to <code>√0.25 = 0.50 = 50.0%</code> of full-scale flow (<code>75.0 gpm</code> on a <code>0..150 gpm</code> span)! <strong>Why <code>Low Cutoff</code> exists:</strong> At zero actual flow, a tiny <code>0.04%</code> zero-drift on the DP cell (<code>4.0064 mA</code>) gets amplified 50-fold by the square root: <code>√0.0004 = 0.02 = 2.0%</code> (<code>3.0 gpm</code> of phantom flow!). Enabling <code>IO_OPTS: Low Cutoff</code> with <code>LOW_CUT = 3.5 gpm</code> forces any converted reading below <code>3.5 gpm</code> cleanly to <code>PV = 0.0 gpm</code>!</li>
+      <li><strong><code>L_TYPE = Direct</code> (Pass-Through Trap!) &amp; <code>Direct Independent</code> (RTD/Thermocouple):</strong> <code>Direct</code> passes the channel value straight through without rescaling (valid only when a digital channel like <code>HART_PV</code> already reports the exact desired engineering units; disastrous on <code>FIELD_VAL_PCT</code>, where <code>50.0%</code> passes straight out as <code>50.0</code> instead of <code>75.0 gpm</code>!). <code>Direct Independent</code> is used on RTD and thermocouple cards so <code>OUT_SCALE</code> can define a narrower span than sensor <code>XD_SCALE</code> (<em>FBR</em> PDF p. 102).</li>
+    </ul>
+  </li>
+  <li><strong>Noise Filtering &amp; Output Wire (<code>PV_FTIME = 1.5 s</code> to <code>AI1/OUT</code>):</strong> Applies a first-order lag filter (reaching <code>63.2%</code> of a step change in <code>1.5 s</code>) so pipe turbulence does not chatter the control valve, then sends <code>75.0 gpm</code> + status <code>GoodNonCascade</code> out of <code>AI1/OUT</code> over a solid FBD wire into <code>PID1/IN</code>.</li>
 </ol>
 
-<p><strong>Part B — Inside <code>PID1</code> (What P, I, and D Actually Do Each Second!):</strong> Suppose our flow loop has <code>SP = 80.0 gpm</code>, <code>PV = 75.0 gpm</code> (so flow is <code>5.0 gpm</code> too low!), normalized scale <code>0..150 gpm</code>, <code>GAIN = 0.8</code>, <code>RESET = 10 s/repeat</code>, and <code>RATE = 0 s</code> (flow loops almost never use D because flow signals are noisy!):</p>
-<table>
+<p><strong>Part B — Inside <code>PID1</code> (What P, I, D, <code>STRUCTURE</code> Anti-Kick, <code>IDEADBAND</code> &amp; <code>KNL</code> Actually Do Each Second!):</strong> Suppose <code>FIC_101</code> has <code>SP = 80.0 gpm</code>, <code>PV = 75.0 gpm</code> (flow is <code>5.0 gpm</code> below setpoint), scale <code>0..150 gpm</code>, <code>GAIN = 0.8</code>, <code>RESET = 10 s/repeat</code>, and <code>RATE = 0 s</code>:</p>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:18%;">PID Term (DeltaV Param)</th>
@@ -8272,24 +8502,29 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   <tbody>
     <tr>
       <td><strong>P — Proportional</strong><br/>(<code>GAIN</code> / <code>GAINa</code>)</td>
-      <td><strong>"How hard do I react RIGHT NOW to today's error?"</strong></td>
-      <td>Error = <code>80 − 75 = +5 gpm</code> (<code>+3.33%</code> of 150 gpm span). With <code>GAIN = 0.8</code>, P immediately nudges the valve open by <code>0.8 × 3.33% = +2.67%</code> (raising <code>OUT</code> from <code>50.0%</code> to <code>52.7%</code>). <em>Limitation:</em> P alone can never eliminate the last bit of error (if error drops to 0, P contribution drops to 0!).</td>
+      <td><strong>"How hard do I react RIGHT NOW to current error?"</strong></td>
+      <td>Error = <code>80 − 75 = +5.0 gpm</code> (<code>+3.33%</code> of 150 gpm span). DeltaV normalizes <code>GAIN</code> from <code>PV_SCALE</code> to <code>OUT_SCALE</code> (<code>GAINa</code>; <em>FBR</em> PDF p. 231): with <code>GAIN = 0.8</code>, P immediately nudges the valve open by <code>0.8 × 3.33% = +2.67%</code> (raising <code>OUT</code> from <code>50.0%</code> to <code>52.7%</code>). <em>Limitation:</em> P alone leaves steady-state offset unless integral action (or manual <code>BIAS</code>) is present.</td>
     </tr>
     <tr>
-      <td><strong>I — Integral / Reset</strong><br/>(<code>RESET</code>, in seconds/repeat)</td>
+      <td><strong>I — Integral / Reset</strong><br/>(<code>RESET</code>, s/repeat;<br/><code>IDEADBAND</code>; <code>ARW</code>)</td>
       <td><strong>"Keep nudging the valve until error reaches ZERO!"</strong></td>
-      <td>Every <code>RESET = 10 seconds</code> that error stays at <code>+5 gpm</code>, Integral adds another <code>+2.67%</code> (repeating the P move!). That drives <code>OUT</code> steadily upward (from <code>52.7%</code> to <code>55.4%</code> and up to <code>57.0%</code>) until flow hits <code>80.0 gpm</code> exact! <strong>Smaller <code>RESET</code> seconds = FASTER, more aggressive integral!</strong></td>
+      <td>Every <code>RESET = 10 s</code> that error remains <code>+5.0 gpm</code>, Integral repeats the <code>+2.67%</code> P move—driving <code>OUT</code> steadily upward to <code>57.0%</code> until flow reaches <code>80.0 gpm</code>. <strong>Smaller <code>RESET</code> seconds = FASTER, more aggressive integral!</strong> If <code>IDEADBAND</code> is configured, integral pauses inside that error band while P+D continue (<em>FBR</em> PDF p. 246); if output exceeds <code>ARW_HI_LIM</code>/<code>ARW_LO_LIM</code>, return integration speeds up 16× (<em>FBR</em> PDF p. 242).</td>
     </tr>
     <tr>
-      <td><strong>D — Derivative / Rate</strong><br/>(<code>RATE</code>, in seconds)</td>
+      <td><strong>D — Derivative / Rate</strong><br/>(<code>RATE</code>, in seconds;<br/><code>ALPHA = 0.125</code>)</td>
       <td><strong>"Hit the brakes if PV is rocketing toward SP!"</strong></td>
-      <td>Looks at how <em>fast</em> <code>PV</code> is changing (slope). Great on slow reactor temperatures (<code>TIC_201</code>) to prevent overshoot; kept at <code>0 s</code> on noisy flow/pressure loops (<code>FIC_101</code>) because spikes cause violent valve kicks!</td>
+      <td>Acts on the rate of change (slope), damped by derivative filter factor <code>ALPHA</code> (default <code>0.125</code>; do not alter unless directed; <em>FBR</em> PDF p. 242). Valuable on slow thermal loops (<code>TIC_201</code>); kept at <code>0 s</code> on noisy flow loops (<code>FIC_101</code>) so turbulence spikes do not kick the valve!</td>
+    </tr>
+    <tr>
+      <td><strong>2-DOF Anti-Kick &amp; Nonlinear <code>KNL</code></strong><br/>(<code>STRUCTURE</code>, <code>BETA</code>, <code>GAMMA</code>, <code>FRSIPID_OPTS</code>)</td>
+      <td><strong>"Prevent violent valve slams on operator SP steps &amp; tame pH titration curves!"</strong></td>
+      <td><code>STRUCTURE</code> sets <code>BETA</code> (<code>0..1</code> fraction of P applied to SP changes) and <code>GAMMA</code> (<code>0..1</code> fraction of D applied to SP changes): <code>PI Action on Error, D Action on PV</code> sets <code>BETA=1, GAMMA=0</code> (eliminates derivative SP kick); <code>I Action on Error, PD Action on PV</code> sets <code>BETA=0, GAMMA=0</code> (zero P or D kick on SP steps!); <code>Two Degrees of Freedom</code> lets you tune custom <code>BETA</code>/<code>GAMMA</code> (<em>FBR</em> PDF pp. 236–237). Checking <code>FRSIPID_OPTS: Use_Nonlinear_Gain_Modification</code> forces Standard form and applies notched/error-squared modifier <code>KNL</code> (<code>NL_GAP</code>, <code>NL_HYST</code>, <code>NL_TBAND</code>, <code>NL_MINMOD</code>) to <strong>P + I only, never D</strong> (<em>FBR</em> PDF pp. 231, 245)!</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>Part C — Reverse-Acting vs. Direct-Acting (Never Guess This Sign!):</strong></p>
-<table>
+<p><strong>Part C — Reverse-Acting vs. Direct-Acting (Never Guess This Sign — Requires <code>OOS</code> to Edit!):</strong></p>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:22%;"><code>CONTROL_OPTS</code> Setting</th>
@@ -8301,15 +8536,15 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   <tbody>
     <tr>
       <td><strong>Reverse-Acting</strong><br/>(<code>Direct_Acting</code> UNCHECKED — Default!)</td>
-      <td><code>Error = SP − PV</code></td>
-      <td><code>Error</code> turns negative, driving <code>PID1/OUT</code> <strong>DOWN</strong> (closing an Air-to-Open valve!).</td>
-      <td>Flow valve (<code>FIC_101</code>), Steam heating valve (<code>TIC_201</code>), Tank inlet fill valve. <em>("Too hot or too much flow: close the supply valve!")</em></td>
+      <td><code>Error = +(SP − PV)</code></td>
+      <td><code>Error</code> turns negative, driving <code>PID1/OUT</code> <strong>DOWN</strong> (closing an Air-to-Open supply valve!).</td>
+      <td>Flow supply valve (<code>FIC_101</code>), Steam heating valve (<code>TIC_201</code>), Tank inlet fill valve. <em>("Too hot or too much flow: close the supply valve!")</em></td>
     </tr>
     <tr>
       <td><strong>Direct-Acting</strong><br/>(<code>Direct_Acting</code> CHECKED in <code>OOS</code>!)</td>
-      <td><code>Error = PV − SP</code></td>
-      <td><code>Error</code> turns positive, driving <code>PID1/OUT</code> <strong>UP</strong> (opening an Air-to-Open valve!).</td>
-      <td>Cooling water valve, Tank outlet drain valve, Back-pressure vent valve. <em>("Too hot or level too high: open the cooling or drain valve!")</em></td>
+      <td><code>Error = −(SP − PV) = PV − SP</code></td>
+      <td><code>Error</code> turns positive, driving <code>PID1/OUT</code> <strong>UP</strong> (opening an Air-to-Open relief/cooling valve!).</td>
+      <td>Cooling water valve, Tank outlet drain level valve, Back-pressure vent valve. <em>("Too hot or level too high: open the cooling or drain valve!")</em></td>
     </tr>
   </tbody>
 </table>
@@ -8474,7 +8709,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 <p><strong>Reading Figure 8.1.3 in plain English (no arrow chains).</strong> Only <em>one</em> thing in this picture is a real wire you could click on the Control Studio sheet: the solid black wire from the <code>OUT</code> pin of <code>AI1</code> to the <code>CAS_IN</code> pin of <code>AO1</code>. Everything inside each colored block border is the block's own internal calculation. You cannot click those steps as wires; you inspect them as parameters in <code>Parameter View</code>. The green links are physical: an AI channel reading a field transmitter, and an AO channel driving current onto a wire. <code>AI1</code> executes first (<code>#1</code>), so <code>AO1</code> (<code>#2</code>) receives this scan's weight on the same scan.</p>
 
 <h4>8.1.3.1 Every Checkpoint Inside <code>AI1</code>: What Each Parameter Means and What Goes Wrong If You Read the Wrong One</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:26%;">Full Parameter Path</th>
@@ -8518,7 +8753,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
 </table>
 
 <h4>8.1.3.2 Every Checkpoint Inside <code>AO1</code></h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:26%;">Full Parameter Path</th>
@@ -8574,7 +8809,7 @@ PV        = 1250.0 kg
 <span class="cmt">(* Sanity check backwards: 1250 / 5000 = 0.25, and 4 + 0.25 x 16 = 8.0 mA *)</span></div>
 
 <p><strong>Six situations, same tank.</strong> The tank physically holds 1,250 kg (8.0 mA on the wire) unless the row says otherwise. Watch which columns keep telling the truth.</p>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:22%;">Situation</th>
@@ -8620,7 +8855,7 @@ PV        = 1250.0 kg
 </table>
 
 <p><strong>Why <code>FIELD_VAL</code> and <code>PV</code> can disagree for a few seconds (filtering).</strong> Suppose <code>PV_FTIME = 2.0 s</code> and the weight steps from 1,250 kg to 2,500 kg at <code>t = 0</code> (8.0 mA to 12.0 mA). <code>FIELD_VAL</code> jumps immediately; <code>PV</code> follows a first-order lag, covering 63.2 % of the step per time constant:</p>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr><th>Time after step</th><th><code>FIELD_VAL.CV</code></th><th><code>PV.CV</code> (and <code>OUT.CV</code> in <code>AUTO</code>)</th><th>Math</th></tr>
   </thead>
@@ -8641,7 +8876,7 @@ SP_WRK  = SP after SP_HI_LIM / SP_LO_LIM             = 1250.0 kg
 OUT     = (SP_WRK - 0) / (5000 - 0) x 100            = 25.0 %
 <span class="cmt">(* AO channel drives the wire *)</span>
 wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th>Tank weight</th>
@@ -8661,7 +8896,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 <p>At the 1,250 kg row, the two paths you started with read <code>'//CM_TANK_WT/AI1/OUT.CV' = 1250.0</code> (kilograms, a measurement) and <code>'//CM_TANK_WT/AO1/OUT.CV' = 25.0</code> (percent, a command). If the scale fails and <code>AI1/OUT.ST</code> goes <code>Bad</code>, <code>AO1</code> sheds out of <code>Cas</code> to its next permitted mode (<em>FBR</em> p. 110) and stops following the wire. A frozen skid indicator during a scale fault is the AO doing its job, not a broken meter.</p>
 
 <p><strong>Case B (study example): the same <code>AO</code> block type driving a fail-open drain valve.</strong> Imagine a level loop <code>LIC_102</code> whose <code>PID1/OUT</code> is wired to <code>AO1/CAS_IN</code>. The valve is air-to-close, so it opens fully on loss of air or signal. <code>PV_SCALE = 0–100 % open</code>, and <code>IO_OPTS: Increase to Close</code> is checked so that a larger electrical signal closes the valve (<em>FBR</em> pp. 81, 108).</p>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th>What <code>PID1</code> asks for</th>
@@ -8686,7 +8921,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 </div>
 
 <h4>8.1.3.5 Side-by-Side Summary of the Two Paths</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:22%;">Feature</th>
@@ -8706,7 +8941,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 </table>
 
 <h4>8.1.3.6 Which Path to Read for Which Job</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr><th style="width:36%;">Your question</th><th style="width:34%;">Read this</th><th style="width:30%;">Why</th></tr>
   </thead>
@@ -8720,7 +8955,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 </table>
 
 <h4>8.1.3.7 Where You Will Meet This Same Pattern in This Book</h4>
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr><th style="width:24%;">EM / CM (Style)</th><th style="width:38%;">Input side (<code>AI</code>-type <code>OUT</code> = measurement)</th><th style="width:38%;">Output side (<code>AO</code> <code>OUT</code> = command)</th></tr>
   </thead>
@@ -8749,7 +8984,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Control Studio Clicks</span> Inspecting Every Checkpoint in 30 Seconds</div>
-  <strong>1.</strong> Open the CM in Control Studio and click the <strong><code>On-Line</code></strong> toolbar button. Turn on <code>View → ☑ Parameter View</code>.<br/>
+  <strong>1.</strong> Open the CM in Control Studio and click the <strong><code>On-Line</code></strong> toolbar button. From the <strong>View</strong> menu, check <strong>Parameter View</strong>.<br/>
   <strong>2.</strong> Click <code>AI1</code> in Diagram View. In Parameter View, read <code>MODE</code> (Target and Actual), <code>BLOCK_ERR</code>, <code>SIMULATE</code>, <code>FIELD_VAL</code>, <code>PV</code> and <code>OUT</code> top to bottom. If <code>OUT</code> disagrees with <code>PV</code>, look at <code>MODE</code>. If <code>FIELD_VAL</code> disagrees with the technician's meter, look at <code>SIMULATE</code> and <code>BLOCK_ERR</code>.<br/>
   <strong>3.</strong> Off-line, double-click <code>XD_SCALE</code>, <code>OUT_SCALE</code> and <code>L_TYPE</code> to confirm the scaling, and double-click <code>IO_IN</code> to see which channel the block reads.<br/>
   <strong>4.</strong> Click <code>AO1</code>. Read <code>MODE</code>, <code>CAS_IN</code>, <code>SP</code>, <code>SP_WRK</code>, <code>OUT</code>, <code>READBACK</code> and <code>PV</code>. Double-click <code>IO_OPTS</code> and check whether <code>Increase to Close</code> is selected, then check <code>PV_SCALE</code> and <code>IO_OUT</code>.
@@ -8783,40 +9018,40 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
-<h3>8.2 All 8 <code>PID</code> Operating Modes &amp; Real-Plant Mode Shedding (<em>FBR</em> pp. 239–241)</h3>
-<p>Unlike a discrete <code>DC</code> block (which has only <code>AUTO</code>, <code>CAS</code>, and <code>LO</code>), the Emerson <strong><code>PID</code></strong> block supports <strong>all 8 DeltaV operating modes</strong>. Memorize which ones an operator can select vs. which ones the controller forces automatically:</p>
+<h3>8.2 All 8 <code>PID</code> Operating Modes, Real-Plant Mode Shedding &amp; Unwired CM Front-Door Boxes (<em>FBR</em> PDF pp. 239–244 • <em>7017</em> pp. 27, 243)</h3>
+<p>Unlike a discrete <code>DC</code> block (which supports only <code>AUTO</code>, <code>CAS</code>, and forced <code>LO</code>) or a <code>SPLTR</code> block (which supports only <code>OOS</code>, <code>IMan</code>, <code>AUTO</code>, and <code>CAS</code>—never <code>MAN</code>!), the Emerson <strong><code>PID</code></strong> block supports <strong>all 8 DeltaV operating modes</strong>. Memorize which 6 an operator or Equipment Module can request on <code>MODE.TARGET</code> versus which 2 the controller forces automatically on <code>MODE.ACTUAL</code>:</p>
 
-<table>
+<table class="ch4-tbl">
   <thead>
     <tr>
-      <th style="width:17%;">Mode (Keyword)</th>
+      <th style="width:18%;">Mode (ST Constant)</th>
       <th style="width:16%;">Selectable Target?</th>
-      <th>What the <code>PID</code> Block Actually Does on Every Scan</th>
+      <th style="width:66%;">What the <code>PID</code> Block Actually Does on Every Scan (<em>Official DeltaV</em>)</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td><strong><code>OOS</code></strong> (<code>OS</code> in expr)</td><td>Yes (always)</td><td>Out of Service — block stops executing. <strong>Critical rule:</strong> <code>CONTROL_OPTS</code> (like <code>Direct Acting</code>, <code>Track Enable</code>) and <code>STATUS_OPTS</code> can <em>only</em> be changed in <code>OOS</code>!</td></tr>
-    <tr><td><strong><code>IMan</code></strong></td><td><strong>NO</strong> (Auto only)</td><td><strong>Initialization Manual:</strong> Forced automatically whenever the downstream block (<code>AO1</code> or Slave <code>PID</code>) is <em>not</em> in <code>CAS</code> (sending <code>Not Invited</code> / <code>Bad</code> on <code>BKCAL_IN</code>). <code>PID1/OUT</code> tracks <code>BKCAL_IN</code> bumplessly!</td></tr>
-    <tr><td><strong><code>LO</code></strong></td><td><strong>NO</strong> (Auto only)</td><td><strong>Local Override:</strong> Forced automatically when <code>TRK_IN_D = True</code> (and <code>Track Enable = True</code>). <code>PID1/OUT</code> locks onto <code>TRK_VAL</code> (e.g., <code>0.0%</code> safe close)!</td></tr>
-    <tr><td><strong><code>Man</code></strong></td><td>Yes</td><td>Operator types <code>OUT</code> directly (<code>0–100%</code>). <strong>Automatic Mode Shed (<em>FBR</em> p. 240):</strong> If <code>AI1/OUT.ST</code> goes <code>BAD</code>, a <code>PID</code> in <code>AUTO</code> automatically sheds actual mode to <code>MAN</code>! (If <code>STATUS_OPTS: Target to Manual if Bad IN</code> is checked, <em>target</em> mode also changes to <code>MAN</code> so it won't auto-resume when the sensor recovers!)</td></tr>
-    <tr><td><strong><code>Auto</code></strong></td><td>Yes</td><td>Normal closed-loop control: operator types <code>SP</code>; <code>PID</code> computes <code>OUT</code> from <code>PV</code> vs. <code>SP</code>.</td></tr>
-    <tr><td><strong><code>Cas</code></strong></td><td>Yes</td><td>Cascade: <code>SP</code> comes continuously from an upstream Master <code>PID</code>'s <code>OUT</code> wired into <code>CAS_IN</code>.</td></tr>
-    <tr><td><strong><code>RCas</code> / <code>ROut</code></strong></td><td>Yes (if permitted)</td><td>Remote Cascade (supervisory computer/APC writes <code>RCAS_IN</code> setpoint) / Remote Out (supervisory computer writes <code>ROUT_IN</code> valve output directly).</td></tr>
+    <tr><td><strong><code>OOS</code></strong> (<code>OS</code> in expr!)</td><td>Yes (always permitted)</td><td>Out of Service — block algorithm stops executing (<code>BLOCK_ERR: Out of Service</code>). <strong>Critical rule (<em>FBR</em> PDF pp. 234, 238, 241):</strong> <code>CONTROL_OPTS</code>, <code>STATUS_OPTS</code>, and <code>PID</code> <code>IO_OPTS</code> can <em>only</em> be changed while <code>PID1</code> is in <code>OOS</code>! In Structured Text expressions, spell the constant <strong><code>OS</code></strong> (never <code>OOS</code>; <em>CONFIG</em> PDF p. 82).</td></tr>
+    <tr><td><strong><code>IMan</code></strong> (<code>IMAN</code>)</td><td><strong>NO</strong> (Forced only)</td><td><strong>Initialization Manual (Output-Side Override, <em>Course 7017</em> p. 27):</strong> Forced automatically whenever the downstream block (<code>AO1</code> or Slave <code>PID</code>) is <em>not</em> closed in <code>CAS</code> (sending <code>GoodCascade: Not Invited</code> or <code>Bad</code> back on <code>BKCAL_IN</code>). <code>PID1/OUT</code> tracks <code>BKCAL_IN.CV</code> every scan so returning downstream to <code>CAS</code> is 100% bumpless!</td></tr>
+    <tr><td><strong><code>LO</code></strong> (<code>LO</code>)</td><td><strong>NO</strong> (Forced only)</td><td><strong>Local Override (Safety Tracking Override, <em>FBR</em> PDF p. 234):</strong> Forced automatically when <code>TRK_IN_D = True</code> and <code>CONTROL_OPTS: Track Enable = True</code> (and overrides operator <code>MAN</code> only when <code>Track in Manual = True</code>!). Sets <code>BLOCK_ERR: Local Override</code> and locks <code>PID1/OUT := TRK_VAL</code> (<code>0.0%</code> shut on single-valve loops; <code>50.0%</code> deadband on split-range Acid/Base pH loops!).</td></tr>
+    <tr><td><strong><code>Man</code></strong> (<code>MAN</code>)</td><td>Yes (plus Bad-PV Shed!)</td><td>Operator writes <code>OUT.CV</code> directly (<code>0–100%</code>; output limits apply unless <code>CONTROL_OPTS: No OUT limits in Manual</code> is checked). <strong>Automatic Input-Side Shed (<em>FBR</em> PDF pp. 240–241; <em>7017</em> p. 27):</strong> Whenever <code>PV.ST</code> goes <code>Bad</code> while <code>MODE.TARGET = AUTO</code>, <code>PID1</code> sheds <code>MODE.ACTUAL</code> to <code>MAN</code>! Checking <code>STATUS_OPTS: Target to Manual if Bad IN</code> <em>also</em> flips <code>MODE.TARGET := MAN</code> so repairing the wire will NOT unexpectedly auto-resume closed-loop control!</td></tr>
+    <tr><td><strong><code>Auto</code></strong> (<code>AUTO</code>)</td><td>Yes</td><td>Normal local closed-loop control: operator enters <code>SP.CV</code> (ramped by <code>SP_RATE_UP</code>/<code>SP_RATE_DN</code> in <code>Auto</code> only on control blocks; <em>FBR</em> PDF p. 249); <code>PID1</code> computes <code>OUT.CV</code> every scan.</td></tr>
+    <tr><td><strong><code>Cas</code></strong> (<code>CAS</code>)</td><td>Yes</td><td>Cascade slave mode: <code>SP</code> comes continuously from an upstream Master <code>PID</code>'s <code>OUT</code> wired into <code>CAS_IN</code> (requires two-way <code>BKCAL_OUT</code>/<code>BKCAL_IN</code> initialization handshake; if <code>CAS_IN.ST</code> goes <code>Bad</code>, sheds to the higher of <code>MAN</code> and next permitted mode, usually <code>AUTO</code>; <em>FBR</em> PDF p. 243).</td></tr>
+    <tr><td><strong><code>RCas</code> / <code>ROut</code></strong> (<code>RCAS</code>)</td><td>Yes (if permitted)</td><td>Remote Cascade (supervisory program or <code>RMP</code> block writes <code>RCAS_IN</code> with <code>RCAS_OUT</code> back-calc, as on real plant <code>3WT-0001-AIC002</code>!) and Remote Out (supervisory program writes <code>ROUT_IN</code> directly with <code>ROUT_OUT</code> back-calc; sheds after <code>SHED_TIME</code> per <code>SHED_OPT</code>; <em>FBR</em> PDF p. 248).</td></tr>
   </tbody>
 </table>
 
 <div class="callout warn">
-  <div class="callout-title">Three Hidden <code>PID</code> / <code>AO</code> Gotchas Directly From the Emerson FBR</div>
+  <div class="callout-title">Three Hidden <code>PID</code> / <code>AO</code> Gotchas Verified Word-for-Word in the Official Emerson FBR</div>
   <ul style="margin:4px 0 0;">
-    <li><strong>1. <code>IO_IN</code> Beats Wired <code>IN</code> (<em>FBR</em> p. 232):</strong> If a <code>PID</code> block has <em>both</em> an I/O channel configured in <code>IO_IN</code> AND a wire connected to its <code>IN</code> pin, <strong><code>IO_IN</code> wins and the wired <code>IN</code> pin is completely ignored!</strong></li>
-    <li><strong>2. Deviation Alarms Suppress on SP Step Changes (<em>FBR</em> p. 240):</strong> When an operator steps <code>SP</code> up by 20 gpm, <code>DV_HI_LIM</code> / <code>DV_LO_LIM</code> alarms are automatically suppressed until <code>PV</code> enters the band (or <code>OUT</code> / <code>BKCAL_IN</code> hits a limit).</li>
-    <li><strong>3. <code>AO</code> Fail-Open Valves (<code>Increase to close</code>, <em>FBR</em> p. 108):</strong> Checking <code>IO_OPTS: Increase to close</code> inverts the 4–20 mA channel so <code>100%</code> implied valve position outputs <code>4 mA</code> (fully open on an Air-to-Close valve)—except in <code>MAN</code> mode where <code>OUT</code> sets the output directly. Also check <code>FSTATE_TIME</code> &amp; <code>FSTATE_VAL</code> for how <code>AO</code> reacts when <code>CAS_IN</code> goes Bad!</li>
+    <li><strong>1. <code>PID1/IO_IN</code> Silently Beats Wired <code>PID1/IN</code> (<em>FBR</em> PDF p. 232 / book p. 216):</strong> <em>"When <code>IO_IN</code> is configured and <code>IN</code> is connected, the I/O input channel referenced by <code>IO_IN</code> takes precedence and <code>IN</code> is ignored."</em> If a template left a spare channel tag in <code>PID1/IO_IN</code>, your wired <code>AI1/OUT</code> pin is completely ignored!</li>
+    <li><strong>2. Deviation Alarms Suppress on SP Changes &amp; <code>BYPASS</code> Mode Exists for Faulted Cascade Slaves (<em>FBR</em> PDF pp. 240, 243, 256):</strong> Stepping <code>SP</code> automatically suppresses <code>DV_HI_LIM</code>/<code>DV_LO_LIM</code> deviation alarms until <code>PV</code> enters the deviation band (or <code>OUT</code>/<code>BKCAL_IN</code> hits a limit; note <code>DV_LO_LIM</code> is entered as a negative number compared against <code>PV − SP</code>!). On a cascade slave <code>PID</code> with a failed sensor, enabling <code>CONTROL_OPTS: Bypass Enable</code> and turning <code>BYPASS</code> on in <code>MAN</code> passes <code>SP</code> (in %) straight through to <code>OUT</code> in <code>AUTO</code>/<code>CAS</code>/<code>RCAS</code> for degraded emergency operation.</li>
+    <li><strong>3. Three Distinct <code>AO</code> Failure Mechanisms — Don't Confuse Card Comms Fail, Bad <code>CAS_IN</code>, and Fieldbus <code>FSTATE</code> (<em>FBR</em> PDF pp. 108–110, 114):</strong> (a) On 4–20 mA / HART output cards, lost controller-to-card comms triggers I/O channel parameters <code>FAIL_ACTION_MODE</code> (hold vs. go to <code>FAIL_ACTION_VAL</code> %) and download <code>INIT_VAL</code>; (b) if upstream <code>CAS_IN.ST</code> goes <code>Bad</code> while <code>AO1</code> is in <code>Cas</code>, <code>AO1</code> sheds mode to its next permitted mode (<em>FBR</em> PDF p. 110); and (c) block parameters <code>FSTATE_TIME</code> and <code>FSTATE_VAL</code> (default <code>0</code> = hold last value) appear <strong>only when <code>AO1</code> is assigned to a Fieldbus valve</strong>—and are completely separate from the physical actuator spring's air-loss shelf position (<em>FBR</em> PDF p. 114)!</li>
   </ul>
 </div>
 
 <h4>8.2.1 Real-Plant <code>PW_Neutralization</code> Analog Preview: Selective Alarm Masks (<code>DEV1–DEV4</code>) &amp; <code>_SP_HI_LIM = 10</code> Clamping on <code>3WT-0001-AIC002</code></h4>
-<p><strong>Plain-English Job:</strong> On a real plant sheet, engineers almost never turn on all four analog alarms (<code>HI_HI</code>, <code>HI</code>, <code>LO</code>, <code>LO_LO</code>) blindly on every transmitter—doing so floods the operator alarm banner during normal batch draining and filling! Compare the four live analog input CMs (<code>DEV1–DEV4</code>) and split-range pH PID (<code>DEV17 = 3WT-0001-AIC002</code>) inside your plant's <strong><code>3WT-0001-NEUT</code></strong> Process Waste Neutralization Equipment Module (<code>EM</code>):</p>
-<table>
+<p><strong>Plain-English Job:</strong> On a real plant Control Studio sheet, engineers almost never turn on all four analog alarms (<code>HI_HI</code>, <code>HI</code>, <code>LO</code>, <code>LO_LO</code>) blindly on every transmitter—doing so floods the operator alarm banner during normal batch draining and filling! Compare the four live analog input Control Modules (<code>DEV1–DEV4</code>) and split-range pH PID Control Module (<code>DEV17 = 3WT-0001-AIC002</code>) inside your plant's <strong><code>3WT-0001-NEUT</code></strong> Process Waste Neutralization Equipment Module (<code>EM</code>):</p>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:23%;">Plant Tag &amp; PCSD Slot</th>
@@ -8848,40 +9083,87 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <td><strong><code>3WT-0001-AIC002</code></strong><br/><code>DEV17 (#18)</code> • <code>TRT_TNK_PH</code></td>
       <td><code>PV = 11.1 pH</code><br/><code>SP = 10.0</code> • <code>LO (50%)</code></td>
       <td><code>_SP_LO_LIM = 6</code>, <code>_SP_HI_LIM = 10</code>,<br/><code>_TRK_VAL = 50</code>, <code>BKCAL_OUT = 10</code></td>
-      <td>While forced to purple <strong><code>LO (50%)</code></strong> in <code>OFF</code>, PV-tracking tries to follow <code>11.1 pH</code>, hits <strong><code>_SP_HI_LIM = 10</code></strong>, clamps working <code>SP = 10.0</code>, and sends <code>BKCAL_OUT = 10</code> back to <code>AI02RMP</code>!</td>
+      <td>While forced to purple <strong><code>LO (50%)</code></strong> in <code>OFF</code>, <code>SP-PV Track in LO</code> tries to follow <code>11.1 pH</code>, hits <strong><code>_SP_HI_LIM = 10</code></strong>, clamps working <code>SP = 10.0</code>, and sends <code>BKCAL_OUT = 10</code> back to <code>AI02RMP</code>!</td>
     </tr>
   </tbody>
 </table>
 
-<h3>8.3 Reverse Back-Calculation (<code>AO1/BKCAL_OUT</code> Wired Back to <code>PID1/BKCAL_IN</code>): Why That Gray Dotted Wire Saves Your Plant</h3>
-<p>Imagine your flow control valve (<code>AO1</code>) is stuck or saturated at <strong><code>100%</code> open</strong> while flow is still below setpoint (<code>PV = 60</code>, <code>SP = 80</code>). Without back-calculation, a naive PID's integral ("reset") term would keep winding up to <code>+500%</code> inside memory; later, when flow rises above 80 gpm, the valve would stay slammed wide open for minutes waiting for the wound-up integral to unwind!</p>
-<p>DeltaV solves both <strong>integral windup</strong> and <strong>bumpless transfer</strong> with one reverse FBD connection—wiring output pin <code>AO1/BKCAL_OUT (#3)</code> backward into input pin <code>PID1/BKCAL_IN (#2)</code> (drawn <strong>gray dotted</strong> by Control Studio because block <code>#3</code> solves <em>after</em> block <code>#2</code>, delivering <code>AO1</code>'s actual position and status to <code>PID1</code> at the start of the <strong>next controller scan</strong>):</p>
+<h4>8.2.2 Decoding the 5 Unwired Parameter Box Patterns on Real Analog Control Modules (<code>FIC_101</code> Tab 3 • <em>7017</em> pp. 243–244 • <em>CONFIG</em> PDF pp. 57, 70, 206, 468)</h4>
+<p><strong>Plain-English Job:</strong> When you open a real plant analog Control Module (or PCSD Equipment Module like <code>3WT-0001-NEUT</code> in <code>IMG_1115–1122</code>), you will see rectangular parameter boxes parked along the left and right edges of Diagram View with <strong>zero drawn wires attached</strong>. A beginner assumes unwired boxes are dead leftovers. In Official DeltaV, <strong>no wire does NOT mean disconnected</strong>—each box uses one of five built-in controller parameter mechanisms that you can inspect interactively on <strong><code>FIC_101</code> Tab 3 (<code>3. Unwired Boxes X-Ray</code>)</strong> in Visual Explorer:</p>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:20%;">Unwired Box on <code>FIC_101</code> Tab 3</th>
+      <th style="width:19%;">Official Parameter Type &amp; Pin Side</th>
+      <th style="width:33%;">Hidden Controller Tunnel &amp; Exact Expression Syntax</th>
+      <th style="width:28%;">Why Real Plant Engineers Build It This Way</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. <code>MODE</code></strong></td>
+      <td><code>Internal Reference</code><br/>(Pin <code>□</code> on Right = Input)</td>
+      <td>Points internally to <code>PID1/MODE</code> (zero wire drawn because <code>PID1</code> has no wireable <code>MODE</code> pin!). Allows <code>'//FIC_101/MODE.TARGET' := AUTO;</code> and <code>'//FIC_101/MODE.ACTUAL' = AUTO</code>.</td>
+      <td>Required so State-Driven Equipment Module tables (which allow Control Module-level paths only; <em>7016</em> p. 140) and HMI faceplates can read/write <code>FIC_101/MODE</code> directly (<em>7017</em> pp. 243–244)!</td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>EXT_TANK_LVL</code></strong></td>
+      <td><code>External Reference</code><br/>(Pin <code>□</code> on Right = FBD Pull)</td>
+      <td>Continuous FBD "Pull" pointing to <code>//LT_101/AI1/OUT</code>. Local expressions check <code>('//LT_101/AI1/OUT.CST' &gt;= GOOD) AND ('^/EXT_TANK_LVL.CV' &gt; 80.0)</code> (<em>CONFIG</em> PDF pp. 70, 206, 291).</td>
+      <td>Makes external dependencies visible on the left edge at 2:00 AM, scales to <code>1,000–2,000</code> unsolicited reads/s, and flags dead cross-controller links via <code>.CST</code> (unlike blind FBD Push writes)!</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>HI_FLOW_LIM</code></strong></td>
+      <td><code>Floating Point</code><br/>(Pin <code>□</code> on Right = Internal Var)</td>
+      <td>Control Module-level tuning setpoint (<code>95.0 gpm</code>) read directly inside zero-pin <code>CND_HI_FLOW (#1)</code> via <code>'PID1/PV.CV' &gt; '^/HI_FLOW_LIM.CV'</code>.</td>
+      <td>Because <code>CND</code> blocks have zero input pins by default (<em>FBR</em> PDF p. 415), parking <code>HI_FLOW_LIM</code> on the left edge displays its live On-Line value box right beside the logic!</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>PID1$GAIN</code></strong></td>
+      <td><code>Parameter Shortcut</code><br/>(<code>Internal read only</code>, <code>$</code>)</td>
+      <td>Created automatically by Control Module Classes when <em>"Allow instance value to be configured"</em> is checked; maps <code>BLOCK$PARAM</code> straight to <code>PID1/GAIN</code> (<em>CONFIG</em> PDF pp. 57, 468).</td>
+      <td>Lets each loop instance carry its own tuning (<code>GAIN = 1.25</code>) during bulk export/import without breaking Control Module Class inheritance (seen at bottom of <code>IMG_1115</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong>5. <code>HMI_MODE_TXT</code></strong></td>
+      <td><code>Output Parameter</code><br/>(Pin <code>□</code> on <strong>Left</strong> = Output!)</td>
+      <td>Hollow square pin <code>□</code> sits on the <strong>left edge</strong> because data is leaving the diagram to higher-level graphics or supervisory Equipment Modules (written by internal expression/composite).</td>
+      <td>Same pattern as <code>FAILED</code>, <code>FAILURE</code>, and <code>HORN</code> on real plant <code>3WT-0001-NEUT</code> (<code>IMG_1117</code>)—exposes summary status cleanly without blind outward FBD writes!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>8.3 Reverse Back-Calculation (<code>AO1/BKCAL_OUT</code> Wired Back to <code>PID1/BKCAL_IN</code>) &amp; The Official 5-Step Cascade Initialization Handshake</h3>
+<p>Imagine your flow control valve (<code>AO1</code>) is physically maxed out at <strong><code>100.0%</code> open</strong> while flow is still below setpoint (<code>PV = 60.0 gpm</code>, <code>SP = 80.0 gpm</code>). Without back-calculation, a naive controller's integral ("reset") accumulator keeps adding error every second to <code>+400%</code> inside memory; later, when backup pressure restores flow to <code>95.0 gpm</code>, the valve stays slammed wide open for 45+ seconds waiting for that wound-up memory to unwind!</p>
+<p>Official DeltaV solves <strong>three</strong> problems at once—<strong>cascade initialization</strong>, <strong>integral anti-windup</strong>, and <strong>bumpless transfer</strong>—with one reverse FBD connection: wiring output pin <code>AO1/BKCAL_OUT (#3)</code> backward into input pin <code>PID1/BKCAL_IN (#2)</code> (drawn <strong>gray dashed/dotted</strong> by Control Studio because block <code>#3</code> executes <em>after</em> block <code>#2</code>, delivering <code>AO1</code>'s working setpoint <code>SP_WRK</code>—or <code>PV</code> if <code>IO_OPTS: Use PV for BKCAL_OUT</code> is checked—and cascade status to <code>PID1</code> at the start of the <strong>next controller scan</strong>; <em>CONFIG</em> PDF p. 368; <em>FBR</em> PDF pp. 108, 264–267):</p>
 <ol>
-  <li><strong><code>GoodCascade: Non-Limited</code>:</strong> While <code>AO1</code> is freely moving in <code>CAS</code>, <code>PID1</code> integrates normally in <code>AUTO</code>.</li>
-  <li><strong><code>GoodCascade: Limited High</code> (or <code>Limited Low</code>):</strong> When <code>AO1</code> hits <code>OUT_HI_LIM</code> (100%) or <code>OUT_LO_LIM</code> (0%), <code>PID1</code> freezes integral accumulation in the limited direction (<em>FBR</em> p. 239)—<strong>zero reset windup!</strong></li>
-  <li><strong><code>GoodCascade: Not Invited</code> (Initialization Request):</strong> When an operator switches <code>AO1</code> to <code>MAN</code> (say at <code>42%</code>), <code>AO1</code> transmits <code>42%</code> paired with status <code>GoodCascade: Not Invited</code> backward on <code>BKCAL_OUT</code>; on the next scan, <code>PID1</code> reads <code>BKCAL_IN</code>, automatically overrides its actual mode to <strong><code>IMan</code></strong>, and forces <code>PID1/OUT := 42%</code>! The instant the operator returns <code>AO1</code> to <code>CAS</code>, <code>PID1</code> resumes <code>AUTO</code> starting right from <code>42%</code> with <strong>zero valve bump!</strong></li>
-  <li><strong><code>Bad: Out of Service</code> (or <code>Bad: ConfigErr</code>):</strong> Whenever <code>AO1</code> is in <code>OOS</code> or faulted, <code>PID1</code> holds safely in <code>IMan</code> until the downstream block returns to healthy <code>CAS</code>.</li>
+  <li><strong><code>GoodCascade: Non-Limited</code>:</strong> While <code>AO1</code> is closed in <code>CAS</code> and freely throttling between limits, <code>PID1</code> integrates normally in <code>AUTO</code>.</li>
+  <li><strong><code>GoodCascade: Limited High</code> (or <code>Limited Low</code>):</strong> When <code>AO1</code> hits <code>SP_HI_LIM</code> (<code>100%</code>) or <code>SP_LO_LIM</code> (<code>0%</code>), <code>PID1</code> clamps integral accumulation in the limited direction so output cannot wind past the limit (<em>FBR</em> PDF p. 239)—<strong>zero reset windup!</strong></li>
+  <li><strong><code>GoodCascade: Not Invited</code> &amp; <code>Initialization Request</code>:</strong> Whenever <code>AO1</code> leaves <code>CAS</code> (for example, operator switches <code>AO1</code> to <code>MAN</code> at <code>42.0%</code>), <code>AO1</code> sends <code>42.0%</code> + <code>GoodCascade: Not Invited</code> backward on <code>BKCAL_OUT</code>. On the very next scan, <code>PID1</code> forces <code>MODE.ACTUAL = IMan</code> (even if <code>PID1/MODE.TARGET</code> is <code>AUTO</code> or <code>MAN</code>!) and tracks <code>PID1/OUT := 42.0%</code>.</li>
+  <li><strong><code>Bad: Out of Service</code> (or <code>Bad: Configuration Error</code>):</strong> Whenever <code>AO1</code> is in <code>OOS</code> or faulted (such as a replacement Fisher DVC left at <code>4–20 mA</code>), <code>PID1</code> holds safely in <code>IMan</code> until <code>AO1</code> clears its fault and completes cascade initialization.</li>
 </ol>
 
 <div class="story-box">
-  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> Watching <code>BKCAL</code> Prevent a Violent Valve Bump When an Operator Switches <code>AO1</code></div>
-  Suppose <code>FIC_101</code> is smoothly controlling flow at <code>80 gpm</code> with the valve at <code>57%</code>:
+  <div class="box-head"><span class="box-tag tag-story">Scan-by-Scan Story</span> The Official 5-Step Two-Way Cascade Initialization Handshake (<em>FBR</em> PDF pp. 265–267 / Book pp. 249–251)</div>
+  Why does an <code>AO1</code> wired from <code>AI1/OUT</code> jump straight into <code>Cas</code> in one step (Section 8.1.3.4), whereas an <code>AO1</code> wired from <code>PID1/OUT</code> refuses to enter <code>Cas</code> if the gray dashed <code>BKCAL</code> wire is missing? Because <code>AI1/OUT</code> sends <code>GoodNonCascade</code> (telling <code>AO1</code> there is no upstream controller to initialize), whereas <code>PID1/OUT</code> sends <strong><code>GoodCascade</code></strong>! Watch the exact 5-step two-way handshake verified in <em>FBR</em> PDF pp. 265–267 when closing a loop from <code>AO1 = MAN (42.0%)</code>:
   <ol style="margin:3px 0 0;">
-    <li><strong>Operator switches <code>AO1</code> to <code>MAN</code> and closes the valve to <code>42%</code>:</strong> On the very next scan, <code>AO1/BKCAL_OUT</code> sends <code>42% + GoodCascade: Not Invited</code> backwards along the gray dotted wire into <code>PID1/BKCAL_IN</code>.</li>
-    <li><strong><code>PID1</code> immediately drops to <code>IMan</code>:</strong> Even though the operator never touched <code>PID1</code> (its Target is still <code>AUTO</code>!), <code>PID1</code> automatically sets <code>PID1/OUT := 42%</code> and stops integrating.</li>
-    <li><strong>5 minutes later, operator returns <code>AO1</code> to <code>CAS</code>:</strong> <code>AO1/BKCAL_OUT</code> flips to <code>Non-Limited</code>. Because <code>PID1/OUT</code> was already silently tracking at <code>42%</code>, <code>PID1</code> wakes back up in <code>AUTO</code> starting from <strong><code>42.0%</code></strong>—zero sudden jump, zero water hammer!</li>
+    <li><strong>Step 1 — Open Cascade (<code>AO1</code> in <code>Man</code> at <code>42.0%</code>):</strong> <code>AO1/BKCAL_OUT</code> sends <code>42.0% + GoodCascade: Not Invited</code> upstream to <code>PID1/BKCAL_IN</code>. Because downstream is not in <code>Cas</code>, <code>PID1/MODE.ACTUAL</code> is held in <strong><code>IMan</code></strong> tracking <code>42.0%</code>.</li>
+    <li><strong>Step 2 — Operator Sets <code>AO1/MODE.TARGET := CAS</code> (Always Close Bottom-Up!):</strong> Two things happen immediately on <code>AO1</code>: <code>AO1/MODE.ACTUAL</code> temporarily goes to <strong><code>Auto</code></strong> (<code>Target = Cas / Actual = Auto</code>), and <code>AO1/BKCAL_OUT</code> sends an <strong><code>Initialization Request</code></strong> (<code>42.0%</code>) upstream to <code>PID1/BKCAL_IN</code>!</li>
+    <li><strong>Step 3 — <code>PID1</code> Initializes &amp; Replies Forward With <code>Initialization Acknowledged</code>:</strong> On the next scan, <code>PID1</code> receives the initialization request, locks its internal reset network to <code>42.0%</code> for bumpless transfer, and sends <strong><code>Initialization Acknowledged</code></strong> status forward through <code>PID1/OUT</code> into <code>AO1/CAS_IN</code>! <em>(Critical 2:00 AM clue from FBR PDF p. 266: if <code>BKCAL</code> is unwired, or if <code>PID1</code> cannot initialize because <code>PID1</code> is in active <code>LO</code> tracking or has a <code>Bad</code> PV input, <code>PID1</code> never sends <code>Initialization Acknowledged</code>—leaving <code>AO1</code> permanently stuck in <code>Target = Cas / Actual = Auto</code>!)</em></li>
+    <li><strong>Step 4 — <code>AO1</code> Achieves <code>MODE.ACTUAL = Cas</code>:</strong> Receiving <code>Initialization Acknowledged</code> on <code>CAS_IN</code> authorizes <code>AO1</code> to flip <code>MODE.ACTUAL</code> from <code>Auto</code> to <strong><code>Cas</code></strong> and change <code>BKCAL_OUT</code> to <code>GoodCascade: Non-Limited</code>.</li>
+    <li><strong>Step 5 — <code>PID1</code> Achieves <code>MODE.ACTUAL = Auto</code>:</strong> Seeing <code>BKCAL_IN</code> clear <code>Not Invited</code>, <code>PID1</code> transitions bumplessly from <code>IMan</code> into <strong><code>Auto</code></strong> starting right at <strong><code>42.0%</code></strong>—zero sudden jump, zero water hammer! (In multi-level cascades like Chapter 9, always close modes <strong>bottom-up</strong> from <code>AO1</code> to Slave <code>PID</code> to Master <code>PID</code>!)</li>
   </ol>
 </div>
 
-<h4>8.3.1 Complete 5-Scenario <code>BKCAL</code> &amp; Mode-Shedding State Table (<code>FIC_101</code>)</h4>
-<table>
+<h4>8.3.1 Complete 6-Scenario <code>BKCAL</code> &amp; Mode-Shedding State Table (<code>FIC_101</code>)</h4>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:19%;">Plant Event</th>
-      <th style="width:16%;"><code>AI1/OUT</code></th>
-      <th style="width:19%;"><code>PID1/MODE</code><br/>(<code>TARGET</code> / <code>ACTUAL</code>)</th>
-      <th style="width:18%;"><code>AO1/MODE.ACTUAL</code><br/>&amp; Valve %</th>
-      <th style="width:28%;">Reverse Gray Dotted <code>BKCAL</code> Wire &amp; Integral State</th>
+      <th style="width:15%;"><code>AI1/OUT</code></th>
+      <th style="width:18%;"><code>PID1/MODE</code><br/>(<code>TARGET</code> / <code>ACTUAL</code>)</th>
+      <th style="width:19%;"><code>AO1/MODE</code><br/>(<code>TGT / ACT</code> &amp; %)</th>
+      <th style="width:29%;">Reverse Gray Dashed <code>BKCAL</code> Wire &amp; Integral State</th>
     </tr>
   </thead>
   <tbody>
@@ -8889,43 +9171,50 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <td><strong>1. Normal Control</strong></td>
       <td><code>75 gpm (GOOD)</code></td>
       <td><code>AUTO</code> / <strong><code>AUTO</code></strong></td>
-      <td><code>CAS</code> (<code>57%</code>)</td>
+      <td><code>CAS / CAS</code> (<code>57%</code>)</td>
       <td><code>57% | GoodCascade: Non-Limited</code>; Integral runs normally.</td>
     </tr>
     <tr>
       <td><strong>2. Valve Clamps 100%</strong></td>
       <td><code>60 gpm (GOOD)</code></td>
       <td><code>AUTO</code> / <strong><code>AUTO</code></strong></td>
-      <td><code>CAS</code> (<code>100%</code>)</td>
+      <td><code>CAS / CAS</code> (<code>100%</code>)</td>
       <td><code>100% | GoodCascade: Limited High</code>; <strong>Integral FROZEN upward (zero windup!)</strong>.</td>
     </tr>
     <tr>
       <td><strong>3. Operator Sets <code>AO1 = MAN</code></strong></td>
       <td><code>72 gpm (GOOD)</code></td>
       <td><code>AUTO</code> / <strong style="color:#b45309;"><code>IMan</code></strong></td>
-      <td><code>MAN</code> (<code>42%</code>)</td>
+      <td><code>MAN / MAN</code> (<code>42%</code>)</td>
       <td><code>42% | GoodCascade: Not Invited</code>; <code>PID1/OUT</code> tracks <code>42%</code> bumplessly!</td>
     </tr>
     <tr>
       <td><strong>4. <code>AI1</code> Wire Breaks</strong></td>
       <td><strong style="color:#b91c1c;"><code>BAD ✕</code></strong></td>
       <td><code>AUTO</code>* / <strong style="color:#b91c1c;"><code>MAN</code></strong></td>
-      <td><code>CAS</code> (holds last %)</td>
+      <td><code>CAS / CAS</code> (holds %)</td>
       <td><strong>Upstream fault sheds <code>PID1</code> from <code>AUTO</code> to <code>MAN</code> (NOT <code>IMan</code>!)</strong>. (*Target also latches <code>MAN</code> if <code>Target to Manual if Bad IN</code> checked!)</td>
     </tr>
     <tr>
       <td><strong>5. Safety <code>TRK_IN_D = 1</code></strong></td>
       <td><code>75 gpm (GOOD)</code></td>
       <td><code>AUTO</code> / <strong style="color:#6b21a8;"><code>LO</code></strong></td>
-      <td><code>CAS</code> (<code>0.0%</code>)</td>
+      <td><code>CAS / CAS</code> (<code>0.0%</code>)</td>
       <td><code>PID1/OUT</code> locked onto <code>TRK_VAL = 0.0%</code> (overrides <code>MAN</code> too if <code>Track in Manual</code> checked!).</td>
+    </tr>
+    <tr>
+      <td><strong>6. Unwired <code>BKCAL</code> Bug!</strong></td>
+      <td><code>75 gpm (GOOD)</code></td>
+      <td><code>AUTO</code> / <strong style="color:#b91c1c;"><code>AUTO (Unlinked!)</code></strong></td>
+      <td><code>CAS</code> / <strong style="color:#b91c1c;"><code>AUTO (Stuck!)</code></strong></td>
+      <td><code>BKCAL_IN = Bad: NotConnected</code>; <strong><code>AO1</code> never gets <code>Init Ack</code> (stuck in <code>Cas/Auto</code>) &amp; <code>PID1</code> winds up to <code>+400%</code>!</strong></td>
     </tr>
   </tbody>
 </table>
 
 <h4>8.3.2 Numerical Windup Proof: 60 Seconds at a Saturated 100% Valve — WITH <code>BKCAL</code> vs. WITHOUT <code>BKCAL</code></h4>
-<p>Suppose a feed pump loses pressure for 60 seconds so flow drops to <code>PV = 60 gpm</code> (<code>SP = 80 gpm</code>), causing valve <code>AO1</code> to open all the way to <code>100.0%</code>. At <code>t = 60 s</code>, the operator starts the backup pump and flow surges to <code>PV = 95 gpm</code> (15 gpm OVER setpoint!). Watch what happens inside <code>PID1</code> with vs. without the gray dotted reverse wire connecting <code>AO1/BKCAL_OUT</code> back to <code>PID1/BKCAL_IN</code>:</p>
-<table>
+<p>Suppose a feed pump loses pressure for 60 seconds so flow drops to <code>PV = 60.0 gpm</code> (<code>SP = 80.0 gpm</code>), causing valve <code>AO1</code> to open all the way to <code>100.0%</code>. At <code>t = 60 s</code>, the operator starts the backup pump and flow surges to <code>PV = 95.0 gpm</code> (<code>15.0 gpm</code> OVER setpoint!). Watch what happens inside <code>PID1</code> with vs. without the gray dashed reverse wire connecting <code>AO1/BKCAL_OUT</code> back to <code>PID1/BKCAL_IN</code>:</p>
+<table class="ch4-tbl">
   <thead>
     <tr>
       <th style="width:14%;">Time &amp; Flow</th>
@@ -8937,7 +9226,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     <tr>
       <td><strong>t = 0 s</strong><br/><code>PV = 60 gpm</code></td>
       <td><code>PID1/OUT</code> hits <code>100%</code>. Because nothing tells <code>PID1</code> the valve is maxed out, Integral keeps adding <code>+5%/sec</code> into memory!</td>
-      <td><code>AO1</code> clamps at <code>100%</code> and sends <code>100% | GoodCascade: Limited High</code> back on gray dotted <code>BKCAL_OUT</code>.</td>
+      <td><code>AO1</code> clamps at <code>100%</code> and sends <code>100% | GoodCascade: Limited High</code> back on gray dashed <code>BKCAL_OUT</code>.</td>
     </tr>
     <tr>
       <td><strong>t = 30 s</strong><br/><code>PV = 60 gpm</code></td>
@@ -8952,105 +9241,261 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
-<h4>8.4 Real-Plant 2:00 AM Troubleshooting Cases (Chapter 8 Mastery)</h4>
+<h4>8.3.3 Synchronized 10-Scan Numerical Trace Across <code>FIC_101</code>: Normal Control, Saturation, <code>IMan</code> Handshake, Broken Wire &amp; <code>LO</code> Safety Trip</h4>
+<p><strong>Plain-English Job (<em>Official DeltaV Execution Order</em>):</strong> Follow one unified Control Module (<code>FIC_101</code>: <code>0..150 gpm</code>, <code>SP = 80.0 gpm</code>, <code>STATUS_OPTS: Target to Manual if Bad IN = True</code>, <code>CONTROL_OPTS: Track Enable = True &amp; Track in Manual = True</code>, <code>AO1</code> Direct <code>4–20 mA</code>) across 10 real operating scans (<code>200 ms</code> scan period) so you can see how <code>#1 AI1</code>, <code>#2 PID1</code>, <code>#3 AO1</code>, <code>#4 CND_INTERLOCK</code>, and the 1-scan-delayed reverse dashed wires coordinate without guesswork:</p>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:14%;">Scan &amp; Plant Event</th>
+      <th style="width:20%;"><code>#1 AI1</code><br/>(Wire, <code>FV</code>, <code>OUT</code>)</th>
+      <th style="width:23%;"><code>#2 PID1</code><br/>(<code>TGT/ACT</code>, <code>PV/SP</code>, <code>OUT</code>)</th>
+      <th style="width:20%;"><code>#3 AO1</code><br/>(<code>ACT</code>, <code>SP_WRK/OUT</code>, mA)</th>
+      <th style="width:23%;">Next-Scan Dashed Wires<br/>(<code>#3 to #2 BKCAL</code> &amp; <code>#4 to #2 TRK</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. t = 0.0 s</strong><br/>Normal control</td>
+      <td><code>12.00 mA</code> (<code>50.0%</code>)<br/><code>75.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code><br/><code>75 / 80</code>; <code>OUT = 57.0%</code></td>
+      <td><code>CAS</code>; <code>57.0% / 57.0%</code><br/><code>13.12 mA</code> (<code>57%</code> open)</td>
+      <td><code>BKCAL = 57.0% [Non-Limited]</code>; Integral active; <code>TRK_IN_D = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>2. t = 10.0 s</strong><br/>Header sags</td>
+      <td><code>9.60 mA</code> (<code>35.0%</code>)<br/><code>52.5 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code><br/><code>52.5 / 80</code>; <code>OUT = 100.0%</code></td>
+      <td><code>CAS</code>; clamps <code>100.0%</code><br/><code>20.00 mA</code> (<code>100%</code> open)</td>
+      <td><code>AO1 (#3)</code> stamps <code>100.0% [Limited High]</code> (arrives at <code>#2</code> on Scan 3!).</td>
+    </tr>
+    <tr>
+      <td><strong>3. t = 10.2 s</strong><br/>Next scan!</td>
+      <td><code>9.60 mA</code> (<code>35.0%</code>)<br/><code>52.5 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code><br/><code>OUT = 100.0%</code> (<strong>I Frozen!</strong>)</td>
+      <td><code>CAS</code>; <code>100.0% / 100.0%</code><br/><code>20.00 mA</code></td>
+      <td><code>PID1 (#2)</code> reads <code>Limited High</code> on <code>BKCAL_IN</code> and halts upward reset windup!</td>
+    </tr>
+    <tr>
+      <td><strong>4. t = 40.0 s</strong><br/>Backup pump ON</td>
+      <td><code>13.60 mA</code> (<code>60.0%</code>)<br/><code>90.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code><br/><code>90 / 80</code>; drops to <code>84.7%</code>!</td>
+      <td><code>CAS</code>; <code>84.7% / 84.7%</code><br/><code>17.55 mA</code></td>
+      <td><code>BKCAL = 84.7% [Non-Limited]</code>; 1-scan throttle-back because zero windup accumulated!</td>
+    </tr>
+    <tr>
+      <td><strong>5. t = 60.0 s</strong><br/>Tech sets <code>AO1=MAN</code></td>
+      <td><code>12.53 mA</code> (<code>53.3%</code>)<br/><code>80.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code> (this scan)<br/><code>80 / 80</code>; <code>OUT = 50.0%</code></td>
+      <td><strong><code>MAN</code></strong>; tech types <code>42.0%</code><br/><code>10.72 mA</code> (<code>42%</code> open)</td>
+      <td><code>AO1 (#3)</code> sends <code>42.0% [Not Invited]</code> backward toward <code>PID1 (#2)</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>6. t = 60.2 s</strong><br/>Next scan!</td>
+      <td><code>11.68 mA</code> (<code>48.0%</code>)<br/><code>72.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO</code> / <strong style="color:#b45309;"><code>IMan</code></strong><br/><strong><code>OUT := 42.0%</code> (Tracking!)</strong></td>
+      <td><code>MAN</code>; <code>42.0% / 42.0%</code><br/><code>10.72 mA</code></td>
+      <td><code>PID1 (#2)</code> overrides actual mode to <code>IMan</code> and shadows <code>42.0%</code> every scan.</td>
+    </tr>
+    <tr>
+      <td><strong>7. t = 120.0 s</strong><br/>5-Step Cas Close</td>
+      <td><code>11.68 mA</code> (<code>48.0%</code>)<br/><code>72.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO / AUTO</code><br/>Resumes at <strong><code>42.0%</code></strong> (0 bump!)</td>
+      <td><code>CAS</code> (<code>Auto to InitReq to Cas</code>)<br/><code>42.0%</code> (<code>10.72 mA</code>)</td>
+      <td><code>Init Req</code> / <code>Init Ack</code> handshake closes cascade bumplessly from <code>42.0%</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>8. t = 180.0 s</strong><br/><code>FT-101</code> wire cut</td>
+      <td><code>0.00 mA</code> (<code>-25.0%</code>)<br/><strong style="color:#b91c1c;"><code>OUT.ST = Bad ✕</code></strong></td>
+      <td><strong style="color:#b91c1c;"><code>MAN / MAN</code></strong> (Latched!)<br/>Holds last good <code>57.0%</code></td>
+      <td><code>CAS</code>; holds <code>57.0%</code><br/><code>13.12 mA</code></td>
+      <td>Bad <code>IN</code> sheds <code>PID1</code> to <code>MAN</code> AND <code>Target to Manual if Bad IN</code> latches <code>TARGET := MAN</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>9. t = 300.0 s</strong><br/>Wire repaired!</td>
+      <td><code>12.00 mA</code> (<code>50.0%</code>)<br/><code>75.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><strong><code>MAN / MAN</code> (Safe Hold!)</strong><br/>Stays at <code>57.0%</code> until op OK</td>
+      <td><code>CAS</code>; <code>57.0% / 57.0%</code><br/><code>13.12 mA</code></td>
+      <td>No surprise valve slam while tech is still closing the transmitter housing!</td>
+    </tr>
+    <tr>
+      <td><strong>10. t = 360.0 s</strong><br/><code>PT_101</code> Hi-Hi Trip</td>
+      <td><code>12.00 mA</code> (<code>50.0%</code>)<br/><code>75.0 gpm</code> (<code>GoodNC</code>)</td>
+      <td><code>AUTO</code> / <strong style="color:#6b21a8;"><code>LO</code></strong><br/><strong><code>OUT := 0.0%</code> (<code>TRK_VAL</code>)</strong></td>
+      <td><code>CAS</code>; <code>0.0% / 0.0%</code><br/><code>4.00 mA</code> (<strong>0% Shut!</strong>)</td>
+      <td><code>#4 CND_INTERLOCK</code> set <code>TRK_IN_D = 1</code>; <code>Track in Manual</code> blocks operator <code>MAN</code> override!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>8.3.4 Four-Architecture Real-Plant Analog Loop Crosswalk: Comparing Every DeltaV Regulatory Pattern Side by Side</h4>
+<p><strong>Plain-English Job:</strong> Not every analog loop in a DeltaV plant uses the exact same block count. Use this engineering crosswalk whenever you open an unfamiliar analog Control Module so you immediately recognize why blocks were combined or split—and how hidden rules like <code>Increase to Close</code> and <code>BKCAL</code> change between them:</p>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:21%;">Analog CM Architecture</th>
+      <th style="width:25%;">Block &amp; I/O Topology</th>
+      <th style="width:27%;">How <code>BKCAL</code> &amp; <code>Increase to Close</code> Work</th>
+      <th style="width:27%;">When Engineers Choose It &amp; Key 2:00 AM Trap</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Standard 3-Block Regulatory CM</strong><br/>(<code>FIC_101</code>, Ch. 8)</td>
+      <td><code>AI1 (#1)</code> solid wire to <code>PID1 (#2)</code> solid wire to <code>AO1 (#3)</code>; hardware DSTs on <code>AI1/IO_IN</code> &amp; <code>AO1/IO_OUT</code>.</td>
+      <td>Explicit gray dashed wire <code>AO1/BKCAL_OUT (#3)</code> to <code>PID1/BKCAL_IN (#2)</code>. On <code>AO1</code>, <code>Increase to Close</code> inverts <code>SP_WRK</code> into <code>OUT</code> in <code>Cas</code>/<code>Auto</code>, <strong>but is skipped in <code>Man</code></strong> (<em>FBR</em> PDF p. 108)!</td>
+      <td><strong>Plant gold standard:</strong> Separate maintenance modes/simulation on <code>AI1</code> and <code>AO1</code>. <em>Trap:</em> Leaving a channel in <code>PID1/IO_IN</code> ignores wired <code>AI1/OUT</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>2. Compact 1-Block Embedded-I/O <code>PID</code> CM</strong><br/>(<em>FBR</em> PDF pp. 232–234, 254)</td>
+      <td>Single <code>PID1 (#1)</code> block referencing hardware DSTs directly in <code>PID1/IO_IN</code> and <code>PID1/IO_OUT</code> (no <code>AI1</code> or <code>AO1</code> blocks; controller CMs only, never Fieldbus!).</td>
+      <td>Internal output limiting handles reset windup (no external <code>AO1</code> <code>BKCAL</code> wire). <strong>Critical difference (<em>FBR</em> PDF pp. 233–234):</strong> With <code>PID1/IO_OUT</code> assigned, <code>PID1/OUT</code> stays implied <code>% open</code> and <code>Increase to Close</code> inverts the channel mA in <strong>both <code>Auto</code> and <code>Man</code></strong>!</td>
+      <td>Used on simple utility loops to save block execution memory. <em>Trap:</em> Cannot independently place sensor or valve in <code>MAN</code>/<code>SIM</code> without affecting <code>PID1</code>; any wire on <code>PID1/OUT</code> is for math/display only (<em>FBR</em> PDF p. 235).</td>
+    </tr>
+    <tr>
+      <td><strong>3. Direct Sensor-to-Output Retransmit / Local <code>AO</code> CM</strong><br/>(<code>CM_TANK_WT</code>, Ch. 8.1.3)</td>
+      <td><code>AI1 (#1)/OUT</code> wired directly to <code>AO1 (#2)/CAS_IN</code> (no <code>PID1</code> block in between).</td>
+      <td>Because <code>AI1/OUT</code> sends <code>GoodNonCascade</code>, <code>AO1</code> enters <code>Cas</code> immediately with <strong>no</strong> <code>BKCAL</code> initialization handshake (<em>FBR</em> PDF pp. 37, 265), and sheds out of <code>Cas</code> if <code>AI1/OUT.ST</code> turns <code>Bad</code> (<em>FBR</em> PDF p. 110).</td>
+      <td>Retransmitting weight/level/flow to a local skid meter or package unit. <em>Trap:</em> Binding an HMI weight tag to <code>AO1/OUT.CV</code> displays <code>0–100%</code> command instead of <code>0–5000 kg</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>4. PCSD Supervisory Split-Range <code>RCAS</code> CM</strong><br/>(<code>3WT-0001-AIC002</code>, Ch. 11.6)</td>
+      <td><code>AI02AVG</code> to <code>PID1</code> (<code>RCAS</code> from <code>AI02RMP</code>) solid wire to <code>SPLTR1</code> solid wires to dual Acid/Base output blocks.</td>
+      <td>Two-tier gray dashed <code>BKCAL</code> tree from Acid &amp; Base outputs into <code>SPLTR1/BKCAL_IN_1..2</code> and up into <code>PID1/BKCAL_IN</code> (plus <code>RCAS_OUT</code> back to <code>AI02RMP</code>!).</td>
+      <td>Dual-reagent neutralization or heating/cooling jackets. <em>Trap:</em> Safe <code>LO</code> <code>TRK_VAL</code> MUST be <strong><code>50.0%</code></strong> deadband (setting <code>0.0%</code> blasts <code>100%</code> Acid!).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>8.4 Real-Plant 2:00 AM Troubleshooting Cases (Chapter 8 Loop Mastery — Complementing Cases 8C &amp; 8D in Section 8.1.3)</h4>
 <div class="two-col">
   <div class="card">
-    <h4>Case 8A: "Tech Replaced a Fisher DVC Positioner — Now <code>AO1</code> Is Locked in <code>Bad ConfigErr</code>!"</h4>
-    <p><strong>Control Studio Triage:</strong> On <code>FIC_101</code> On-Line, <code>AO1</code> shows a Red <code>✕</code> (<code>Bad: ConfigErr</code>) and refuses to accept <code>CAS</code>, holding <code>PID1</code> in <code>IMan</code>. Per <em>Users Exchange Tips</em> pp. 50–52, brand-new Fisher DVC positioners ship with their Input Range defaulted to <strong><code>4–20 mA</code></strong> instead of <strong><code>%</code></strong>! Open AMS Device Manager, switch the DVC Input Range to <strong><code>%</code></strong>, and <code>Bad ConfigErr</code> clears immediately.</p>
+    <h4>Case 8A: "Tech Replaced a Fisher DVC Positioner — Now <code>AO1</code> Is Locked in <code>Bad: ConfigErr</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> On <code>FIC_101</code> On-Line, <code>AO1</code> shows a Red <code>✕</code> (<code>BLOCK_ERR = Configuration Error</code> + <code>Out of Service</code>) and refuses to leave <code>OOS</code>, holding <code>PID1</code> in <code>IMan</code>. Per <em>Users Exchange Tips</em> pp. 50–52 (and <em>FBR</em> PDF p. 109), replacement Fisher DVC positioners ship with Input Range defaulted to <strong><code>4–20 mA</code></strong> instead of <strong><code>%</code></strong>! Open AMS Device Manager, switch the DVC Input Range to <strong><code>%</code></strong>, and <code>Bad: ConfigErr</code> clears immediately.</p>
   </div>
   <div class="card">
     <h4>Case 8B: "<code>AI1/OUT</code> Shows <code>80 gpm</code> on the Wire Into <code>PID1/IN</code>, Yet <code>PID1/PV</code> Stays Stuck at <code>0 gpm</code>!"</h4>
-    <p><strong>Control Studio Triage:</strong> Open <code>FIC_101</code>, click <code>PID1</code>, and scroll bottom <code>Parameter View</code> to <strong><code>IO_IN</code></strong>! Per <em>FBR</em> p. 232, if a <code>PID</code> block has <em>both</em> an I/O channel configured in <code>IO_IN</code> AND a wire connected to its <code>IN</code> pin, <strong><code>IO_IN</code> silently wins and completely ignores the wired <code>IN</code> pin!</strong> Clear <code>IO_IN</code> (in <code>OOS</code>) so <code>PID1</code> reads the wired <code>AI1/OUT</code> pin.</p>
+    <p><strong>Control Studio Triage:</strong> Open <code>FIC_101</code>, click <code>PID1</code>, and check <strong><code>IO_IN</code></strong> in bottom <code>Parameter View</code>! Per <em>FBR</em> PDF p. 232, if a <code>PID</code> block has <em>both</em> an I/O channel configured in <code>IO_IN</code> AND a wire connected to its <code>IN</code> pin, <strong><code>IO_IN</code> silently wins and completely ignores the wired <code>IN</code> pin!</strong> Place <code>PID1</code> in <code>OOS</code>, clear <code>IO_IN</code>, download, and return <code>PID1</code> to <code>AUTO</code>.</p>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h4>Case 8E: "Operator Selected <code>CAS</code> on <code>AO1</code>, Yet <code>AO1</code> Stays Stuck in <code>Target = CAS / Actual = AUTO</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Per <em>FBR</em> PDF pp. 229 and 266, because <code>PID1/OUT</code> carries <code>GoodCascade</code>, <code>AO1</code> parks in <code>Actual = AUTO</code> and sends <code>Initialization Request</code> upstream on <code>BKCAL_OUT</code>, waiting for <code>PID1</code> to reply <code>Initialization Acknowledged</code>. Check two culprits: (1) someone forgot to wire <code>AO1/BKCAL_OUT</code> back to <code>PID1/BKCAL_IN</code>, or (2) upstream <code>PID1</code> cannot initialize because <code>PID1</code> is actively locked in <code>LO</code> tracking or has a <code>Bad</code> input! Wire <code>BKCAL</code> (or clear the upstream <code>PID1</code> fault) and <code>AO1</code> immediately closes into <code>CAS</code>.</p>
+  </div>
+  <div class="card">
+    <h4>Case 8F: "A 2-Second Loose Wire Dropped <code>PID1</code> to <code>MAN</code>, Then Suddenly Slammed the Valve in <code>AUTO</code> While the Tech Was at the Pipe!"</h4>
+    <p><strong>Control Studio Triage:</strong> When <code>AI1/OUT.ST</code> briefly dropped to <code>Bad</code>, <code>PID1/MODE.ACTUAL</code> shed to <code>MAN</code>, but <code>PID1/MODE.TARGET</code> stayed at <code>AUTO</code> because <code>STATUS_OPTS: Target to Manual if Bad IN</code> was left unchecked (<em>FBR</em> PDF p. 241)! As soon as the loose terminal made contact again, <code>PID1</code> auto-resumed <code>AUTO</code> unannounced. Place <code>PID1</code> in <code>OOS</code>, check <strong><code>Target to Manual if Bad IN</code></strong> inside <code>STATUS_OPTS</code>, and download so future sensor faults latch <code>MODE.TARGET := MAN</code> until an operator explicitly re-engages <code>AUTO</code>.</p>
   </div>
 </div>
 
 <div class="anatomy-box">
   <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Signal-by-Signal Handoff Across <code>AI1 (#1)</code>, <code>PID1 (#2)</code>, <code>AO1 (#3)</code> &amp; Reverse <code>BKCAL</code></div>
-  1. <strong>Field Sensor Through <code>AI1/IO_IN</code> Out to <code>AI1/OUT</code>:</strong> Hardware DST converts <code>4–20 mA</code> into <code>0–100%</code>; <code>AI1</code> with <code>L_TYPE = Indirect</code> scales <code>XD_SCALE (0..100%)</code> onto <code>OUT_SCALE (0..150 gpm)</code> and outputs paired <code>OUT.CV</code> + <code>OUT.ST</code>.<br/>
+  1. <strong>Field Sensor Through <code>AI1/IO_IN</code> Out to <code>AI1/OUT</code>:</strong> Hardware DST converts <code>4–20 mA</code> into <code>0–100%</code> (<code>FIELD_VAL</code>); <code>AI1</code> with <code>L_TYPE = Indirect</code> scales <code>XD_SCALE (0..100%)</code> onto <code>OUT_SCALE (0..150 gpm)</code>, filters with <code>PV_FTIME</code> into <code>PV</code>, and outputs paired <code>OUT.CV</code> + <code>OUT.ST</code> (stamping limit <code>Constant</code> in <code>MAN</code>, which halts <code>PID1</code> integration per <em>FBR</em> PDF p. 248).<br/>
   2. <strong>Solid Forward Wire From <code>AI1/OUT</code> Into <code>PID1/IN</code>:</strong> Carries live flow PV on the same scan into <code>PID1/IN</code> (leave <code>PID1/IO_IN</code> unassigned!). If <code>AI1/OUT.ST &lt;= BAD</code>, <code>PID1</code> sheds from <code>AUTO</code> to <code>MAN</code> (and latches <code>MODE.TARGET := MAN</code> if <code>STATUS_OPTS: Target to Manual if Bad IN</code> is checked).<br/>
-  3. <strong>Solid Forward Wire From <code>PID1/OUT</code> Into <code>AO1/CAS_IN</code> &amp; Reverse Feedback Wire From <code>AO1/BKCAL_OUT</code> Back to <code>PID1/BKCAL_IN</code>:</strong> Forward wire sends <code>0–100%</code> valve demand on the same scan; reverse gray dotted feedback wire (block <code>#3</code> back to block <code>#2</code>, arriving next scan) returns actual valve position + status (<code>GoodCascade: Non-Limited</code>, <code>Limited High</code>, <code>Limited Low</code>, or <code>Not Invited</code>, which forces <code>PID1/MODE.ACTUAL = IMan</code>!).
+  3. <strong>Solid Forward Wire From <code>PID1/OUT</code> Into <code>AO1/CAS_IN</code> &amp; Reverse Feedback Wire From <code>AO1/BKCAL_OUT</code> Back to <code>PID1/BKCAL_IN</code>:</strong> Forward wire sends <code>0–100%</code> valve demand + <code>GoodCascade</code> on the same scan; reverse gray dashed feedback wire (block <code>#3</code> back to block <code>#2</code>, arriving next scan) executes the 5-step <code>Init Request / Init Ack</code> cascade handshake and returns <code>SP_WRK</code> + status (<code>Non-Limited</code>, <code>Limited High</code>, <code>Limited Low</code>, or <code>Not Invited</code>, which forces <code>PID1/MODE.ACTUAL = IMan</code>!).
 </div>
 
 <!-- WORKSHOP 9 -->
 <div class="workshop">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 9: <code>AI1</code> <code>L_TYPE</code> Scaling, <code>PID1</code> Direct/Reverse Math, <code>IO_IN</code> Override, Fisher DVC <code>ConfigErr</code>, Target-to-Man &amp; <code>BKCAL</code> in <code>FIC_101</code></span>
+    <span class="ws-title">Workshop 9: <code>AI1</code> Checkpoints &amp; <code>L_TYPE</code>, <code>AO1</code> <code>Inc to Close</code> &amp; DVC <code>ConfigErr</code>, <code>IO_IN</code> &amp; <code>Target to Man</code>, <code>BKCAL</code> Handshake &amp; Tab 3 Unwired X-Ray in <code>FIC_101</code></span>
     <a class="ws-launch-btn" href="index.html?ws=ws9" target="_blank" title="Open Workshop 9 directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">Deep Engineering Lab • 20 Min</span>
+    <span class="ws-badge">5 Deep Engineering Labs • 30 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>FIC_101 (Analog PID + BKCAL &amp; Track — Ch. 8 &amp; 10)</code></strong>, open <strong><code>📋 Param View</code></strong> (or open <strong><code>🎓 Lab Runner</code></strong> and load <strong><code>Workshop 9</code></strong>), and click <strong><code>Reset Loop</code></strong> (<code>SP = 80 gpm</code>, <code>PV = 75 gpm</code>).<br/>
-      • <strong>Official Control Studio Click Path:</strong> Open <code>FIC_101</code> and inspect <code>AI1</code> (<code>L_TYPE</code>, <code>OUT_SCALE</code>), <code>PID1</code> (<code>CONTROL_OPTS</code>, <code>STATUS_OPTS</code> — requires <code>OOS</code> to edit!), and <code>AO1</code> (<code>BKCAL_OUT</code>) in bottom <code>Parameter View</code>.
+      • <strong>Visual Explorer (<code>run</code>):</strong> Select <strong><code>FIC_101 (Analog PID + BKCAL &amp; Track — Ch. 8 &amp; 10)</code></strong>, click <strong><code>🎓 Lab Runner</code></strong> and choose <strong><code>Workshop 9</code></strong> (clicking <strong><code>⚡ Load Lab</code></strong> on each lab automatically opens bottom <strong><code>📋 Param View</code></strong> and resets <code>SP = 80 gpm</code>, <code>PV = 75 gpm</code>). Remember to click the named function blocks on the schematic so inspection checkpoints turn green (<code>✓</code>)!<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open Control Module <code>FIC_101</code> On-Line, check <strong>Parameter View</strong> under the <strong>View</strong> menu, and click <code>AI1</code> (<code>FIELD_VAL</code>, <code>PV</code>, <code>OUT</code>, <code>L_TYPE</code>), <code>PID1</code> (<code>IO_IN</code>, <code>CONTROL_OPTS</code>, <code>STATUS_OPTS</code> — requires <code>OOS</code> to edit!), and <code>AO1</code> (<code>SP_WRK</code>, <code>OUT</code>, <code>IO_OPTS</code>, <code>BKCAL_OUT</code>).
     </div>
     <ol>
-      <li><strong>Lab 9A — <code>AI1</code> 4–20 mA Scaling (<code>L_TYPE = Indirect</code> vs. <code>Direct</code> Bug) &amp; Reverse vs. Direct <code>PID1</code> Math:</strong>
+      <li><strong>Lab 9A — <code>AI1</code> Checkpoints (<code>AUTO</code> / <code>MAN</code> / <code>SIMULATE</code>), <code>L_TYPE = Indirect</code> vs. <code>Direct</code> Bug &amp; Reverse vs. Direct <code>PID1</code> Math (Tab 1):</strong>
         <ul>
-          <li>At <code>Flow PV = 75 gpm</code>, verify in <strong><code>📋 Param View</code></strong>: <code>AI1</code> receives <code>12.00 mA (50.0%)</code> and scales via <code>L_TYPE = Indirect</code> onto <code>0..150 gpm</code> to output <strong><code>75.0 gpm</code></strong> (<code>Error = +5.0 gpm = +3.33%</code>, <code>GAIN = 0.8</code> gives <code>P: +2.67%</code>, <code>OUT = 57.0%</code>).</li>
-          <li>Toggle <strong><code>L_TYPE: Indirect ✓</code></strong> to <strong><code>L_TYPE: Direct (%!)</code></strong> (<em>GS22</em> p. 62 trap!): watch <code>AI1/OUT</code> bypass <code>0..150 gpm</code> and feed raw <strong><code>50.0%</code></strong> into <code>PID1</code> (driving <code>OUT</code> falsely to <code>92.0%</code>!). Restore <strong><code>L_TYPE: Indirect ✓</code></strong>.</li>
-          <li>Drag <strong><code>Flow PV</code></strong> to <strong><code>95 gpm</code></strong> (<code>14.13 mA</code>) and toggle <strong><code>Action: Reverse</code></strong> to <strong><code>Action: Direct (OOS)</code></strong>: verify <code>Error = PV − SP = +15.0 gpm</code> (<code>P: +8.0%</code>) drives <code>OUT</code> <strong>UP to <code>71.0%</code></strong> (cooling/vent valve action!). Restore <strong><code>Action: Reverse</code></strong> and <code>PV = 75 gpm</code>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 9A (Tab <code>1. Main PID Diagram</code>, <code>SP = 80 gpm</code>, <code>PV = 75 gpm</code>). Click <strong><code>AI1 (FT-101)</code> (<code>#1</code>)</strong> on the sheet and verify in <strong><code>📋 Param View</code></strong>: <code>12.00 mA</code> yields <code>FIELD_VAL = 50.0%</code>, <code>L_TYPE = Indirect</code> scales onto <code>0..150 gpm</code> to give <code>PV = 75.0 gpm</code> and <code>OUT = 75.0 gpm (GoodNonCascade)</code>.</li>
+          <li><strong>Test Section 8.1.3 <code>MAN</code> vs. <code>SIM</code> Checkpoints:</strong> Change the <strong><code>AI1:</code></strong> dropdown from <code>AUTO (OUT=PV)</code> to <strong><code>MAN (OUT=45 gpm hold!)</code></strong>: verify <code>FIELD_VAL (50.0%)</code> and <code>PV (75.0)</code> still tell the live wire truth while <code>AI1/OUT</code> freezes at <code>45.0 gpm</code> with status <code>GoodNonCas (Constant)</code> (which halts <code>PID1</code> integral accumulation per <em>FBR</em> PDF p. 248!). Next select <strong><code>SIM (FIELD_VAL=60%/90gpm)</code></strong> to prove that <code>SIMULATE</code> replaces the signal <em>before</em> <code>FIELD_VAL</code> (<code>60.0%</code> / <code>90.0 gpm</code>), then return <strong><code>AI1:</code></strong> to <strong><code>AUTO (OUT=PV)</code></strong>.</li>
+          <li><strong>Test <em>GS22</em> p. 62 <code>L_TYPE = Direct</code> Bug &amp; Direct-Acting <code>PID1</code>:</strong> Click <strong><code>L_TYPE: Indirect ✓</code></strong> so it reads <strong><code>L_TYPE: Direct (%!)</code></strong> (watch <code>AI1/OUT</code> bypass <code>0..150 gpm</code> and feed raw <code>50.0%</code> into <code>PID1</code>, driving <code>OUT</code> to <code>92.0%</code>!), then click it again to restore <strong><code>L_TYPE: Indirect ✓</code></strong>. Finally drag <strong><code>Flow PV</code></strong> above <code>85 gpm</code> (e.g., <strong><code>95 gpm</code></strong>), click <strong><code>PID1 (FIC-101)</code> (<code>#2</code>)</strong> on the sheet, and click <strong><code>Action: Reverse</code></strong> so it reads <strong><code>Action: Direct (OOS)</code></strong>: verify positive <code>PV − SP</code> drives <code>PID1/OUT</code> <strong>UP above <code>50%</code></strong> (<code>71.0%</code> at <code>95 gpm</code>).</li>
         </ul>
       </li>
-      <li><strong>Lab 9B — Three Classic Field &amp; Config Traps (<code>PID1/IO_IN</code>, Fisher DVC <code>4–20 mA</code> &amp; <code>Target to Manual if Bad IN</code>):</strong>
+      <li><strong>Lab 9B — Section 8.1.3 <code>AO1</code> <code>Increase to Close</code> (<code>CAS</code> Inversion vs. <code>MAN</code> Raw-<code>OUT</code> Trap!) &amp; Case 8A Fisher DVC <code>4–20 mA</code> <code>ConfigErr</code> (Tab 1):</strong>
         <ul>
-          <li><strong>Trap 1 (<em>FBR</em> p. 232):</strong> Toggle <strong><code>IO_IN: Clear</code></strong> to <strong><code>IO_IN: CH99 (0 gpm!)</code></strong>: <code>AI1/OUT</code> still wires <code>75 gpm</code> into <code>PID1/IN</code>, yet <code>PID1/PV.CV</code> freezes at <strong><code>0.0 gpm</code></strong> because an assigned <code>IO_IN</code> channel overrides wired <code>IN</code>! Restore <strong><code>IO_IN: Clear</code></strong>.</li>
-          <li><strong>Trap 2 (Case 8A Fisher DVC):</strong> Toggle <strong><code>DVC: % ✓</code></strong> to <strong><code>DVC: 4-20mA ERR!</code></strong>: <code>AO1</code> stamps <strong><code>Bad: ConfigErr ✕</code></strong> on gray dotted <code>BKCAL_OUT</code>, forcing <code>PID1</code> into <strong><code>IMan</code></strong>! Restore <strong><code>DVC: % ✓</code></strong>.</li>
-          <li><strong>Trap 3 (<em>FBR</em> p. 240 <code>STATUS_OPTS</code>):</strong> First leave <strong><code>Tgt to Man: OFF</code></strong> (Visual Explorer's short label for the <code>STATUS_OPTS</code> option <code>Target to Manual if Bad IN</code>) and click <strong><code>AI1 .ST: GOOD</code></strong> twice so it goes <code>BAD</code> and then back to <code>GOOD</code> (notice <code>PID1</code> sheds to <code>MAN</code>, then <em>immediately auto-resumes</em> <code>AUTO</code>!). Now click <strong><code>Tgt to Man: OFF</code></strong> so it reads <strong><code>Tgt to Man: ON ✓</code></strong> and click <strong><code>AI1 .ST: GOOD</code></strong> twice again: verify <code>PID1/MODE.TARGET</code> latched to <strong><code>MAN</code></strong> so the loop stays safely in <code>MAN</code> after sensor repair! Click <strong><code>Reset Loop</code></strong>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 9B and click <strong><code>AO1 (FV-101)</code> (<code>#3</code>)</strong> on the sheet. Click <strong><code>IO_OPTS: Direct (0–100%)</code></strong> so it reads <strong><code>IO_OPTS: Inc to Close</code></strong>: in <code>CAS</code>, verify <code>AO1/SP_WRK = 57.0% open</code> inverts to electrical <strong><code>AO1/OUT = 43.0%</code> (<code>10.88 mA</code>)</strong> while <code>BKCAL_OUT</code> still reports <code>57.0%</code> to <code>PID1</code>.</li>
+          <li><strong>Prove the <em>FBR</em> PDF p. 108 Manual-Mode Inversion Trap:</strong> While <code>IO_OPTS: Inc to Close</code> is active, change <strong><code>AO1 Target:</code></strong> to <strong><code>MAN (forces PID IMan!)</code></strong>: verify <code>MAN</code> sets raw electrical <code>AO1/OUT = 42.0%</code> (<code>10.72 mA</code>, <em>skipping</em> inversion!), so the air-to-close valve physically opens to <strong><code>58.0%</code></strong> while <code>PID1</code> tracks <code>58.0%</code> in <code>IMan</code>!</li>
+          <li><strong>Prove Case 8A Fisher DVC Range Mismatch:</strong> Return <strong><code>AO1 Target:</code></strong> to <strong><code>CAS (from PID1)</code></strong>, click <strong><code>IO_OPTS: Inc to Close</code></strong> back to <code>Direct</code>, and click <strong><code>DVC: % ✓</code></strong> so it reads <strong><code>DVC: 4-20mA ERR!</code></strong>: inspect <code>AO1 (#3)</code> locking in Red <code>✕</code> (<code>OOS / Bad: ConfigErr</code>) and forcing <code>PID1 (#2)</code> into <strong><code>IMan</code></strong> via gray dashed <code>BKCAL_OUT</code>!</li>
         </ul>
       </li>
-      <li><strong>Lab 9C — <code>AO1 = MAN</code> Bumpless <code>IMan</code> Tracking, 60s <code>Limited High</code> Anti-Windup Proof &amp; Real-Plant <code>_SP_HI_LIM = 10</code> Cross-Check:</strong>
+      <li><strong>Lab 9C — Case 8B <code>PID1/IO_IN</code> Override Trap &amp; Case 8F Bad-<code>AI1</code> Shed (<code>Target to Manual if Bad IN</code> <code>OFF</code> Hazard vs. <code>ON</code> Latch) (Tab 1):</strong>
         <ul>
-          <li>Set <strong><code>AO1 Target:</code></strong> to <strong><code>MAN (forces PID IMan!)</code></strong> (<code>42% | NotInvited</code> forces <code>PID1 = IMan</code> at <code>42%</code>), then set it back to <strong><code>CAS (from PID1)</code></strong> (zero bump!). Next click <strong><code>Valve: Normal</code></strong> so it reads <strong><code>Valve: HI-LIM 100%!</code></strong> and open Tab <strong><code>2. BKCAL &amp; Windup X-Ray</code></strong>: confirm <code>LimHigh</code> freezes <code>PID1</code> at <code>100.0%</code> (preventing <code>+400%</code> windup and 45s flooding!). Click <strong><code>Reset Loop</code></strong>.</li>
-          <li><strong>Real-Plant PW Neutralization Cross-Check:</strong> Switch the EM/CM selector to <strong><code>3WT-0001-AIC002</code></strong>, open Tab <strong><code>3. AI02AVG + AI02RMP to RCAS</code></strong>, and click <strong><code>AVG/RMP: TREAT ✓</code></strong> so it reads <strong><code>AVG/RMP: IMG_1154 OFF!</code></strong> to see <code>AIC002</code> in purple <code>LO (50%)</code> clamping PV-tracked <code>11.1 pH</code> at <code>_SP_HI_LIM = 10.0</code> (<code>BKCAL_OUT = 10</code>)!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 9C. Click <strong><code>IO_IN: Clear</code></strong> so it reads <strong><code>IO_IN: CH99 (0 gpm!)</code></strong> and click <strong><code>PID1 (FIC-101)</code> (<code>#2</code>)</strong> on the sheet: prove <em>FBR</em> PDF p. 232—<code>AI1/OUT</code> still wires <code>75.0 gpm</code> into <code>PID1/IN</code>, yet assigned <code>IO_IN</code> wins, freezing <code>PID1/PV = 0.0 gpm</code> and slamming <code>PID1/OUT = 100.0%</code>! Click <strong><code>IO_IN: CH99 (0 gpm!)</code></strong> again to restore <strong><code>IO_IN: Clear</code></strong>.</li>
+          <li><strong>Prove Case 8F Unannounced Auto-Resume Hazard (<code>Tgt to Man: OFF</code>):</strong> Leave <strong><code>Tgt to Man: OFF</code></strong> and click <strong><code>AI1 .ST: GOOD</code></strong> so it turns <strong><code>AI1 .ST: BAD</code></strong>: verify in <code>📋 Param View</code> that <code>PID1</code> sheds actual mode to <code>MAN</code> while <code>MODE.TARGET</code> remains <strong><code>AUTO</code></strong>! Click <strong><code>AI1 .ST: BAD</code></strong> back to <code>GOOD</code> and watch <code>PID1</code> immediately jump back into <code>AUTO</code> unannounced.</li>
+          <li><strong>Prove Safe <code>MODE.TARGET := MAN</code> Latch (<code>Tgt to Man: ON ✓</code>, <em>FBR</em> PDF p. 241):</strong> Click <strong><code>Tgt to Man: OFF</code></strong> so it reads <strong><code>Tgt to Man: ON ✓</code></strong>, then click <strong><code>AI1 .ST: GOOD</code></strong> twice (<code>BAD</code>, then back to <code>GOOD</code>): confirm <code>PID1</code> stays safely latched in <strong><code>MAN / MAN</code></strong> (<code>50.0%</code>) after sensor recovery until an operator explicitly selects <code>AUTO</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 9D — Tab 2 Reverse <code>BKCAL</code> X-Ray: <code>AO1 = MAN</code> Bumpless <code>IMan</code>, Case 8E Broken-<code>BKCAL</code> (<code>Cas/Auto</code> Stuck!) &amp; 60s <code>Limited High</code> Anti-Windup:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 9D (opens Tab <code>2. BKCAL &amp; Windup X-Ray</code>). Click the <strong><code>LIVE BKCAL SUB-STATUS DECODER</code></strong> table on the sheet, set <strong><code>AO1 Target:</code></strong> to <strong><code>MAN (forces PID IMan!)</code></strong> (<code>42% | NotInvited</code> forces <code>PID1 = IMan</code> tracking <code>42.0%</code>), then return <strong><code>AO1 Target:</code></strong> to <strong><code>CAS (from PID1)</code></strong> (5-step <code>Init Req / Init Ack</code> handshake closes bumplessly!).</li>
+          <li><strong>Prove Case 8E Unwired-<code>BKCAL</code> Failure (<em>FBR</em> PDF pp. 229, 266):</strong> Click <strong><code>BKCAL: Wired ✓</code></strong> so it reads <strong><code>BKCAL: BROKEN! (Cas/Auto)</code></strong>: watch the gray dashed <code>#3</code>-to-<code>#2</code> wire break—because <code>AO1</code> never receives <code>Initialization Acknowledged</code>, <code>AO1</code> strands in <strong><code>TGT: CAS / ACT: AUTO</code></strong> (<code>50.0%</code>) while <code>PID1</code> runs unlinked with <strong>zero windup protection</strong>! Click <strong><code>BKCAL: BROKEN! (Cas/Auto)</code></strong> again to reconnect <code>BKCAL: Wired ✓</code>.</li>
+          <li><strong>Prove 60-Second <code>Limited High</code> Anti-Windup:</strong> Click <strong><code>Valve: Normal</code></strong> so it reads <strong><code>Valve: HI-LIM 100%!</code></strong> and click <strong><code>PID1 (#2)</code></strong> at top-left of Tab 2: confirm <code>100% [LimHigh]</code> freezes <code>PID1</code> upward integration (<code>CLAMPED (Anti-Windup!)</code>) at <code>100.0%</code> instead of winding up to <code>+400%</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 9E — Tab 3 Unwired Parameter Boxes X-Ray (<code>MODE</code> Internal Ref, <code>EXT_TANK_LVL</code> Pull, <code>PID1$GAIN</code> Shortcut) &amp; Zero-Pin <code>CND_HI_FLOW</code> Trip:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 9E (opens Tab <code>3. Unwired Boxes X-Ray</code>). Click the purple pill <strong><code>🔍 X-Ray: OFF (Click to Reveal Hidden Links)</code></strong> at the top-right of Strip A (or <strong><code>🔍 X-Ray Tunnels: OFF</code></strong> in the toolbar) to reveal all 5 hidden controller tunnels!</li>
+          <li>Click unwired <strong><code>MODE</code></strong> (Type 1: <code>Internal Reference</code> aliasing <code>PID1/MODE</code>) and unwired <strong><code>PID1$GAIN</code></strong> (Type 4: <code>Parameter Shortcut</code> aliasing <code>PID1/GAIN = 1.25</code>) on the diagram or bottom Parameter View table to inspect their Connection Type and Parameter Type columns.</li>
+          <li>Drag <strong><code>Flow PV</code></strong> above <strong><code>95 gpm</code></strong> (e.g., <code>105 gpm</code>) and click zero-input-pin <strong><code>CND_HI_FLOW (#1)</code></strong> in the middle of Tab 3: inspect its live On-Line Expression Tree (<code>'PID1/PV.CV' &gt; '^/HI_FLOW_LIM.CV'</code> = <code>True</code>) driving right-side output <code>HI_FLOW_ALM = ALARM!</code>.</li>
         </ul>
       </li>
     </ol>
 
-    <table style="margin:6px 0 8px; font-size:8.35pt;">
+    <table class="ch4-tbl" style="margin:6px 0 8px; font-size:8.35pt;">
       <thead>
         <tr>
-          <th style="width:23%;">Loop Fault / Option</th>
-          <th style="width:24%;"><code>AI1/OUT</code> &amp; <code>PID1/PV</code></th>
-          <th style="width:26%;">Reverse <code>BKCAL</code> Wire</th>
-          <th style="width:27%;"><code>PID1/MODE</code> (<code>TGT / ACT</code>) &amp; <code>OUT</code></th>
+          <th style="width:22%;">Lab &amp; Fault / Mechanism</th>
+          <th style="width:24%;"><code>AI1</code> &amp; <code>PID1/PV</code> Checkpoints</th>
+          <th style="width:27%;"><code>AO1</code> &amp; Reverse Dashed <code>BKCAL</code></th>
+          <th style="width:27%;"><code>PID1/MODE</code> (<code>TGT / ACT</code>) &amp; Result</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong><code>L_TYPE = Direct</code> Bug</strong></td>
-          <td><code>50.0</code> (raw <code>%</code>!); <code>PV = 50.0</code></td>
-          <td><code>GoodCascade: Non-Limited</code></td>
-          <td><code>AUTO / AUTO</code>; <code>OUT = 92.0%</code> (wrong scale!)</td>
+          <td><strong>9A: <code>AI1 = MAN</code> vs. <code>L_TYPE = Direct</code></strong></td>
+          <td><code>MAN</code>: <code>FV=50%, PV=75, OUT=45 (Const)</code>;<br/><code>Direct</code>: <code>OUT = 50.0</code> (raw <code>%</code>!)</td>
+          <td><code>CAS</code>; <code>GoodCascade: Non-Limited</code></td>
+          <td><code>Constant</code> halts <code>PID1</code> integral (<em>FBR</em> p. 248); <code>Direct</code> drives wrong <code>92.0%</code>!</td>
         </tr>
         <tr>
-          <td><strong><code>PID1/IO_IN = CH99</code></strong></td>
-          <td><code>AI1 = 75 gpm</code>, <strong><code>PV = 0.0 gpm</code></strong></td>
-          <td><code>GoodCascade</code></td>
-          <td><code>AUTO / AUTO</code>; slams <code>OUT = 100.0%</code>!</td>
+          <td><strong>9B: <code>Inc to Close</code> in <code>MAN</code> &amp; DVC <code>4–20mA</code></strong></td>
+          <td><code>75.0 gpm</code> (<code>GoodNonCascade</code>)</td>
+          <td><code>MAN</code>: raw <code>OUT=42%</code> = <strong><code>58% open</code></strong>!;<br/>DVC: <strong><code>OOS / Bad: ConfigErr</code></strong></td>
+          <td><code>AUTO</code> / <strong><code>IMan</code></strong> (tracks <code>58.0%</code> in <code>MAN</code>; locks <code>0.0%</code> on DVC <code>ConfigErr</code>!)</td>
         </tr>
         <tr>
-          <td><strong>Fisher DVC <code>4–20 mA</code></strong></td>
-          <td><code>75 gpm</code> (<code>GOOD</code>)</td>
-          <td><strong><code>Bad: ConfigErr</code> (<code>#3</code> to <code>#2</code>)</strong></td>
-          <td><code>AUTO</code> / <strong><code>IMan</code></strong> (<code>0.0%</code> locked)</td>
+          <td><strong>9C: <code>PID1/IO_IN</code> &amp; <code>Tgt to Man: ON</code></strong></td>
+          <td><code>IO_IN=CH99</code> freezes <strong><code>PV = 0.0 gpm</code></strong>;<br/><code>AI1 BAD to GOOD</code> recovers <code>75 gpm</code></td>
+          <td><code>CAS</code>; <code>GoodCascade</code></td>
+          <td><code>IO_IN</code> slams <code>100%</code>; <code>Tgt to Man: ON</code> latches <strong><code>MAN / MAN</code></strong> on recovery!</td>
         </tr>
         <tr>
-          <td><strong><code>AI1 BAD</code> then <code>GOOD</code> (<code>Tgt=Man</code>)</strong></td>
-          <td><code>BAD ✕</code>, then recovers <code>GOOD</code></td>
-          <td><code>GoodCascade</code></td>
-          <td><strong><code>MAN / MAN</code> (<code>50.0%</code> latched safe!)</strong></td>
+          <td><strong>9D: Broken <code>BKCAL</code> vs. <code>LimHigh</code></strong></td>
+          <td><code>75.0 gpm</code> / saturated <code>60.0 gpm</code></td>
+          <td>Unwired: <strong><code>AO1 = CAS / AUTO</code> stuck!</strong>;<br/>Wired 100%: <code>Limited High</code></td>
+          <td>Unwired winds to <code>+400%</code>; Wired <code>LimHigh</code> clamps integral at <strong><code>100.0%</code></strong>!</td>
+        </tr>
+        <tr>
+          <td><strong>9E: Tab 3 Unwired CM Boxes</strong></td>
+          <td><code>PV = 105 gpm &gt; ^/HI_FLOW_LIM (95)</code></td>
+          <td>Zero-pin <code>CND_HI_FLOW (#1) = True</code></td>
+          <td><code>MODE</code> (Int Ref) &amp; <code>PID1$GAIN</code> (<code>$</code>) work wire-free; <code>HI_FLOW_ALM = True</code>!</td>
         </tr>
       </tbody>
     </table>
 
     <div class="worked-ans" style="margin-top:5px;">
-      <strong>🔧 Hands-On Triage Fix-It:</strong> On <code>FIC_101</code>, <code>PID1/MODE.ACTUAL = IMan</code> right after a positioner swap, while on <code>FIC_102</code>, <code>AI1/OUT = 82 gpm</code> is wired to <code>PID1/IN</code> yet <code>PID1/PV = 0 gpm</code>.<br/>
-      <strong>Verified Fix:</strong> On <code>FIC_101</code>, follow gray dotted <code>BKCAL_IN</code> downstream to <code>AO1</code> and set DVC Input Range from <code>4–20 mA</code> to <code>%</code> in AMS. On <code>FIC_102</code>, place <code>PID1</code> in <code>OOS</code> and clear the leftover channel in <code>PID1/IO_IN</code>!
+      <strong>🔧 3-Bug Hands-On Triage Fix-It Challenge:</strong> During startup checkout on three neighboring flow loops: <strong>(1)</strong> on <code>FIC_101</code>, <code>PID1/MODE.ACTUAL = IMan</code> with Red <code>✕</code> (<code>Bad: ConfigErr</code>) on <code>AO1</code> right after a Fisher DVC swap; <strong>(2)</strong> on <code>FIC_102</code>, <code>AI1/OUT = 82.0 gpm</code> is wired to <code>PID1/IN</code> yet <code>PID1/PV = 0.0 gpm</code>; and <strong>(3)</strong> on fail-open vent loop <code>PIC_103</code> (<code>AO1/IO_OPTS: Increase to Close</code>), an operator placed <code>AO1</code> in <code>MAN</code> and typed <code>OUT := 25.0</code> expecting <code>25%</code> open, but the vent roared to <code>75%</code> open!<br/>
+      <strong>Verified Engineering Fixes:</strong> <strong>(1)</strong> Follow gray dashed <code>BKCAL_IN</code> downstream to <code>FIC_101/AO1</code>, open AMS Device Manager, and switch the replacement Fisher DVC Input Range from factory <code>4–20 mA</code> to <strong><code>%</code></strong> (<em>Tips</em> pp. 50–52). <strong>(2)</strong> Place <code>FIC_102/PID1</code> in <code>OOS</code> and clear the leftover channel DST in <strong><code>PID1/IO_IN</code></strong> so wired <code>IN</code> is read (<em>FBR</em> PDF p. 232). <strong>(3)</strong> Per <em>FBR</em> PDF p. 108, <code>AO1</code> skips <code>Increase to Close</code> inversion in <code>MAN</code>—type <code>OUT := 75.0</code> (<code>16.0 mA</code>) in <code>MAN</code> to hold an air-to-close valve at <code>25%</code> open (or command <code>25.0%</code> in <code>AUTO</code>/<code>CAS</code> where <code>SP_WRK</code> inverts automatically)!
     </div>
 
     <div class="workshop-takeaway">
-      <strong>Engineering Sign-Off:</strong> <code>PID = MAN</code> + Red <code>✕</code> points <em>upstream</em> (<code>AI1</code>); <code>PID = IMan</code> points <em>downstream</em> along gray dotted <code>BKCAL_IN</code> (<code>AO1</code>/DVC); and <code>PV = 0</code> with healthy <code>AI1</code> points straight to <code>PID1/IO_IN</code>!
+      <strong>Engineering Sign-Off:</strong> <code>PID1 = MAN</code> + Red <code>✕</code> points <em>upstream</em> (<code>AI1</code>); <code>PID1 = IMan</code> points <em>downstream</em> along gray dashed <code>BKCAL_IN</code> (<code>AO1</code>/DVC); <code>AO1 = CAS / AUTO</code> points to a missing <code>BKCAL</code> handshake; and <code>PID1/PV = 0</code> with healthy <code>AI1</code> points straight to <code>PID1/IO_IN</code>!
     </div>
   </div>
 </div>
@@ -9058,21 +9503,27 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Cherokee Live Plant Reference</span> Reading <code>REQ. MODE</code>, <code>Master</code> / <code>Slave</code> Tags &amp; <code>Modelock Override</code> on PCSD PID Faceplates</div>
   • <strong>Live <code>IMAN</code> Triage Straight From the Faceplate (<em>MilliporeSigma Cherokee Site Standard</em>):</strong> On Cherokee PCSD loop faceplates (such as Master flow loop <code>3T-8140-FIC781</code> driving Slave speed loop <code>3T-8140-SIC681</code>), the Master faceplate prints both <strong><code>REQ. MODE: RCAS</code></strong> (the supervisory mode requested by an Equipment Module) and the exact downstream tag <strong><code>Slave: 3T-8140-SIC781</code></strong>, while the Slave faceplate prints <strong><code>Master: 3T-8140-FIC681</code></strong>. Whenever the Slave enters purple <strong><code>LO</code></strong> (<code>Operation State: Tracking</code>), the Master faceplate immediately displays actual mode <strong><code>IMAN</code></strong> with a blue <code>!</code> indicator—confirming our exact <code>BKCAL_OUT</code>-to-<code>BKCAL_IN</code> rule without guessing!<br/>
-  • <strong><code>Modelock Override</code> Checkbox (<em>MilliporeSigma Site Standard</em>):</strong> PCSD CM faceplates include a <strong><code>Modelock Override</code></strong> checkbox so authorized operators/engineers can temporarily release an EM's mode lock during maintenance without editing controller logic.
+  • <strong><code>Modelock Override</code> Checkbox (<em>MilliporeSigma Site Standard</em>):</strong> PCSD Control Module faceplates include a <strong><code>Modelock Override</code></strong> checkbox so authorized operators and engineers can temporarily release an Equipment Module's mode lock during maintenance without editing controller logic.
 </div>
 
 <div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 8 Mastery Drill</span> 3 Applied Problems — Solve Before Reading the Solutions!</div>
+  <div class="box-head"><span class="box-tag tag-check">Chapter 8 Mastery Drill</span> 6 Applied Engineering Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
-    <li><strong>Problem 1 (<code>IMan</code> vs. <code>MAN</code> Triage):</strong> You open <code>FIC_101</code> On-Line and see <code>PID1/MODE.TARGET = AUTO</code>, but <code>PID1/MODE.ACTUAL = IMan</code>. Where do you look first—upstream at <code>AI1</code> or downstream at <code>AO1</code>? What if <code>PID1/MODE.ACTUAL</code> had shed to <code>MAN</code> instead?</li>
-    <li><strong>Problem 2 (Predict PID Direction &amp; Action):</strong> A reactor jacket cooling-water valve is Air-to-Open (<code>100% OUT = full cooling water</code>). If reactor temperature <code>PV</code> rises above <code>SP</code> (too hot!), should <code>PID1</code> drive <code>OUT</code> UP or DOWN—and must <code>CONTROL_OPTS: Direct_Acting</code> be CHECKED or UNCHECKED? What mode must <code>PID1</code> be in before you can change that checkbox?</li>
-    <li><strong>Problem 3 (Hidden Hardware/Config Trap):</strong> On <code>FIC_101</code>, <code>AI1/OUT</code> reads <code>80.0 gpm (GOOD)</code> and is wired straight into <code>PID1/IN</code>, yet <code>PID1/PV</code> is frozen at <code>0.0 gpm</code>! Name the exact parameter inside <code>PID1</code> that silently overrides a wired <code>IN</code> pin!</li>
+    <li><strong>Problem 1 (<code>IMan</code> vs. <code>MAN</code> vs. <code>CAS/AUTO</code> Triage):</strong> You open three loops On-Line: Loop A shows <code>PID1</code> in <code>TARGET = AUTO / ACTUAL = IMan</code>; Loop B shows <code>PID1</code> in <code>TARGET = AUTO / ACTUAL = MAN</code>; Loop C shows <code>AO1</code> in <code>TARGET = CAS / ACTUAL = AUTO</code>. Name the exact fault direction and mechanism on each loop!</li>
+    <li><strong>Problem 2 (Predict PID Direction &amp; Mode Gate):</strong> A reactor jacket cooling-water valve is Air-to-Open (<code>100% OUT = full cooling water</code>). If reactor temperature <code>PV</code> rises above <code>SP</code> (too hot!), should <code>PID1</code> drive <code>OUT</code> UP or DOWN—and must <code>CONTROL_OPTS: Direct_Acting</code> be CHECKED or UNCHECKED? What exact mode must <code>PID1</code> be in before Control Studio lets you edit <code>CONTROL_OPTS</code> or <code>STATUS_OPTS</code>?</li>
+    <li><strong>Problem 3 (Hidden <code>IO_IN</code> Override &amp; 8-Channel HART Card Trap):</strong> On <code>FIC_101</code>, <code>AI1/OUT</code> reads <code>80.0 gpm (GoodNonCascade)</code> and is wired straight into <code>PID1/IN</code>, yet <code>PID1/PV</code> is frozen at <code>0.0 gpm</code>. Name the parameter inside <code>PID1</code> causing this—and explain why configuring <code>AI1/IO_IN = HART_PV</code> on an 8-channel HART AI card ruins fast flow control even after you fix <code>PID1</code>!</li>
+    <li><strong>Problem 4 (Orifice Square-Root Math &amp; <code>AI1 = MAN</code> Effect on <code>PID1</code>):</strong> An orifice DP transmitter on <code>0..800 gpm</code> (<code>AI1</code> <code>L_TYPE = Indirect Square Root</code>, <code>XD_SCALE = 0..100%</code>) outputs <code>6.56 mA</code>. Calculate <code>FIELD_VAL.CV</code> and <code>PV.CV</code>. Next, if a tech places <code>AI1</code> in <code>MAN</code> at <code>300.0 gpm</code> while <code>PID1</code> stays in <code>AUTO</code> (<code>SP = 400.0 gpm</code>), why doesn't <code>PID1</code> wind its integral output to <code>100%</code>?</li>
+    <li><strong>Problem 5 (3-Block <code>AO1</code> vs. 1-Block Embedded-I/O <code>PID1</code> on <code>Increase to Close</code>):</strong> Compare typing <code>OUT := 30.0</code> in <code>MAN</code> on <code>LIC_102/AO1</code> (<code>IO_OPTS: Increase to Close</code> checked on <code>AO1</code>) versus typing <code>OUT := 30.0</code> in <code>MAN</code> on a single-block embedded-I/O <code>PID</code> (<code>PID1/IO_OUT</code> assigned with <code>PID1/IO_OPTS: Increase to Close</code> checked). What mA current goes to the air-to-close valve in each design?</li>
+    <li><strong>Problem 6 (Character-for-Character ST Permissive &amp; Safe Bad-Sensor Latch):</strong> Write the complete Structured Text <code>CND</code> expression verifying that external <code>FIC_101</code> has healthy flow sensor status (covering both <code>GoodNonCascade</code> and <code>GoodCascade</code>), flow <code>AI1/OUT</code> above <code>50.0 gpm</code>, <code>PID1</code> actively controlling in <code>AUTO</code>, and <code>AO1</code> actively closed in <code>CAS</code>. Plus, which <code>PID1/STATUS_OPTS</code> bit prevents surprise auto-restart after a momentary <code>AI1</code> wire break?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> For <strong><code>IMan</code></strong>, look <strong>downstream at <code>AO1</code></strong> (or Slave <code>PID</code>)—it is out of <code>CAS</code> and sending <code>Not Invited</code>/<code>Bad</code> back along the gray dotted <code>BKCAL</code> wire! If <code>PID1</code> shed to <strong><code>MAN</code></strong>, look <strong>upstream at <code>AI1</code></strong>—Bad sensor input sheds <code>PID</code> to <code>MAN</code> (<em>FBR</em> p. 240).<br/>
-    • <strong>2:</strong> Because the reactor is too hot, we need MORE cooling water, which means <code>PID1/OUT</code> must go <strong>UP</strong> when <code>PV</code> rises above <code>SP</code>—requiring <strong><code>Direct_Acting</code> to be CHECKED</strong>! And <code>PID1</code> MUST be placed in <strong><code>OOS</code></strong> before Control Studio allows changing <code>CONTROL_OPTS</code>!<br/>
-    • <strong>3:</strong> <strong><code>PID1/IO_IN</code>!</strong> Per <em>FBR</em> p. 232, if <code>IO_IN</code> has a channel assigned AND <code>IN</code> is wired, <code>IO_IN</code> wins and completely ignores the wired <code>IN</code> pin!
+    • <strong>1:</strong> <strong>Loop A (<code>IMan</code>):</strong> Look <strong>downstream</strong> along gray dashed <code>BKCAL_IN</code>—<code>AO1</code> (or Slave <code>PID</code>) left <code>CAS</code> or has <code>Bad: ConfigErr</code> (<em>7017</em> p. 27). <strong>Loop B (<code>MAN</code> with <code>TARGET = AUTO</code>):</strong> Look <strong>upstream</strong>—<code>AI1/OUT.ST</code> went <code>Bad</code> (with <code>Target to Manual if Bad IN</code> unchecked; <em>FBR</em> PDF pp. 240–241). <strong>Loop C (<code>AO1</code> stuck in <code>CAS / AUTO</code>):</strong> Two-way 5-step cascade handshake stalled—either <code>AO1/BKCAL_OUT</code> is not wired to <code>PID1/BKCAL_IN</code>, or upstream <code>PID1</code> cannot send <code>Initialization Acknowledged</code> because <code>PID1</code> is in <code>LO</code> or has Bad <code>PV</code> (<em>FBR</em> PDF pp. 229, 266)!<br/>
+    • <strong>2:</strong> Too hot requires MORE cooling water, so <code>PID1/OUT</code> must go <strong>UP</strong> when <code>PV &gt; SP</code>—check <strong><code>Direct_Acting</code></strong>! <code>PID1</code> MUST be in <strong><code>OOS</code></strong> (spelled <code>OS</code> in expressions) to edit <code>CONTROL_OPTS</code> or <code>STATUS_OPTS</code> (whereas <code>AI1</code>/<code>AO1</code> <code>IO_OPTS</code> allow <code>MAN</code> or <code>OOS</code>).<br/>
+    • <strong>3:</strong> <strong><code>PID1/IO_IN</code></strong> silently overrides wired <code>PID1/IN</code> whenever assigned (<em>FBR</em> PDF p. 232). And when all 8 channels of a HART AI card use digital <code>HART_PV</code>, each channel updates only every <strong>6 seconds</strong> (<em>FBR</em> PDF p. 102)—always use the 4–20 mA signal (<code>FIELD_VAL_PCT</code> or <code>HART_FIELD_VAL</code>) for fast closed-loop flow control!<br/>
+    • <strong>4:</strong> <code>FIELD_VAL = (6.56 − 4.00) / 16.00 × 100 = 16.0%</code> (<code>0.16</code>); <code>Indirect Square Root</code> takes <code>√0.16 = 0.40 = 40.0%</code> of <code>800 gpm</code> = <strong><code>320.0 gpm</code></strong>! When <code>AI1</code> is placed in <code>MAN</code>, <code>AI1/OUT.ST</code> sets limit sub-status <strong><code>Constant</code></strong> (<em>FBR</em> PDF p. 96), and per <em>FBR</em> PDF p. 248, <strong>a <code>PID</code> block does not integrate while <code>PV</code> limit status is <code>CONSTANT</code></strong>!<br/>
+    • <strong>5:</strong> On separate <strong><code>AO1</code></strong> (<em>FBR</em> PDF p. 108), <code>Increase to Close</code> is <strong>skipped in <code>MAN</code></strong>, so <code>OUT = 30.0</code> drives <code>4 + 0.30 × 16 = 8.80 mA</code> (<strong><code>70.0%</code> open</strong>!). On a 1-block embedded-I/O <strong><code>PID1</code></strong> with <code>IO_OUT</code> assigned (<em>FBR</em> PDF pp. 233–234), <code>PID1/OUT</code> stays implied <code>% open</code> and <code>Increase to Close</code> inverts the channel mA in <strong>both <code>Auto</code> and <code>Man</code></strong>, driving <code>4 + 0.70 × 16 = 15.20 mA</code> (<strong><code>30.0%</code> open</strong>)!<br/>
+    • <strong>6:</strong> <code>('//FIC_101/AI1/OUT.ST' &gt;= GOOD) AND ('//FIC_101/AI1/OUT.CV' &gt; 50.0) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)</code> — and check <strong><code>Target to Manual if Bad IN</code></strong> inside <code>PID1/STATUS_OPTS</code>!
   </div>
 </div>
 
@@ -11333,7 +11784,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 51-Drill Expression Forge)</span>
+  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 15 Deep Lab Worksheets • 9 Lab EMs &amp; CMs / 30 Views + 54-Drill Expression Forge)</span>
 </div>
 
 </body>

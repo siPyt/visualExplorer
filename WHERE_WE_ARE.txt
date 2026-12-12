@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
 Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0.3–0.9,
-                          Ch. 2–7 Full 4-Pillar Engineering Upgrade, Sec. 8.1.3 AI1/AO1;
-                          Visual Explorer 15 Workshops / 62 Labs / 128 Checkpoints;
-                          Expression Forge 51 Drills; reference.pdf Ch. 0–12 Sync)
+                          Ch. 2–8 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 1–9;
+                          Visual Explorer 15 Workshops / 64 Labs / 135 Checkpoints;
+                          Expression Forge 54 Drills; reference.pdf Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -41,10 +41,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      Subordinate '^/' vs hardcoded '//BL_500...' EM Class watchdog bug toggle)
    - FIC_101 (Analog PID + BKCAL, Tracking, ISEL & Composites — 4 tabs:
      Tab 1 Main PID w/ 4-20 mA L_TYPE=Indirect, Action Reverse/Direct, IO_IN trap,
-     Track-in-Manual override, AI1 AUTO/MAN/SIMULATE checkpoints (FIELD_VAL/PV/OUT),
-     and AO1 IO_OPTS 'Increase to Close' + MAN-mode trap; Tab 2 BKCAL X-Ray w/ 60s
-     windup math; Tab 3 Unwired Boxes X-Ray + Continuous FBD Pull vs. Push rules;
-     Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
+     Track-in-Manual override, AI1 AUTO/MAN(Constant I-freeze)/SIMULATE checkpoints
+     (FIELD_VAL/PV/OUT), AO1 IO_OPTS 'Increase to Close' + MAN-mode trap, Fisher DVC
+     ConfigErr, and Case 8E Broken-BKCAL Cas/Auto stall toggle; Tab 2 BKCAL X-Ray w/
+     5-step handshake & 60s windup math; Tab 3 Unwired Boxes X-Ray + Continuous FBD
+     Pull vs. Push rules; Tab 4 ISEL 2oo3 Voting & Linked vs. Embedded Composites)
    - CASCADE_201 (Master-Slave Cascade w/ -20% Steam Header Sag disturbance +
      Tab 2 CTLSL Low-Select Override w/ BKCAL_SEL1..2 & FBR p. 187 Bad-input shed)
    - 3WT-0001-NEUT (Real Plant PCSD EM _EM_CMD32_140 — 4 tabs: Tab 1 Complete
@@ -69,7 +70,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 62 labs, 128
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 15 workshops, 64 labs, 135
    auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
    only count for the loaded lab, inspection checkpoints need a click on the
    named block, and '↺ Reset Checks' clears saved progress. Deep links:
@@ -81,21 +82,24 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 51 self-tested drills across 4 modes + live Section Progress
+   trainer with 54 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (17 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
+   - Mode 1: Decode Cold (18 drills — incl. FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
      vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
      Stored Assignment ACTIVE:=False, Unit Alias '//#CHARGE_EM#/' + '/+/',
-     DC1 CAS + FAIL_ACTIVE hardware-jam proof, & Subordinate '^/CM_DRIB_XV/PV.ST')
-   - Mode 2: Forge Builder (19 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
+     DC1 CAS + FAIL_ACTIVE hardware-jam proof, Subordinate '^/CM_DRIB_XV/PV.ST',
+     & 5-step BKCAL AO1 TARGET=CAS / ACTUAL=AUTO stall)
+   - Mode 2: Forge Builder (20 drills — incl. AIC002/_REQ_MODE.CV := RCAS;,
      AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
      PENDING_CONFIRMS/CONFIRM_FAIL, official '/SAMPLE_VLV.IGN' := TRUE;,
-     Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check, &
-     EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override)
-   - Mode 3: Fix the Bug (15 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
+     Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check,
+     EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override, & FIC_101
+     3-block closed-loop readiness check)
+   - Mode 3: Fix the Bug (16 drills — incl. AI02AVG/_ENABLE_AVG.CV := 1;,
      DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
      STEP/TIME.CV >= 5 jitter rule, RESTART_LOGIC FAIL_REQ:=0 vs re-tare,
-     DC1 Cascade hardware-jam mode check, & EM Class '^/' vs '//' contained CM fix)
+     DC1 Cascade hardware-jam mode check, EM Class '^/' vs '//' contained CM fix,
+     & PID1 option-edit 'OS' vs 'OOS' mode keyword)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
@@ -490,11 +494,19 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       4-Architecture Crosswalk & Cases 7A–7D), Workshops 7 & 8 deeply expanded to 5 lesson-grade labs each
       (7A–7E & 8A–8E w/ live Traveling, [N] Fight & '//BL500' Class Bug toggles + 10/9-row Param View),
       and Chapter 7 Mastery Drill expanded 3 -> 6 problems!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–7 deep sync)
-  * index.html (Visual Explorer — 9 modules / 30 views [incl. CM_PMP_101 Tab 3, EM_TANK_CHARGE 5-clause
-    CND1 + Termination Condition crossbar + A_ABT_ON_NEW_CMD note + CND5 PRE_OUT_D fix + btnRestart
-    permReady-first tare protection], 15 workshops / 62 labs / 128 checkpoints)
-  * ex.html (Expression Forge — 51 self-tested drills: 17 Decode, 19 Build, 15 Bug Hunt + Mode 4)
+    - Chapter 8 & Workshop 9 deeply expanded: Sec. 8.0 (End-to-End FIC_101 Architecture SVG + 12-Row
+      Piece-by-Piece Deletion-Failure Table), Sec. 8.1.2 (All 4 L_TYPE modes, Orifice Indirect Square Root +
+      LOW_CUT math, 8-ch HART_PV 6s poll trap, AI1=MAN Constant limit PID integral freeze per FBR PDF p. 248,
+      & STRUCTURE/BETA/GAMMA/IDEADBAND/ARW/KNL), Sec. 8.1.3 preserved & table-unified, Sec. 8.2.2 (5 Unwired
+      Parameter Box Patterns matched to FIC_101 Tab 3), Sec. 8.3 (Official 5-Step BKCAL Cascade Initialization
+      Handshake per FBR PDF pp. 265–267), Sec. 8.3.3 (10-Row Synchronized Scan-by-Scan Numerical Trace),
+      Sec. 8.3.4 (4-Architecture Analog Loop Crosswalk incl. 3-Block AO1 vs 1-Block PID1/IO_OUT Increase-to-Close
+      difference), Cases 8A–8F, Workshop 9 deeply expanded 3 -> 5 lesson-grade labs (9A–9E w/ live Broken-BKCAL
+      Cas/Auto toggle), and Chapter 8 Mastery Drill expanded 3 -> 6 problems!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 2–8 deep sync, arrow-free Ch. 8)
+  * index.html (Visual Explorer — 9 modules / 30 views [incl. FIC_101 Broken-BKCAL Cas/Auto toggle & PV Constant
+    integral freeze], 15 workshops / 64 labs / 135 checkpoints)
+  * ex.html (Expression Forge — 54 self-tested drills: 18 Decode, 20 Build, 16 Bug Hunt + Mode 4)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 

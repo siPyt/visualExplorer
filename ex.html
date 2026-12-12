@@ -989,6 +989,25 @@ const DECODE_DRILLS = [
       { text: "Because '.ST' can only be read with '^/' and never with '//'.", ok: false }
     ],
     takeaway: "State Table Items use bare CM-level paths (CM_DRIB_XV/PV.CV); FBD blocks use '^/CM_DRIB_XV/...' for Subordinate contained CMs and '//TAG/...' for Standalone Plant-Area CMs!"
+  },
+  {
+    id: "d18",
+    level: "Decode 18 • Official 5-Step BKCAL Cascade Handshake Stall (Ch. 8.3 & Case 8E)",
+    title: "Why AO1 Parks in MODE.ACTUAL = AUTO When MODE.TARGET Is Set to CAS",
+    context: "Found in a startup loop diagnostic CND block checking FIC_101/AO1 (FBR PDF pp. 229, 265–267 / book pp. 213, 249–251)",
+    tokens: [
+      { t: "('//FIC_101/AO1/MODE.TARGET' = CAS)", cls: "tok-path", tip: "Confirms the operator or Equipment Module has requested Cascade mode on downstream Analog Output block AO1." },
+      { t: "AND", cls: "tok-kw", tip: "True only when AO1 is requesting CAS yet its live operating mode is still stuck in AUTO!" },
+      { t: "('//FIC_101/AO1/MODE.ACTUAL' = AUTO)", cls: "tok-path", tip: "Per FBR PDF pp. 265–266, setting AO1 Target to CAS temporarily puts AO1 Actual into AUTO while AO1 sends Initialization Request upstream on BKCAL_OUT and waits for PID1 to reply Initialization Acknowledged on CAS_IN!" }
+    ],
+    question: "Why does '//FIC_101/AO1' stay permanently stranded in TARGET = CAS and ACTUAL = AUTO when a junior engineer forgets to wire AO1/BKCAL_OUT back to PID1/BKCAL_IN?",
+    options: [
+      { text: "Because PID1/OUT carries GoodCascade status, AO1 waits in AUTO for the two-way BKCAL Initialization Request / Initialization Acknowledged handshake — without the BKCAL wire (or if PID1 is in LO / Bad PV), PID1 never acknowledges and AO1 cannot enter CAS!", ok: true },
+      { text: "Because AO blocks in DeltaV do not support CAS mode unless Increase to Close is checked.", ok: false },
+      { text: "Because AO1/MODE.ACTUAL only updates after a controller Cold Restart.", ok: false },
+      { text: "Because AI1/OUT wired straight to AO1/CAS_IN also gets stuck in AUTO.", ok: false }
+    ],
+    takeaway: "GoodNonCascade (AI1 to AO1) enters CAS immediately, whereas GoodCascade (PID1 to AO1) requires the gray dashed BKCAL wire for the 5-step Init Request / Init Ack handshake!"
   }
 ];
 
@@ -1213,6 +1232,20 @@ const BUILD_DRILLS = [
       return stripped === "'//cm_hdr_pt/ai1/out.cv'>6.0or'//cm_hdr_pt/ai1/out.st'<=bad"
           || stripped === "'//cm_hdr_pt/ai1/out.cv'>6or'//cm_hdr_pt/ai1/out.st'<=bad";
     }
+  },
+  {
+    id: "b20",
+    level: "Forge 20 • Complete 3-Block Analog Loop Closed-Loop Readiness Check (Ch. 8.0 & 8.3)",
+    kind: "cond",
+    title: "Verify FIC_101 Sensor Health, PID1 Automatic Control & Closed AO1 Cascade",
+    prompt: "Before starting a continuous reactor feed sequence, write the CND expression verifying all three blocks inside FIC_101 are healthy and closed-loop active: ('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS).",
+    hint: "('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)",
+    chips: ["'//FIC_101/AI1/OUT.ST'", ">=", "GOOD", "AND", "'//FIC_101/PID1/MODE.ACTUAL'", "=", "AUTO", "'//FIC_101/AO1/MODE.ACTUAL'", "CAS"],
+    canon: "('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)",
+    validate: (norm) => {
+      const stripped = norm.replace(/[()]/g, "");
+      return stripped === "'//fic_101/ai1/out.st'>=goodand'//fic_101/pid1/mode.actual'=autoand'//fic_101/ao1/mode.actual'=cas";
+    }
   }
 ];
 
@@ -1401,6 +1434,18 @@ const DEBUG_DRILLS = [
     chips: ["'^/CM_DRIB_XV/PV.ST'", "'//CM_DRIB_XV/PV.ST'", "<=", ">=", "BAD", "GOOD"],
     canon: "'^/CM_DRIB_XV/PV.ST' <= BAD",
     validate: (norm) => norm === "'^/cm_drib_xv/pv.st'<=bad"
+  },
+  {
+    id: "x16",
+    level: "Bug Hunt 16 • PID Option-Edit Mode Gate & 'OS' vs. 'OOS' ST Keyword (Ch. 8.2)",
+    kind: "assign",
+    title: "Supervisory Setup Action Failed Trying to Place PID1 in Out of Service!",
+    symptom: "Per FBR PDF pp. 238 & 241, PID1 must be in Out of Service before changing CONTROL_OPTS or STATUS_OPTS — yet writing OOS to '//FIC_101/PID1/MODE.TARGET' failed to parse! Fix the mode constant using Official DeltaV Structured Text syntax (CONFIG PDF p. 82).",
+    buggy: "'//FIC_101/PID1/MODE.TARGET' := OOS;",
+    whyBug: "In Control Studio faceplates the mode is displayed as OOS, but in DeltaV Structured Text expressions (CONFIG PDF p. 82) the Out of Service mode keyword is spelled OS — never OOS!",
+    chips: ["'//FIC_101/PID1/MODE.TARGET'", ":=", "OS", "OOS", "MAN", ";"],
+    canon: "'//FIC_101/PID1/MODE.TARGET' := OS;",
+    validate: (norm) => norm === "'//fic_101/pid1/mode.target':=os"
   }
 ];
 

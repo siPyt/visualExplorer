@@ -1111,10 +1111,11 @@
     <button class="sim-btn" id="btnPidAiSt" title="Toggle AI1 sensor health (.ST)">AI1 .ST: GOOD</button>
     <button class="sim-btn" id="btnPidBadOpt" title="Ch. 8.2 (FBR p. 240): Toggle STATUS_OPTS 'Target to Manual if Bad IN' — prevents surprise auto-resume when AI1 recovers!">Tgt to Man: OFF</button>
     <button class="sim-btn" id="btnPidIoTrap" title="Ch. 8.2 / FBR p. 232 Trap: Assign a channel to PID1/IO_IN — silently overrides the wired IN pin!">IO_IN: Clear</button>
-    <button class="sim-btn" id="btnAoDvcErr" title="Case 8A (Tips p. 50): Simulate replacement Fisher DVC left at 4–20 mA instead of % → AO1 Bad: ConfigErr &amp; PID1 IMan!">DVC: % ✓</button>
-    <button class="sim-btn" id="btnAoIncClose" title="Ch. 8.1.3 (FBR pp. 81, 108–109): Toggle AO1 IO_OPTS 'Increase to Close' (fail-open valve) — inverts SP_WRK→OUT in CAS/AUTO, but skips inversion in MAN!">IO_OPTS: Direct (0–100%)</button>
+    <button class="sim-btn" id="btnAoDvcErr" title="Case 8A (Tips p. 50): Simulate replacement Fisher DVC left at 4–20 mA instead of % — locks AO1 in Bad: ConfigErr &amp; PID1 in IMan!">DVC: % ✓</button>
+    <button class="sim-btn" id="btnAoIncClose" title="Ch. 8.1.3 (FBR pp. 81, 108–109): Toggle AO1 IO_OPTS 'Increase to Close' (fail-open valve) — inverts SP_WRK into OUT in CAS/AUTO, but skips inversion in MAN!">IO_OPTS: Direct (0–100%)</button>
+    <button class="sim-btn ok" id="btnBkcalWire" title="Case 8E (FBR PDF pp. 229, 266): Disconnect gray dashed AO1/BKCAL_OUT to PID1/BKCAL_IN wire — AO1 gets stuck in TGT:CAS / ACT:AUTO &amp; PID1 loses anti-windup!">BKCAL: Wired ✓</button>
     <button class="sim-btn" id="btnPidHiLim" title="Simulate valve saturated at 100% (AO1 sends Limited High on BKCAL_OUT)">Valve: Normal</button>
-    <button class="sim-btn" id="btnPidTrk" title="Trigger CND_INTERLOCK → PID1/TRK_IN_D = True (forces LO &amp; TRK_VAL=0%)">TRK_IN_D: Clear</button>
+    <button class="sim-btn" id="btnPidTrk" title="Trigger CND_INTERLOCK wired to PID1/TRK_IN_D = True (forces LO &amp; TRK_VAL=0%)">TRK_IN_D: Clear</button>
     <button class="sim-btn ok" id="btnPidTrkMan" title="Ch. 10.1.1: Toggle CONTROL_OPTS 'Track in Manual' — when OFF, operator MAN defeats the LO safety trip!">Track in Man: ON ✓</button>
     <button class="sim-btn primary" id="btnPidXray" style="display:none;" title="Toggle hidden invisible controller tunnels on Tab 3 (Unwired Boxes X-Ray)">🔍 X-Ray Tunnels: OFF</button>
     <button class="sim-btn" id="btnPidReset" title="Reset FIC_101 loop to normal AUTO/CAS">Reset Loop</button>
@@ -1642,6 +1643,7 @@ const state = {
   aiDirectLtype: false,           // Ch. 8.1.2: AI1/L_TYPE = Direct (outputs raw % instead of 0..150 gpm!)
   pidBadTgtMan: false,            // Ch. 8.2: STATUS_OPTS 'Target to Manual if Bad IN'
   aoDvcErr: false,                // Case 8A: Replacement Fisher DVC left at 4-20 mA -> AO1 Bad:ConfigErr!
+  bkcalBroken: false,             // Case 8E (FBR PDF pp. 229, 266): Unwired BKCAL strands AO1 in Cas/Auto & allows +400% windup!
   iselScenario: 0,                // Ch. 10.2.1: 0=All Healthy | 1=C Drifts 450°C | 2=C BAD ✕ | 3=DISABLE_2=1
   compDrilled: false,             // Ch. 10.3: Drill Down inside Composite block
   compLinked: true,               // Ch. 10.3: true = Linked Library Class (45 pumps!) | false = Embedded (1 pump)
@@ -1936,8 +1938,9 @@ function computePidDerived() {
   const wireBad = state.pidAiSt === "BAD";
   const aiBad = wireBad && state.ai1Mode === "AUTO";
   const aoConfigErr = state.aoDvcErr;
-  const aoActual = aoConfigErr ? "OOS" : state.aoTarget; // CAS | MAN | OOS
-  const aoNotCas = aoActual !== "CAS" || aoConfigErr;
+  const aoStuckCasAuto = state.bkcalBroken && !aoConfigErr && state.aoTarget === "CAS";
+  const aoActual = aoConfigErr ? "OOS" : (aoStuckCasAuto ? "AUTO" : state.aoTarget); // CAS | AUTO | MAN | OOS
+  const aoNotCas = !state.bkcalBroken && (aoActual !== "CAS" || aoConfigErr);
 
   // Ch. 8.1.2 & 8.1.3: AI1 checkpoints FIELD_VAL -> PV -> OUT across AUTO / MAN / SIMULATE
   const wirePct = +((state.pidPv / 150) * 100).toFixed(1);
@@ -1958,8 +1961,13 @@ function computePidDerived() {
   let bkcalStatus = "GoodCascade: Non-Limited";
   let bkcalShort = "GoodCas";
   let windupClamped = false;
+  let windupUnchecked = false;
 
-  if (aoConfigErr) {
+  if (state.bkcalBroken) {
+    bkcalStatus = "Bad: NotConnected (Unwired BKCAL — AO1 stuck Cas/Auto!)";
+    bkcalShort = "UNWIRED!";
+    if (state.pidHiLim) windupUnchecked = true;
+  } else if (aoConfigErr) {
     bkcalStatus = "Bad: ConfigErr (DVC 4-20mA vs %!)";
     bkcalShort = "Bad:CfgErr";
   } else if (aoActual === "OOS") {
@@ -1982,21 +1990,24 @@ function computePidDerived() {
     pidActual = "MAN";
   }
 
+  const pvConstantFreeze = state.ai1Mode === "MAN" && !state.pidIoInTrap && pidActual === "AUTO";
   const error = state.pidDirectAct
     ? +(effPv - state.pidSp).toFixed(1)
     : +(state.pidSp - effPv).toFixed(1);
   const pTerm = +((error / 150) * 100 * 0.8).toFixed(2);
-  let calcOut = Math.max(0, Math.min(100, +(50 + error * 1.4).toFixed(1)));
+  let calcOut = pvConstantFreeze
+    ? Math.max(0, Math.min(100, +(50 + pTerm).toFixed(1)))
+    : Math.max(0, Math.min(100, +(50 + error * 1.4).toFixed(1)));
   if (state.pidHiLim && !state.pidTrkTrip && !aoNotCas) calcOut = 100.0;
   if (pidActual === "MAN" && !aiBad && !trkDefeatedByMan) calcOut = 50.0;
   if (trkDefeatedByMan) calcOut = 60.0;
   if (pidActual === "IMan") calcOut = aoConfigErr ? 0.0 : (state.aoIncToClose && aoActual === "MAN" ? 58.0 : 42.0);
   if (pidActual === "LO") calcOut = 0.0;
 
-  // Ch. 8.1.3 (FBR pp. 108-109): In CAS, Increase to Close inverts SP_WRK->OUT. In MAN, OUT is typed directly (NO inversion!).
+  // Ch. 8.1.3 (FBR pp. 108-109): In CAS/AUTO, Increase to Close inverts SP_WRK into OUT. In MAN, OUT is typed directly (NO inversion!).
   const aoSpWrk = (aoActual === "OOS" || aoConfigErr)
     ? 0.0
-    : (aoActual === "MAN" ? (state.aoIncToClose ? 58.0 : 42.0) : calcOut);
+    : (aoStuckCasAuto ? 50.0 : (aoActual === "MAN" ? (state.aoIncToClose ? 58.0 : 42.0) : calcOut));
   const aoOut = (aoActual === "OOS" || aoConfigErr)
     ? 0.0
     : (aoActual === "MAN" ? 42.0 : (state.aoIncToClose ? +(100 - aoSpWrk).toFixed(1) : aoSpWrk));
@@ -2004,33 +2015,35 @@ function computePidDerived() {
   const aoValveOpenPct = (aoActual === "OOS" || aoConfigErr)
     ? (state.aoIncToClose ? 100.0 : 0.0)
     : (state.aoIncToClose ? +(100 - aoOut).toFixed(1) : aoOut);
-  const bkcalVal = (aoActual === "OOS" || aoConfigErr) ? 0.0 : aoSpWrk;
+  const bkcalVal = (state.bkcalBroken || aoActual === "OOS" || aoConfigErr) ? 0.0 : aoSpWrk;
 
   const iselCases = [
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "179.9 °C (GOOD)", out: "180.1 °C", st: "GOOD", sel: "IN_1 (Median)", rule: "All 3 healthy → MID picks middle value (180.1 °C)" },
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "450.0 °C (GOOD)", out: "180.4 °C", st: "GOOD", sel: "IN_2 (Median)", rule: "Sensor C drifts wildly to 450 °C → MID rejects outlier!" },
-    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "BAD ✕ (Wire)",    out: "180.25 °C", st: "GOOD", sel: "AVG(1,2)",     rule: "Sensor C goes BAD ✕ → ISEL excludes it & averages remaining 2!" },
-    { in1: "180.1 °C (GOOD)", in2: "DISABLE_2 = 1",   in3: "179.9 °C (GOOD)", out: "180.0 °C", st: "GOOD", sel: "AVG(1,3)",     rule: "Tech sets DISABLE_2 := 1 for calibration → averages A & C!" }
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "179.9 °C (GOOD)", out: "180.1 °C", st: "GOOD", sel: "IN_1 (Median)", rule: "All 3 healthy: MID picks middle value (180.1 °C)" },
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "450.0 °C (GOOD)", out: "180.4 °C", st: "GOOD", sel: "IN_2 (Median)", rule: "Sensor C drifts wildly to 450 °C: MID rejects outlier!" },
+    { in1: "180.1 °C (GOOD)", in2: "180.4 °C (GOOD)", in3: "BAD ✕ (Wire)",    out: "180.25 °C", st: "GOOD", sel: "AVG(1,2)",     rule: "Sensor C goes BAD ✕: ISEL excludes it & averages remaining 2!" },
+    { in1: "180.1 °C (GOOD)", in2: "DISABLE_2 = 1",   in3: "179.9 °C (GOOD)", out: "180.0 °C", st: "GOOD", sel: "AVG(1,3)",     rule: "Tech sets DISABLE_2 := 1 for calibration: averages A & C!" }
   ];
   const isel = iselCases[state.iselScenario] || iselCases[0];
 
   let pill = state.pidDirectAct ? "AUTO (DIRECT)" : (state.aiDirectLtype ? "AUTO (L_TYPE=%!)" : "AUTO");
   let pillCls = state.aiDirectLtype ? "state-HELD" : "state-ALIGNED";
   if (trkDefeatedByMan) { pill = "⚠ MAN DEFEATED LO!"; pillCls = "state-FAILED"; }
-  else if (aoConfigErr) { pill = "DVC CFG ERR → IMan!"; pillCls = "state-FAILED"; }
+  else if (state.bkcalBroken) { pill = windupUnchecked ? "UNWIRED (+400% WINDUP!)" : "BKCAL UNWIRED (Cas/Auto!)"; pillCls = "state-FAILED"; }
+  else if (aoConfigErr) { pill = "DVC CFG ERR (IMan!)"; pillCls = "state-FAILED"; }
   else if (pidActual === "LO") { pill = "LO (TRACK 0%)"; pillCls = "state-FAILED"; }
   else if (state.pidIoInTrap) { pill = "IO_IN TRAP (0 gpm!)"; pillCls = "state-FAILED"; }
   else if (pidActual === "IMan") { pill = "IMan (TRACKING AO)"; pillCls = "state-HELD"; }
   else if (aiBad) { pill = "MAN (BAD PV)"; pillCls = "state-FAILED"; }
   else if (windupClamped) { pill = "AUTO (HI-LIM CLAMP)"; pillCls = "state-HELD"; }
+  else if (pvConstantFreeze) { pill = "AUTO (PV CONST FREEZE)"; pillCls = "state-HELD"; }
   else if (pidActual === "MAN") { pill = state.pidBadTgtMan ? "MAN (LATCHED✓)" : "MAN"; pillCls = "state-IDLE"; }
 
   return {
     wireBad, aiBad, wirePct, wireMa, aiPct, aiMa, aiFieldVal, aiPvVal, aiOutVal, aiOutStText, effPv,
-    aoConfigErr, trkDefeatedByMan, isel,
+    aoConfigErr, aoStuckCasAuto, pvConstantFreeze, trkDefeatedByMan, isel,
     aoActual, aoNotCas, pidActual, error, pTerm,
     pidOut: calcOut, aoSpWrk, aoOut, aoMa, aoValveOpenPct, bkcalVal, bkcalStatus, bkcalShort,
-    windupClamped, pill, pillCls
+    windupClamped, windupUnchecked, pill, pillCls
   };
 }
 
@@ -4299,10 +4312,10 @@ function renderTwoStageTab3Combo(vp, ts) {
 // 4D. RENDERERS FOR MODULE 4: FIC_101 (ANALOG PID + BKCAL + TRACKING — CH. 8 & 10)
 // =========================================================================
 function renderPidTab1(vp, pid) {
-  drawSectionStrip(vp, 22, 16, 896, 326, "STRIP A: SINGLE-LOOP REGULATORY CONTROL — AI1 (#1) → PID1 (#2) → AO1 (#3) + GRAY DOTTED BKCAL FEEDBACK WIRE (#3 → #2)", "#1e3a8a");
+  drawSectionStrip(vp, 22, 16, 896, 326, "STRIP A: SINGLE-LOOP REGULATORY CONTROL — AI1 (#1) TO PID1 (#2) TO AO1 (#3) + GRAY DOTTED BKCAL FEEDBACK (#3 TO #2)", "#1e3a8a");
 
   // Unwired left-side module-level Internal Reference parameter (Course 7017 p. 243!)
-  drawFlag(vp, { id: "PID_MODE_REF", x: 38, y: 62, w: 168, h: 28, side: "left", label: "MODE (Int Ref → PID1)", sub: "Unwired (7017 p243)", liveText: pid.pidActual, status: pid.pidActual === "AUTO" ? "ok" : "warn" });
+  drawFlag(vp, { id: "PID_MODE_REF", x: 38, y: 62, w: 168, h: 28, side: "left", label: "MODE (Int Ref: PID1)", sub: "Unwired (7017 p243)", liveText: pid.pidActual, status: pid.pidActual === "AUTO" ? "ok" : "warn" });
 
   // #1 AI1
   drawFbdBlock(vp, {
@@ -4311,9 +4324,9 @@ function renderPidTab1(vp, pid) {
     outputs: [{ name: "OUT", dy: 62 }],
     bodyLines: [
       `MODE: ${state.ai1Mode === "MAN" ? "MAN (HOLD!)" : (state.ai1Mode === "SIM" ? "AUTO [SIM]" : "AUTO")} | ${pid.aiMa}mA`,
-      `FV: ${pid.aiFieldVal}% → PV: ${pid.aiPvVal}`,
+      `FV: ${pid.aiFieldVal}% | PV: ${pid.aiPvVal}`,
       state.aiDirectLtype ? "⚠ L_TYPE: Direct (%!)" : `OUT: ${pid.aiOutVal} gpm`,
-      state.ai1Mode === "MAN" ? "FV/PV track; OUT Const!" : (state.ai1Mode === "SIM" ? "SIMULATE→FIELD_VAL!" : "Indirect 0..150 | 1.5s")
+      state.ai1Mode === "MAN" ? "FV/PV track; OUT Const!" : (state.ai1Mode === "SIM" ? "SIMULATE sets FIELD_VAL!" : "Indirect 0..150 | 1.5s")
     ],
     status: pid.aiBad ? "bad" : ((state.aiDirectLtype || state.ai1Mode !== "AUTO") ? "warn" : "ok"),
     liveBadge: `${pid.aiOutVal}${state.aiDirectLtype ? "%" : " gpm"}`, badSt: pid.aiBad
@@ -4328,9 +4341,9 @@ function renderPidTab1(vp, pid) {
       `TGT: ${state.pidTarget}  |  ACT: ${pid.pidActual}`,
       `SP: ${state.pidSp} | PV: ${pid.effPv} gpm${state.pidIoInTrap ? " (IO_IN!)" : ""}`,
       `${state.pidDirectAct ? "Direct" : "Rev"} P:${pid.pTerm >= 0 ? "+" : ""}${pid.pTerm}% | OUT:${pid.pidOut}%`,
-      `TrackMan: ${state.pidTrkInMan ? "ON ✓" : "OFF ⚠"} | TRK=0%`
+      pid.pvConstantFreeze ? "PV Const: I FROZEN (p248)" : `TrackMan: ${state.pidTrkInMan ? "ON ✓" : "OFF ⚠"} | TRK=0%`
     ],
-    status: (pid.pidActual === "LO" || pid.aiBad || pid.trkDefeatedByMan || state.pidIoInTrap) ? "bad" : ((pid.pidActual === "IMan" || pid.windupClamped) ? "warn" : "ok"),
+    status: (pid.pidActual === "LO" || pid.aiBad || pid.trkDefeatedByMan || state.pidIoInTrap || state.bkcalBroken) ? "bad" : ((pid.pidActual === "IMan" || pid.windupClamped || pid.pvConstantFreeze) ? "warn" : "ok"),
     liveBadge: `${pid.pidOut}%`, badSt: pid.aiBad
   });
 
@@ -4340,13 +4353,13 @@ function renderPidTab1(vp, pid) {
     inputs: [{ name: "CAS_IN", dy: 112 }],
     outputs: [{ name: "OUT", dy: 112 }, { name: "BKCAL_OUT", dy: 148 }],
     bodyLines: [
-      `MODE: ${pid.aoActual}${pid.aoConfigErr ? " (DVC ERR!)" : (state.aoIncToClose ? " [Inc→Cls]" : "")}`,
+      pid.aoStuckCasAuto ? "TGT: CAS | ACT: AUTO (Stuck!)" : `MODE: ${pid.aoActual}${pid.aoConfigErr ? " (DVC ERR!)" : (state.aoIncToClose ? " [IncCls]" : "")}`,
       `SP_WRK: ${pid.aoSpWrk}% (PV ${pid.aoValveOpenPct}%)`,
-      `OUT→IO: ${pid.aoOut}% (${pid.aoMa} mA)`,
-      state.aoIncToClose && pid.aoActual === "MAN" ? "⚠ MAN skips Inc→Close!" : `BKCAL: ${pid.bkcalVal}% (${pid.bkcalShort})`
+      `OUT/IO: ${pid.aoOut}% (${pid.aoMa} mA)`,
+      state.bkcalBroken ? "⚠ No Init Ack (FBR p266)!" : (state.aoIncToClose && pid.aoActual === "MAN" ? "⚠ MAN skips Inc to Close!" : `BKCAL: ${pid.bkcalVal}% (${pid.bkcalShort})`)
     ],
-    status: (pid.aoActual === "OOS" || pid.aoConfigErr) ? "bad" : ((pid.aoActual === "MAN" || state.pidHiLim || state.aoIncToClose) ? "warn" : "ok"),
-    liveBadge: pid.aoConfigErr ? "CFG ERR" : `${pid.aoOut}%`,
+    status: (pid.aoActual === "OOS" || pid.aoConfigErr || pid.aoStuckCasAuto) ? "bad" : ((pid.aoActual === "MAN" || state.pidHiLim || state.aoIncToClose) ? "warn" : "ok"),
+    liveBadge: pid.aoConfigErr ? "CFG ERR" : (pid.aoStuckCasAuto ? "CAS/AUTO!" : `${pid.aoOut}%`),
     badSt: pid.aoConfigErr || pid.aoActual === "OOS"
   });
 
@@ -4355,18 +4368,21 @@ function renderPidTab1(vp, pid) {
 
   // Forward solid wires (#1 -> #2 -> #3 -> IO_OUT)
   drawWire(vp, [[214, 174], [278, 174]], { active: !pid.aiBad, fault: pid.aiBad, label: pid.aiBad ? "BAD ✕" : `${pid.effPv} gpm`, labelPos: [246, 160] });
-  drawWire(vp, [[516, 174], [552, 174], [552, 194], [590, 194]], { active: pid.aoActual === "CAS", fault: pid.pidActual === "LO", label: `${pid.pidOut}%`, labelPos: [552, 160] });
+  drawWire(vp, [[516, 174], [552, 174], [552, 194], [590, 194]], { active: pid.aoActual === "CAS", fault: pid.pidActual === "LO" || pid.aoStuckCasAuto, label: `${pid.pidOut}%`, labelPos: [552, 160] });
   drawWire(vp, [[812, 194], [834, 194]], { active: pid.aoOut > 0, fault: pid.aoActual === "OOS" });
 
   // REAL DELTAV GRAY DOTTED FEEDBACK WIRE (#3 AO1/BKCAL_OUT -> #2 PID1/BKCAL_IN)!
   drawWire(vp, [[812, 230], [824, 230], [824, 314], [248, 314], [248, 210], [278, 210]], {
     feedback: true,
-    label: `BKCAL (#3 → #2 Feedback: ${pid.bkcalVal}% | ${pid.bkcalShort})`,
+    fault: state.bkcalBroken,
+    label: state.bkcalBroken
+      ? "✕ UNWIRED BKCAL (#3 to #2 Broken: AO1 stuck CAS/AUTO & +400% Windup!)"
+      : `BKCAL (#3 to #2 Feedback: ${pid.bkcalVal}% | ${pid.bkcalShort})`,
     labelPos: [534, 314]
   });
 
   // Strip B: Pattern 2 / Ch. 10 Output Tracking Interlock -> PID1/TRK_IN_D (forces LO -> 0%)
-  drawSectionStrip(vp, 22, 360, 896, 184, "STRIP B (CH. 10 INTERLOCK TRACKING): CND_TRIP (#4) → PID1/TRK_IN_D FORCES MODE = LO & OUT = TRK_VAL (0%)", "#991b1b");
+  drawSectionStrip(vp, 22, 360, 896, 184, "STRIP B (CH. 10 SAFETY TRACKING): CND_INTERLOCK (#4) TO PID1/TRK_IN_D (LO = 0%)", "#991b1b");
 
   drawFlag(vp, { id: "PID_TRIP_IN", x: 38, y: 432, w: 196, h: 32, side: "left", label: "//PT_101/AI1/HI_HI_ACT", sub: "Process Trip (Purple Ref)", liveText: state.pidTrkTrip ? "TRIP!" : "CLEAR", status: state.pidTrkTrip ? "bad" : "ok" });
 
@@ -4382,7 +4398,7 @@ function renderPidTab1(vp, pid) {
   // Real gray dotted feedback wire from #4 CND_INTERLOCK back up to #2 PID1/TRK_IN_D (#4 -> #2!)
   drawWire(vp, [[489, 452], [536, 452], [536, 344], [228, 344], [228, 238], [278, 238]], {
     feedback: true,
-    label: "TRK_IN_D (#4 → #2 Feedback → Forces LO)",
+    label: "TRK_IN_D (#4 to #2 Feedback: Forces LO)",
     labelPos: [388, 344]
   });
 
@@ -4390,12 +4406,12 @@ function renderPidTab1(vp, pid) {
   vp.appendChild(el("rect", { x: 562, y: 388, width: 338, height: 148, rx: 5, fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1.3 }));
   vp.appendChild(el("text", { x: 574, y: 408, "font-size": 10, "font-weight": 800, fill: "#0f172a" }, "TRY THESE REAL-PLANT TESTS ABOVE:"));
   const tips = [
-    "1. AI1 → MAN: OUT holds 45; FIELD_VAL/PV track wire!",
-    "2. AI1 → SIM: FIELD_VAL & PV follow SIMULATE (90)!",
-    "3. AO1 Inc→Close: SP_WRK & OUT invert (skipped in MAN!)",
-    "4. AO1 → MAN: PID1 drops to IMan (bumpless track)",
-    "5. Valve HI-LIM → BKCAL LimHigh stops windup!",
-    "6. TRK_IN_D → LO (0%) | AI1 BAD → MAN shed"
+    "1. AI1 MAN: OUT=45 Const freezes PID1 I (p248)!",
+    "2. AI1 SIM: FIELD_VAL & PV follow SIMULATE (90)!",
+    "3. AO1 Inc to Close: SP_WRK/OUT invert (not MAN!)",
+    "4. BKCAL Broken: AO1 stuck CAS/AUTO (FBR p266)!",
+    "5. Valve HI-LIM: BKCAL LimHigh stops windup!",
+    "6. TRK_IN_D: LO (0%) | AI1 BAD: MAN shed"
   ];
   tips.forEach((ln, i) => {
     vp.appendChild(el("text", { x: 574, y: 427 + i * 16.5, "font-size": 9.0, fill: "#334155", "font-family": "ui-monospace, monospace" }, ln));
@@ -4403,31 +4419,33 @@ function renderPidTab1(vp, pid) {
 }
 
 function renderPidTab2(vp, pid) {
-  drawSectionStrip(vp, 22, 18, 896, 526, "BKCAL_OUT → BKCAL_IN X-RAY: HOW DELTAV PREVENTS INTEGRAL WINDUP & DELIVERS BUMPLESS TRANSFER", "#0f766e");
+  drawSectionStrip(vp, 22, 18, 896, 526, "BKCAL_OUT TO BKCAL_IN X-RAY: 5-STEP CASCADE HANDSHAKE, ANTI-WINDUP & BUMPLESS TRANSFER", "#0f766e");
 
   // Top Forward Path Banner
   const fwd = el("g", { class: "clickable", "data-id": "PID1_BLK" });
-  fwd.appendChild(el("rect", { x: 46, y: 66, width: 340, height: 138, rx: 6, fill: "#eff6ff", stroke: "#0284c7", "stroke-width": 1.8 }));
+  fwd.appendChild(el("rect", { x: 46, y: 66, width: 340, height: 138, rx: 6, fill: state.bkcalBroken ? "#fef2f2" : "#eff6ff", stroke: state.bkcalBroken ? "#dc2626" : "#0284c7", "stroke-width": 1.8 }));
   fwd.appendChild(el("text", { x: 60, y: 90, "font-size": 11, "font-weight": 800, fill: "#1e3a8a" }, "PID1 (#2) — UPSTREAM CONTROLLER"));
   fwd.appendChild(el("text", { x: 60, y: 114, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `MODE.TARGET : ${state.pidTarget}`));
-  fwd.appendChild(el("text", { x: 60, y: 134, "font-size": 10.2, "font-weight": 800, fill: pid.pidActual === "AUTO" ? "#15803d" : "#b91c1c", "font-family": "ui-monospace, monospace" }, `MODE.ACTUAL : ${pid.pidActual}`));
-  fwd.appendChild(el("text", { x: 60, y: 154, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `OUT.CV      : ${pid.pidOut}%`));
-  fwd.appendChild(el("text", { x: 60, y: 174, "font-size": 10.0, fill: "#334155", "font-family": "ui-monospace, monospace" }, `Integral    : ${pid.windupClamped ? "CLAMPED (Anti-Windup!)" : (pid.pidActual === "AUTO" ? "Integrating normally" : "Held / Tracking")}`));
+  fwd.appendChild(el("text", { x: 60, y: 134, "font-size": 10.2, "font-weight": 800, fill: pid.pidActual === "AUTO" && !state.bkcalBroken ? "#15803d" : "#b91c1c", "font-family": "ui-monospace, monospace" }, `MODE.ACTUAL : ${pid.pidActual}${state.bkcalBroken ? " (UNLINKED!)" : ""}`));
+  fwd.appendChild(el("text", { x: 60, y: 154, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `OUT.CV      : ${pid.pidOut}%${pid.windupUnchecked ? " (+400% WINDUP!)" : ""}`));
+  fwd.appendChild(el("text", { x: 60, y: 174, "font-size": 10.0, fill: "#334155", "font-family": "ui-monospace, monospace" },
+    `Integral    : ${pid.windupUnchecked ? "WINDING UP TO +400%!" : (pid.windupClamped ? "CLAMPED (Anti-Windup!)" : (pid.pvConstantFreeze ? "FROZEN (PV=Constant!)" : (pid.pidActual === "AUTO" ? "Integrating normally" : "Held / Tracking")))}`));
   vp.appendChild(fwd);
 
   const dwn = el("g", { class: "clickable", "data-id": "PID_AO1_BLK" });
-  dwn.appendChild(el("rect", { x: 534, y: 66, width: 358, height: 138, rx: 6, fill: "#f0fdf4", stroke: "#16a34a", "stroke-width": 1.8 }));
+  dwn.appendChild(el("rect", { x: 534, y: 66, width: 358, height: 138, rx: 6, fill: pid.aoStuckCasAuto ? "#fef2f2" : "#f0fdf4", stroke: pid.aoStuckCasAuto ? "#dc2626" : "#16a34a", "stroke-width": 1.8 }));
   dwn.appendChild(el("text", { x: 548, y: 90, "font-size": 11, "font-weight": 800, fill: "#14532d" }, "AO1 (#3) — DOWNSTREAM VALVE OUTPUT"));
-  dwn.appendChild(el("text", { x: 548, y: 114, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `MODE.ACTUAL : ${pid.aoActual}`));
-  dwn.appendChild(el("text", { x: 548, y: 134, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `CAS_IN.CV   : ${pid.pidOut}% ${pid.aoActual === "CAS" ? "(OBEYING)" : "(IGNORED!)"}`));
-  dwn.appendChild(el("text", { x: 548, y: 154, "font-size": 10.2, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `OUT / SP_WRK: ${pid.aoOut}%`));
-  dwn.appendChild(el("text", { x: 548, y: 174, "font-size": 10.0, fill: "#334155", "font-family": "ui-monospace, monospace" }, `BKCAL_OUT   : ${pid.bkcalVal}% [${pid.bkcalShort}]`));
+  dwn.appendChild(el("text", { x: 548, y: 114, "font-size": 10.2, "font-weight": pid.aoStuckCasAuto ? 800 : 400, fill: pid.aoStuckCasAuto ? "#b91c1c" : "#0f172a", "font-family": "ui-monospace, monospace" },
+    pid.aoStuckCasAuto ? "MODE        : TGT=CAS / ACT=AUTO (STUCK!)" : `MODE.ACTUAL : ${pid.aoActual}`));
+  dwn.appendChild(el("text", { x: 548, y: 134, "font-size": 10.2, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `CAS_IN.CV   : ${pid.pidOut}% ${pid.aoActual === "CAS" ? "(OBEYING)" : "(NO INIT ACK — IGNORED!)"}`));
+  dwn.appendChild(el("text", { x: 548, y: 154, "font-size": 10.2, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, `OUT / SP_WRK: ${pid.aoOut}% / ${pid.aoSpWrk}%`));
+  dwn.appendChild(el("text", { x: 548, y: 174, "font-size": 10.0, fill: "#334155", "font-family": "ui-monospace, monospace" }, `BKCAL_OUT   : ${state.bkcalBroken ? "UNWIRED (Bad:NotConnected)" : `${pid.bkcalVal}% [${pid.bkcalShort}]`}`));
   vp.appendChild(dwn);
 
-  // Forward arrow
-  drawWire(vp, [[386, 110], [534, 110]], { active: pid.aoActual === "CAS", fault: pid.pidActual === "LO", label: `OUT → CAS_IN (${pid.pidOut}%)`, labelPos: [460, 94] });
-  // Backward gray dotted feedback arrow
-  drawWire(vp, [[534, 174], [386, 174]], { feedback: true, label: `BKCAL: ${pid.bkcalVal}% [${pid.bkcalShort}]`, labelPos: [460, 194] });
+  // Forward wire
+  drawWire(vp, [[386, 110], [534, 110]], { active: pid.aoActual === "CAS", fault: pid.pidActual === "LO" || pid.aoStuckCasAuto, label: `OUT to CAS_IN (${pid.pidOut}%)`, labelPos: [460, 94] });
+  // Backward gray dotted feedback wire
+  drawWire(vp, [[534, 174], [386, 174]], { feedback: true, fault: state.bkcalBroken, label: state.bkcalBroken ? "✕ BKCAL BROKEN!" : `BKCAL: ${pid.bkcalVal}% [${pid.bkcalShort}]`, labelPos: [460, 194] });
 
   // Live Status Truth Table below
   const tbl = el("g", { class: "clickable", "data-id": "PID_BKCAL_WIRE" });
@@ -4437,42 +4455,42 @@ function renderPidTab2(vp, pid) {
 
   const scenarios = [
     {
-      act: pid.aoActual === "CAS" && !state.pidHiLim && !state.pidTrkTrip && !pid.aiBad,
-      st: "GoodCascade: Non-Limited",
-      what: "AO1 is in CAS and valve is freely moving between 0% and 100%.",
+      act: !state.bkcalBroken && pid.aoActual === "CAS" && !state.pidHiLim && !state.pidTrkTrip && !pid.aiBad,
+      st: "GoodCascade: Non-Limited (5-Step Handshake Closed)",
+      what: "AO1 received Initialization Acknowledged & closed into CAS; valve throttles 0–100%.",
       eff: "PID1 runs normally in AUTO, adjusting OUT freely."
     },
     {
-      act: pid.windupClamped && !state.pidTrkTrip,
+      act: !state.bkcalBroken && pid.windupClamped && !state.pidTrkTrip,
       st: "GoodCascade: Limited High (or Low)",
-      what: "Valve hit 100% (OUT_HI_LIM) or 0% (OUT_LO_LIM) and cannot move further.",
-      eff: "PID1 freezes integral action in the limited direction → ZERO reset windup!"
+      what: "Valve hit 100% (SP_HI_LIM) or 0% (SP_LO_LIM) and cannot move further.",
+      eff: "PID1 freezes integral action in the limited direction (ZERO reset windup!)."
     },
     {
-      act: pid.aoActual === "MAN" && !state.pidTrkTrip,
-      st: "GoodCascade: Not Invited (Init Request)",
-      what: "Operator placed AO1 in MAN (42%) — AO1 is no longer listening to CAS_IN.",
+      act: !state.bkcalBroken && pid.aoActual === "MAN" && !state.pidTrkTrip,
+      st: "GoodCascade: Not Invited / Init Request",
+      what: "Operator placed AO1 in MAN (42%) — AO1 is not listening to CAS_IN.",
       eff: "PID1 drops to IMan and tracks OUT := 42% so returning AO1 to CAS is 100% BUMPLESS!"
     },
     {
-      act: pid.aoActual === "OOS" && !state.pidTrkTrip,
-      st: "Bad: Out of Service",
-      what: "AO1 was placed in OOS (or hardware/DST failed).",
-      eff: "PID1 drops to IMan and halts control until AO1 returns to CAS."
+      act: (state.bkcalBroken || pid.aoActual === "OOS") && !state.pidTrkTrip,
+      st: state.bkcalBroken ? "Bad: NotConnected (Case 8E Unwired BKCAL Bug!)" : "Bad: Out of Service / ConfigErr",
+      what: state.bkcalBroken ? "Gray dashed BKCAL wire omitted between AO1/BKCAL_OUT and PID1/BKCAL_IN!" : "AO1 was placed in OOS (or Fisher DVC 4–20 mA ConfigErr).",
+      eff: state.bkcalBroken ? "AO1 never gets Init Ack (stuck TGT=CAS / ACT=AUTO) & PID1 winds up to +400%!" : "PID1 drops to IMan and halts control until AO1 returns to CAS."
     }
   ];
   scenarios.forEach((sc, i) => {
     const sy = 274 + i * 52;
     tbl.appendChild(el("rect", {
       x: 58, y: sy, width: 822, height: 45, rx: 4,
-      fill: sc.act ? "#dcfce7" : "#f8fafc",
-      stroke: sc.act ? "#16a34a" : "#e2e8f0",
+      fill: sc.act ? (state.bkcalBroken && i === 3 ? "#fee2e2" : "#dcfce7") : "#f8fafc",
+      stroke: sc.act ? (state.bkcalBroken && i === 3 ? "#dc2626" : "#16a34a") : "#e2e8f0",
       "stroke-width": sc.act ? 2 : 1
     }));
-    tbl.appendChild(el("text", { x: 70, y: sy + 17, "font-size": 10.0, "font-weight": 800, fill: sc.act ? "#14532d" : "#0f172a", "font-family": "ui-monospace, monospace" }, `${sc.act ? "▶ ACTIVE: " : "  "}${sc.st}`));
-    tbl.appendChild(el("text", { x: 70, y: sy + 35, "font-size": 9.2, fill: "#334155" }, `${sc.what}  →  ${sc.eff}`));
+    tbl.appendChild(el("text", { x: 70, y: sy + 17, "font-size": 10.0, "font-weight": 800, fill: sc.act ? (state.bkcalBroken && i === 3 ? "#991b1b" : "#14532d") : "#0f172a", "font-family": "ui-monospace, monospace" }, `${sc.act ? "▶ ACTIVE: " : "  "}${sc.st}`));
+    tbl.appendChild(el("text", { x: 70, y: sy + 35, "font-size": 9.2, fill: "#334155" }, `${sc.what}  |  ${sc.eff}`));
   });
-  tbl.appendChild(el("rect", { x: 58, y: 486, width: 822, height: 28, rx: 4, fill: pid.windupClamped ? "#fef3c7" : "#eff6ff", stroke: pid.windupClamped ? "#d97706" : "#93c5fd" }));
+  tbl.appendChild(el("rect", { x: 58, y: 486, width: 822, height: 28, rx: 4, fill: pid.windupUnchecked ? "#fee2e2" : (pid.windupClamped ? "#fef3c7" : "#eff6ff"), stroke: pid.windupUnchecked ? "#dc2626" : (pid.windupClamped ? "#d97706" : "#93c5fd") }));
   tbl.appendChild(el("text", { x: 70, y: 504, "font-size": 9.2, "font-weight": 800, fill: "#1e293b", "font-family": "ui-monospace, monospace" },
     "Ch. 8.3.2 60s Saturation Proof: WITH BKCAL (LimHigh) = 100.0% (1-scan recovery!) | WITHOUT BKCAL = +400% windup (45s flood!)"));
   vp.appendChild(tbl);
@@ -4497,13 +4515,13 @@ function renderPidTab3(vp, pid) {
   vp.appendChild(xrayBtn);
 
   // LEFT SIDE: 4 UNWIRED real-plant parameter boxes + 1 WIRED box for visual contrast!
-  drawFlag(vp, { id: "UX_MODE", x: 38, y: 66, w: 192, h: 34, side: "left", label: "MODE", sub: "Internal Ref → PID1/MODE", liveText: pid.pidActual, status: pid.pidActual === "AUTO" ? "ok" : "warn" });
-  drawFlag(vp, { id: "UX_EXT_REF", x: 38, y: 128, w: 192, h: 34, side: "left", label: "EXT_TANK_LVL", sub: "External Ref → //LT_101/OUT", liveText: "64.2%", status: "ok" });
+  drawFlag(vp, { id: "UX_MODE", x: 38, y: 66, w: 192, h: 34, side: "left", label: "MODE", sub: "Internal Ref: PID1/MODE", liveText: pid.pidActual, status: pid.pidActual === "AUTO" ? "ok" : "warn" });
+  drawFlag(vp, { id: "UX_EXT_REF", x: 38, y: 128, w: 192, h: 34, side: "left", label: "EXT_TANK_LVL", sub: "External Ref: //LT_101/OUT", liveText: "64.2%", status: "ok" });
   drawFlag(vp, { id: "UX_MOD_VAR", x: 38, y: 190, w: 192, h: 34, side: "left", label: "HI_FLOW_LIM", sub: "Float Variable (Read by CND)", liveText: "95 gpm", status: hiFlow ? "warn" : "normal" });
   drawFlag(vp, { id: "UX_SHORTCUT", x: 38, y: 252, w: 192, h: 34, side: "left", label: "PID1$GAIN", sub: "Param Shortcut (Class Tunable)", liveText: "1.25", status: "normal" });
 
   // WIRED CONTRAST BOX (bottom-left)
-  drawFlag(vp, { id: "UX_WIRED_SP", x: 38, y: 326, w: 192, h: 34, side: "left", label: "CAS_SP (WIRED!)", sub: "Real wire → PID1/CAS_IN", liveText: `${state.pidSp} gpm`, status: "ok" });
+  drawFlag(vp, { id: "UX_WIRED_SP", x: 38, y: 326, w: 192, h: 34, side: "left", label: "CAS_SP (WIRED!)", sub: "Real wire to PID1/CAS_IN", liveText: `${state.pidSp} gpm`, status: "ok" });
 
   // MIDDLE BLOCKS: CND_HI_FLOW (#1 — zero input pins!) + PID1 (#2 — no MODE or GAIN pin!)
   drawFbdBlock(vp, {
@@ -4530,7 +4548,7 @@ function renderPidTab3(vp, pid) {
   });
 
   // RIGHT SIDE: Unwired Output Parameter Box (pin □ on LEFT!) — like FAILED / HORN on IMG_1117!
-  drawFlag(vp, { id: "UX_OUT_ALM", x: 684, y: 120, w: 218, h: 36, side: "right", label: "HI_FLOW_ALM (Pin □ Left!)", sub: "Wired OUT_D → Higher Level", liveText: hiFlow ? "ALARM!" : "Normal", status: hiFlow ? "bad" : "ok" });
+  drawFlag(vp, { id: "UX_OUT_ALM", x: 684, y: 120, w: 218, h: 36, side: "right", label: "HI_FLOW_ALM (Pin □ Left!)", sub: "Wired OUT_D to Higher Level", liveText: hiFlow ? "ALARM!" : "Normal", status: hiFlow ? "bad" : "ok" });
   drawFlag(vp, { id: "UX_OUT_STATUS", x: 684, y: 214, w: 218, h: 36, side: "right", label: "HMI_MODE_TXT (Unwired!)", sub: "Output Box (Expr / Faceplate)", liveText: pid.pidActual, status: "normal" });
 
   // REAL WIRES (ALWAYS VISIBLE EVEN IN RAW CONTROL STUDIO!)
@@ -4570,13 +4588,13 @@ function renderPidTab3(vp, pid) {
   vp.appendChild(el("text", { x: 684, y: 98, "font-size": 8.6, "font-weight": 800, fill: "#0f766e", "font-family": "ui-monospace, monospace" }, "PIN □ ON LEFT = OUTPUTS OUT"));
 
   // BOTTOM STRIP: Authentic Control Studio Parameter View Pane (like IMG_1115!)
-  drawSectionStrip(vp, 22, 400, 896, 150, "CONTROL STUDIO BOTTOM PARAMETER VIEW (View → Parameter View — CLICK ANY ROW, LIKE IMG_1115!)", "#1e3a8a");
+  drawSectionStrip(vp, 22, 400, 896, 150, "CONTROL STUDIO BOTTOM PARAMETER VIEW (View > Parameter View — CLICK ANY ROW, LIKE IMG_1115!)", "#1e3a8a");
   const pvRows = [
     ["UX_MODE",     "MODE",         pid.pidActual,        "Internal",           "Internal Reference", "PID1/MODE (Front-door tunnel — no pin!)"],
     ["UX_EXT_REF",  "EXT_TANK_LVL", "64.2%",              "External",           "External Reference", "//LT_101/AI1/OUT (Ch. 3.4.3 Pull; avoid blind Push!)"],
     ["UX_MOD_VAR",  "HI_FLOW_LIM",  "95.0 gpm",           "Internal",           "Floating Point",     "Read by CND_HI_FLOW expr (Drag PV > 95!)"],
     ["UX_SHORTCUT", "PID1$GAIN",    "1.25",               "Internal read only", "Parameter Shortcut", "PID1/GAIN (Class-tunable CM level)"],
-    ["UX_WIRED_SP", "CAS_SP",       `${state.pidSp} gpm`, "Internal (Wired)",   "Floating Point",     "Wired → PID1/CAS_IN (Real solid wire)"]
+    ["UX_WIRED_SP", "CAS_SP",       `${state.pidSp} gpm`, "Internal (Wired)",   "Floating Point",     "Wired to PID1/CAS_IN (Real solid wire)"]
   ];
 
   // Header
@@ -7191,21 +7209,21 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     // --- MODULE 4: FIC_101 (ANALOG PID + BKCAL + TRACKING) ---
     PID_MODE_REF: {
       type: "UNWIRED INTERNAL REFERENCE (7017 p. 243)",
-      title: "MODE (Internal Reference → PID1/MODE)",
+      title: "MODE (Internal Reference Aliasing PID1/MODE)",
       role: "Classic real-plant unwired parameter box parked on the left side! Because PID1/MODE has no wireable pin, engineers add an Input Parameter of type 'Internal Reference' pointing to PID1/MODE with zero wires so faceplates and upstream logic can read/write FIC_101/MODE directly.",
-      paths: [["Parameter Type", "Internal Reference → PID1/MODE (zero wires!)"]],
+      paths: [["Parameter Type", "Internal Reference aliasing PID1/MODE (zero wires!)"]],
       expr: `(* No wire needed — Internal Reference aliases PID1/MODE at CM level *)`,
       live: [["PID1 Target", state.pidTarget, "v-info"], ["PID1 Actual", pid.pidActual, pid.pidActual === "AUTO" ? "v-good" : "v-warn"]]
     },
     PID_AI1_BLK: {
-      type: "ANALOG INPUT BLOCK (#1 — FBR pp. 91–97 • GS22 p. 62 • Ch. 8.1.3)",
-      title: "AI1 (FT-101 — FIELD_VAL → PV → OUT & L_TYPE)",
-      role: "Reads hardware channel via IO_IN (FIELD_VAL % tracks SIMULATE and keeps tracking live wire in MAN!), converts via L_TYPE ('Indirect' onto OUT_SCALE 0..150 gpm vs 'Direct' raw % trap!) with PV_FTIME (1.5s) into PV, then outputs OUT.CV + OUT.ST to PID1/IN. In MAN, OUT holds 45.0 gpm (Constant) while FIELD_VAL & PV keep showing live wire truth!",
+      type: "ANALOG INPUT BLOCK (#1 — FBR PDF pp. 91–104 • GS22 p. 62 • Ch. 8.1.3)",
+      title: "AI1 (FT-101 — FIELD_VAL, PV, OUT & L_TYPE)",
+      role: "Reads hardware channel via IO_IN (FIELD_VAL % tracks SIMULATE and keeps tracking live wire in MAN!), converts via L_TYPE ('Indirect' onto OUT_SCALE 0..150 gpm vs 'Direct' raw % trap!) with PV_FTIME (1.5s) into PV, then outputs OUT.CV + OUT.ST to PID1/IN. In MAN, OUT holds 45.0 gpm with limit status 'Constant' (halting PID1 integral accumulation per FBR PDF p. 248!) while FIELD_VAL & PV keep showing live wire truth!",
       paths: [
         ["FIELD_VAL.CV", `${pid.aiFieldVal}% of XD_SCALE (${state.ai1Mode === "SIM" ? "follows SIMULATE!" : `live wire ${pid.wireMa} mA`})`],
         ["PV.CV / OUT.CV", `PV = ${pid.aiPvVal} | OUT = ${pid.aiOutVal} ${state.aiDirectLtype ? "%" : "gpm"} (${pid.aiOutStText})`]
       ],
-      expr: `mA = ${pid.aiMa} mA (${pid.wirePct}% wire) | MODE = ${state.ai1Mode}\nAI1/FIELD_VAL.CV = ${pid.aiFieldVal}%  ->  AI1/PV.CV = ${pid.aiPvVal}\nAI1/OUT.CV = ${pid.aiOutVal} ${state.aiDirectLtype ? "% (DIRECT BUG!)" : "gpm"} [${pid.aiOutStText}]`,
+      expr: `mA = ${pid.aiMa} mA (${pid.wirePct}% wire) | MODE = ${state.ai1Mode}\nAI1/FIELD_VAL.CV = ${pid.aiFieldVal}%  |  AI1/PV.CV = ${pid.aiPvVal}\nAI1/OUT.CV = ${pid.aiOutVal} ${state.aiDirectLtype ? "% (DIRECT BUG!)" : "gpm"} [${pid.aiOutStText}]`,
       live: [
         ["AI1 Mode", state.ai1Mode, state.ai1Mode === "AUTO" ? "v-good" : "v-warn"],
         ["FIELD_VAL / PV", `${pid.aiFieldVal}% / ${pid.aiPvVal}`, pid.wireBad && state.ai1Mode !== "SIM" ? "v-bad" : "v-info"],
@@ -7213,57 +7231,57 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       ]
     },
     PID1_BLK: {
-      type: "PID FUNCTION BLOCK (#2 — FBR pp. 228–241)",
-      title: "PID1 (FIC-101 — Reverse-Acting Flow PID)",
-      role: "Supports all 8 modes (OOS, IMan, LO, Man, Auto, Cas, RCas, ROut). Notice three real-plant behaviors: (1) If AO1 drops out of CAS, BKCAL_IN forces PID1 to IMan to track AO1 bumplessly; (2) If AI1/OUT.ST goes BAD, PID1 sheds to MAN; (3) If TRK_IN_D = True (with Track Enable in CONTROL_OPTS), PID1 drops to LO and outputs TRK_VAL (0.0%)!",
+      type: "PID FUNCTION BLOCK (#2 — FBR PDF pp. 229–249)",
+      title: "PID1 (FIC-101 — Reverse/Direct Flow PID & All 8 Modes)",
+      role: "Supports all 8 modes (OOS, IMan, LO, Man, Auto, Cas, RCas, ROut). Notice four official FBR behaviors: (1) If AO1 drops out of CAS, BKCAL_IN forces PID1 to IMan to track AO1 bumplessly (unless BKCAL is unwired — Case 8E!); (2) If AI1/OUT.ST goes BAD, PID1 sheds to MAN (latching TARGET:=MAN if Target to Manual if Bad IN is checked); (3) If PV limit status is Constant (AI1 in MAN), PID1 freezes integral action (FBR PDF p. 248); (4) If TRK_IN_D = True, PID1 drops to LO and outputs TRK_VAL (0.0%)!",
       paths: [
-        ["IN / OUT", "PV from AI1 (#1) → Valve demand % to AO1 (#3)"],
-        ["BKCAL_IN", "Gray dotted feedback wire from AO1/BKCAL_OUT (#3 → #2)"],
-        ["TRK_IN_D / TRK_VAL", "Tracking interlock (forces LO & OUT := 0.0% — FBR p. 234)"]
+        ["IN / OUT", "PV wired from AI1 (#1); Valve demand % wired to AO1 (#3)"],
+        ["BKCAL_IN", "Gray dotted feedback wire from AO1/BKCAL_OUT (#3 back to #2)"],
+        ["TRK_IN_D / TRK_VAL", "Tracking interlock (forces LO & OUT := 0.0% — FBR PDF p. 234)"]
       ],
-      expr: `(* CONTROL_OPTS editable in OOS ONLY! (FBR p. 234, 238) *)\nDirect Acting = False (Reverse Acting: PV < SP opens valve)\nTrack Enable = True | Track in Manual = True | TRK_VAL = 0.0%`,
+      expr: `(* CONTROL_OPTS & STATUS_OPTS editable in OOS ONLY! (FBR PDF pp. 234, 238, 241) *)\nDirect Acting = ${state.pidDirectAct ? "True (Direct: PV > SP opens valve)" : "False (Reverse: PV < SP opens valve)"}\nTrack Enable = True | Track in Manual = ${state.pidTrkInMan} | Target to Manual if Bad IN = ${state.pidBadTgtMan}`,
       live: [
-        ["MODE.TARGET / ACTUAL", `${state.pidTarget} / ${pid.pidActual}`, pid.pidActual === "AUTO" ? "v-good" : "v-warn"],
-        ["SP / PV / Err", `${state.pidSp} / ${state.pidPv} / ${pid.error}`, "v-info"],
-        ["OUT.CV", `${pid.pidOut}%`, "v-info"],
-        ["BKCAL_IN Status", pid.bkcalShort, pid.windupClamped || pid.aoNotCas ? "v-warn" : "v-good"]
+        ["MODE.TARGET / ACTUAL", `${state.pidTarget} / ${pid.pidActual}`, pid.pidActual === "AUTO" && !state.bkcalBroken ? "v-good" : "v-warn"],
+        ["SP / PV / Err", `${state.pidSp} / ${pid.effPv} / ${pid.error}`, state.pidIoInTrap ? "v-bad" : "v-info"],
+        ["OUT.CV / Integral", `${pid.pidOut}% (${pid.windupUnchecked ? "+400% WINDUP!" : (pid.windupClamped ? "Clamped" : (pid.pvConstantFreeze ? "Const-Frozen" : "Normal"))})`, pid.windupUnchecked ? "v-bad" : "v-info"],
+        ["BKCAL_IN Status", pid.bkcalShort, state.bkcalBroken ? "v-bad" : (pid.windupClamped || pid.aoNotCas ? "v-warn" : "v-good")]
       ]
     },
     PID_AO1_BLK: {
-      type: "ANALOG OUTPUT BLOCK (#3 — FBR pp. 105–110 • TIPS p. 50 • Ch. 8.1.3)",
-      title: "AO1 (FV-101 — CAS_IN → SP_WRK → OUT & Increase to Close)",
-      role: "CAS_IN becomes SP (limited by SP_HI_LIM/SP_LO_LIM and Auto SP_RATE_UP/DN into SP_WRK), then converts to % of XD_SCALE and stores in OUT → IO_OUT (NOT PV/READBACK, which are feedback!). CH. 8.1.3 TRAP (FBR pp. 108–109): IO_OPTS 'Increase to Close' inverts SP_WRK→OUT in CAS/AUTO, EXCEPT in MAN where OUT is typed directly (skipping inversion!). Case 8A: DVC at '4–20 mA' vs '%' locks ConfigErr!",
+      type: "ANALOG OUTPUT BLOCK (#3 — FBR PDF pp. 105–114, 265–267 • TIPS p. 50)",
+      title: "AO1 (FV-101 — CAS_IN, SP_WRK, OUT, Inc to Close & 5-Step Init)",
+      role: "CAS_IN becomes SP (clamped into SP_WRK), converts to % of XD_SCALE, and stores in OUT to drive IO_OUT. Three official rules: (1) IO_OPTS 'Increase to Close' inverts SP_WRK into OUT in CAS/AUTO, EXCEPT in MAN where OUT is typed directly (skipping inversion — FBR PDF p. 108!); (2) Case 8A: replacement Fisher DVC left at '4–20 mA' vs '%' locks Bad: ConfigErr; (3) Case 8E: if BKCAL_OUT is unwired, AO1 never gets Initialization Acknowledged and stays stuck in TGT=CAS / ACT=AUTO (FBR PDF p. 266)!",
       paths: [
-        ["SP_WRK → OUT → IO_OUT", `SP_WRK=${pid.aoSpWrk}% → OUT=${pid.aoOut}% (${pid.aoMa} mA) | Valve=${pid.aoValveOpenPct}% open`],
-        ["BKCAL_OUT", "Normally = SP_WRK (+ status) sent back to PID1/BKCAL_IN (#3 → #2)"]
+        ["SP_WRK / OUT / IO_OUT", `SP_WRK=${pid.aoSpWrk}% | OUT=${pid.aoOut}% (${pid.aoMa} mA) | Valve=${pid.aoValveOpenPct}% open`],
+        ["BKCAL_OUT", "Normally = SP_WRK (+ status) sent back to PID1/BKCAL_IN (#3 back to #2)"]
       ],
-      expr: `AO1/MODE.ACTUAL = ${pid.aoActual}${pid.aoConfigErr ? " (BLOCK_ERR = Configuration Error!)" : ""}  |  IO_OPTS: ${state.aoIncToClose ? "Increase to Close" : "Direct"}\nSP_WRK = ${pid.aoSpWrk}% open  ->  OUT = ${pid.aoOut}% (${pid.aoMa} mA)  |  BKCAL_OUT = ${pid.bkcalVal}% [${pid.bkcalStatus}]`,
+      expr: `AO1/MODE = ${state.aoTarget}/${pid.aoActual}${pid.aoConfigErr ? " (BLOCK_ERR = Configuration Error!)" : (pid.aoStuckCasAuto ? " (Stuck Cas/Auto — No Init Ack!)" : "")}  |  IO_OPTS: ${state.aoIncToClose ? "Increase to Close" : "Direct"}\nSP_WRK = ${pid.aoSpWrk}% open  |  OUT = ${pid.aoOut}% (${pid.aoMa} mA)  |  BKCAL_OUT = ${pid.bkcalVal}% [${pid.bkcalStatus}]`,
       live: [
-        ["MODE.ACTUAL", pid.aoConfigErr ? "OOS (DVC ConfigErr!)" : pid.aoActual, pid.aoConfigErr ? "v-bad" : (pid.aoActual === "CAS" ? "v-good" : "v-warn")],
+        ["MODE (TGT / ACT)", pid.aoConfigErr ? "CAS / OOS (DVC ConfigErr!)" : `${state.aoTarget} / ${pid.aoActual}`, (pid.aoConfigErr || pid.aoStuckCasAuto) ? "v-bad" : (pid.aoActual === "CAS" ? "v-good" : "v-warn")],
         ["SP_WRK / PV(open)", `${pid.aoSpWrk}% / ${pid.aoValveOpenPct}%`, "v-info"],
-        ["OUT → IO_OUT", `${pid.aoOut}% (${pid.aoMa} mA)`, state.aoIncToClose && pid.aoActual === "MAN" ? "v-warn" : "v-info"],
-        ["BKCAL_OUT", `${pid.bkcalVal}% (${pid.bkcalShort})`, pid.aoConfigErr ? "v-bad" : "v-info"]
+        ["OUT to IO_OUT", `${pid.aoOut}% (${pid.aoMa} mA)`, state.aoIncToClose && pid.aoActual === "MAN" ? "v-warn" : "v-info"],
+        ["BKCAL_OUT", state.bkcalBroken ? "UNWIRED!" : `${pid.bkcalVal}% (${pid.bkcalShort})`, (pid.aoConfigErr || state.bkcalBroken) ? "v-bad" : "v-info"]
       ]
     },
     PID_BKCAL_WIRE: {
-      type: "GRAY DOTTED FEEDBACK WIRE (#3 → #2, CONFIG p. 368)",
-      title: "AO1/BKCAL_OUT → PID1/BKCAL_IN",
-      role: "Why is this wire drawn gray dotted in DeltaV? Because AO1 (#3) executes AFTER PID1 (#2), so BKCAL arrives on the NEXT scan! It prevents integral windup (Limited High/Low) and drives bumpless IMan tracking whenever AO1 leaves CAS!",
-      paths: [["#3 → #2", "Real DeltaV feedback wire (1-scan delay)"], ["Sub-Status", pid.bkcalStatus]],
-      expr: `(* AO1 (#3) BKCAL_OUT -> PID1 (#2) BKCAL_IN *)\nValue  = ${pid.bkcalVal}% (downstream SP_WRK)\nStatus = ${pid.bkcalStatus}`,
-      live: [["BKCAL Value", `${pid.bkcalVal}%`, "v-info"], ["BKCAL Status", pid.bkcalShort, pid.aoNotCas || pid.windupClamped ? "v-warn" : "v-good"]]
+      type: "GRAY DOTTED FEEDBACK WIRE (#3 TO #2, CONFIG PDF p. 368 • FBR PDF pp. 264–267)",
+      title: "AO1/BKCAL_OUT Wired Backward to PID1/BKCAL_IN",
+      role: "Why is this wire drawn gray dotted in DeltaV? Because AO1 (#3) executes AFTER PID1 (#2), so BKCAL arrives at the start of the NEXT scan! It executes the 5-step Cascade Initialization Handshake (Init Request / Init Ack), freezes integral windup (Limited High/Low), and drives bumpless IMan tracking whenever AO1 leaves CAS!",
+      paths: [["#3 back to #2", "Real DeltaV feedback wire (1-scan delay)"], ["Sub-Status", pid.bkcalStatus]],
+      expr: `(* AO1 (#3) BKCAL_OUT wired to PID1 (#2) BKCAL_IN *)\nValue  = ${pid.bkcalVal}% (downstream SP_WRK)\nStatus = ${pid.bkcalStatus}`,
+      live: [["BKCAL Value", state.bkcalBroken ? "UNWIRED" : `${pid.bkcalVal}%`, state.bkcalBroken ? "v-bad" : "v-info"], ["BKCAL Status", pid.bkcalShort, state.bkcalBroken ? "v-bad" : (pid.aoNotCas || pid.windupClamped ? "v-warn" : "v-good")]]
     },
     PID_CND_TRIP: {
-      type: "INTERLOCK TRACKING (#4 — FBR p. 234 & p. 413)",
-      title: "CND_INTERLOCK → PID1/TRK_IN_D",
+      type: "INTERLOCK TRACKING (#4 — FBR PDF p. 234 & p. 413)",
+      title: "CND_INTERLOCK Wired Backward to PID1/TRK_IN_D",
       role: "Monitors process high-high pressure trip. When True, wires OUT_D = 1 into PID1/TRK_IN_D, forcing PID1 actual mode to LO (Local Override) and clamping OUT := TRK_VAL (0.0% closed)!",
-      paths: [["OUT_D → TRK_IN_D", "Gray dotted feedback wire (#4 → #2)"]],
+      paths: [["OUT_D to TRK_IN_D", "Gray dotted feedback wire (#4 back to #2)"]],
       expr: `'//PT_101/AI1/HI_HI_ACT.CV' = True`,
-      live: [["Execution Order", "#4", "v-info"], ["TRK_IN_D", state.pidTrkTrip ? "True (LO → 0%)" : "False", state.pidTrkTrip ? "v-bad" : "v-good"]]
+      live: [["Execution Order", "#4", "v-info"], ["TRK_IN_D", state.pidTrkTrip ? "True (LO at 0%)" : "False", state.pidTrkTrip ? "v-bad" : "v-good"]]
     },
     UX_MODE: {
       type: "UNWIRED TYPE 1 — INTERNAL REFERENCE (7017 pp. 243–244)",
-      title: "MODE → PID1/MODE (Zero Wire Needed!)",
+      title: "MODE Aliasing PID1/MODE (Zero Wire Needed!)",
       role: "Why is MODE sitting on the left edge with NO wire? Because PID1 and DC1 have NO wireable MODE pin! Engineers add an Input Parameter named MODE with Parameter Type = 'Internal Reference' pointing to PID1/MODE (or DC1/MODE). Now State-Driven EM tables (7016 p. 140 — CM-level paths only!) and HMI faceplates can read/write FIC_101/MODE.TARGET & MODE.ACTUAL directly!",
       paths: [["Parameter Type", "Internal Reference (CONFIG p. 70)"], ["Internal Target", "PID1/MODE (also supports Restore on Restart — CONFIG p. 214!)"]],
       expr: `(* State-Driven EM or Faceplate accesses CM-level path: *)\n'//FIC_101/MODE.TARGET' := AUTO;\n'//FIC_101/MODE.ACTUAL' = AUTO  (* Passes straight through to PID1/MODE! *)`,
@@ -7271,9 +7289,9 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     UX_EXT_REF: {
       type: "UNWIRED TYPE 2 — CONTINUOUS FBD PULL (EXT REF • CONFIG pp. 70, 206–207, 291 • Ch. 3.4.3)",
-      title: "EXT_TANK_LVL → //LT_101/AI1/OUT (Recommended 'Pull')",
+      title: "EXT_TANK_LVL Pulling //LT_101/AI1/OUT (Recommended 'Pull')",
       role: "Continuous FBD 'Pull' (Input Parameter / Internal Read with Parameter Type = External Reference): destination CM reads '//LT_101/AI1/OUT' so the source is visible on the left edge! Beats a blind FBD 'Push' (Internal Write) on 4 rules: (1) visible at 2 AM without DeltaV Explorer > References; (2) goes BadNoCommNUV & triggers .CST on dead controller links (written values freeze stale!); (3) handles 1,000–2,000 unsolicited reads/s vs <=20 buffered 500 ms async writes/s; (4) preserves CAS/BKCAL!",
-      paths: [["Parameter Type", "Input Param / Internal Read -> External Reference (CONFIG p. 70, 291)"], ["Remote Target", "//LT_101/AI1/OUT.CV, .ST (same node) or .CST (cross-controller!)"]],
+      paths: [["Parameter Type", "Input Param / Internal Read: External Reference (CONFIG p. 70, 291)"], ["Remote Target", "//LT_101/AI1/OUT.CV, .ST (same node) or .CST (cross-controller!)"]],
       expr: `(* Local expressions read clean Pull alias (cross-controller checks .CST!): *)\n('//LT_101/AI1/OUT.CST' >= GOOD) AND ('^/EXT_TANK_LVL.CV' > 80.0)`,
       live: [["Parameter Type", "External Ref (Pull)", "v-info"], ["Live Value", "64.2%", "v-good"], ["Comms Limit", "1000–2000 reads/s ✓", "v-good"]]
     },
@@ -7295,7 +7313,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     UX_WIRED_SP: {
       type: "CONTRAST — TRADITIONAL HARDWIRED INPUT BOX",
-      title: "CAS_SP → PID1/CAS_IN (Real Solid Wire!)",
+      title: "CAS_SP Wired to PID1/CAS_IN (Real Solid Wire!)",
       role: "Included right below the 4 unwired boxes for instant visual contrast! Because PID1 HAS a wireable CAS_IN pin (□), CAS_SP connects with a real solid FBD wire directly into PID1/CAS_IN.",
       paths: [["Parameter Type", "Floating Point (Hardwired)"], ["Destination Pin", "PID1/CAS_IN (hollow □ pin)"]],
       expr: `(* Traditional wired FBD connection — bold black On-Line when non-zero! *)`,
@@ -7305,7 +7323,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       type: "CONDITION BLOCK (#1 — ZERO INPUT PINS, FBR p. 415)",
       title: "CND_HI_FLOW (Reads Unwired Variables Inside Expression)",
       role: "Notice nothing is wired into the left wall of CND_HI_FLOW—that does NOT mean it is disconnected! CND blocks never have input pins (unless TIME_DURATION is exposed); drag the Flow PV slider above 95 gpm to watch CND_HI_FLOW flip True and trigger HI_FLOW_ALM!",
-      paths: [["Reads", "'PID1/PV.CV' & '^/HI_FLOW_LIM.CV' (unwired CM variable!)"], ["Wired Output", "OUT_D → HI_FLOW_ALM"]],
+      paths: [["Reads", "'PID1/PV.CV' & '^/HI_FLOW_LIM.CV' (unwired CM variable!)"], ["Wired Output", "OUT_D wired to HI_FLOW_ALM"]],
       expr: `'PID1/PV.CV' > '^/HI_FLOW_LIM.CV'`,
       csExpr: {
         winTitle: "CND_HI_FLOW: Expression [On-Line]",
@@ -8055,16 +8073,16 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     push("sel", "CND_VLV_HEALTH (#1 • Class Path)", state.tsClassBug ? "⚠ '//BL_500_DRIB_XV/PV.ST' (Wrong Unit!)" : "'^/CM_DRIB_XV/PV.ST' <= BAD ✓", "GoodNonCascade (128)", "Container '^/'", `OUT_D=${ts.healthFault}`, "Case 7C: EM Class Must Use '^/' (7017 p.237)", state.tsClassBug || ts.healthFault ? "pv-bad" : "pv-ok");
     push("sel", "//CM_TANK_HIHI (#2 to #3 Trip)", ts.tripActive ? "PV=1 (ACT_FORCE_CLOSE Active!)" : "PV=0 (Clear)", "GoodNonCascade (128)", "0 (Clear)", "Standalone '//' CM", "CND_TANK_TRIP (#2) wired to ACT_FORCE_CLOSE (#3)", ts.tripActive ? "pv-bad" : "pv-ok");
   } else if (m === "pid") {
-    push("mod", "MODE (→ PID1/MODE)", `TGT: ${state.pidTarget} | ACT: ${pid.pidActual}`, "GoodNonCascade", "AUTO", "Internal Reference", "Unwired Box Type #1 (Front Door!)", pid.pidActual === "LO" || pid.trkDefeatedByMan ? "pv-bad" : (pid.pidActual === "IMan" ? "pv-warn" : "pv-ok"));
+    push("mod", "MODE (PID1/MODE Alias)", `TGT: ${state.pidTarget} | ACT: ${pid.pidActual}`, "GoodNonCascade", "AUTO", "Internal Reference", "Unwired Box Type #1 (Front Door!)", pid.pidActual === "LO" || pid.trkDefeatedByMan ? "pv-bad" : (pid.pidActual === "IMan" ? "pv-warn" : "pv-ok"));
     push("mod", "EXT_TANK_LVL (FBD Pull)", "64.2%", "GoodNonCascade (.CST✓)", "External Ref", "Input Param (□ Right)", "Ch. 3.4.3 Pull (Visible on Left Margin)");
     push("mod", "HI_FLOW_LIM", "95.0 gpm", "GoodNonCascade (128)", "95.0 gpm", "Linked: False (□ Right)", "Internal • Floating Point (Read by CND_HI_FLOW)");
     push("mod", "PID1$GAIN / PID1$RESET", "1.25 / 10.0 s/rpt", "GoodNonCascade (128)", "Class Linked ($)", "Param Shortcut ($)", "Unwired Box Type #4 (Preserves Class!)");
-    push("mod", "HI_FLOW_ALM", state.pidPv > 95 ? "True (1 — ALARM!)" : "False (0 — Normal)", "GoodNonCascade (128)", "False", "Wired ← CND_HI_FLOW (□ Left)", "Output Param • Boolean (To Higher Level)", state.pidPv > 95 ? "pv-bad" : "pv-ok");
-    push("sel", "AI1 Checkpoints (FV → PV → OUT)", `FV=${pid.aiFieldVal}% | PV=${pid.aiPvVal} | OUT=${pid.aiOutVal}${state.aiDirectLtype ? "%" : "gpm"}`, pid.aiOutStText, `MODE=${state.ai1Mode}`, `L_TYPE=${state.aiDirectLtype ? "Direct⚠" : "Indirect✓"}`, "Ch. 8.1.3: FIELD_VAL tracks wire/SIM; OUT Const in MAN", pid.aiBad || state.aiDirectLtype ? "pv-bad" : (state.ai1Mode !== "AUTO" ? "pv-warn" : ""));
-    push("sel", "PID1/PV.CV & PID1/IO_IN", `${pid.effPv} gpm (IO_IN=${state.pidIoInTrap ? "CH99!" : "Unassigned"})`, "GoodNonCascade", "Wired ← AI1/OUT", `Action=${state.pidDirectAct ? "Direct(-)" : "Reverse(+)"}`, "PID Block (#2) • FBR p232 IO_IN Rule", state.pidIoInTrap ? "pv-bad" : "");
-    push("sel", "PID1/CONTROL_OPTS & STATUS_OPTS", `TrkEn=ON, TrkMan=${state.pidTrkInMan ? "ON" : "OFF⚠"}, TgtManBad=${state.pidBadTgtMan ? "ON" : "OFF"}`, "GoodNonCascade", "Edit in OOS Only!", `OUT=${pid.pidOut}%`, "Bitstring Options (FBR pp. 234, 240)", pid.trkDefeatedByMan ? "pv-bad" : "");
-    push("sel", "AO1 Checkpoints (SP_WRK → OUT → IO_OUT)", `SP_WRK=${pid.aoSpWrk}% → OUT=${pid.aoOut}% (${pid.aoMa} mA)`, pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodNonCascade", `IncToClose=${state.aoIncToClose ? "ON" : "OFF"}`, `Valve=${pid.aoValveOpenPct}% open`, "Ch. 8.1.3: Inv in CAS; MAN sets raw OUT!", state.aoIncToClose && pid.aoActual === "MAN" ? "pv-warn" : "");
-    push("sel", "AO1/BKCAL_OUT → PID1/BKCAL_IN", `${pid.bkcalVal}% | ${pid.bkcalStatus}`, pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodCascade (192)", "CAS", state.aoDvcErr ? "DVC=4-20mA ERR!" : "DVC=% OK", "Gray Dotted Feedback Wire (#3→#2)", pid.aoConfigErr ? "pv-bad" : (pid.aoNotCas || pid.windupClamped ? "pv-warn" : "pv-ok"));
+    push("mod", "HI_FLOW_ALM", state.pidPv > 95 ? "True (1 — ALARM!)" : "False (0 — Normal)", "GoodNonCascade (128)", "False", "Wired from CND_HI_FLOW (□ Left)", "Output Param • Boolean (To Higher Level)", state.pidPv > 95 ? "pv-bad" : "pv-ok");
+    push("sel", "AI1 Checkpoints (FV / PV / OUT)", `FV=${pid.aiFieldVal}% | PV=${pid.aiPvVal} | OUT=${pid.aiOutVal}${state.aiDirectLtype ? "%" : "gpm"}`, pid.aiOutStText, `MODE=${state.ai1Mode}`, `L_TYPE=${state.aiDirectLtype ? "Direct⚠" : "Indirect✓"}`, "Ch. 8.1.3: FV tracks wire/SIM; MAN=Const freezes PID I!", pid.aiBad || state.aiDirectLtype ? "pv-bad" : (state.ai1Mode !== "AUTO" ? "pv-warn" : ""));
+    push("sel", "PID1/PV.CV & PID1/IO_IN", `${pid.effPv} gpm (IO_IN=${state.pidIoInTrap ? "CH99!" : "Unassigned"})`, "GoodNonCascade", "Wired from AI1/OUT", `Action=${state.pidDirectAct ? "Direct(-)" : "Reverse(+)"}`, "PID Block (#2) • FBR PDF p.232 IO_IN Rule", state.pidIoInTrap ? "pv-bad" : "");
+    push("sel", "PID1/CONTROL_OPTS & STATUS_OPTS", `TrkEn=ON, TrkMan=${state.pidTrkInMan ? "ON" : "OFF⚠"}, TgtManBad=${state.pidBadTgtMan ? "ON" : "OFF"}`, "GoodNonCascade", "Edit in OOS Only!", `OUT=${pid.pidOut}%`, "Bitstring Options (FBR PDF pp. 234, 241)", pid.trkDefeatedByMan ? "pv-bad" : "");
+    push("sel", "AO1 Checkpoints (SP_WRK / OUT / IO)", `SP_WRK=${pid.aoSpWrk}% | OUT=${pid.aoOut}% (${pid.aoMa} mA)`, pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodNonCascade", `IncToClose=${state.aoIncToClose ? "ON" : "OFF"}`, `MODE=${state.aoTarget}/${pid.aoActual} (Vlv ${pid.aoValveOpenPct}%)`, "Ch. 8.1.3: Inv in CAS; MAN sets raw OUT!", pid.aoStuckCasAuto ? "pv-bad" : (state.aoIncToClose && pid.aoActual === "MAN" ? "pv-warn" : ""));
+    push("sel", "AO1/BKCAL_OUT to PID1/BKCAL_IN", state.bkcalBroken ? "UNWIRED! (AO1 stuck CAS/AUTO)" : `${pid.bkcalVal}% | ${pid.bkcalStatus}`, state.bkcalBroken ? "BadNotConnected" : (pid.aoConfigErr || pid.aoActual === "OOS" ? "Bad (24)" : "GoodCascade (192)"), "5-Step Init Ack", state.aoDvcErr ? "DVC=4-20mA ERR!" : (state.bkcalBroken ? "BROKEN WIRE!" : "DVC=% OK"), "Gray Dotted Feedback Wire (#3 back to #2)", (pid.aoConfigErr || state.bkcalBroken) ? "pv-bad" : (pid.aoNotCas || pid.windupClamped ? "pv-warn" : "pv-ok"));
     push("sel", "ISEL1/OUT & COMP_PMP_ILOCK", `${pid.isel.out} (${pid.isel.sel})`, "GoodNonCascade", "SELECT_TYPE=MID", state.compLinked ? "LINKED Class (45!)" : "EMBEDDED Local", "Ch. 10 Selector & Composite (#5)");
   } else if (m === "cascade") {
     push("mod", "PID_TIC (#2 Master)", `ACT: ${cas.ticActual} | OUT: ${cas.flowSp} gpm`, "GoodCascade", "AUTO (SP=180°C)", `DynRstLim=${state.casDynReset ? "ON✓" : "OFF⚠"}`, "Master PID → Slave CAS_IN", cas.ticActual === "IMan" ? "pv-warn" : "pv-ok");
@@ -8724,46 +8742,71 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
     },
     ws9: {
       mod: "pid",
-      csClick: "Real Control Studio: Open FIC_101 > click AI1, PID1, AO1 > View > ☑ Parameter View (place PID1 in OOS before editing CONTROL_OPTS / STATUS_OPTS!).",
+      csClick: "Real Control Studio: Open FIC_101 > View > check Parameter View > click AI1, PID1, AO1 (place PID1 in OOS before editing CONTROL_OPTS or STATUS_OPTS!).",
       labs: [
         {
-          id: "9a", title: "Lab 9A: AI1 L_TYPE=Indirect vs Direct (%) & Reverse vs Direct PID1",
-          steps: "Click '⚡ Load Lab'. Click 'L_TYPE: Indirect ✓' so it reads 'L_TYPE: Direct (%!)': AI1 skips its 0–150 gpm scaling and 75 gpm shows as raw 50.0%. Click it again to restore Indirect, drag 'Flow PV' above 85 gpm, and click 'Action: Reverse' so it reads 'Action: Direct (OOS)'.",
-          watch: "Tab 1 AI1 (#1) block face ('⚠ L_TYPE: Direct (%!)' & raw %) + PID1 (#2) Reverse vs Direct output direction.",
-          focusControls: ["btnAiLtype", "pidPvSlider", "btnPidAction"],
+          id: "9a", title: "Lab 9A: AI1 Checkpoints (AUTO / MAN Constant / SIM), L_TYPE=Direct Bug & Direct-Acting PID1",
+          steps: "Click '⚡ Load Lab' (Tab 1, 75 gpm). Click 'AI1 (FT-101) (#1)' on the sheet, then set 'AI1:' to 'MAN (OUT=45 gpm hold!)' (FV=50% & PV=75 track wire while OUT=45 Constant freezes PID1 integral per FBR p.248!) or 'SIM (FIELD_VAL=60%/90gpm)', then return 'AI1:' to 'AUTO (OUT=PV)'. Click 'L_TYPE: Indirect ✓' ('L_TYPE: Direct (%!)') to see raw 50%, restore 'L_TYPE: Indirect ✓', drag 'Flow PV' above 85 gpm (e.g. 95 gpm), click 'PID1 (FIC-101) (#2)', and click 'Action: Reverse' ('Action: Direct (OOS)').",
+          watch: "Tab 1 AI1 (#1) checkpoints (FIELD_VAL / PV / OUT) + Param View row 'AI1 Checkpoints' + PID1 (#2) Reverse vs Direct response.",
+          focusControls: ["selAi1Mode", "btnAiLtype", "pidPvSlider", "btnPidAction"],
           setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.showParamView = true; state.selectedId = "PID_AI1_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && state.aiDirectLtype, label: "L_TYPE=Direct Bug: AI1 bypassed 0..150 gpm & sent raw %!" },
-            { ok: state.module === "pid" && !state.aiDirectLtype && state.pidDirectAct && state.pidPv > state.pidSp && pid.pidOut > 50, label: "Direct-Acting Proven: PV > SP drove PID1/OUT UP!" }
+            { ok: state.module === "pid" && state.ai1Mode !== "AUTO" && labSeen("PID_AI1_BLK"), label: "Tested AI1 MAN (Constant freeze) or SIM (replaces FIELD_VAL!) & clicked AI1 (#1)" },
+            { ok: state.module === "pid" && state.aiDirectLtype, label: "GS22 p.62 Proven: L_TYPE = Direct bypassed 0..150 gpm & sent raw 50.0%!" },
+            { ok: state.module === "pid" && !state.aiDirectLtype && state.ai1Mode === "AUTO" && state.pidDirectAct && state.pidPv > state.pidSp && pid.pidOut > 50 && labSeen("PID1_BLK"), label: "Direct-Acting Proven on PID1 (#2): PV > SP drove PID1/OUT UP above 50%!" }
           ]
         },
         {
-          id: "9b", title: "Lab 9B: IO_IN Override Trap, Fisher DVC ConfigErr & 'Target to Man'",
-          steps: "Click '⚡ Load Lab'. Click 'IO_IN: Clear' so it reads 'IO_IN: CH99 (0 gpm!)' (PV freezes at 0 gpm), then click it again to clear it. Click 'DVC: % ✓' so it reads 'DVC: 4-20mA ERR!' (red ✕ ConfigErr on AO1, so PID1 drops to IMan), then click it again. Finally click 'Tgt to Man: OFF' so it reads 'Tgt to Man: ON ✓', and click 'AI1 .ST: GOOD' twice (BAD, then GOOD again): PID1 stays latched in MAN after AI1 recovers.",
-          watch: "Tab 1 PID1 (#2) and AO1 (#3): a red ✕ on AO1 while the DVC is set to '4–20 mA', and PID1 latching safely in MAN when AI1 recovers.",
-          focusControls: ["btnPidIoTrap", "btnAoDvcErr", "btnPidBadOpt", "btnPidAiSt"],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.selectedId = "PID1_BLK"; state.notice = ""; },
+          id: "9b", title: "Lab 9B: Section 8.1.3 AO1 'Increase to Close' (CAS vs MAN Trap!) & Case 8A Fisher DVC ConfigErr",
+          steps: "Click '⚡ Load Lab' (Tab 1). Click 'AO1 (FV-101) (#3)' on the sheet, then click 'IO_OPTS: Direct (0–100%)' ('IO_OPTS: Inc to Close') to verify SP_WRK = 57.0% inverts to AO1/OUT = 43.0% (10.88 mA) in CAS. Next set 'AO1 Target:' to 'MAN (forces PID IMan!)' to prove FBR p.108: MAN skips inversion (raw OUT = 42.0% = 10.72 mA = 58.0% open!). Finally return 'AO1 Target:' to 'CAS (from PID1)', restore 'IO_OPTS: Direct', and click 'DVC: % ✓' ('DVC: 4-20mA ERR!').",
+          watch: "Tab 1 AO1 (#3) SP_WRK vs electrical OUT mA + MAN raw-output inversion skip + Red ✕ Bad: ConfigErr forcing PID1 into IMan.",
+          focusControls: ["btnAoIncClose", "selAoMode", "btnAoDvcErr"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.showParamView = true; state.selectedId = "PID_AO1_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && state.pidIoInTrap, label: "FBR p.232 Proven: Assigned PID1/IO_IN froze PV at 0.0 gpm!" },
-            { ok: state.module === "pid" && state.aoDvcErr && pid.pidActual === "IMan", label: "Case 8A Proven: DVC 4–20 mA mismatch locked AO1 ConfigErr & PID1 IMan!" },
-            { ok: state.module === "pid" && state.pidBadTgtMan && state.pidAiSt === "GOOD" && state.pidTarget === "MAN", label: "Target to Manual if Bad IN latched PID1 safely in MAN on recovery!" }
+            { ok: state.module === "pid" && state.aoIncToClose && pid.aoActual === "CAS" && pid.aoOut === 43 && labSeen("PID_AO1_BLK"), label: "Inspected AO1 (#3) Increase to Close in CAS: SP_WRK=57% inverted to OUT=43% (10.88 mA)" },
+            { ok: state.module === "pid" && state.aoIncToClose && pid.aoActual === "MAN" && pid.aoOut === 42 && pid.aoValveOpenPct === 58, label: "FBR p.108 MAN Trap Proven: Raw OUT=42% skipped inversion & opened fail-open valve 58%!" },
+            { ok: state.module === "pid" && state.aoDvcErr && pid.aoConfigErr && pid.pidActual === "IMan" && labSeen("PID_AO1_BLK"), label: "Case 8A Proven: Fisher DVC 4–20 mA mismatch locked AO1 ConfigErr & PID1 IMan!" }
           ]
         },
         {
-          id: "9c", title: "Lab 9C: AO1 = MAN Bumpless IMan & 60s Limited High Anti-Windup (Tab 2)",
-          steps: "Click '⚡ Load Lab' (Tab 2). Set 'AO1 Target:' to 'MAN (forces PID IMan!)' and watch PID1 enter IMan. Set it back to 'CAS (from PID1)', then click 'Valve: Normal' so it reads 'Valve: HI-LIM 100%!' to see Limited High anti-windup.",
-          watch: "Tab 2: the gray dotted feedback wire from AO1 BKCAL_OUT (#3) back into PID1 BKCAL_IN (#2), plus the 60-second integral windup comparison.",
-          focusControls: ["selAoMode", "btnPidHiLim"],
-          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid2"; state.selectedId = "PID_BKCAL_WIRE"; state.notice = ""; },
+          id: "9c", title: "Lab 9C: Case 8B PID1/IO_IN Silent Override & Case 8F 'Target to Manual if Bad IN' Latch",
+          steps: "Click '⚡ Load Lab' (Tab 1). Click 'IO_IN: Clear' ('IO_IN: CH99 (0 gpm!)') and click 'PID1 (FIC-101) (#2)' to see assigned IO_IN freeze PV at 0.0 gpm despite wired AI1 = 75 gpm, then click 'IO_IN: CH99' back to 'IO_IN: Clear'. Next leave 'Tgt to Man: OFF' and click 'AI1 .ST: GOOD' ('AI1 .ST: BAD') to see TARGET stay AUTO during MAN shed, click back to 'GOOD', then click 'Tgt to Man: OFF' ('Tgt to Man: ON ✓') and click 'AI1 .ST: GOOD' twice (BAD, then GOOD).",
+          watch: "Tab 1 PID1 (#2) PV & MODE.TARGET / MODE.ACTUAL in Param View: surprise auto-resume when Tgt to Man is OFF vs safe MAN/MAN latch when ON.",
+          focusControls: ["btnPidIoTrap", "btnPidAiSt", "btnPidBadOpt"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid1"; state.showParamView = true; state.selectedId = "PID1_BLK"; state.notice = ""; },
           checks: [
-            { ok: state.module === "pid" && pid.aoNotCas && pid.pidActual === "IMan", label: "AO1 in MAN: BKCAL 'NotInvited' forced PID1 into bumpless IMan!" },
-            { ok: state.module === "pid" && pid.windupClamped, label: "Valve @ 100% HI-LIM: BKCAL 'LimHigh' froze PID1 integral windup!" }
+            { ok: state.module === "pid" && state.pidIoInTrap && pid.effPv === 0 && labSeen("PID1_BLK"), label: "Case 8B (FBR p.232) Proven on PID1 (#2): Assigned PID1/IO_IN froze PV at 0.0 gpm!" },
+            { ok: state.module === "pid" && !state.pidBadTgtMan && pid.aiBad && state.pidTarget === "AUTO" && pid.pidActual === "MAN", label: "Case 8F Hazard Seen (Tgt to Man=OFF): Bad AI1 shed ACTUAL=MAN while TARGET stayed AUTO" },
+            { ok: state.module === "pid" && state.pidBadTgtMan && state.pidAiSt === "GOOD" && state.pidTarget === "MAN" && pid.pidActual === "MAN", label: "Safe Recovery Latch (Tgt to Man=ON ✓): PID1 stayed safely in MAN / MAN after AI1 recovered!" }
+          ]
+        },
+        {
+          id: "9d", title: "Lab 9D: Tab 2 5-Step BKCAL Handshake, Case 8E Broken-BKCAL (Cas/Auto!) & 60s Limited High",
+          steps: "Click '⚡ Load Lab' (Tab 2). Click the 'LIVE BKCAL SUB-STATUS DECODER' table, set 'AO1 Target:' to 'MAN (forces PID IMan!)' (NotInvited forces PID1 = IMan at 42%), then set it back to 'CAS (from PID1)'. Next click 'BKCAL: Wired ✓' ('BKCAL: BROKEN! (Cas/Auto)') to prove Case 8E (AO1 stranded in TGT=CAS / ACT=AUTO!), click it again to reconnect 'BKCAL: Wired ✓', click 'Valve: Normal' ('Valve: HI-LIM 100%!'), and click 'PID1 (#2)' at top-left.",
+          watch: "Tab 2 top cards + LIVE BKCAL SUB-STATUS DECODER: NotInvited IMan tracking, broken-wire Cas/Auto stall, and Limited High anti-windup clamp.",
+          focusControls: ["selAoMode", "btnBkcalWire", "btnPidHiLim"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.tab = "pid2"; state.showParamView = true; state.selectedId = "PID_BKCAL_WIRE"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.tab === "pid2" && !state.bkcalBroken && pid.aoNotCas && pid.pidActual === "IMan" && labSeen("PID_BKCAL_WIRE"), label: "Inspected Tab 2 BKCAL Decoder: AO1 = MAN sent NotInvited & forced PID1 into bumpless IMan!" },
+            { ok: state.module === "pid" && state.tab === "pid2" && state.bkcalBroken && pid.aoStuckCasAuto, label: "Case 8E (FBR p.266) Proven: Broken BKCAL stranded AO1 in TGT=CAS / ACT=AUTO!" },
+            { ok: state.module === "pid" && state.tab === "pid2" && !state.bkcalBroken && pid.windupClamped && labSeen("PID1_BLK"), label: "Valve @ 100% HI-LIM Inspected on PID1 (#2): BKCAL 'LimHigh' froze integral windup!" }
+          ]
+        },
+        {
+          id: "9e", title: "Lab 9E: Tab 3 Unwired Parameter Boxes X-Ray (MODE Int Ref, PID1$GAIN Shortcut & CND_HI_FLOW)",
+          steps: "Click '⚡ Load Lab' (Tab 3 Unwired Boxes X-Ray). Click '🔍 X-Ray: OFF (Click to Reveal Hidden Links)' on the top-right purple strip (or '🔍 X-Ray Tunnels: OFF' in the toolbar) to reveal all 5 hidden controller tunnels, then click unwired 'MODE' and 'PID1$GAIN'. Next drag 'Flow PV' above 95 gpm (e.g. 105 gpm) and click zero-pin 'CND_HI_FLOW (#1)' to inspect its live On-Line Expression Tree.",
+          watch: "Tab 3 hidden tunnel overlays + bottom Control Studio Parameter View rows + right-hand Inspector On-Line Expression Tree.",
+          focusControls: ["btnPidXray", "pidPvSlider"],
+          setup: () => { state.module = "pid"; state.online = true; document.getElementById("btnPidReset").click(); state.showComboLens = false; state.tab = "pid3"; state.showParamView = true; state.selectedId = "UX_MODE"; state.notice = ""; },
+          checks: [
+            { ok: state.module === "pid" && state.tab === "pid3" && state.showComboLens && labSeen("UX_MODE", "UX_SHORTCUT"), label: "Turned Tab 3 X-Ray ON & inspected unwired MODE (Internal Ref) and PID1$GAIN (Shortcut)!" },
+            { ok: state.module === "pid" && state.tab === "pid3" && state.pidPv > 95 && labSeen("UX_CND_HI"), label: "Dragged Flow PV > 95 gpm & inspected live On-Line Expression Tree on zero-pin CND_HI_FLOW (#1)!" }
           ]
         }
       ],
       fixIt: {
-        prompt: "Fix-It 9: Technician replaced Fisher DVC on AO1 — now AO1 shows Red ✕ (Bad: ConfigErr) and PID1 is stuck in IMan.",
-        answer: "Open AMS Device Manager and change replacement Fisher DVC Input Range from factory default '4–20 mA' to '%' (Users Exchange Tips pp. 50–52)!"
+        prompt: "Fix-It 9: Three startup bugs: (1) FIC_101 AO1 shows Red ✕ (Bad: ConfigErr) & PID1 is in IMan after a Fisher DVC swap; (2) FIC_102 has AI1/OUT = 82 gpm wired to PID1/IN yet PID1/PV = 0 gpm; (3) fail-open PIC_103 (AO1 Increase to Close) roared 75% open when an operator typed OUT := 25.0 in MAN.",
+        answer: "(1) Switch replacement Fisher DVC Input Range from factory '4–20 mA' to '%' in AMS (Tips pp. 50–52). (2) Place FIC_102/PID1 in OOS and clear the leftover channel in PID1/IO_IN (FBR PDF p. 232). (3) Per FBR PDF p. 108, AO1 skips Increase to Close inversion in MAN — type OUT := 75.0 (16.0 mA) in MAN for 25% open!"
       }
     },
     ws10: {
@@ -9346,6 +9389,9 @@ function render() {
     const btnDvc = document.getElementById("btnAoDvcErr");
     btnDvc.textContent = state.aoDvcErr ? "DVC: 4-20mA ERR!" : "DVC: % ✓";
     btnDvc.className = state.aoDvcErr ? "sim-btn active-toggle" : "sim-btn";
+    const btnBk = document.getElementById("btnBkcalWire");
+    btnBk.textContent = state.bkcalBroken ? "BKCAL: BROKEN! (Cas/Auto)" : "BKCAL: Wired ✓";
+    btnBk.className = state.bkcalBroken ? "sim-btn active-toggle" : "sim-btn ok";
     const btnHi = document.getElementById("btnPidHiLim");
     btnHi.textContent = state.pidHiLim ? "Valve: HI-LIM 100%!" : "Valve: Normal";
     btnHi.className = state.pidHiLim ? "sim-btn active-toggle" : "sim-btn";
@@ -9361,29 +9407,31 @@ function render() {
     btnXray.className = state.showComboLens ? "sim-btn ok" : "sim-btn primary";
 
     const banner = document.getElementById("diagBanner");
-    let lvl = (pid.pidActual === "LO" || pid.aiBad || pid.aoActual === "OOS" || pid.trkDefeatedByMan || state.pidIoInTrap) ? "alert" : ((pid.pidActual === "IMan" || pid.windupClamped || state.ai1Mode !== "AUTO" || (state.aoIncToClose && pid.aoActual === "MAN")) ? "warn" : "ok");
+    let lvl = (pid.pidActual === "LO" || pid.aiBad || pid.aoActual === "OOS" || pid.trkDefeatedByMan || state.pidIoInTrap || state.bkcalBroken) ? "alert" : ((pid.pidActual === "IMan" || pid.windupClamped || state.ai1Mode !== "AUTO" || (state.aoIncToClose && pid.aoActual === "MAN")) ? "warn" : "ok");
     banner.className = "diag-banner " + lvl;
     const defPidMsg = pid.trkDefeatedByMan
       ? `DANGER (Ch. 10.1.1): 'Track in Manual' is OFF — Operator switching PID1 to MAN opened valve to 60.0% WHILE safety trip TRK_IN_D=1 is still active!`
-      : state.pidIoInTrap
-        ? `FBR p. 232 TRAP: PID1/IO_IN has an I/O channel assigned — it silently wins and ignores the wired AI1/OUT (${state.pidPv} gpm), freezing PV at 0.0 gpm!`
-        : pid.pidActual === "LO"
-          ? `LOCAL OVERRIDE (LO): TRK_IN_D = True forced PID1 to track TRK_VAL = 0.0% (Track in Manual = ON keeps LO locked even if Target = MAN)!`
-          : pid.pidActual === "IMan"
-            ? (state.aoIncToClose && pid.aoActual === "MAN"
-                ? `AO1 IN MAN + INCREASE TO CLOSE: Operator typed OUT = 42.0% (10.72 mA) directly (NO inversion!) → Fail-open valve sits at 58.0% open; PID1 tracks 58.0% via BKCAL!`
-                : `INITIALIZATION MANUAL (IMan): AO1 is in ${pid.aoActual}, sending '${pid.bkcalShort}' up the gray dotted BKCAL feedback wire → PID1 tracks ${pid.bkcalVal}% bumplessly!`)
-            : pid.aiBad
-              ? `BAD PV SHED: AI1/OUT.ST = BAD (Red ✕) forced PID1 actual mode from AUTO to MAN (FBR p. 240)!`
-              : state.ai1Mode === "MAN"
-                ? `AI1 = MAN (Ch. 8.1.3): AI1/OUT.CV holds 45.0 gpm (Constant), while FIELD_VAL (${pid.aiFieldVal}%) & PV (${pid.aiPvVal} gpm) keep tracking the live ${pid.wireMa} mA wire!`
-                : state.ai1Mode === "SIM"
-                  ? `AI1 = SIMULATE (Ch. 8.1.3): FIELD_VAL (${pid.aiFieldVal}%) & PV (${pid.aiPvVal} gpm) both follow SIMULATE while physical wire is ${pid.wireMa} mA!`
-                  : pid.windupClamped
-                    ? `ANTI-RESET WINDUP ACTIVE: AO1 hit 100% HI-LIM and sent 'LimHigh' on BKCAL_OUT → PID1 froze integral action!`
-                    : (state.aoIncToClose
-                        ? `INCREASE TO CLOSE (Ch. 8.1.3): AO1 SP_WRK=${pid.aoSpWrk}% open → inverted to OUT=${pid.aoOut}% (${pid.aoMa} mA on IO_OUT)!`
-                        : `NORMAL REGULATORY LOOP: AI1 (${pid.aiMa} mA → ${pid.aiOutVal} gpm) → PID1 (${pid.pidActual}, ${state.pidDirectAct ? "Direct" : "Reverse"}) → AO1 (${pid.aoActual}).`);
+      : state.bkcalBroken
+        ? `CASE 8E (FBR PDF pp. 229, 266): Gray dashed BKCAL wire is BROKEN — AO1 never receives Initialization Acknowledged (stranded in TGT=CAS / ACT=AUTO at 50%) while PID1 loses anti-windup!`
+        : state.pidIoInTrap
+          ? `FBR p. 232 TRAP: PID1/IO_IN has an I/O channel assigned — it silently wins and ignores the wired AI1/OUT (${state.pidPv} gpm), freezing PV at 0.0 gpm!`
+          : pid.pidActual === "LO"
+            ? `LOCAL OVERRIDE (LO): TRK_IN_D = True forced PID1 to track TRK_VAL = 0.0% (Track in Manual = ON keeps LO locked even if Target = MAN)!`
+            : pid.pidActual === "IMan"
+              ? (state.aoIncToClose && pid.aoActual === "MAN"
+                  ? `AO1 IN MAN + INCREASE TO CLOSE: Operator typed OUT = 42.0% (10.72 mA) directly (NO inversion!) — fail-open valve sits at 58.0% open; PID1 tracks 58.0% via BKCAL!`
+                  : `INITIALIZATION MANUAL (IMan): AO1 is in ${pid.aoActual}, sending '${pid.bkcalShort}' up the gray dotted BKCAL feedback wire so PID1 tracks ${pid.bkcalVal}% bumplessly!`)
+              : pid.aiBad
+                ? `BAD PV SHED: AI1/OUT.ST = BAD (Red ✕) forced PID1 actual mode from AUTO to MAN (FBR PDF p. 240)!`
+                : state.ai1Mode === "MAN"
+                  ? `AI1 = MAN (Ch. 8.1.3 & FBR p. 248): AI1/OUT.CV holds 45.0 gpm (Constant, freezing PID1 integral!) while FIELD_VAL (${pid.aiFieldVal}%) & PV (${pid.aiPvVal} gpm) track the ${pid.wireMa} mA wire!`
+                  : state.ai1Mode === "SIM"
+                    ? `AI1 = SIMULATE (Ch. 8.1.3): FIELD_VAL (${pid.aiFieldVal}%) & PV (${pid.aiPvVal} gpm) both follow SIMULATE while physical wire is ${pid.wireMa} mA!`
+                    : pid.windupClamped
+                      ? `ANTI-RESET WINDUP ACTIVE: AO1 hit 100% HI-LIM and sent 'LimHigh' on BKCAL_OUT — PID1 froze integral action!`
+                      : (state.aoIncToClose
+                          ? `INCREASE TO CLOSE (Ch. 8.1.3): AO1 SP_WRK=${pid.aoSpWrk}% open inverted to electrical OUT=${pid.aoOut}% (${pid.aoMa} mA on IO_OUT)!`
+                          : `NORMAL REGULATORY LOOP: AI1 (${pid.aiMa} mA = ${pid.aiOutVal} gpm) wired to PID1 (${pid.pidActual}, ${state.pidDirectAct ? "Direct" : "Reverse"}) wired to AO1 (${pid.aoActual}).`);
     document.getElementById("diagText").textContent = state.notice || defPidMsg;
     document.getElementById("diagMetrics").textContent = `AI1 FV:${pid.aiFieldVal}% OUT:${pid.aiOutVal}gpm | PID1:${pid.pidActual}(${pid.pidOut}%) | AO1 SP_WRK:${pid.aoSpWrk}% OUT:${pid.aoOut}%(${pid.aoMa}mA)`;
 
@@ -10406,8 +10454,16 @@ document.getElementById("btnPidBadOpt").addEventListener("click", () => {
   state.pidBadTgtMan = !state.pidBadTgtMan;
   state.selectedId = "PID1_BLK";
   state.notice = state.pidBadTgtMan
-    ? "Checked STATUS_OPTS 'Target to Manual if Bad IN' (FBR p. 240) — now toggle AI1 .ST GOOD → BAD → GOOD to watch PID1 stay safely latched in MAN!"
+    ? "Checked STATUS_OPTS 'Target to Manual if Bad IN' (FBR PDF p. 241) — now toggle AI1 .ST from GOOD to BAD and back to GOOD to watch PID1 stay safely latched in MAN!"
     : "Unchecked 'Target to Manual if Bad IN' — PID1 Target stays AUTO during Bad PV and immediately auto-resumes on sensor recovery.";
+  render();
+});
+document.getElementById("btnBkcalWire").addEventListener("click", () => {
+  state.bkcalBroken = !state.bkcalBroken;
+  state.selectedId = "PID_BKCAL_WIRE";
+  state.notice = state.bkcalBroken
+    ? "CASE 8E (FBR PDF pp. 229, 266): Disconnected gray dashed AO1/BKCAL_OUT to PID1/BKCAL_IN wire! Because PID1/OUT carries GoodCascade and AO1 never gets Initialization Acknowledged, AO1 strands in TGT=CAS / ACT=AUTO while PID1 loses anti-windup!"
+    : "Reconnected gray dashed AO1/BKCAL_OUT to PID1/BKCAL_IN wire — 5-step Initialization Request / Initialization Acknowledged handshake closed AO1 into CAS!";
   render();
 });
 document.getElementById("btnAoDvcErr").addEventListener("click", () => {
@@ -10441,7 +10497,7 @@ document.getElementById("btnPidReset").addEventListener("click", () => {
   state.ai1Mode = "AUTO"; state.pidTarget = "AUTO"; state.aoTarget = "CAS"; state.aoIncToClose = false; state.pidSp = 80; state.pidPv = 75;
   state.pidAiSt = "GOOD"; state.pidHiLim = false; state.pidTrkTrip = false;
   state.pidDirectAct = false; state.pidTrkInMan = true; state.pidIoInTrap = false;
-  state.aiDirectLtype = false; state.pidBadTgtMan = false; state.aoDvcErr = false;
+  state.aiDirectLtype = false; state.pidBadTgtMan = false; state.aoDvcErr = false; state.bkcalBroken = false;
   state.iselScenario = 0; state.compDrilled = false; state.compLinked = true;
   state.selectedId = state.tab === "pid4" ? "ISEL1_BLK" : "PID1_BLK";
   state.notice = "Reset FIC_101 to normal AUTO/CAS closed-loop flow control.";
