@@ -607,9 +607,9 @@
   <h1 style="font-size:21pt; margin-bottom:5px;">Reading &amp; Troubleshooting DeltaV Control Studio</h1>
   <p class="subtitle" style="margin-bottom:8px;">Complete in-depth native DeltaV lessons, pin-by-pin Control Studio schematics, real-plant engineering nuances, and step-by-step interactive workshops paired with <strong>Visual Explorer</strong>.</p>
   <div class="meta-strip" style="gap:5px;">
-    <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 39 Deep Lab Worksheets / 160 Guided Labs Matched Click-for-Click to Visual Explorer)</span>
+    <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 39 Deep Lab Worksheets / 161 Guided Labs Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
-    <span class="meta-pill">9 Lab EMs &amp; CMs / 31 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
+    <span class="meta-pill">9 Lab EMs &amp; CMs / 32 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
     <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (99-Drill Expression Forge)</span>
   </div>
 </div>
@@ -12619,6 +12619,64 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<h4>11.2.1 Component-by-Component Engineering Breakdown: Execution Mode, Exact Clicks, Full Expressions &amp; Failure If Deleted</h4>
+<p>Before tracing the wastewater batch cycle, inspect every major piece of <code>3WT-0001-NEUT</code> as an engineered safety barrier—knowing <strong>whether it steps or scans every scan, where to click in Control Studio, its exact expression interface, and what physical plant failure occurs if someone deletes or misconfigures it</strong>:</p>
+<table class="ch4-tbl" style="font-size:8.15pt;">
+  <thead>
+    <tr>
+      <th style="width:19%;">Skid Piece (<em>Official DeltaV</em>)</th>
+      <th style="width:15%;">Steps vs. Continuous</th>
+      <th style="width:20%;">Control Studio Click Path</th>
+      <th style="width:23%;">Full Verified DeltaV Expression / Pin</th>
+      <th style="width:23%;">Exact Plant Failure If Deleted or Misconfigured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>ACQ_REL (#1)</code></strong><br/>Arbitration &amp; Mask Composite</td>
+      <td>Continuous FBD Composite (<code>#1</code> every scan)</td>
+      <td>Main FBD top-left <code>ACQ_REL</code> &gt; <code>View &gt; ☑ Parameter View</code></td>
+      <td><code>'^/OPR_CMD_MASK.CV' = 47</code><br/><code>'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE</code></td>
+      <td>Setting <code>OPR_CMD_MASK = 63</code> exposes raw acid/caustic to manual operator <code>DISCHARGE</code>; breaking <code>HOLD_REQ</code> locks operators out in <code>OFF</code> (or unlocks manual overrides mid-<code>TREAT</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong><code>DEV1–DEV17</code> (<code>#2–#18</code>)</strong><br/>17 Field Shared CMs</td>
+      <td>Continuous Shared CM Interface Blocks</td>
+      <td>Main FBD <code>DEV1..17</code> &gt; right-click <code>Open Module</code></td>
+      <td><code>'//3WT-0001-P01/_REQ_MODE.CV' := CAS;</code><br/><code>'//3WT-0001-FAL001/_DISC_ENAB.CV' := 0;</code></td>
+      <td>Setting <code>SM_01..17 = False</code> blinds <code>SENTINEL_MONITOR</code> to jammed valves/pumps; omitting <code>_DISC_ENAB := 0</code> on stopped pumps floods the banner with standing <code>No Flow</code> alarms!</td>
+    </tr>
+    <tr>
+      <td><strong><code>DEV18 AI02AVG</code> &amp; <code>DEV19 AI02RMP</code></strong> (<code>#19–#20</code>)</td>
+      <td>Continuous Software Helper CMs (<code>SM_18..19 = False</code>)</td>
+      <td>Main FBD <code>DEV18</code> / <code>DEV19</code> (<code>_ENABLE_AVG</code>, <code>RAMP_COMPLETE</code>)</td>
+      <td><code>'//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 1;</code><br/><code>'//3WT-0001-AI02RMP/RAMP_COMPLETE.CV' = 1</code></td>
+      <td>Leaving <code>_ENABLE_AVG = 0</code> in <code>TREAT</code> feeds frozen <code>7.84 pH</code> instead of live tank pH; deleting <code>AI02RMP</code> steps <code>SP</code> abruptly from <code>10.0</code> to <code>8.0 pH</code>, slamming <code>100%</code> Acid across the titration cliff!</td>
+    </tr>
+    <tr>
+      <td><strong><code>DEV17 AIC002</code> (<code>#18</code>)</strong><br/>Split-Range pH Loop CM</td>
+      <td>Continuous FBD (<code>PID1</code>, <code>SPLTR1</code>, <code>2× AO</code>)</td>
+      <td>Open <code>3WT-0001-AIC002</code> &gt; click <code>PID1</code> &amp; <code>SPLTR1</code></td>
+      <td><code>'//3WT-0001-AIC002/_TRK_VAL.CV' := 50.0;</code><br/><code>'//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;</code></td>
+      <td>Setting <code>_TRK_VAL = 0.0%</code> (single-valve habit) maps <code>X11 = 0%</code> to <code>Y11 = 100%</code> Acid, dumping full concentrated Acid into the tank whenever the EM enters <code>OFF</code> or <code>HOLD</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>CND1 (#42)</code>, <code>CND2 (#43)</code>, <code>CND3 (#44)</code></strong></td>
+      <td>Continuous Main-Sheet <code>CND</code> Blocks (every scan)</td>
+      <td>Main FBD <code>#42–#44</code> &gt; double-click On-Line for Expression Tree</td>
+      <td><code>('//3WT-0001-AI001/AI1/OUT.CV' &lt; 6.0) OR ('//3WT-0001-AI001/AI1/OUT.CV' &gt; 10.0) OR ('//3WT-0001-AI001/AI1/OUT.ST' &lt;= BAD)</code></td>
+      <td>Deleting <code>CND1</code> runs <code>P01</code> dry below <code>15%</code>; deleting <code>CND2</code> drains unmixed pockets that briefly touched <code>8.0 pH</code>; deleting <code>CND3</code> discharges out-of-spec acid/caustic to the city sewer!</td>
+    </tr>
+    <tr>
+      <td><strong><code>MONITOR (#45)</code> &amp; <code>TMR1</code></strong><br/>Watchdogs &amp; 90-Min Timer</td>
+      <td>Continuous FBD Composites (every scan)</td>
+      <td>Right-click <code>MONITOR</code> or <code>TMR1</code> &gt; <code>Drill Down</code></td>
+      <td><code>SM_BYPASS = False</code> • <code>HM_BYPASS = False</code><br/><code>TMR1/TM_SP = 90</code> (<code>00:01:30:00</code> to <code>HM_01</code>)</td>
+      <td>Leaving <code>SM_BYPASS = True</code> hides physical pump/valve trips; deleting <code>TMR1</code> / <code>HOLD_MONITOR</code> lets a depleted chemical drum run <code>TREAT</code> indefinitely without ever alerting operators via <code>HOLD</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
 <h3>11.3 Process Flow, 19 Active Devices &amp; 8 Tuning Parameters (<code>TP001–TP008</code>)</h3>
 <div class="diagram-box">
   <svg viewBox="0 0 690 192" width="100%" height="182" xmlns="http://www.w3.org/2000/svg">
@@ -12741,6 +12799,72 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<h4>11.3.3 Visual Operating Windows: Tank Level Thresholds, 3-Way Diverter Fail-Safe Geometry &amp; pH Compliance Zones</h4>
+<p>To truly own the Neutralization Skid, visualize how all 8 tuning parameters (<code>TP001–TP008</code>) and the two 3-way diverter valves (<code>XV01</code> and <code>XV05</code>) protect the physical equipment and the plant sewer permit simultaneously:</p>
+<div class="diagram-box">
+  <svg viewBox="0 0 690 218" width="100%" height="208" xmlns="http://www.w3.org/2000/svg">
+    <rect width="690" height="218" fill="#f8fafc" stroke="#cbd5e1" rx="5"/>
+    <!-- Panel 1: Equalization Tank Window -->
+    <rect x="10" y="10" width="214" height="198" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1.4"/>
+    <rect x="11" y="11" width="212" height="18" rx="3" fill="#0369a1"/>
+    <text x="117" y="23" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="800" font-family="Consolas, monospace">1. EQ TANK LEVEL WINDOW (LI001)</text>
+    <rect x="22" y="38" width="46" height="148" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <rect x="24" y="133" width="42" height="51" rx="2" fill="#bae6fd"/>
+    <line x1="20" y1="48" x2="72" y2="48" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <text x="76" y="51" fill="#991b1b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">LAHH001: Hi-Hi (EN=1 24/7!)</text>
+    <line x1="20" y1="112" x2="72" y2="112" stroke="#15803d" stroke-width="1.8"/>
+    <text x="76" y="110" fill="#14532d" font-size="6.9" font-weight="800" font-family="Consolas, monospace">TP001 = 50% (Start XFER)</text>
+    <text x="76" y="120" fill="#475569" font-size="6.4">Min EQ level to begin pumping</text>
+    <line x1="20" y1="133" x2="72" y2="133" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="76" y="136" fill="#0369a1" font-size="6.8" font-weight="800" font-family="Consolas, monospace">OFF Snap: 35.6% (&lt;50% Wait)</text>
+    <line x1="20" y1="164" x2="72" y2="164" stroke="#b45309" stroke-width="1.8"/>
+    <text x="76" y="162" fill="#92400e" font-size="6.9" font-weight="800" font-family="Consolas, monospace">TP006 = 15% (CND1 Low Stop!)</text>
+    <text x="76" y="173" fill="#475569" font-size="6.3">Stops P01 before running dry</text>
+    <text x="76" y="183" fill="#7c2d12" font-size="6.2" font-style="italic">(Same DESC string as TP001!)</text>
+    <text x="45" y="198" text-anchor="middle" fill="#334155" font-size="6.7" font-weight="700">0..100%</text>
+
+    <!-- Panel 2: Neutralization Tank & 3-Way Valve Fail-Safe -->
+    <rect x="232" y="10" width="226" height="198" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+    <rect x="233" y="11" width="224" height="18" rx="3" fill="#0f766e"/>
+    <text x="345" y="23" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="800" font-family="Consolas, monospace">2. NEUT TANK (LI002) &amp; 3-WAY XV</text>
+    <rect x="242" y="38" width="44" height="104" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+    <rect x="244" y="54" width="40" height="86" rx="2" fill="#bbf7d0"/>
+    <line x1="240" y1="45" x2="290" y2="45" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="294" y="48" fill="#991b1b" font-size="6.7" font-weight="800" font-family="Consolas, monospace">LAHH002 Hi-Hi (Snap 85.3%)</text>
+    <line x1="240" y1="60" x2="290" y2="60" stroke="#15803d" stroke-width="1.8"/>
+    <text x="294" y="63" fill="#14532d" font-size="6.8" font-weight="800" font-family="Consolas, monospace">TP002 = 80% (Stop XFER Fill)</text>
+    <line x1="240" y1="121" x2="290" y2="121" stroke="#7c3aed" stroke-width="1.8"/>
+    <text x="294" y="118" fill="#5b21b6" font-size="6.8" font-weight="800" font-family="Consolas, monospace">TP004 = 20% (Stop DISCHARGE)</text>
+    <text x="294" y="129" fill="#334155" font-size="6.3">Keeps P02 flooded &amp; keeps dual</text>
+    <text x="294" y="138" fill="#334155" font-size="6.3">glass pH bulbs submerged wet!</text>
+    <rect x="242" y="148" width="206" height="52" rx="3" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="248" y="160" fill="#115e59" font-size="6.8" font-weight="800" font-family="Consolas, monospace">3-WAY VALVES XV01 &amp; XV05 FAIL-SAFE:</text>
+    <text x="248" y="172" fill="#0f172a" font-size="6.5" font-family="Consolas, monospace">• Passive (0 VDC = 'Confirmed Closed'):</text>
+    <text x="248" y="182" fill="#15803d" font-size="6.5" font-weight="700" font-family="Consolas, monospace">  Spring returns to RECIRC (zero sewer leak!)</text>
+    <text x="248" y="193" fill="#0f172a" font-size="6.5" font-family="Consolas, monospace">• Active (24 VDC): Diverts to XFER / DRAIN</text>
+
+    <!-- Panel 3: pH Compliance & Titration Window -->
+    <rect x="466" y="10" width="214" height="198" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+    <rect x="467" y="11" width="212" height="18" rx="3" fill="#7c3aed"/>
+    <text x="573" y="23" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="800" font-family="Consolas, monospace">3. pH SEWER &amp; TITRATION WINDOW</text>
+    <rect x="476" y="38" width="194" height="28" rx="3" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="573" y="50" text-anchor="middle" fill="#991b1b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">&gt; 10.0 pH: CND3 TRIP (CAUSTIC!)</text>
+    <text x="573" y="61" text-anchor="middle" fill="#7f1d1d" font-size="6.3" font-family="Consolas, monospace">OFF raw=11.1 clamped at _SP_HI_LIM=10!</text>
+    <rect x="476" y="70" width="194" height="82" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="573" y="83" text-anchor="middle" fill="#14532d" font-size="6.9" font-weight="800" font-family="Consolas, monospace">PERMITTED SEWER WINDOW: 6.0..10.0 pH</text>
+    <rect x="486" y="90" width="174" height="32" rx="3" fill="#ffffff" stroke="#15803d"/>
+    <text x="573" y="103" text-anchor="middle" fill="#15803d" font-size="7.1" font-weight="800" font-family="Consolas, monospace">TP003 = 8.0 pH Target (CND2 ±0.7)</text>
+    <text x="573" y="115" text-anchor="middle" fill="#334155" font-size="6.3" font-family="Consolas, monospace">TP005=0.7 Stable ROC • TP007=0.5 Lock</text>
+    <text x="573" y="135" text-anchor="middle" fill="#5b21b6" font-size="6.6" font-weight="800" font-family="Consolas, monospace">TP008 = 2% Deadband (49..51% = 0/0%)</text>
+    <text x="573" y="146" text-anchor="middle" fill="#475569" font-size="6.3" font-family="Consolas, monospace">_TRK_VAL = 50.0% parks inside deadband!</text>
+    <rect x="476" y="156" width="194" height="28" rx="3" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="573" y="168" text-anchor="middle" fill="#991b1b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">&lt; 6.0 pH: CND3 TRIP (ACIDIC!)</text>
+    <text x="573" y="179" text-anchor="middle" fill="#7f1d1d" font-size="6.3" font-family="Consolas, monospace">_SP_LO_LIM = 6.0; aborts DISCH to H4000</text>
+    <text x="573" y="198" text-anchor="middle" fill="#475569" font-size="6.4">Study Aid distilled from IMG_1118–1123 &amp; 1154</text>
+  </svg>
+  <div class="diagram-caption">Figure 11.1B (Study Aid from Verbatim Plant Values): Why every threshold exists — TP001 (50%) vs. TP006 (15%) on Equalization, TP002 (80%) vs. TP004 (20% wet-probe/pump heel) on Neutralization, 3-way RECIRC fail-safe posture, and the 6.0–10.0 pH sewer compliance window.</div>
+</div>
+
 <h3>11.4 Complete 6-Command SFC Architecture Atlas, Ownership Patterns &amp; 16 PCSD Rules</h3>
 <p>Before reading individual expressions, inspect <strong>Figure 11.2</strong> below—it maps <strong>every single SFC step, bypass rail, parallel recovery branch, and 12-way <code>HOLD</code> fan-out</strong> across all 11 command slots of <code>3WT-0001-NEUT</code>:</p>
 
@@ -12826,7 +12950,65 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <li><strong>Ownership &amp; Failure Flags:</strong> <code>FAIL_ENAB</code> enables automatic <code>HOLD</code> execution on failure while logic-owned, while <code>NOT_OWNED_HOLD</code> governs whether a failure forces <code>HOLD</code> even when the EM is unowned!</li>
     </ul>
   </li>
+  <li><strong>Why Left Bypass Rails <code>T0020A</code>, <code>T9900A</code> &amp; <code>T0200A</code> Exist — And Why <code>TREAT</code> Has Parallel <code>S0100R</code> / <code>H3000R</code>:</strong>
+    <ul>
+      <li><strong><code>T0020A</code> (Bypass Acquisition Step <code>S0020</code>):</strong> Fires <code>True</code> when <code>3WT-0001-NEUT</code> <em>already owns</em> its 19 shared devices from the preceding command (<code>OWNED = True</code> and Sentinel masks match), skipping 6 seconds of redundant <code>ACQ_REL</code> handshake!</li>
+      <li><strong><code>T9900A</code> (Bypass Release Step <code>S9900</code>):</strong> Fires <code>True</code> when chaining directly to the next automatic sequence command without dropping device ownership; in <code>COMMAND_00005 (OFF)</code>, <code>T9900A = False</code> so <code>S9900</code> runs for <code>13.001 s</code> to release all 19 shared devices and set <code>HOLD_REQ = True</code>!</li>
+      <li><strong>Why <code>IDLE</code> (<code>COMMAND_00001</code>) Has Two Sequential Work Steps (<code>S0100</code> then <code>S0200</code> + <code>T0200A</code>):</strong> <code>S0100</code> aligns pumps/3-way valves into recirc/standby posture (<code>T0200A</code> skips alignment if already aligned!), while <code>S0200</code> holds the skid in ready standby waiting for <code>LI001 &gt;= TP001 (50%)</code> to trigger <code>TRANSFER</code>.</li>
+      <li><strong>Why <code>TREAT</code> (<code>COMMAND_00003</code>) Forks Into <code>S0100</code> vs. <code>S0100R</code> (Paired With <code>HOLD</code> <code>H3000</code> vs. <code>H3000R</code>):</strong> Initial entry runs <code>T0100</code> into <code>S0100</code> (zeroing and starting <code>TMR1</code>, enabling <code>AI02AVG</code>, and starting <code>AI02RMP</code>). If an upset trips <code>HOLD</code> (<code>H3000</code>) and the operator resumes <code>TREAT</code>, transition <code>T0100R</code> routes into <strong><code>S0100R</code> (Recovery / Re-Treat)</strong>—resuming recirculation and pH dosing <strong>without resetting retentive 90-minute <code>TMR1</code></strong> (and routing through dedicated branch <code>T_H3000R</code> / <code>H3000R</code> / <code>T_H9900DR</code> if <code>HOLD</code> trips again during recovery!).</li>
+    </ul>
+  </li>
 </ol>
+
+<h4>11.4.0 Command-by-Command Complete Reference Across All 6 Enabled PCSD Commands</h4>
+<table class="ch4-tbl" style="font-size:8.1pt;">
+  <thead>
+    <tr>
+      <th style="width:16%;">Command &amp; Bit</th>
+      <th style="width:18%;">Work Step Topology</th>
+      <th style="width:36%;">Exact Equipment &amp; Control Actions Inside Work Step</th>
+      <th style="width:30%;">Normal Exit vs. Fault Route</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>CMD0: HOLD</code></strong><br/>Bit 0 = <code>1</code> (Allowed)</td>
+      <td><code>H0010</code> to 12-way rail (<code>H1000..H5000</code>, <code>H3000R</code>) to <code>H9900</code></td>
+      <td>Stops <code>P01</code> &amp; <code>P02</code> (<code>FAL001/002 _DISC_ENAB := 0</code>), spring-returns <code>XV01</code> &amp; <code>XV05</code> to fail-safe <code>RECIRC</code>, forces <code>AIC002</code> into purple <code>LO</code> at <code>_TRK_VAL = 50.0%</code> (0% Base, 0% Acid), pauses retentive <code>TMR1</code> (<code>TM_HOLD = 0</code>), releases devices in <code>H9900</code>.</td>
+      <td>Parks safely at <code>HOLD_END</code> (<code>HOLD_REQ = True</code>) until fault is cleared and operator commands recovery.</td>
+    </tr>
+    <tr>
+      <td><strong><code>CMD1: IDLE</code></strong><br/>Bit 1 = <code>2</code> (Allowed)</td>
+      <td>2 sequential steps:<br/><code>S0100</code> then <code>S0200</code> (<code>+ T0200A</code>)</td>
+      <td><code>S0100</code> verifies/aligns <code>P01=STOP</code>, <code>XV01=RECIRC</code>, <code>XV05=RECIRC</code>, <code>AIC002=LO (50%)</code> (skipped via <code>T0200A</code> if already aligned); <code>S0200</code> monitors incoming waste accumulation on <code>LI001</code>.</td>
+      <td><strong>Normal:</strong> Ready for <code>TRANSFER</code> once <code>LI001 &gt;= TP001 (50%)</code> &amp; <code>LI002 &lt; TP002 (80%)</code>.<br/><strong>Fault:</strong> <code>H1000</code> inside <code>HOLD</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>CMD2: TRANSFER</code></strong><br/>Bit 2 = <code>4</code> (Allowed)</td>
+      <td>Single work step:<br/><code>S0100</code></td>
+      <td>Commands <code>XV01</code> to <code>TRANSFER</code>, starts pump <code>P01</code>, and writes <code>FAL001/_DISC_ENAB := 1</code> to monitor active transfer flow from Equalization Tank into Neutralization Tank; keeps <code>AIC002</code> parked at <code>50%</code>.</td>
+      <td><strong>Normal (<code>T9900</code>):</strong> <code>LI002 &gt;= TP002 (80%)</code> <strong>OR</strong> <code>CND1 (#42: LI001 &lt;= TP006 15%)</code>.<br/><strong>Fault:</strong> <code>SM_01..17</code> trips <code>H2000</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>CMD3: TREAT</code></strong><br/>Bit 3 = <code>8</code> (Allowed)</td>
+      <td>Parallel fork:<br/><code>S0100</code> (Initial) vs.<br/><code>S0100R</code> (Recovery)</td>
+      <td>Keeps <code>XV05 = RECIRC</code>, starts recirc pump <code>P02</code> (<code>FAL002/_DISC_ENAB := 1</code>), enables 2-probe averager (<code>AI02AVG/_ENABLE_AVG := 1</code>), starts 90-min <code>TMR1</code> (<code>TM_HOLD := 1</code>; not reset in <code>S0100R</code>!), and sets <code>AIC002/_REQ_MODE := RCAS</code> as <code>AI02RMP</code> ramps <code>SP</code> smoothly to <code>TP003 = 8.0 pH</code>.</td>
+      <td><strong>Normal (<code>T9900/R</code>):</strong> <code>AI02RMP/RAMP_COMPLETE = 1</code> <strong>AND</strong> <code>CND2 (#43)</code> pH stable inside <code>8.0 ± 0.7</code>.<br/><strong>Fault:</strong> <code>TMR1</code> 90m or device fault trips <code>H3000</code> (or <code>H3000R</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong><code>CMD4: DISCHARGE</code></strong><br/>Bit 4 = <code>16</code> (<strong>MASKED <code>0</code>!</strong>)</td>
+      <td>Single work step:<br/><code>S0100</code> (Auto-only; locked on HMI!)</td>
+      <td>Swings 3-way valve <code>XV05</code> from <code>RECIRC</code> to <code>DRAIN</code> with <code>P02</code> running (<code>FAL002/_DISC_ENAB := 1</code>), pumping neutralized water past effluent analyzers <code>AI001</code> (<code>DEV1</code> pH) and <code>TI001</code> (<code>DEV4</code> temp) to plant sewer.</td>
+      <td><strong>Normal (<code>T9900</code>):</strong> <code>LI002 &lt;= TP004 (20% wet heel)</code>.<br/><strong>Fault:</strong> <code>CND3 (#44: AI001 &lt; 6.0 OR &gt; 10.0 OR BAD)</code> immediately trips <code>H4000</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>CMD5: OFF</code></strong><br/>Bit 5 = <code>32</code> (Allowed)</td>
+      <td>Single work step:<br/><code>S0100</code> (<code>23.001 s</code> total)</td>
+      <td>Stops <code>P01</code> &amp; <code>P02</code>, disarms <code>FAL001/002</code> (<code>_DISC_ENAB := 0</code>), closes inlets <code>XV010</code> &amp; <code>3CIP-3200-XV025</code>, parks <code>XV01/XV05 = RECIRC</code>, freezes <code>AI02AVG/_ENABLE_AVG := 0</code>, parks <code>AIC002 = LO (50%)</code>, and releases all 19 devices in <code>S9900</code> (<code>HOLD_REQ := True</code>).</td>
+      <td>Completes at <code>END</code> (<code>A_STATE = Complete</code>, <code>A_PV = OFF</code>, <code>A_COMMAND = Undefined</code>); fault routes to <code>H5000</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
 <h4>11.4.1 Exact Full PCSD Expressions Inside <code>3WT-0001-NEUT</code> (Zero-Shorthand Plant Code Reference)</h4>
 <div class="code-box"><span class="cmt">(* 1. PCSD Mode-Lock Condition on a Non-Shared Child Device (MODELOCK/CND/T_EXPRESSION) *)</span>
@@ -12852,17 +13034,106 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 <span class="str">'//3WT-0001-XV05/_REQ_MODE.CV'</span> <span class="kw">:=</span> <span class="kw">CAS</span>;
 <span class="str">'//3WT-0001-XV05/_REQ_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlv3w-sp:DRAIN'</span>;</div>
 
+<h4>11.4.2 Synchronized 9-Stage Full Wastewater Batch Numerical Trace (Normal Cycle + Two Mid-Process Faults)</h4>
+<p>Follow every interacting parameter across one complete wastewater neutralization cycle—including a <strong>90-minute <code>TMR1</code> timeout during <code>TREAT</code></strong> (recovering via <code>S0100R</code>) and a <strong>caustic slug hitting outlet sensor <code>AI001</code> mid-<code>DISCHARGE</code></strong> (caught on the very next scan by <code>CND3 #44</code>):</p>
+<table class="ch4-tbl" style="font-size:7.85pt;">
+  <thead>
+    <tr>
+      <th style="width:15%;">Cycle Stage &amp; Active Step</th>
+      <th style="width:13%;"><code>LI001</code> (EQ) /<br/><code>LI002</code> (Neut)</th>
+      <th style="width:17%;"><code>P01 / XV01 / FAL1</code> &amp;<br/><code>P02 / XV05 / FAL2</code></th>
+      <th style="width:18%;"><code>AI02AVG</code> (<code>EN</code>) &amp;<br/><code>AI02RMP</code> (<code>DONE</code>)</th>
+      <th style="width:19%;"><code>AIC002</code> Mode, <code>SP</code>,<br/><code>OUT</code> (<code>Base / Acid</code>)</th>
+      <th style="width:18%;"><code>TMR1</code> &amp; Active Watchdog / Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Plant <code>OFF</code> Snapshot</strong><br/><code>CMD5</code> Complete</td>
+      <td><code>35.6%</code> /<br/><code>85.3%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><code>STOP / RECIRC / EN=0</code></td>
+      <td><code>7.84 pH</code> (<code>EN=0</code> frozen)<br/><code>BKCAL=10.0</code> (<code>DONE=1</code>)</td>
+      <td><strong><code>LO</code></strong> • <code>SP=10.0</code> (clamp)<br/><code>50.0%</code> (<strong><code>0% / 0%</code></strong>)</td>
+      <td><code>Hold (0m)</code> • <code>HOLD_REQ=True</code> (Manual Op); <code>A_TIME=23.001s</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>IDLE</code> Standby</strong><br/><code>CMD1 / S0200</code></td>
+      <td><code>48.0%</code> rising /<br/><code>20.0%</code> heel</td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><code>STOP / RECIRC / EN=0</code></td>
+      <td><code>7.84 pH</code> (<code>EN=0</code>)<br/><code>8.0 pH</code> (<code>DONE=1</code>)</td>
+      <td><strong><code>LO</code></strong> • <code>SP=8.0</code><br/><code>50.0%</code> (<code>0% / 0%</code>)</td>
+      <td><code>Hold (0m)</code> • Waiting for <code>LI001 &gt;= TP001 (50%)</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>TRANSFER</code> Fill</strong><br/><code>CMD2 / S0100</code></td>
+      <td><code>62.0%</code> down to <code>28%</code> /<br/><code>20%</code> up to <strong><code>80.0%</code></strong></td>
+      <td><strong><code>RUN / XFER / EN=1</code></strong><br/><code>STOP / RECIRC / EN=0</code></td>
+      <td><code>7.84 pH</code> (<code>EN=0</code>)<br/><code>10.0 pH</code> (<code>DONE=1</code>)</td>
+      <td><strong><code>LO</code></strong> • <code>SP=10.0</code><br/><code>50.0%</code> (<code>0% / 0%</code>)</td>
+      <td><code>LI002 &gt;= TP002 (80%)</code> (or <code>CND1 &lt;= 15%</code>) fires <code>T9900 = True</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>TREAT</code> Start &amp; Ramp</strong><br/><code>CMD3 / S0100</code></td>
+      <td><code>28.0%</code> /<br/><code>80.0%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>RUN / RECIRC / EN=1</code></strong></td>
+      <td><strong><code>10.4 pH</code> (<code>EN=1</code>!)</strong><br/><strong><code>9.0 pH</code> (<code>DONE=0</code>)</strong></td>
+      <td><strong><code>RCAS</code></strong> • <code>SP=9.0</code><br/><code>30.4%</code> (<code>0% / 38% Acid</code>)</td>
+      <td><code>Run (12/90m)</code> • <code>AI02RMP</code> prevents <code>100%</code> Acid titration slam!</td>
+    </tr>
+    <tr>
+      <td><strong>5. Fault #1: 90m Timeout!</strong><br/><code>CMD0 / H3000</code></td>
+      <td><code>34.0%</code> /<br/><code>80.0%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>STOP / RECIRC / EN=0</code></strong></td>
+      <td><code>9.4 pH</code> (Acid tote empty!)<br/><code>8.0 pH</code> (<code>DONE=1</code>)</td>
+      <td><strong><code>LO</code></strong> • <code>SP=9.4</code><br/><strong><code>50.0%</code> (<code>0% / 0%</code>)</strong></td>
+      <td><strong><code>90/90m TRIP!</code></strong> <code>HOLD_MONITOR (HM_01)</code> routes <code>HOLD</code> via <strong><code>H3000</code></strong>!</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>TREAT</code> Recovery</strong><br/><code>CMD3 / S0100R</code></td>
+      <td><code>39.0%</code> /<br/><code>80.0%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>RUN / RECIRC / EN=1</code></strong></td>
+      <td><strong><code>8.05 pH</code> (<code>EN=1</code>)</strong><br/><code>8.0 pH</code> (<strong><code>DONE=1</code></strong>)</td>
+      <td><strong><code>RCAS</code></strong> • <code>SP=8.0</code><br/><code>49.7%</code> (<strong><code>0% / 0%</code> deadband!</strong>)</td>
+      <td><code>S0100R</code> resumes dosing; <strong><code>CND2 (#43) = 1</code></strong> confirms stable <code>8.05 pH</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>DISCHARGE</code> Active</strong><br/><code>CMD4 / S0100</code></td>
+      <td><code>41.0%</code> /<br/><code>80%</code> down to <code>46%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>RUN / DRAIN / EN=1</code></strong></td>
+      <td><code>8.02 pH</code> (<code>EN=1</code>)<br/><code>AI001 = 7.9 pH</code></td>
+      <td><strong><code>LO</code></strong> • <code>SP=8.0</code><br/><code>50.0%</code> (<code>0% / 0%</code>)</td>
+      <td><strong><code>CND3 (#44) = 0</code></strong> (<code>7.9 pH</code> inside <code>6.0..10.0</code>); draining to sewer</td>
+    </tr>
+    <tr>
+      <td><strong>8. Fault #2: Sewer Guard!</strong><br/><code>CMD0 / H4000</code></td>
+      <td><code>42.0%</code> /<br/><code>46.0%</code></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>STOP / RECIRC / EN=0</code></strong></td>
+      <td><code>AI001 = 10.6 pH!</code><br/>(Caustic pocket hit drain)</td>
+      <td><strong><code>LO</code></strong> • <code>SP=10.0</code><br/><code>50.0%</code> (<code>0% / 0%</code>)</td>
+      <td><strong><code>CND3 (#44) = 1</code>!</strong> Slams <code>XV05</code> to <code>RECIRC</code> &amp; trips <code>HOLD</code> branch <strong><code>H4000</code></strong>!</td>
+    </tr>
+    <tr>
+      <td><strong>9. Drain Done to <code>OFF</code></strong><br/><code>CMD5</code> (<code>23.001 s</code>)</td>
+      <td><code>44.0%</code> /<br/><strong><code>20.0%</code> (<code>TP004</code>)</strong></td>
+      <td><code>STOP / RECIRC[LO] / EN=0</code><br/><code>STOP / RECIRC / EN=0</code></td>
+      <td><code>7.95 pH</code> frozen (<code>EN=0</code>)<br/><code>DONE=1</code></td>
+      <td><strong><code>LO</code></strong> • <code>50.0%</code><br/>(<code>0% / 0%</code> safe park)</td>
+      <td><code>LI002 &lt;= 20%</code> kept probes wet; <code>S9900 (13.001s)</code> released all 19 CMs!</td>
+    </tr>
+  </tbody>
+</table>
+
 <!-- WORKSHOP 11A (ws12) -->
 <div class="workshop page-break">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 11A: <code>3WT-0001-NEUT</code> Live P&amp;ID, <code>23.001 s</code> <code>OFF</code> Post-Mortem, Multi-Branch SFCs (<code>S0100R</code> / <code>H3000R</code>), <code>FAL001</code> Gating &amp; <code>OPR_CMD_MASK = 47</code></span>
+    <span class="ws-title">Workshop 11A: <code>3WT-0001-NEUT</code> Live P&amp;ID, <code>23.001 s</code> <code>OFF</code> Post-Mortem, Multi-Branch SFCs (<code>S0100R</code> / <code>H3000R</code>), <code>FAL001</code> Gating, <code>OPR_CMD_MASK = 47</code> &amp; Full 8-Stage Batch Cycle</span>
     <a class="ws-launch-btn" href="index.html?ws=ws12" target="_blank" title="Open Workshop 11A directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
-    <span class="ws-badge">4 Guided Labs • 22 Min</span>
+    <span class="ws-badge">5 Guided Labs • 26 Min</span>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
       <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
-      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 11A (Ch. 11.1–11.4)</code></strong> (or launch <code>index.html?ws=ws12</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>11A1</code> through <code>11A4</code>).<br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 11A (Ch. 11.1–11.4)</code></strong> (or launch <code>index.html?ws=ws12</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>11A1</code> through <code>11A5</code>).<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT</code> (<code>_EM_CMD32_140</code> on <code>3N1-CTR-03</code>) &gt; <code>Hierarchy View</code> (<code>COMMAND_00000..00005</code>) &gt; <code>View &gt; ☑ Parameter View</code> (<code>A_COMMAND</code>, <code>A_PV</code>, <code>A_TIME</code>, <code>OPR_CMD_MASK = 47</code>, <code>HOLD_REQ</code>).
     </div>
     <ol>
@@ -12888,6 +13159,12 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
         <ul>
           <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 4). Click <strong><code>🧪 Test Mask = 63 Bug</code></strong> on the <code>OPR_CMD_MASK</code> card to witness how setting Bit 4 (<code>16 = DISCHARGE</code>) = <code>1</code> exposes raw untreated waste to manual operator draining, then click <strong><code>⚠️ Restore Mask = 47 ✓</code></strong> (<code>1+2+4+8+0+32 = 47</code>).</li>
           <li>Click <strong><code>HOLD_REQ: Auto</code></strong> (<code>HOLD_REQ: Locked 🔒</code>) to prove how <code>HOLD_REQ = False</code> activates child Control Module <code>MODELOCK</code> (<code>'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 11A5 — Full 8-Stage Wastewater Batch Lifecycle, Tank/pH Windows &amp; 1-Click EM-to-<code>AIC002</code> Drill-Through (Tab <code>5</code>, Sec. 11.3.3 &amp; 11.4.2):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens brand-new Tab <strong><code>5. Full Batch Cycle &amp; Windows</code></strong> at Stage 1 <code>OFF</code> Snapshot). Click <strong><code>4. TREAT</code></strong> (or <strong><code>Next ▶</code></strong> to Stage 4) to watch <code>P02</code> recirculate, <code>AI02AVG/_ENABLE_AVG = 1</code> unfreeze, and <code>AIC002</code> dose Acid in <code>RCAS</code>, then click <strong><code>5. 90m HOLD</code></strong> to watch 90-minute <code>TMR1</code> trip <code>HOLD_MONITOR (HM_01)</code> into <code>H3000</code>!</li>
+          <li>Click <strong><code>8. H4000 Trip</code></strong> to watch a mid-drain <code>10.8 pH</code> caustic pocket trip <code>CND3 (#44)</code> (spring-returning 3-way <code>XV05</code> to <code>RECIRC</code> and routing <code>HOLD</code> via <code>H4000</code>), and click <strong><code>🔗 Drill Into AIC002 CM</code></strong> to jump directly into <code>3WT-0001-AIC002</code> with live pH synced!</li>
         </ul>
       </li>
     </ol>
@@ -12969,6 +13246,45 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <div class="callout-title">11.5.1 Why Inactive Tabs Show <code>??? ✕</code> &amp; What to Double-Click Next Time</div>
   Notice that inactive, un-executed tabs in Read-Only On-Line view (like <code>TRANSFER</code>, <code>DISCHARGE</code>, and unused <code>TMR2–TMR8</code>) can display red <strong><code>??? ✕</code></strong> placeholders when their sub-blocks are not actively subscribed/executing—that is normal in Control Studio Read-Only view and not a controller fault! If you want the exact line-by-line expressions for the remaining four drill-downs next time you're at the workstation, double-click: (1) Step <strong><code>S0100</code></strong> (and <code>S0100R</code>) inside <code>TRANSFER</code>, <code>TREAT</code>, and <code>DISCHARGE</code>; (2) <strong><code>CND1</code>, <code>CND2</code>, <code>CND3</code></strong> on the Main FBD sheet; (3) inside <strong><code>ACQ_REL</code></strong>; and (4) Conditions #1 &amp; #2 inside <strong><code>MONITOR/HM_AT1</code></strong>.
 </div>
+
+<h4>11.5.2 Real-Plant Architecture Recognition &amp; Crosswalk: Custom Command-Driven vs. State-Driven vs. PCSD 32-Device EM</h4>
+<p>Use this side-by-side crosswalk to recognize the exact same control jobs across all three Equipment Module architectures you will encounter in real DeltaV plants:</p>
+<table class="ch4-tbl" style="font-size:8.15pt;">
+  <thead>
+    <tr>
+      <th style="width:19%;">Engineering Job</th>
+      <th style="width:27%;">Custom Command-Driven EM<br/>(<code>EM_TANK_CHARGE</code>, Ch. 1–6)</th>
+      <th style="width:26%;">State-Driven EM<br/>(<code>EM_XFER_HDR</code> / <code>EM_2STAGE_VLV</code>, Ch. 7)</th>
+      <th style="width:28%;">Enterprise PCSD 32-Device EM<br/>(<code>3WT-0001-NEUT</code>, <code>_EM_CMD32_140</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Command &amp; Step Engine</strong></td>
+      <td><code>A_COMMAND</code> selects custom SFCs (<code>S0_IDLE</code>, <code>S10</code>, <code>S20</code>, <code>S30</code>).</td>
+      <td><strong>Zero SFCs!</strong> <code>A_COMMAND</code> selects a column in the <code>Items × States</code> table.</td>
+      <td>11 standardized SFC slots (<code>CMD0 HOLD</code> + <code>CMD1..5</code>: <code>S0000..S0020</code>, <strong><code>S0100/S0100R</code></strong>, <code>S9900</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>2. Child CM Wiring &amp; Path Prefix</strong></td>
+      <td>Direct <code>'//CM_FEED_XV/CAS_SP.CV'</code> expressions; minimal FBD blocks (<code>#1–#9</code>).</td>
+      <td>Table rows write module-level front doors (<code>CAS_SP.CV</code>, <code>MODE.TARGET</code>); <code>'^/'</code> if contained.</td>
+      <td><strong>Zero Main-FBD wires!</strong> 19 Shared CMs bound to <code>DEV1..19</code> (<code>_REQ_MODE</code>, <code>_REQ_SP</code>) + 13 <code>&lt;Ignored&gt;</code> stubs.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Ownership &amp; Operator Lockout</strong></td>
+      <td><code>ACT2</code> requests <code>MODE.TARGET := CAS</code>; Unit Phase arbitrates <code>4001/4201</code>.</td>
+      <td><code>= Cascade/</code> vs. <code>= Auto/</code> + unchecked <code>(not written)</code> handback cells.</td>
+      <td><code>ACQ_REL (#1)</code>: <code>S0020/A020</code> acquires, <code>S9900/A010</code> releases, <code>OPR_CMD_MASK=47</code>, <code>HOLD_REQ</code> mode-lock.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Hardware vs. Process Watchdogs</strong></td>
+      <td><code>CND2</code> + <code>ACT1</code> sets <code>'^/FAIL_REQ.CV' := 1;</code> read by Phase <code>FAIL_MONITOR</code>.</td>
+      <td>Companion FBD <code>CND_ALIGN_ALM</code> (<code>TIME_DURATION=8s</code>) &amp; <code>CND_VLV_HEALTH</code>.</td>
+      <td>Built-in <code>MONITOR</code> splits <strong><code>SENTINEL_MONITOR</code></strong> (<code>SM_01..17</code> hardware) vs. <strong><code>HOLD_MONITOR</code></strong> (<code>HM_01</code> 90m <code>TMR1</code> / <code>CND3</code>).</td>
+    </tr>
+  </tbody>
+</table>
 
 <!-- WORKSHOP 11B (ws12b) -->
 <div class="workshop page-break">
@@ -13073,6 +13389,16 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   On a single-valve loop (<code>FIC_101</code>), fail-safe tracking is <code>TRK_VAL = 0%</code>. On a split-range Acid/Base loop, <strong><code>PID1/OUT = 0%</code> maps to <code>100% FULL ACID OPEN</code>!</strong> That is why <code>3WT-0001-AIC002</code> configures <strong><code>_TRK_VAL = 50%</code></strong> (landing dead-center inside the <code>49–51%</code> deadband so both dosing pumps stay <code>0%</code> OFF whenever the EM sits in <code>OFF</code> or <code>HOLD</code>!).
 </div>
 
+<div class="callout">
+  <div class="callout-title">Confusion-Breaker: Why <code>SPLTR1</code> Block Pins Use <code>OUT_1</code> (Acid) &amp; <code>OUT_2</code> (Base), While <code>DEV17</code> HMI Wrapper Labels <code>OUT1</code> (Base) &amp; <code>OUT2</code> (Acid)!</div>
+  <p style="margin-bottom:5px;">Compare the inside of <code>3WT-0001-AIC002</code> against its outer PCSD wrapper block (<code>DEV17</code>) so two similar-looking names never trip you up:</p>
+  <ul style="margin:0;">
+    <li><strong>1. Why Reverse-Acting <code>PID1</code> (<code>Error = SP − PV</code>) Sends <code>0–49%</code> for Acid &amp; <code>51–100%</code> for Base:</strong> When tank waste is <strong>acidic</strong> (<code>PV = 4.0 &lt; SP 8.0</code>), <code>SP − PV = +4.0 &gt; 0</code> pushes <code>PID1/OUT</code> <strong>UP into <code>51–100%</code></strong> to dose <strong>Base/Caustic</strong> and raise pH! When tank waste is <strong>alkaline</strong> (<code>PV = 11.0 &gt; SP 8.0</code>), <code>SP − PV = −3.0 &lt; 0</code> pushes <code>PID1/OUT</code> <strong>DOWN into <code>0–49%</code></strong> to dose <strong>Acid</strong> and lower pH!</li>
+    <li><strong>2. Inside Official <code>SPLTR1</code> (Underscore Block Pins <code>OUT_1</code> &amp; <code>OUT_2</code>, <em>FBR</em> pp. 303–305):</strong> Because <code>IN_ARRAY = [0, 49, 51, 100]</code> enforces <code>X21 &gt;= X11</code>, lower-region pin <strong><code>SPLTR1/OUT_1</code></strong> (<code>0–49%</code>) drives <code>AO_ACID</code>, and upper-region pin <strong><code>SPLTR1/OUT_2</code></strong> (<code>51–100%</code>) drives <code>AO_BASE</code>. <em>(Note: even if a loop used Direct-Acting PID so 0–49% drove Base, <code>TRK_VAL = 0%</code> would dump 100% Base—so <strong><code>TRK_VAL = 50%</code> is ALWAYS the only safe tracking point</strong>!)</em></li>
+    <li><strong>3. At the Outer PCSD CM Wrapper &amp; DeltaV Live Graphic (No-Underscore CM Parameters <code>OUT1</code> &amp; <code>OUT2</code>):</strong> On <code>DEV17 (3WT-0001-AIC002)</code> and the plant HMI graphic (where the Base tote is drawn on the left and the Acid tote on the right), module-level output <strong><code>OUT1</code></strong> reports <strong>Base %</strong> (wired internally from <code>AO_BASE</code> / <code>SPLTR1/OUT_2</code>) and module-level output <strong><code>OUT2</code></strong> reports <strong>Acid %</strong> (wired internally from <code>AO_ACID</code> / <code>SPLTR1/OUT_1</code>)!</li>
+  </ul>
+</div>
+
 <div class="anatomy-box">
   <div class="box-head"><span class="box-tag tag-anatomy">Slow-Motion Breakdown</span> Reading <code>SPLTR1</code> at 7 Exact <code>PID1/OUT</code> Points (<code>IN_ARRAY = [0, 49, 51, 100]</code> Paired With <code>OUT_ARRAY = [100, 0, 0, 100]</code>)</div>
   Walk straight across the V-curve from <code>0%</code> to <code>100%</code> using linear interpolation so every number is 100% transparent:
@@ -13157,6 +13483,26 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <div class="card">
     <h4>Case 11B: "Someone Edited <code>SPLTR1/IN_ARRAY</code> and Now <code>SPLTR1</code> Is Locked in <code>OOS</code> With <code>Configuration Error</code>!"</h4>
     <p><strong>Control Studio Triage:</strong> Per <em>FBR</em> p. 305, <code>SPLTR</code> strictly enforces three array rules: <strong><code>X12 &gt; X11</code></strong>, <strong><code>X22 &gt; X21</code></strong>, and <strong><code>X21 &gt;= X11</code></strong>! If someone accidentally swapped <code>X11=49, X12=0</code> (trying to invert Acid on the input axis instead of <code>OUT_ARRAY = [100, 0, 0, 100]</code>), <code>SPLTR1</code> locks in <code>OOS</code> with <code>Configuration Error</code> until you restore increasing <code>IN_ARRAY = [0, 49, 51, 100]</code>!</p>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h4>Case 11C: "Operators Report the <code>DISCHARGE</code> Button Is Greyed Out on the Faceplate — Is DeltaV Live Broken?"</h4>
+    <p><strong>Control Studio Triage:</strong> Working as designed! Open <code>3WT-0001-NEUT</code> &gt; <code>Parameter View</code> and inspect <strong><code>OPR_CMD_MASK = 47</code></strong> (<code>1 + 2 + 4 + 8 + 0 + 32</code>): Bit 4 (<code>16 = DISCHARGE</code>) is deliberately <code>0</code> so operators cannot manually drain untreated wastewater. To discharge, run <code>TREAT</code> until <code>AI02RMP/RAMP_COMPLETE = 1</code> and <code>CND2 (#43)</code> confirms pH stability inside <code>8.0 ± 0.7</code>!</p>
+  </div>
+  <div class="card">
+    <h4>Case 11D: "<code>TREAT</code> Tripped Into <code>HOLD</code> at 90 Minutes With <code>AIC002/OUT = 100%</code> Base, Yet <code>SENTINEL_MONITOR = False</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Drill into <code>MONITOR</code>: <code>SENTINEL_MONITOR = False</code> proves all 17 pumps/valves obeyed commands, while <strong><code>HOLD_MONITOR = True</code> (<code>HM_01</code>)</strong> proves <code>TMR1</code> (<code>00:01:30:00</code> Excessive Treatment Timer) expired! With pH stuck acidic and <code>OUT = 100%</code> Base, check caustic drum switch <code>DEV8 (3WT-0001-LAL001)</code> or an air-bound caustic dosing pump—and remember resuming via <code>S0100R</code> preserves retentive <code>TMR1</code> unless reset!</p>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h4>Case 11E: "<code>TRANSFER</code> Stopped Early When Neutralization Tank <code>LI002</code> Reached Only <code>62%</code> Instead of <code>TP002 = 80%</code>!"</h4>
+    <p><strong>Control Studio Triage:</strong> Check Equalization Tank level <code>DEV2 (3WT-0001-LI001)</code> and <code>CND1 (#42)</code>! Even though <code>TP001 = 50%</code> and <code>TP006 = 15%</code> share the exact same copied description string in the database, <code>TP006 = 15%</code> is the low-level pump-protection cutoff: once <code>LI001 &lt;= 15.0%</code>, <code>CND1/OUT_D = 1</code> terminates <code>TRANSFER</code> normally so pump <code>P01</code> never cavitates dry!</p>
+  </div>
+  <div class="card">
+    <h4>Case 11F: "Pump <code>P02</code> Tripped Overloads Mid-<code>TREAT</code>, Yet <code>3WT-0001-NEUT</code> Stayed in <code>TREAT</code> Dosing Chemicals Into a Dead Tank!"</h4>
+    <p><strong>Control Studio Triage:</strong> Right-click <code>MONITOR &gt; Drill Down</code> to <code>SENTINEL_MONITOR</code> and check <strong><code>SM_BYPASS</code></strong> (and <code>SM_12</code> for <code>DEV12 = P02</code>)! Leaving <code>SM_BYPASS = True</code> after commissioning masks all 17 physical device failure alarms so dosing continues without recirculation—creating concentrated acid/caustic stratification pockets!</p>
   </div>
 </div>
 
@@ -13273,19 +13619,27 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 </div>
 
 <div class="check-box">
-  <div class="box-head"><span class="box-tag tag-check">Chapter 11 Mastery Drill</span> 4 Applied Problems — Solve Before Reading the Solutions!</div>
+  <div class="box-head"><span class="box-tag tag-check">Chapter 11 Mastery Drill</span> 8 Applied Neutralization Tank Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
     <li><strong>Problem 1 (Split-Range Safety Trap):</strong> On <code>3WT-0001-AIC002</code>, someone suggests changing <code>PID1/TRK_VAL</code> from <code>50%</code> to <code>0%</code> "so both valves fail closed like <code>FIC_101</code>." Calculate the exact <code>OUT_1</code> (Acid) and <code>OUT_2</code> (Base) outputs at <code>0%</code> vs. <code>50%</code> to prove why you must stop them!</li>
     <li><strong>Problem 2 (Slope-Aware <code>SPLTR1</code> <code>BKCAL</code>):</strong> On <code>3WT-0001-AIC002</code> (Acid on <code>0–49%</code> negative slope; Base on <code>51–100%</code> positive slope), an operator puts <code>AO_BASE</code> into <code>MAN (0%)</code> while leaving <code>AO_ACID</code> in <code>CAS</code>. Does <code>SPLTR1</code> drop to <code>IMan</code>—and what exact status does <code>SPLTR1/BKCAL_OUT</code> send up to <code>PID1</code> when Acid reaches <code>0%</code>?</li>
     <li><strong>Problem 3 (PCSD <code>HOLD</code> Triage &amp; <code>OPR_CMD_MASK = 47</code>):</strong> (A) During <code>TREAT</code>, <code>3WT-0001-NEUT</code> jumps into <code>COMMAND_00000 (HOLD)</code> with <code>SENTINEL_MONITOR = False</code> and <code>HOLD_MONITOR = True</code>—device fault or process timeout? (B) Why is <code>OPR_CMD_MASK</code> set to <code>47</code> instead of <code>63</code>?</li>
     <li><strong>Problem 4 (Live <code>OFF</code> HMI Mystery):</strong> Explain why the live <code>OFF</code> HMI simultaneously shows <code>AI02AVG = 7.8 pH</code>, <code>AIC002 PV = 11.1 pH</code> with <code>SP = 10.0</code>, and <code>FAL001 = No Flow</code> with zero active alarms!</li>
+    <li><strong>Problem 5 (3-Way Diverter Fail-Safe &amp; <code>TP004 = 20%</code> Wet Heel):</strong> (A) Why do 3-way valves <code>3WT-0001-XV01</code> and <code>3WT-0001-XV05</code> report <code>PV_STATE = Confirmed Closed</code> when routing liquid to <code>RECIRC</code>? (B) Give two physical reasons why <code>DISCHARGE</code> stops at <code>TP004 = 20%</code> instead of <code>0%</code>!</li>
+    <li><strong>Problem 6 (SFC Bypass Rails &amp; Parallel Recovery Branch):</strong> (A) What do left bypass transitions <code>T0020A</code> and <code>T9900A</code> skip on PCSD Run SFCs, and why did neither fire during the <code>23.001 s</code> <code>OFF</code> run? (B) Why does <code>TREAT</code> have parallel step <code>S0100R</code> paired with <code>HOLD</code> step <code>H3000R</code>?</li>
+    <li><strong>Problem 7 (<code>AT</code> Counting, <code>SM_18..19 = False</code> &amp; Exposed <code>OAR/CND1</code> Pin):</strong> (A) Inside <code>MONITOR</code>, <code>SM_AT1</code> has 16 <code>0</code> outputs and <code>SM_AT2</code> has 3 <code>0</code> outputs + 13 <code>???</code> outputs, yet only <code>SM_01..SM_17 = True</code>. Explain the 2-device difference! (B) Why does <code>MONITOR/OAR/CND1 (#1)</code> have a real left-side FBD wire when normal <code>CND</code> blocks have zero input pins?</li>
+    <li><strong>Problem 8 (<code>OUT_1/OUT_2</code> vs. <code>OUT1/OUT2</code> &amp; <code>BAL_TIME</code>):</strong> (A) Distinguish <code>SPLTR1/OUT_1</code> and <code>SPLTR1/OUT_2</code> inside <code>3WT-0001-AIC002</code> from outer PCSD wrapper outputs <code>OUT1</code> and <code>OUT2</code> on <code>DEV17</code>. (B) When both <code>AO_ACID</code> and <code>AO_BASE</code> are returned from <code>MAN</code> to <code>CAS</code>, what rule governs <code>SPLTR1/BAL_TIME</code> (<em>FBR</em> p. 306)?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Solutions:</strong><br/>
-    • <strong>1:</strong> With <code>IN_ARRAY = [0, 49, 51, 100]</code> and <code>OUT_ARRAY = [100, 0, 0, 100]</code>: at <code>PID1/OUT = 0%</code>, Acid <code>OUT_1 = 100% WIDE OPEN</code> and Base <code>OUT_2 = 0%</code> (full acid dump!). At <code>PID1/OUT = 50%</code> (dead-center of the <code>49–51%</code> deadband), <strong>BOTH Acid and Base = <code>0%</code> OFF</strong>!<br/>
-    • <strong>2:</strong> <strong>No — <code>SPLTR1</code> stays in <code>CAS</code>!</strong> Acid keeps controlling alkaline spikes normally; when Acid reaches <code>0%</code>, <code>SPLTR1</code> sends <strong><code>GoodCascade: Limited High</code></strong> on <code>BKCAL_OUT</code> so <code>PID1</code> cannot wind up above <code>50%</code> into the unavailable Base pump!<br/>
-    • <strong>3:</strong> (A) <strong>Process condition</strong> (e.g., <code>TMR1</code> 90-min timeout on <code>HM_01</code>; field device faults fire <code>SENTINEL_MONITOR</code>!). (B) <code>63 - 47 = 16</code> = <strong>Bit 4 (<code>DISCHARGE</code>) is <code>0</code></strong>, preventing operators from manually dumping untreated waste to the sewer!<br/>
-    • <strong>4:</strong> In <code>OFF</code>, <code>AI02AVG/_ENABLE_AVG = 0</code> holds the last batch's <code>7.8429 pH</code>; <code>AIC002</code> in purple <code>LO (50%)</code> PV-tracks <code>11.1 pH</code> up to <code>_SP_HI_LIM = 10.0</code> (<code>BKCAL_OUT = 10</code>); and <code>FAL001/_DISC_ENAB = 0</code> suppresses the low-flow alarm while <code>P01</code> is stopped!
+    • <strong>1:</strong> With <code>IN_ARRAY = [0, 49, 51, 100]</code> and <code>OUT_ARRAY = [100, 0, 0, 100]</code>: at <code>PID1/OUT = 0%</code>, Acid <code>OUT_1 = 100% WIDE OPEN</code> and Base <code>OUT_2 = 0%</code> (full acid dump!). At <code>PID1/OUT = 50%</code> (dead-center of the <code>49–51%</code> <code>TP008 = 2%</code> deadband), <strong>BOTH Acid and Base = <code>0%</code> OFF</strong>!<br/>
+    • <strong>2:</strong> <strong>No — <code>SPLTR1</code> stays in <code>CAS</code>!</strong> Acid keeps controlling alkaline spikes normally; when Acid reaches <code>0%</code>, <code>SPLTR1</code> uses its negative slope sign to send <strong><code>GoodCascade: Limited High</code></strong> on <code>BKCAL_OUT</code> so <code>PID1</code> cannot wind up above <code>50%</code> into the unavailable Base pump!<br/>
+    • <strong>3:</strong> (A) <strong>Process condition</strong> (e.g., <code>TMR1</code> 90-min timeout on <code>HM_01</code>; field device faults fire <code>SENTINEL_MONITOR</code>!). (B) <code>63 − 47 = 16</code> = <strong>Bit 4 (<code>DISCHARGE</code>) is <code>0</code></strong>, preventing operators from manually dumping untreated waste to the sewer!<br/>
+    • <strong>4:</strong> In <code>OFF</code>, <code>AI02AVG/_ENABLE_AVG = 0</code> holds the last batch's <code>7.8429 pH</code>; <code>AIC002</code> in purple <code>LO (50%)</code> PV-tracks <code>11.1 pH</code> up to <code>_SP_HI_LIM = 10.0</code> (<code>BKCAL_OUT = 10</code>); and <code>FAL001/_DISC_ENAB = 0</code> suppresses the low-flow alarm while <code>P01</code> is stopped!<br/>
+    • <strong>5:</strong> (A) On spring-return 3-way diverter valves, the de-energized Passive fail-safe position (<code>0 VDC</code> = <code>Confirmed Closed</code> in <code>DC1</code>) routes back to <code>RECIRC</code> so air/power loss can never leak unneutralized waste to the drain! (B) Leaving a <code>20%</code> heel protects pump <code>P02</code> from dry cavitation and keeps the dual glass pH probes (<code>AI02AVG</code>) submerged wet so the bulbs never dry out and drift out of calibration.<br/>
+    • <strong>6:</strong> (A) <code>T0020A</code> skips <code>S0020</code> acquisition when devices are already owned, and <code>T9900A</code> skips <code>S9900</code> release during command chaining; in <code>OFF</code>, both were <code>False</code> so <code>S0020 (5.999 s)</code> and <code>S9900 (13.001 s)</code> executed fully to park and release all 19 shared CMs (<code>1.005 + 1.996 + 5.999 + 1.000 + 13.001 = 23.001 s</code>). (B) <code>S0100R</code> resumes pH treatment after a <code>HOLD</code> interruption without zeroing retentive 90-min <code>TMR1</code>, pairing directly with <code>HOLD</code> branch <code>H3000R</code>.<br/>
+    • <strong>7:</strong> (A) <code>16 + 3 = 19</code> bound Shared CMs (<code>DEV1–DEV19</code>), of which <code>DEV1–DEV17</code> are physical loops/valves/pumps/sensors (<code>SM_01..17 = True</code>) while <code>DEV18 (AI02AVG)</code> and <code>DEV19 (AI02RMP)</code> are pure software helper CMs (<code>SM_18..19 = False</code>). (B) The engineer explicitly exposed optional parameter <code>TIME_DURATION</code> as a left input pin on <code>OAR/CND1</code> and wired <code>TIME (0)</code> into it for dynamic operator Horn delay!<br/>
+    • <strong>8:</strong> (A) Inside <code>3WT-0001-AIC002</code>, Reverse-Acting <code>PID1</code> drives underscore block pins <code>SPLTR1/OUT_1</code> (<code>0–49%</code> Acid) and <code>SPLTR1/OUT_2</code> (<code>51–100%</code> Base); at the outer PCSD CM wrapper (<code>DEV17</code> / HMI), no-underscore CM outputs map <code>OUT1 = Base</code> and <code>OUT2 = Acid</code>. (B) The 1st AO returned to <code>CAS</code> initializes <code>PID1</code> immediately, while the 2nd AO ramps smoothly over <code>BAL_TIME &gt;= 2 × PID1/RESET</code> (e.g., <code>60 s</code>) so dosing never slams!
   </div>
 </div>
 
@@ -14148,7 +14502,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 39 Deep Lab Worksheets / 160 Guided Labs • 9 Lab EMs &amp; CMs / 31 Views + 99-Drill Expression Forge)</span>
+  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 39 Deep Lab Worksheets / 161 Guided Labs • 9 Lab EMs &amp; CMs / 32 Views + 99-Drill Expression Forge)</span>
 </div>
 
 </body>
