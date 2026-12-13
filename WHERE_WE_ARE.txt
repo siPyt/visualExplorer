@@ -582,11 +582,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       pills + Overfill Trap #2 From_Start vs TARE_CAPTURED pill + Case 5D 4201 Shared-Header Hijack pill + 7016 p. 74
       '/CHARGE_EM.IGN' vs '//#CHARGE_EM#.IGN' SyntaxErr pill on Tab 1 + d26/b28/x24)!
     + Chapters 6–12 Complete Deep 10+ Workshop Expansion Across Every Remaining Chapter (Ch. 6 WS 6A/6B/6C [12 Labs /
-      33 Checkpoints + Online Disable/Force Input & BAD_MASK/SIMULATE benches + d27/b29/x25]; Ch. 7 WS 7A/7B/7C [13 Labs /
-      33 Checkpoints + Course 7017 p. 244 Child CM Prep & Auto Mode Slam benches + d28/b30/x26]; Ch. 8 WS 8A/8B/8C [13 Labs /
-      34 Checkpoints + AI1 MAN Constant integral freeze & Increase-to-Close MAN benches + d29/b31/x27]; Ch. 9 WS 9A/9B/9C
-      [13 Labs / 34 Checkpoints + Slave SP_HI_LIM clamp & Bad CAS_IN shed benches + d30/b32/x28]; Ch. 10 WS 10A/10B/10C
-      [13 Labs / 34 Checkpoints + TRACK_OPT=Track if Bad, ISEL1 OP_SELECT=2 & BFI1 SM_BYPASS benches + d31/b33/x29];
+      33 Checkpoints + Online Disable/Force Input & BAD_MASK/SIMULATE benches + d27/b29/x25]; Ch. 7 WS 7/7B/8 [14 Labs /
+      31 Checkpoints + Course 7017 p. 244 Child CM Prep & Auto Mode Slam benches + d28/b30/x26]; Ch. 8 WS 8A/8B/8C [12 Labs /
+      30 Checkpoints + AI1 MAN Constant integral freeze & Increase-to-Close MAN benches + d29/b31/x27]; Ch. 9 WS 9A/9B/9C
+      [12 Labs / 31 Checkpoints + Slave SP_HI_LIM clamp & Bad CAS_IN shed benches + d30/b32/x28]; Ch. 10 WS 10A/10B/10C
+      [12 Labs / 28 Checkpoints + TRACK_OPT=Track if Bad, ISEL1 OP_SELECT=2 & BFI1 SM_BYPASS benches + d31/b33/x29];
       Ch. 11 WS 11A/11B/11C [13 Labs / 39 Checkpoints + Tab 5 9-Stage Batch Lifecycle & Operating Windows, Clickable SFC Step X-Ray, EM<->CM Bridge, Fig. 11.1B, Sec. 11.2.1/11.3.3/11.4.0/11.4.2/11.5.2, Cases 11A–11F, 8-Problem Drill, MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
       AI02RMP step-through benches + d32/b34/x30]; Ch. 12 WS 12A/12B/12C [12 Labs / 36 Checkpoints + GEM Sub-Badges,
       Quick Online View trap, 4-Tier ALARMS[1] tie-break & F_ENAB/-NIU suppression benches + d33/b35/x31])!

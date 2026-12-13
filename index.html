@@ -5773,7 +5773,7 @@ function renderPwTab1(vp, pw) {
     ["COMMAND_00001", "IDLE",      true,  "Bit1=2 ✓"],
     ["COMMAND_00002", "TRANSFER",  true,  "Bit2=4 ✓"],
     ["COMMAND_00003", "TREAT",     true,  "Bit3=8 ✓"],
-    ["COMMAND_00004", "DISCHARGE", true,  "Bit4=16 MASKED ✗"],
+    ["COMMAND_00004", "DISCHARGE", true,  state.pwMask63Hazard ? "Bit4=16 UNMASKED ⚠️!" : "Bit4=16 MASKED ✗"],
     ["COMMAND_00005", "OFF",       true,  "Bit5=32 ✓"],
     ["CMD00006–00010", "CMD6–CMD10 (Empty S0100–S0400 Shells)", false, "Disabled"]
   ];
@@ -5784,7 +5784,7 @@ function renderPwTab1(vp, pw) {
     const cg = el("g", { class: en ? "clickable" : "", "data-id": "PW_SFC_ACTIVE", "data-pwcmd": en ? nm : "" });
     cg.appendChild(el("rect", { x: 28, y: cy - 13, width: 482, height: 18, rx: 2, fill: isAct ? "#dcfce7" : (en ? "#ffffff" : "#f1f5f9"), stroke: isAct ? "#16a34a" : "#e2e8f0" }));
     cg.appendChild(el("text", { x: 36, y: cy, "font-size": 8.9, "font-weight": isAct ? 800 : 600, fill: en ? "#0f172a" : "#94a3b8", "font-family": "ui-monospace, monospace" }, `${isAct ? "✓ " : "  "}${blk.padEnd(14)} ${nm}`));
-    cg.appendChild(el("text", { x: 502, y: cy, "text-anchor": "end", "font-size": 8.4, "font-weight": 700, fill: bitTxt.includes("MASKED") ? "#b91c1c" : (isAct ? "#15803d" : "#475569"), "font-family": "ui-monospace, monospace" }, `${bitTxt} | ${en ? (isAct ? "Complete/Act" : "En=True") : "En=False"}`));
+    cg.appendChild(el("text", { x: 502, y: cy, "text-anchor": "end", "font-size": 8.4, "font-weight": 700, fill: (bitTxt.includes("MASKED") || bitTxt.includes("UNMASKED")) ? "#b91c1c" : (isAct ? "#15803d" : "#475569"), "font-family": "ui-monospace, monospace" }, `${bitTxt} | ${en ? (isAct ? "Complete/Act" : "En=True") : "En=False"}`));
     vp.appendChild(cg);
   });
 
@@ -6689,8 +6689,8 @@ function renderPwTab5(vp, pw) {
   // 3-Way Diverter Fail-Safe Box
   trtW.appendChild(el("rect", { x: 334, y: 344, width: 270, height: 74, rx: 4, fill: "#f0fdfa", stroke: "#0f766e" }));
   trtW.appendChild(el("text", { x: 342, y: 360, "font-size": 8.1, "font-weight": 800, fill: "#115e59", "font-family": "ui-monospace, monospace" }, "3-WAY DIVERTER FAIL-SAFE (0 VDC = RECIRC!):"));
-  trtW.appendChild(el("text", { x: 342, y: 378, "font-size": 7.9, "font-weight": 700, fill: pw.xv01Lo ? "#6b21a8" : "#15803d", "font-family": "ui-monospace, monospace" }, `• XV01 (DEV14): ${pw.xv01Pos} ${pw.xv01Lo ? "[LO Confirmed Closed]" : "[24VDC Open]"}`));
-  trtW.appendChild(el("text", { x: 342, y: 395, "font-size": 7.9, "font-weight": 700, fill: pw.xv05Pos === "DRAIN" ? "#0369a1" : "#15803d", "font-family": "ui-monospace, monospace" }, `• XV05 (DEV13): ${pw.xv05Pos} ${pw.xv05Pos === "DRAIN" ? "[24VDC to Sewer]" : "[0VDC Safe Recirc]"}`));
+  trtW.appendChild(el("text", { x: 342, y: 378, "font-size": 7.8, "font-weight": 700, fill: pw.xv01Lo ? "#6b21a8" : "#15803d", "font-family": "ui-monospace, monospace" }, `• XV01 (DEV14/#15): ${pw.xv01Pos} ${pw.xv01Lo ? "[LO Confirmed Closed]" : "[24VDC Open]"}`));
+  trtW.appendChild(el("text", { x: 342, y: 395, "font-size": 7.8, "font-weight": 700, fill: pw.xv05Pos === "DRAIN" ? "#0369a1" : "#15803d", "font-family": "ui-monospace, monospace" }, `• XV05 (DEV13/#14): ${pw.xv05Pos} ${pw.xv05Pos === "DRAIN" ? "[24VDC to Sewer]" : "[0VDC Safe Recirc]"}`));
   trtW.appendChild(el("text", { x: 342, y: 411, "font-size": 7.3, fill: "#475569" }, "Power/air loss snaps XV05 to RECIRC — zero sewer leak!"));
   vp.appendChild(trtW);
 
