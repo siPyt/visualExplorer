@@ -655,7 +655,7 @@ const DECODE_DRILLS = [
     id: "d1",
     level: "Decode 1 • DC1 Mode Permissive",
     title: "Feed Valve Cascade Readiness Check",
-    context: "Found inside EM_TANK_CHARGE → Pattern 2 → CND1 (FBR p427: DC blocks have AUTO & CAS target modes only!)",
+    context: "Found inside EM_TANK_CHARGE in Pattern 2 on CND1 (FBR p427: DC blocks have AUTO & CAS target modes only!)",
     tokens: [
       { t: "'//CM_FEED_XV/DC1/MODE.ACTUAL'", cls: "tok-path", tip: "External '//' reference into Control Module CM_FEED_XV, block DC1, checking its TRUE live operating mode (MODE.ACTUAL — never trust MODE.TARGET in permissives!)." },
       { t: "=", cls: "tok-op", tip: "Equality comparison (=). Assignment ':=' is illegal inside a CND block!" },
@@ -674,7 +674,7 @@ const DECODE_DRILLS = [
     id: "d2",
     level: "Decode 2 • Local Tare Snapshot",
     title: "Step Entry Pulse Assignment ([P] Action)",
-    context: "Found inside EM_TANK_CHARGE → COMMAND_00001 → Step S10_CHARGE_OPEN (Qualifier: [P] Pulse)",
+    context: "Found inside EM_TANK_CHARGE in COMMAND_00001, Step S10_CHARGE_OPEN (Qualifier: [P] Pulse)",
     tokens: [
       { t: "'^/START_WT.CV'", cls: "tok-path", tip: "'^/' goes up one level to EM_TANK_CHARGE, writing local parameter START_WT's Current Value (.CV)." },
       { t: ":=", cls: "tok-op", tip: "DeltaV Assignment operator (:=). With qualifier [P], evaluates on the FIRST scan of S10_CHARGE_OPEN only!" },
@@ -693,7 +693,7 @@ const DECODE_DRILLS = [
     id: "d3",
     level: "Decode 3 • Status & Interlock Trip",
     title: "Mid-Charge Signal Health & Overfill Interlock",
-    context: "Found inside EM_TANK_CHARGE → Pattern 2 → CND2 (CONFIG p81: BAD <= 63, >= GOOD for 128..255)",
+    context: "Found inside EM_TANK_CHARGE in Pattern 2 on CND2 (CONFIG p81: BAD <= 63, >= GOOD for 128..255)",
     tokens: [
       { t: "(", cls: "tok-op", tip: "Groups the first fault check cleanly." },
       { t: "'//CM_TANK_WT/AI1/OUT.ST'", cls: "tok-path", tip: "Inspects the SIGNAL STATUS (.ST) riding beside the weight—NOT the kg number (.CV)!" },
@@ -777,7 +777,7 @@ const DECODE_DRILLS = [
     id: "d7",
     level: "Decode 7 • Real Plant pH Discharge Guard",
     title: "3WT-0001-NEUT CND3 (#44) Discharge pH Window",
-    context: "Found inside 3WT-0001-NEUT → Main FBD → CND3 (#44: Discharge pH Out of Range, Limits 6.0–10.0 pH)",
+    context: "Found inside 3WT-0001-NEUT on the Main FBD sheet in CND3 (#44: Discharge pH Out of Range, Limits 6.0–10.0 pH)",
     tokens: [
       { t: "(", cls: "tok-op", tip: "Groups the low-pH (acidic) trip branch." },
       { t: "'//3WT-0001-AI001/PV.CV'", cls: "tok-path", tip: "DEV1 (DISCH_PH): Discharge line pH transmitter upstream of Drain (IMG_1118 & IMG_1154)." },
@@ -836,7 +836,7 @@ const DECODE_DRILLS = [
       { text: "It doesn't — unwired boxes always return 0 until wired to a pin.", ok: false },
       { text: "Because DeltaV automatically wires any box placed on the left edge.", ok: false }
     ],
-    takeaway: "No wire != unused! Internal Reference boxes (MODE → DC1/MODE or PID1/MODE) punch invisible tunnels straight into block parameters that have no wireable pin (7017 pp. 243–244)!"
+    takeaway: "No wire != unused! Internal Reference boxes (MODE pointing to DC1/MODE or PID1/MODE) punch invisible tunnels straight into block parameters that have no wireable pin (7017 pp. 243–244)!"
   },
   {
     id: "d10",
@@ -884,7 +884,7 @@ const DECODE_DRILLS = [
     tokens: [
       { t: "'//CM_TANK_WT/AO1/OUT.CV'", cls: "tok-path", tip: "Electrical % command LEAVING AO1 toward physical IO_OUT (whereas AI1/OUT.CV is an incoming kg measurement!). With Increase to Close, SP_WRK 30% open inverts to OUT = 70% (15.2 mA)!" },
       { t: ":=", cls: "tok-op", tip: "Manual write assignment (valid only when AO1/MODE.ACTUAL = MAN!)." },
-      { t: "30.0", cls: "tok-num", tip: "30.0% raw channel drive (8.8 mA)! Crucial FBR p. 108 trap: in MAN, Increase to Close inversion is SKIPPED, so 30.0 → 8.8 mA → fail-open valve opens 70%!" }
+      { t: "30.0", cls: "tok-num", tip: "30.0% raw channel drive (8.8 mA)! Crucial FBR p. 108 trap: in MAN, Increase to Close inversion is SKIPPED, so 30.0 drives 8.8 mA and the fail-open valve opens 70%!" }
     ],
     question: "A fail-open drain valve uses Increase to Close (0% open = 20 mA; 100% open = 4 mA). What happens when PID commands 30% open in CAS vs. when an operator types 30 into AO1/OUT in MAN?",
     options: [
@@ -901,9 +901,9 @@ const DECODE_DRILLS = [
     title: "Checking .CST (Not Just .ST) on Cross-Controller Reads",
     context: "Found in Controller 2 CALC/CND reading Controller 1 '//LIC_201/AI1/OUT' via FBD Pull (CONFIG PDF p. 206)",
     tokens: [
-      { t: "'//LIC_201/AI1/OUT.CST'", cls: "tok-path", tip: "Communication Status field updated EVERY scan by the RECEIVING controller! Catches lost Controller 1 <-> Controller 2 comms even though remote .ST freezes at its last value!" },
+      { t: "'//LIC_201/AI1/OUT.CST'", cls: "tok-path", tip: "Communication Status field updated EVERY scan by the RECEIVING controller! Catches lost peer comms between Controller 1 and Controller 2 even though remote .ST freezes at its last value!" },
       { t: ">=", cls: "tok-op", tip: "Same >= GOOD rule applies to status values (128..255)." },
-      { t: "GOOD", cls: "tok-kw", tip: "Verifies Controller 1 <-> Controller 2 unsolicited read link is live and healthy (unlike buffered async Pull/Push blind writes, which hold stale last status on dead links!)." }
+      { t: "GOOD", cls: "tok-kw", tip: "Verifies the unsolicited read link between Controller 1 and Controller 2 is live and healthy (unlike buffered async Pull/Push blind writes, which hold stale last status on dead links!)." }
     ],
     question: "Why does DeltaV Configuration PDF p. 206 recommend checking .CST instead of .ST when referencing a parameter in another controller inside an expression?",
     options: [
@@ -1089,7 +1089,7 @@ const DECODE_DRILLS = [
     id: "d23",
     level: "Decode 23 • Pattern 2 ACT1 Emergency Brake vs. S10 [N] Execution Race (Ch. 2.1.1b & FBR p. 400)",
     title: "Why ACT1 Must Latch FAIL_REQ := 1 Alongside CAS_SP := CLOSE",
-    context: "Found inside EM_TANK_CHARGE → Pattern 2 → ACT1 (#3), wired from CND2/OUT_D (#2) (Section 2.1.1b Execution Race & FBR pp. 400–401)",
+    context: "Found inside EM_TANK_CHARGE in Pattern 2 on ACT1 (#3), wired from CND2/OUT_D (#2) (Section 2.1.1b Execution Race & FBR pp. 400–401)",
     tokens: [
       { t: "'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';", cls: "tok-path", tip: "Commands the feed valve CM front-door Cascade Setpoint closed on the exact scan CND2 trips (without waiting for the SFC!)." },
       { t: "'^/FAIL_REQ.CV'", cls: "tok-path", tip: "EM-level failure latch monitored every scan by the owning Unit Phase's FAIL_MONITOR composite." },
@@ -1164,6 +1164,138 @@ const DECODE_DRILLS = [
       { text: "Prefix '/+/' points to the DeltaV Area root rather than the Phase Logic Module root.", ok: false }
     ],
     takeaway: "In Official DeltaV Batch (Course 7016 pp. 204–211, 229): '/+/' resolves to the Unit Phase root, user phase_failures use 4..254 (run Download > Setup Data after editing!), and RESTART_LOGIC must clear BOTH '//#ALIAS#/FAIL_REQ.CV' := 0; and [P] '/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;!"
+  },
+  {
+    id: "d27",
+    level: "Decode 27 • Hidden SIMULATE Under Default BAD_MASK & Yellow '?' BLOCK_ERR (Ch. 6.0 & Course 7017 pp. 28–34; CONFIG p. 368)",
+    title: "Why a Forgotten Simulated AI1 Still Reports OUT.ST >= GOOD & BAD_ACTIVE = FALSE",
+    context: "Found in a startup loop audit CND expression inspecting CM_TANK_WT/AI1 after a technician left SIMULATE active at 250.0 kg (Section 6.0 Row 5 & Problem 5)",
+    tokens: [
+      { t: "('//CM_TANK_WT/AI1/OUT.ST' >= GOOD)", cls: "tok-path", tip: "Even while SIMULATE is enabled, AI1 continues outputting Good status on OUT.ST — so no Red '✕' appears on the output pin!" },
+      { t: "AND ('//CM_TANK_WT/AI1/BAD_ACTIVE.CV' = FALSE)", cls: "tok-path", tip: "Because Simulate Active is UNCHECKED by default in AI1/BAD_MASK (Course 7017 pp. 28–34), BLOCK_ERR does NOT set BAD_ACTIVE or roll into Control Module MERROR!" },
+      { t: "AND ('//CM_TANK_WT/AI1/ABNORM_ACTIVE.CV' = TRUE)", cls: "tok-path", tip: "Instead, unchecked BAD_MASK conditions route BLOCK_ERR ('Simulate Active' — shown On-Line as a Yellow highlighted '?' on AI1, CONFIG p. 368) to ABNORM_ACTIVE = TRUE and Control Module MSTATUS ('FB Abnormal Act')!" }
+    ],
+    question: "At 2:00 AM, physical tank level is rising, yet '//CM_TANK_WT/AI1/OUT.CV' sits frozen at 250.0 kg with OUT.ST >= GOOD and BAD_ACTIVE.CV = FALSE. Why didn't SIMULATE trigger a Red '✕' or BAD_ACTIVE, and how do you catch it in Control Studio On-Line?",
+    options: [
+      { text: "Under default AI1/BAD_MASK (unchecked), Simulate Active keeps OUT.ST Good and routes BLOCK_ERR to ABNORM_ACTIVE (and CM MSTATUS) rather than BAD_ACTIVE — so you catch it via the block's Yellow highlighted '?' (BLOCK_ERR = Simulate Active) and by comparing live AI1/FIELD_VAL.CV against frozen AI1/OUT.CV!", ok: true },
+      { text: "Because SIMULATE automatically disables itself after 60 seconds unless AI1 is placed in Out of Service (OS).", ok: false },
+      { text: "Because SIMULATE overwrites AI1/FIELD_VAL.CV on the physical 4–20 mA CHARM channel while turning OUT.ST Uncertain.", ok: false },
+      { text: "Because Control Studio On-Line displays a large Red 'X' across any AI block whose SIMULATE flag is active.", ok: false }
+    ],
+    takeaway: "Memorize all 3 On-Line status glyphs (CONFIG p. 368 & Course 7017 pp. 28–34): Red '✕' = Bad .ST (0..63), Blue '?' = Uncertain .ST (64..127), and Yellow highlighted '?' = non-zero BLOCK_ERR (such as Simulate Active routing to ABNORM_ACTIVE / MSTATUS under default BAD_MASK)!"
+  },
+  {
+    id: "d28",
+    level: "Decode 28 • State-Driven Travel-Filtered Alignment Watchdog (Ch. 7.2 & FBR PDF pp. 414–415)",
+    title: "Why CND_ALIGN_ALM Filters Idle (255) & Holds PRE_OUT_D = 0 During a 2.5 s Valve Stroke",
+    context: "Found inside CND_ALIGN_ALM (#6, configured with TIME_DURATION = 8.0 seconds) on State-Driven EM_XFER_HDR's companion FBD sheet (Section 7.2.1 & Problem 5)",
+    tokens: [
+      { t: "('^/A_PV.CV' != '^/A_COMMAND.CV')", cls: "tok-path", tip: "True whenever Phase B's live every-scan Readback AND-Gate ('^/A_PV.CV', e.g., Idle = 255) does not yet match the requested state ('^/A_COMMAND.CV', e.g., 'em_hdr:ROUTE_TANK_A')." },
+      { t: "AND", cls: "tok-kw", tip: "Requires BOTH an active mismatch AND an active non-Idle command before starting CND_ALIGN_ALM's 8.0-second timer!" },
+      { t: "('^/A_COMMAND.CV' != 'em_hdr:Idle')", cls: "tok-path", tip: "Suppresses the alignment timer when the manifold is intentionally parked in mandatory fallback state 255 ('em_hdr:Idle', where all 8 table rows are '(not written)')!" }
+    ],
+    question: "EM_XFER_HDR is commanded to 'em_hdr:ROUTE_TANK_A'. At t = 2.0 s while pneumatic valve XV101 is still mid-stroke (2.5 s travel time), '^/A_PV.CV' reads 'em_hdr:Idle'. With TIME_DURATION = 8.0 s and DISABLE = False on CND_ALIGN_ALM, what are TIMER.CV, PRE_OUT_D.CV, and OUT_D.CV at t = 2.0 s?",
+    options: [
+      { text: "TIMER.CV = 2.0 s, PRE_OUT_D.CV = FALSE, and OUT_D.CV = FALSE — per Official FBR PDF pp. 414–415, BOTH PRE_OUT_D and OUT_D set TRUE only after the condition stays true for TIME_DURATION (8.0 s), preventing nuisance alarms during normal valve travel!", ok: true },
+      { text: "TIMER.CV = 2.0 s, PRE_OUT_D.CV = TRUE, and OUT_D.CV = FALSE, because PRE_OUT_D always turns TRUE before TIME_DURATION expires.", ok: false },
+      { text: "TIMER.CV = 0.0 s, PRE_OUT_D.CV = TRUE, and OUT_D.CV = TRUE, because State-Driven Equipment Modules do not support CND TIME_DURATION.", ok: false },
+      { text: "TIMER.CV = 8.0 s immediately on Scan 1 because '^/A_PV.CV' equals 'em_hdr:Idle'.", ok: false }
+    ],
+    takeaway: "Inside a CND block (FBR PDF pp. 414–415): Expression True increments TIMER.CV; once TIMER.CV >= TIME_DURATION, internal PRE_OUT_D sets TRUE (and passes to OUT_D unless DISABLE = TRUE)!"
+  },
+  {
+    id: "d29",
+    level: "Decode 29 • AI1 = MAN 'Constant' Limit Freezing PID1 Integral Action (Ch. 8.1.1 & FBR PDF pp. 96, 248)",
+    title: "Why PID1 Stays in AUTO Without Winding Up to 100% When Upstream AI1 Is Placed in MAN",
+    context: "Found in a regulatory loop diagnostic watch inspecting FIC_101 while an instrument technician placed AI1 in MAN at 45.0 gpm with PID1 SP = 80.0 gpm (Section 8.1.1 & Problem 4)",
+    tokens: [
+      { t: "('//FIC_101/AI1/MODE.ACTUAL' = MAN)", cls: "tok-path", tip: "In MAN mode, AI1 decouples OUT.CV (held at 45.0 gpm) from live PV.CV and stamps AI1/OUT.ST as GoodNonCascade with limit sub-status Constant (131, FBR PDF p. 96)!" },
+      { t: "AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO)", cls: "tok-path", tip: "Because GoodNonCascade (Constant) is still >= GOOD (unless AI1 STATUS_OPTS 'Uncertain if Man mode' is enabled), PID1 remains in AUTO rather than shedding to MAN!" },
+      { t: "AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)", cls: "tok-path", tip: "Downstream AO1 remains closed in CAS, yet PID1's valve command does NOT wind up to 100% despite the permanent +35.0 gpm error!" }
+    ],
+    question: "While '//FIC_101/AI1' sits in MAN holding OUT.CV = 45.0 gpm and '//FIC_101/PID1' sits in AUTO with SP.CV = 80.0 gpm, why doesn't PID1 integrate its +35.0 gpm error all the way to 100.0% valve output?",
+    options: [
+      { text: "In MAN mode, AI1 stamps AI1/OUT.ST with limit sub-status Constant, and per Official FBR PDF p. 248 a PID block automatically halts integral accumulation whenever the limit status of PV is CONSTANT!", ok: true },
+      { text: "Because placing AI1 in MAN automatically forces downstream AO1 into Initialization Manual (IMan).", ok: false },
+      { text: "Because AI1/OUT.ST becomes Bad: OutOfService in MAN mode, disabling AO1/IO_OUT.", ok: false },
+      { text: "Because PID blocks in DeltaV never execute integral action when SP exceeds 50.0 gpm.", ok: false }
+    ],
+    takeaway: "Official FBR PDF pp. 96 & 248: AI1 in MAN stamps OUT.ST = GoodNonCascade (Constant), which automatically freezes downstream PID1 integration (and if you want PID1 to shed to MAN instead, check AI1 STATUS_OPTS 'Uncertain if Man mode')!"
+  },
+  {
+    id: "d30",
+    level: "Decode 30 • Official Bad CAS_IN Slave Shed vs Bad IN Master Shed (Ch. 9.1.2 & FBR PDF p. 243)",
+    title: "Why Master OOS Sheds Slave PID_FIC From CAS to AUTO (Whereas Master Bad PV Keeps Slave in CAS)",
+    context: "Found in a cascade diagnostic watch inspecting CASCADE_201 while an engineer placed Master PID_TIC into Out of Service (OS) for tuning option edits (Section 9.1.2 Rule 4 & Table 9.1.1 Rows 7–8)",
+    tokens: [
+      { t: "('//CASCADE_201/PID_TIC/MODE.ACTUAL' = OS)", cls: "tok-path", tip: "Master PID_TIC is in Out of Service (spelled OS in DeltaV Structured Text, CONFIG PDF p. 82!), which sets Master PID_TIC/OUT.ST to Bad: Out of Service on Slave PID_FIC/CAS_IN!" },
+      { t: "AND ('//CASCADE_201/PID_FIC/MODE.TARGET' = CAS)", cls: "tok-path", tip: "Slave PID_FIC still has MODE.TARGET = CAS, yet its incoming cascade setpoint status CAS_IN.ST is now Bad." },
+      { t: "AND ('//CASCADE_201/PID_FIC/MODE.ACTUAL' = AUTO)", cls: "tok-path", tip: "Per Official FBR PDF p. 243, when CAS_IN.ST goes Bad while Target is CAS, Slave PID_FIC automatically sheds its actual mode to AUTO (the higher of MAN and next permitted mode) so steam flow holds its last good setpoint safely!" }
+    ],
+    question: "Contrast two faults on CASCADE_201: (A) Master thermocouple AI_TT breaks (Bad PV into Master PID_TIC), versus (B) an engineer places Master PID_TIC into Out of Service (OS). What happens to Slave PID_FIC/MODE.ACTUAL in each case?",
+    options: [
+      { text: "In (A) Master PID_TIC sheds to MAN while still outputting GoodCascade, so Slave PID_FIC stays in CAS; in (B) Master PID_TIC outputs Bad: Out of Service on CAS_IN, so Slave PID_FIC automatically sheds from CAS to AUTO (FBR PDF p. 243)!", ok: true },
+      { text: "In both (A) and (B), Slave PID_FIC immediately drops into Initialization Manual (IMan) and closes AO_VLV to 0%.", ok: false },
+      { text: "In (A) Slave PID_FIC sheds to MAN, whereas in (B) Slave PID_FIC stays locked in CAS at 0.0 gpm.", ok: false },
+      { text: "Master PID_TIC cannot enter Out of Service while Slave PID_FIC has MODE.TARGET = CAS.", ok: false }
+    ],
+    takeaway: "Memorize FBR PDF p. 243: Bad PV on PID/IN sheds AUTO to MAN (still outputting GoodCascade downstream), whereas Bad status on Slave PID/CAS_IN (such as upstream Master OOS) sheds Slave CAS to AUTO so inner flow control holds its last good setpoint!"
+  },
+  {
+    id: "d31",
+    level: "Decode 31 • PID1/TRACK_OPT = Track if Bad Surviving Controller Switchover (Ch. 10.1.2 & FBR PDF p. 250)",
+    title: "Why Default 'Use Last Good Value' Drops LO on Switchover Whereas 'Track if Bad' Locks Safe",
+    context: "Found in a high-pressure shutdown audit watching FIC_101/PID1 (configured with TRACK_OPT = Track if Bad and TRK_VAL = 0.0%) when peer link '//PT_101/AI1/HI_HI_ACT' fails (Section 10.1.2 & Case 10E)",
+    tokens: [
+      { t: "('//PT_101/AI1/HI_HI_ACT.CST' <= BAD)", cls: "tok-path", tip: "Peer-controller communication link feeding PID1/TRK_IN_D has failed, driving TRK_IN_D.ST = Bad!" },
+      { t: "AND ('//FIC_101/PID1/MODE.ACTUAL' = LO)", cls: "tok-path", tip: "Because PID1/TRACK_OPT is configured to 'Track if Bad' (FBR PDF p. 250), PID1 treats TRK_IN_D.ST = Bad as True even if .CV = False — locking MODE.ACTUAL in purple Local Override (LO)!" },
+      { t: "AND ('//FIC_101/PID1/OUT.CV' = 0.0)", cls: "tok-path", tip: "Holds valve demand deterministically at TRK_VAL = 0.0% across redundant controller switchovers!" }
+    ],
+    question: "Why does Official FBR PDF p. 250 warn against leaving PID1/TRACK_OPT at its factory default 'Use Last Good Value' on critical cross-controller safety tracking wires?",
+    options: [
+      { text: "Because 'Use Last Good Value' does NOT preserve the last good tracking value across a redundant controller switchover (and stays False if the wire breaks before a trip), whereas 'Track if Bad' deterministically forces LO at TRK_VAL whenever TRK_IN_D.ST = Bad!", ok: true },
+      { text: "Because 'Use Last Good Value' forces PID1 into Out of Service (OS) whenever TRK_IN_D = False.", ok: false },
+      { text: "Because 'Track if Bad' disables CONTROL_OPTS 'Track in Manual' so operators can open the valve in MAN.", ok: false },
+      { text: "Because TRACK_OPT only exists on Foundation Fieldbus AO blocks alongside FSTATE_VAL.", ok: false }
+    ],
+    takeaway: "On safety tracking loops (FBR PDF pp. 244, 250): place PID in OOS to enable Track Enable + Track in Manual, set safe TRK_VAL (0.0% single-valve vs 50.0% split-range!), and set TRACK_OPT = Track if Bad!"
+  },
+  {
+    id: "d32",
+    level: "Decode 32 • PCSD OPR_CMD_MASK = 47 Environmental Lockout & MONITOR Fault Split (Ch. 11.1.2 & 11.5)",
+    title: "Decoding Binary OPR_CMD_MASK = 47 & Splitting SENTINEL_MONITOR vs. HOLD_MONITOR Trips",
+    context: "Found in a 2:00 AM post-mortem watch on real-plant PCSD Equipment Module 3WT-0001-NEUT (_EM_CMD32_140 on 3N1-CTR-03) right after COMMAND_00003 (TREAT) aborted into COMMAND_00000 (HOLD) (Sections 11.1.2 & 11.5)",
+    tokens: [
+      { t: "('//3WT-0001-NEUT/OPR_CMD_MASK.CV' = 47)", cls: "tok-path", tip: "Binary sum 1 (HOLD) + 2 (IDLE) + 4 (TRANSFER) + 8 (TREAT) + 0 (Bit 4 = 16 DISCHARGE masked off!) + 32 (OFF) = 47 — preventing operators from manually clicking DISCHARGE on untreated waste!" },
+      { t: "AND ('//3WT-0001-NEUT/MONITOR/SENTINEL_MONITOR/SM_FAILURE.CV' = FALSE)", cls: "tok-path", tip: "Proves all 17 monitored physical field devices (SM_01..SM_17 = True) are healthy — no stuck valve or tripped pump caused HOLD!" },
+      { t: "AND ('//3WT-0001-NEUT/MONITOR/HOLD_MONITOR/HM_FAILURE.CV' = TRUE)", cls: "tok-path", tip: "Proves a process condition on HM_AT1 (such as HM_01 = TMR1 90-minute Excessive Treatment Timeout) triggered COMMAND_00000 (HOLD)!" }
+    ],
+    question: "What two plant facts does this expression prove together on 3WT-0001-NEUT?",
+    options: [
+      { text: "1) Bit 4 (16 = DISCHARGE) is deliberately masked to 0 inside OPR_CMD_MASK = 47 so operators cannot manually dump untreated waste to the sewer, and 2) HOLD was triggered by a process watchdog in HOLD_MONITOR (such as 90-minute TMR1 timeout), NOT a broken physical valve or pump in SENTINEL_MONITOR!", ok: true },
+      { text: "1) OPR_CMD_MASK = 47 means 47 shared Control Modules are bound, and 2) pump P02 failed to confirm running within CFM_ACT1_TIME.", ok: false },
+      { text: "1) The operator faceplate button for DISCHARGE is broken in Graphics Studio, and 2) unbound template stubs DEV20–DEV32 tripped HOLD_MONITOR.", ok: false },
+      { text: "1) HOLD_REQ is False in OFF mode, and 2) software helper 3WT-0001-AI02AVG tripped SM_18 inside SENTINEL_MONITOR.", ok: false }
+    ],
+    takeaway: "Memorize PCSD triage (Ch. 11.1.2 & 11.5): OPR_CMD_MASK = 47 (63 minus Bit 4 = 16) locks out manual DISCHARGE, SENTINEL_MONITOR (SM_01..17) catches failed physical devices, and HOLD_MONITOR (HM_01) catches process timeouts like 90-min TMR1!"
+  },
+  {
+    id: "d33",
+    level: "Decode 33 • 4-Tier ALARMS[1] Tie-Breaker & DeltaV Live GEM Icon Priority Masking (Ch. 12.1 & COURSE p. 279 / LIVE p. 46)",
+    title: "Why Unack Inactive Advisory (Pri 7) Beats Ack Active Critical (Pri 15) & Why Bad IO Hides SIMULATE",
+    context: "Found during a 2:00 AM workstation audit on CM_FEED_XV right after a technician repaired a Bad IO channel fault and watched a 'Simulate Active' icon suddenly appear while ALARMS[1] still showed an inactive Advisory alarm (Section 12.1)",
+    tokens: [
+      { t: "('//CM_FEED_XV/ALARMS[1].NALM' = TRUE)", cls: "tok-path", tip: "Tier 1 of DeltaV's 4-tier ALARMS[1] ranking (Course 7009 p. 279): Unacknowledged (NALM = 1) ALWAYS outranks Acknowledged — even if the unacknowledged alarm is Inactive Priority 7 Advisory while an Acknowledged Active Priority 15 Critical alarm exists!" },
+      { t: "AND ('//CM_FEED_XV/AI1/SIMULATE.CV' = TRUE)", cls: "tok-path", tip: "Per DeltaV Live Training p. 46, GEM icon priority is: 1. Not Running (MSTATUS) > 2. Bad IO (BLOCK_ERR) > 3. Simulate Active (SIMULATE) — so Bad IO masked SIMULATE = TRUE the entire time until Bad IO cleared!" }
+    ],
+    question: "Which two official Emerson workstation rules explain both 2:00 AM observations on CM_FEED_XV?",
+    options: [
+      { text: "1) ALARMS[1] ranks by Unacknowledged > Active > Priority (15..3) > Newer Timestamp (so Unack Inactive Pri 7 beats Ack Active Pri 15!), and 2) DeltaV Live GEMs stack Not Running > Bad IO > Simulate Active (so Bad IO hid the already-enabled SIMULATE flag until repaired)!", ok: true },
+      { text: "1) Advisory Priority 7 outranks Critical Priority 15 in DeltaV, and 2) clearing BLOCK_ERR automatically turns SIMULATE := TRUE on AI blocks.", ok: false },
+      { text: "1) ALARMS[1] sorts strictly alphabetically by alarm tag name, and 2) DeltaV Live displays all active GEM status icons side by side without masking.", ok: false },
+      { text: "1) Inactive alarms cannot appear in ALARMS[1], and 2) Graphics Studio Quick Online View runs in an isolated local simulation sandbox.", ok: false }
+    ],
+    takeaway: "Memorize both Ch. 12 hierarchies cold: GEM Icon Masking = Not Running (MSTATUS) > Bad IO (BLOCK_ERR) > Simulate Active (SIMULATE) (LIVE p. 46); ALARMS[1] Ranking = 1. Unack > 2. Active > 3. Priority (15..3) > 4. Newer Timestamp (COURSE p. 279)!"
   }
 ];
 
@@ -1506,6 +1638,105 @@ const BUILD_DRILLS = [
     chips: ["'/FAIL_MONITOR/BFI1/RESET_IN.CV'", "'^/BFI1/RESET_IN.CV'", "'/FAIL_MONITOR/BFI1/RESET_IN_D.CV'", ":=", "=", "1", "0", ";"],
     canon: "'/FAIL_MONITOR/BFI1/RESET_IN.CV' := 1;",
     validate: (norm) => norm === "'/fail_monitor/bfi1/reset_in.cv':=1" || norm === "'/fail_monitor/bfi1/reset_in.cv':=true"
+  },
+  {
+    id: "b29",
+    level: "Forge 29 • Course 7017 p. 27 Input-Side PID MAN Shed Triage (Ch. 6.0 & 6.1)",
+    kind: "cond",
+    title: "Detect Input-Side Transmitter Fault Shedding FIC_101/PID1 From AUTO to MAN",
+    prompt: "Per Course 7017 p. 27 (Ch. 6.0 Row 7), while TARGET = AUTO + ACTUAL = IMAN points downstream to the OUTPUT side, TARGET = AUTO + ACTUAL = MAN points upstream to the INPUT side! Write the CND triage check testing ('//FIC_101/PID1/MODE.TARGET' = AUTO) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN) AND ('//FIC_101/AI1/OUT.ST' <= BAD).",
+    hint: "('//FIC_101/PID1/MODE.TARGET' = AUTO) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN) AND ('//FIC_101/AI1/OUT.ST' <= BAD)",
+    chips: ["'//FIC_101/PID1/MODE.TARGET'", "=", "AUTO", "AND", "'//FIC_101/PID1/MODE.ACTUAL'", "MAN", "IMAN", "'//FIC_101/AI1/OUT.ST'", "<=", "BAD"],
+    canon: "('//FIC_101/PID1/MODE.TARGET' = AUTO) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN) AND ('//FIC_101/AI1/OUT.ST' <= BAD)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//fic_101/pid1/mode.target'=autoand'//fic_101/pid1/mode.actual'=manand'//fic_101/ai1/out.st'<=bad";
+    }
+  },
+  {
+    id: "b30",
+    level: "Forge 30 • Subordinate Contained-CM Dual Valve Health Watchdog (Ch. 7.1.2 & Course 7017 p. 237)",
+    kind: "cond",
+    title: "Monitor Both Subordinate Contained Valves Inside EM_2STAGE_VLV Using '^/'",
+    prompt: "Inside State-Driven Equipment Module Class EM_2STAGE_VLV (Ch. 7.4), both CM_DRIB_XV and CM_BULK_XV are Subordinate (contained) Control Modules dragged directly onto the Equipment Module Class (so using '//' would hardcode one unit!). Write the CND watchdog checking whether EITHER Subordinate valve's PV.ST is <= BAD: ('^/CM_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD).",
+    hint: "('^/CM_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD)",
+    chips: ["(", "'^/CM_DRIB_XV/PV.ST'", "'^/CM_BULK_XV/PV.ST'", "'//CM_DRIB_XV/PV.ST'", "<=", "BAD", "GOOD", ")", "OR", "AND"],
+    canon: "('^/CM_DRIB_XV/PV.ST' <= BAD) OR ('^/CM_BULK_XV/PV.ST' <= BAD)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'^/cm_drib_xv/pv.st'<=bador'^/cm_bulk_xv/pv.st'<=bad"
+          || s === "'^/cm_bulk_xv/pv.st'<=bador'^/cm_drib_xv/pv.st'<=bad";
+    }
+  },
+  {
+    id: "b31",
+    level: "Forge 31 • Complete 4-Clause Regulatory Flow & Closed-Loop Permissive (Ch. 8.4 Problem 6)",
+    kind: "cond",
+    title: "Verify Healthy Flow Status, Flow > 50.0 gpm, PID1 in AUTO & AO1 in CAS",
+    prompt: "Write the complete 4-clause CND permissive from Chapter 8 Mastery Problem 6 verifying FIC_101 has healthy flow status (covering GoodNonCascade and GoodCascade), flow above 50.0 gpm, PID1 in AUTO, and AO1 closed in CAS: ('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/AI1/OUT.CV' > 50.0) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS).",
+    hint: "('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/AI1/OUT.CV' > 50.0) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)",
+    chips: ["(", "'//FIC_101/AI1/OUT.ST'", ">=", "GOOD", ")", "AND", "'//FIC_101/AI1/OUT.CV'", ">", "50.0", "'//FIC_101/PID1/MODE.ACTUAL'", "=", "AUTO", "'//FIC_101/AO1/MODE.ACTUAL'", "CAS"],
+    canon: "('//FIC_101/AI1/OUT.ST' >= GOOD) AND ('//FIC_101/AI1/OUT.CV' > 50.0) AND ('//FIC_101/PID1/MODE.ACTUAL' = AUTO) AND ('//FIC_101/AO1/MODE.ACTUAL' = CAS)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//fic_101/ai1/out.st'>=goodand'//fic_101/ai1/out.cv'>50.0and'//fic_101/pid1/mode.actual'=autoand'//fic_101/ao1/mode.actual'=cas"
+          || s === "'//fic_101/ai1/out.st'>=goodand'//fic_101/ai1/out.cv'>50and'//fic_101/pid1/mode.actual'=autoand'//fic_101/ao1/mode.actual'=cas";
+    }
+  },
+  {
+    id: "b32",
+    level: "Forge 32 • Supervisory RCAS Mode & External Setpoint Ramp Completion Check (Ch. 9.1.3 & FBR PDF p. 249)",
+    kind: "cond",
+    title: "Verify Real-Plant 3WT-0001-AIC002 Is Closed in RCAS & AI02RMP Has Finished Ramping",
+    prompt: "Per Official FBR PDF p. 249 (Section 9.1.3 & Case 9F), PID SP_RATE_UP/DN works ONLY in Auto mode — which is why real-plant 3WT-0001-AIC002 runs in Remote Cascade (RCAS) driven by external Ramp CM 3WT-0001-AI02RMP! Write the CND condition verifying ('//3WT-0001-AIC002/PID1/MODE.ACTUAL' = RCAS) AND ('//3WT-0001-AI02RMP/RAMP_COMPLETE.CV' = TRUE).",
+    hint: "('//3WT-0001-AIC002/PID1/MODE.ACTUAL' = RCAS) AND ('//3WT-0001-AI02RMP/RAMP_COMPLETE.CV' = TRUE)",
+    chips: ["(", "'//3WT-0001-AIC002/PID1/MODE.ACTUAL'", "=", "RCAS", "CAS", ")", "AND", "'//3WT-0001-AI02RMP/RAMP_COMPLETE.CV'", "TRUE"],
+    canon: "('//3WT-0001-AIC002/PID1/MODE.ACTUAL' = RCAS) AND ('//3WT-0001-AI02RMP/RAMP_COMPLETE.CV' = TRUE)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//3wt-0001-aic002/pid1/mode.actual'=rcasand'//3wt-0001-ai02rmp/ramp_complete.cv'=true"
+          || s === "'//3wt-0001-aic002/pid1/mode.actual'=rcasand'//3wt-0001-ai02rmp/ramp_complete.cv'=1";
+    }
+  },
+  {
+    id: "b33",
+    level: "Forge 33 • ISEL1 MIN_GOOD = 2 Quorum-Loss & PID1 MAN-Shed Detection (Ch. 10.2.1 & FBR PDF p. 203)",
+    kind: "cond",
+    title: "Detect Double Thermocouple Failure Dropping ISEL1 Below MIN_GOOD = 2 & Shedding PID1 to MAN",
+    prompt: "Per Official FBR PDF p. 203 (Table 10.2.1 Row 6), when 2 of 3 reactor thermocouples fail so usable inputs (1) fall below ISEL1/MIN_GOOD (2), ISEL1 sets OUT.ST = Bad — automatically shedding downstream PID1 from AUTO to MAN! Write the CND alarm expression testing ('//FIC_101/ISEL1/OUT.ST' <= BAD) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN).",
+    hint: "('//FIC_101/ISEL1/OUT.ST' <= BAD) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN)",
+    chips: ["(", "'//FIC_101/ISEL1/OUT.ST'", "<=", "BAD", "GOOD", ")", "AND", "'//FIC_101/PID1/MODE.ACTUAL'", "=", "MAN", "LO"],
+    canon: "('//FIC_101/ISEL1/OUT.ST' <= BAD) AND ('//FIC_101/PID1/MODE.ACTUAL' = MAN)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//fic_101/isel1/out.st'<=badand'//fic_101/pid1/mode.actual'=man";
+    }
+  },
+  {
+    id: "b34",
+    level: "Forge 34 • PCSD TRANSFER Stop Transition Using TP006 = 15% & TP002 = 80% (Ch. 11.3.2 & 11.4)",
+    kind: "cond",
+    title: "End COMMAND_00002 (TRANSFER) When EQ Tank Hits Low Heel TP006 (15%) OR Neut Tank Reaches TP002 (80%)",
+    prompt: "In 3WT-0001-NEUT (Section 11.3.2), TP001 (50%) and TP006 (15%) share a duplicate database DESC, yet TP006 is the Equalization Tank low-stop threshold (CND1 #42) while TP002 (80%) is the Neutralization Tank fill target! Write the T9900 transition ending TRANSFER S0100 when ('//3WT-0001-LI001/AI1/OUT.CV' <= '^/TP006_VALUE.CV') OR ('//3WT-0001-LI002/AI1/OUT.CV' >= '^/TP002_VALUE.CV').",
+    hint: "('//3WT-0001-LI001/AI1/OUT.CV' <= '^/TP006_VALUE.CV') OR ('//3WT-0001-LI002/AI1/OUT.CV' >= '^/TP002_VALUE.CV')",
+    chips: ["(", "'//3WT-0001-LI001/AI1/OUT.CV'", "<=", ">=", "'^/TP006_VALUE.CV'", "'^/TP001_VALUE.CV'", ")", "OR", "'//3WT-0001-LI002/AI1/OUT.CV'", "'^/TP002_VALUE.CV'"],
+    canon: "('//3WT-0001-LI001/AI1/OUT.CV' <= '^/TP006_VALUE.CV') OR ('//3WT-0001-LI002/AI1/OUT.CV' >= '^/TP002_VALUE.CV')",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//3wt-0001-li001/ai1/out.cv'<='^/tp006_value.cv'or'//3wt-0001-li002/ai1/out.cv'>='^/tp002_value.cv'"
+          || s === "'//3wt-0001-li002/ai1/out.cv'>='^/tp002_value.cv'or'//3wt-0001-li001/ai1/out.cv'<='^/tp006_value.cv'";
+    }
+  },
+  {
+    id: "b35",
+    level: "Forge 35 • Programmatic Mass Alarm Acknowledge via ALARMS.F_MACK := 1 (Ch. 12.1.1 & Course 7009 p. 285)",
+    kind: "assign",
+    title: "Acknowledge All Alarms on CM_FEED_XV So Active Critical Priority-15 Alarm Surfaces in ALARMS[1]",
+    prompt: "Per Official Course 7009 p. 285 (Section 12.1.1), writing 1 to a Control Module's or Equipment Module's 'ALARMS.F_MACK' field acknowledges all alarms on that module (and auto-resets to 0), allowing Tier 2 (Active > Inactive) and Tier 3 (Priority 15..3) to promote any active Critical alarm into ALARMS[1]! Write the Action assignment acknowledging all alarms on '//CM_FEED_XV/ALARMS.F_MACK'.",
+    hint: "'//CM_FEED_XV/ALARMS.F_MACK' := 1;",
+    chips: ["'//CM_FEED_XV/ALARMS.F_MACK'", "'//CM_FEED_XV/ALARMS[1].NALM'", ":=", "=", "1;", "0;"],
+    canon: "'//CM_FEED_XV/ALARMS.F_MACK' := 1;",
+    validate: (norm) => norm === "'//cm_feed_xv/alarms.f_mack':=1" || norm === "'//cm_feed_xv/alarms.f_mack':=true"
   }
 ];
 
@@ -1806,6 +2037,105 @@ const DEBUG_DRILLS = [
     chips: ["'/+/RESTART_TYPE.CV'", "'^/RESTART_TYPE.CV'", ":=", "=", "'$phase_restart_types:Continue'", "'$phase_restart_types:From_Start'", ";"],
     canon: "'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';",
     validate: (norm) => norm === "'/+/restart_type.cv':='$phase_restart_types:continue'"
+  },
+  {
+    id: "x25",
+    level: "Bug Hunt 25 • Unlocking DC_STATE = Locked After Interlock Clears (Ch. 6.0–6.1 & FBR p. 421)",
+    kind: "assign",
+    title: "CM_PMP_101 Stays Stuck in Purple LO ('Locked') & Rejects MODE.ACTUAL Write!",
+    symptom: "After clearing INTERLOCK_D back to 1 on CM_PMP_101 (configured with SP Track + Reset Required), DC1 stays in purple LO with DC_STATE = 'Locked'. A junior engineer wrote this Action trying to force DC1 back to AUTO — fix BOTH the read-only parameter bug AND write the official reset pulse that unlocks DC_STATE = Locked!",
+    buggy: "'//CM_PMP_101/DC1/MODE.ACTUAL' := AUTO;",
+    whyBug: "1) MODE.ACTUAL is strictly read-only (calculated every scan by DC1's mode-priority hierarchy)! 2) Even MODE.TARGET is already AUTO — with Reset Required enabled in DEVICE_OPTS, clearing INTERLOCK_D holds DC_STATE = Locked in LO until an operator or Equipment Module pulses '//CM_PMP_101/DC1/RESET_D.CV' := 1; (FBR p. 421)!",
+    chips: ["'//CM_PMP_101/DC1/RESET_D.CV'", "'//CM_PMP_101/DC1/MODE.ACTUAL'", "'//CM_PMP_101/DC1/MODE.TARGET'", ":=", "=", "1", "AUTO", ";"],
+    canon: "'//CM_PMP_101/DC1/RESET_D.CV' := 1;",
+    validate: (norm) => norm === "'//cm_pmp_101/dc1/reset_d.cv':=1" || norm === "'//cm_pmp_101/dc1/reset_d.cv':=true"
+  },
+  {
+    id: "x26",
+    level: "Bug Hunt 26 • Commanding a State-Driven EM From a Unit Phase [P] Action (Ch. 7.0 & CONFIG p. 487)",
+    kind: "assign",
+    title: "Unit Phase Step Fails to Command EM_XFER_HDR & Tries Comparing Read-Only A_PV!",
+    symptom: "Inside a Unit Phase [P] Pulse Step Action intended to command State-Driven EM_XFER_HDR to 'em_hdr:ROUTE_TANK_A', a rookie targeted read-only confirmed state A_PV.CV and typed '=' instead of ':='! Fix BOTH bugs so the Action writes 'em_hdr:ROUTE_TANK_A' into '//EM_XFER_HDR/A_COMMAND.CV'!",
+    buggy: "'//EM_XFER_HDR/A_PV.CV' = 'em_hdr:ROUTE_TANK_A'",
+    whyBug: "1) A_PV.CV is the Equipment Module's read-only confirmed state output (never write to A_PV or attach Data Entry Expert to it, CONFIG p. 487 — command the EM via '//EM_XFER_HDR/A_COMMAND.CV', Course 7016 p. 180)! 2) SFC Step Actions require assignment ':=' + ';', never comparison '='!",
+    chips: ["'//EM_XFER_HDR/A_COMMAND.CV'", "'//EM_XFER_HDR/A_PV.CV'", ":=", "=", "'em_hdr:ROUTE_TANK_A'", "'em_hdr:Idle'", ";"],
+    canon: "'//EM_XFER_HDR/A_COMMAND.CV' := 'em_hdr:ROUTE_TANK_A';",
+    validate: (norm, raw) => norm === "'//em_xfer_hdr/a_command.cv':='em_hdr:route_tank_a'" && (!raw || cleanQuotes(raw).includes("'em_hdr:ROUTE_TANK_A'"))
+  },
+  {
+    id: "x27",
+    level: "Bug Hunt 27 • AI1/OUT.CV (Engineering kg) vs AO1/OUT.CV (0–100% Command) & >= GOOD (Ch. 8.1.3.6)",
+    kind: "cond",
+    title: "High-Weight Tank Cutoff Never Trips at 4,500 kg & Rejects GoodCascade!",
+    symptom: "On a 0..5,000 kg mix tank (Section 8.1.3), this CND high-weight cutoff expression NEVER turns True even when the tank reaches 4,800 kg — because the author bound the weight comparison to AO1/OUT.CV (0–100% electrical output command!) instead of AI1/OUT.CV (0–5,000 kg measurement) AND used naive '= GOOD' instead of '>= GOOD'! Fix BOTH bugs!",
+    buggy: "('//CM_TANK_WT/AO1/OUT.CV' >= 4500.0) AND ('//CM_TANK_WT/AI1/OUT.ST' = GOOD)",
+    whyBug: "1) '//CM_TANK_WT/AO1/OUT.CV' is AO1's 0–100% output command to IO_OUT (never 4,500 kg!) — the scaled 0–5,000 kg tank weight measurement lives on '//CM_TANK_WT/AI1/OUT.CV' (Section 8.1.3)! 2) '= GOOD' rejects GoodCascade (192..255); always write '>= GOOD' (CONFIG p. 81)!",
+    chips: ["(", "'//CM_TANK_WT/AI1/OUT.CV'", "'//CM_TANK_WT/AO1/OUT.CV'", ">=", "=", "4500.0", ")", "AND", "'//CM_TANK_WT/AI1/OUT.ST'", "GOOD"],
+    canon: "('//CM_TANK_WT/AI1/OUT.CV' >= 4500.0) AND ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//cm_tank_wt/ai1/out.cv'>=4500.0and'//cm_tank_wt/ai1/out.st'>=good"
+          || s === "'//cm_tank_wt/ai1/out.cv'>=4500and'//cm_tank_wt/ai1/out.st'>=good";
+    }
+  },
+  {
+    id: "x28",
+    level: "Bug Hunt 28 • Double CTLSL1 Override Bug: No CAS Mode & Zero SELECTED Parameter (Ch. 9.2 & FBR pp. 187–190)",
+    kind: "cond",
+    title: "High-Pressure Override Alarm Condition Fails Compilation on CTLSL1!",
+    symptom: "In Section 9.3.3 Slow-Motion Breakdown, a junior engineer wrote this CND expression to detect when CASCADE_201's Low-Select Control Selector (CTLSL1) is actively pinching the valve via PID_HI_PRESS — hitting TWO official FBR pp. 187–190 errors at once! Fix BOTH bugs so it checks CTLSL1/MODE.ACTUAL = AUTO and PID_HI_PRESS/OUT.CV < PID_FLOW/OUT.CV!",
+    buggy: "('//CASCADE_201/CTLSL1/MODE.ACTUAL' = CAS) AND ('//CASCADE_201/CTLSL1/SELECTED.CV' = 2)",
+    whyBug: "1) Per FBR PDF p. 187, CTLSL supports ONLY 4 modes (OOS, IMan, Man, Auto) — Cas is NOT a supported mode; CTLSL1 runs closed-loop in AUTO! 2) Per FBR PDF pp. 188–190, CTLSL has NO SELECTED parameter (SELECTED belongs to ISEL in Ch. 10) — detect Low-Select takeover by testing ('//CASCADE_201/PID_HI_PRESS/OUT.CV' < '//CASCADE_201/PID_FLOW/OUT.CV')!",
+    chips: ["(", "'//CASCADE_201/CTLSL1/MODE.ACTUAL'", "=", "AUTO", "CAS", ")", "AND", "'//CASCADE_201/PID_HI_PRESS/OUT.CV'", "<", "'//CASCADE_201/PID_FLOW/OUT.CV'"],
+    canon: "('//CASCADE_201/CTLSL1/MODE.ACTUAL' = AUTO) AND ('//CASCADE_201/PID_HI_PRESS/OUT.CV' < '//CASCADE_201/PID_FLOW/OUT.CV')",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//cascade_201/ctlsl1/mode.actual'=autoand'//cascade_201/pid_hi_press/out.cv'<'//cascade_201/pid_flow/out.cv'"
+          || s === "'//cascade_201/ctlsl1/mode.actual'=autoand'//cascade_201/pid_flow/out.cv'>'//cascade_201/pid_hi_press/out.cv'";
+    }
+  },
+  {
+    id: "x29",
+    level: "Bug Hunt 29 • ISEL Underscore Pin ('IN_1' vs SGSL 'IN1'), >= GOOD & OP_SELECT = 0 (Ch. 10.2 & FBR pp. 200–203)",
+    kind: "cond",
+    title: "2oo3 Voter Readiness Check Fails Pin Spelling, Rejects GoodCascade & Leaves IN_2 Manually Locked!",
+    symptom: "Before starting exothermic batch heating, an engineer wrote this CND check on FIC_101/ISEL1 — making 3 classic Section 10.2 mistakes: missing the underscore in ISEL's input pin ('IN1' belongs to SGSL/CALC; ISEL uses 'IN_1'!), using naive '= GOOD' instead of '>= GOOD', and testing 'OP_SELECT.CV = 2' (which locks IN_2 and defeats Middle voting instead of automatic 'OP_SELECT.CV = 0')! Fix all 3 bugs!",
+    buggy: "('//FIC_101/ISEL1/IN1.ST' = GOOD) AND ('//FIC_101/ISEL1/OP_SELECT.CV' = 2)",
+    whyBug: "1) ISEL input pins require an underscore ('IN_1..IN_4', FBR PDF p. 200 — unlike SGSL/CALC 'IN1..IN16')! 2) '= GOOD' misses GoodCascade (192..255) — always write '>= GOOD' (CONFIG p. 81)! 3) Non-zero OP_SELECT (1..4) hard-locks one input and bypasses SELECT_TYPE = Middle — automatic 2oo3 voting requires 'OP_SELECT.CV' = 0 (Case 10F, FBR PDF p. 203)!",
+    chips: ["(", "'//FIC_101/ISEL1/IN_1.ST'", "'//FIC_101/ISEL1/IN1.ST'", ">=", "=", "GOOD", ")", "AND", "'//FIC_101/ISEL1/OP_SELECT.CV'", "0", "2"],
+    canon: "('//FIC_101/ISEL1/IN_1.ST' >= GOOD) AND ('//FIC_101/ISEL1/OP_SELECT.CV' = 0)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//fic_101/isel1/in_1.st'>=goodand'//fic_101/isel1/op_select.cv'=0";
+    }
+  },
+  {
+    id: "x30",
+    level: "Bug Hunt 30 • SPLTR1 Non-Existent MAN Mode & Missing Underscore on OUT_1 Pin (Ch. 11.6 & FBR PDF pp. 303, 306)",
+    kind: "cond",
+    title: "Split-Range pH Guard Checks Illegal MAN Mode & Misspells SPLTR1/OUT_1!",
+    symptom: "Before opening an acid-line maintenance drain on 3WT-0001-AIC002, an engineer wrote a CND check verifying SPLTR1 is running in closed-loop Cascade from PID1 with Acid output at 0.0% — making two classic Section 11.6 mistakes: testing 'MODE.ACTUAL = MAN' (SPLTR supports OOS, IMan, Auto, and Cas ONLY — Man does NOT exist!) and omitting the underscore on 'SPLTR1/OUT1.CV' (official SPLTR pin is 'OUT_1.CV', FBR PDF p. 303)! Fix both bugs!",
+    buggy: "('//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL' = MAN) AND ('//3WT-0001-AIC002/SPLTR1/OUT1.CV' = 0.0)",
+    whyBug: "1) Per FBR PDF p. 306, SPLTR supports ONLY OOS, IMan, Auto, and Cas — Man mode is NOT permitted on a Splitter block; normal closed-loop operation from PID1 is CAS! 2) Per FBR PDF p. 303, SPLTR block pins require underscores ('OUT_1', 'OUT_2', 'BKCAL_IN_1', 'BKCAL_IN_2')!",
+    chips: ["(", "'//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL'", "=", "CAS", "MAN", ")", "AND", "'//3WT-0001-AIC002/SPLTR1/OUT_1.CV'", "'//3WT-0001-AIC002/SPLTR1/OUT1.CV'", "0.0"],
+    canon: "('//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL' = CAS) AND ('//3WT-0001-AIC002/SPLTR1/OUT_1.CV' = 0.0)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'//3wt-0001-aic002/spltr1/mode.actual'=casand'//3wt-0001-aic002/spltr1/out_1.cv'=0.0"
+          || s === "'//3wt-0001-aic002/spltr1/mode.actual'=casand'//3wt-0001-aic002/spltr1/out_1.cv'=0";
+    }
+  },
+  {
+    id: "x31",
+    level: "Bug Hunt 31 • Writing to Read-Only ALARMS[1].NALM Instead of ALARMS.F_MACK := 1 (Ch. 12.1.1 & Course 7009 p. 285)",
+    kind: "assign",
+    title: "Reset Step Tries to Clear Unacknowledged Alarm by Writing to Read-Only ALARMS[1].NALM!",
+    symptom: "In an Equipment Module reset step, an engineer tried to acknowledge CM_FEED_XV's alarms by writing 0 to '//CM_FEED_XV/ALARMS[1].NALM' — but Control Studio rejects writing to read-only ALARMS[1] summary fields (CUALM, LAALM, NALM, OPSUP)! Replace it with the official mass-acknowledge assignment ('//CM_FEED_XV/ALARMS.F_MACK' := 1;)!",
+    buggy: "'//CM_FEED_XV/ALARMS[1].NALM' := 0;",
+    whyBug: "Per Course 7009 p. 285 (Section 12.1.1), ALARMS[1].CUALM, LAALM, NALM, and OPSUP are strictly read-only alarm summary fields! To acknowledge all alarms on CM_FEED_XV from Structured Text, write 1 to '//CM_FEED_XV/ALARMS.F_MACK' := 1; (DeltaV automatically resets F_MACK back to 0)!",
+    chips: ["'//CM_FEED_XV/ALARMS.F_MACK'", "'//CM_FEED_XV/ALARMS[1].NALM'", ":=", "1;", "0;"],
+    canon: "'//CM_FEED_XV/ALARMS.F_MACK' := 1;",
+    validate: (norm) => norm === "'//cm_feed_xv/alarms.f_mack':=1" || norm === "'//cm_feed_xv/alarms.f_mack':=true"
   }
 ];
 
@@ -1858,12 +2188,22 @@ function getSectionRoleLabel(tok, idx, kind) {
   return "Value";
 }
 
+function sectionTokensMatch(uTok, cTok) {
+  if (!uTok || !cTok) return false;
+  const cu = cleanQuotes(uTok).replace(/;+$/, "").trim();
+  const cc = cleanQuotes(cTok).replace(/;+$/, "").trim();
+  if (cc.startsWith("'") && cc.includes(":")) {
+    return cu === cc;
+  }
+  return normSingleSection(uTok) === normSingleSection(cTok);
+}
+
 function computeSectionStates(rawDraft, drill) {
   const cToks = tokenizeSections(drill.canon);
   const uToks = tokenizeSections(rawDraft);
   let firstPending = -1;
   const items = cToks.map((cTok, idx) => {
-    const matched = idx < uToks.length && normSingleSection(uToks[idx]) === normSingleSection(cTok);
+    const matched = idx < uToks.length && sectionTokensMatch(uToks[idx], cTok);
     if (!matched && firstPending === -1) firstPending = idx;
     return {
       idx,
@@ -1888,7 +2228,7 @@ function applyCompleteNextSection(rawDraft, drill) {
 
   const k = firstPending;
   const nextToks = uToks.slice();
-  if (k < nextToks.length && k + 1 < cToks.length && normSingleSection(nextToks[k]) === normSingleSection(cToks[k + 1]) && nextToks.length < cToks.length) {
+  if (k < nextToks.length && k + 1 < cToks.length && sectionTokensMatch(nextToks[k], cToks[k + 1]) && nextToks.length < cToks.length) {
     nextToks.splice(k, 0, cToks[k]);
   } else if (k < nextToks.length) {
     nextToks[k] = cToks[k];
@@ -1896,7 +2236,7 @@ function applyCompleteNextSection(rawDraft, drill) {
     nextToks.push(cToks[k]);
   }
   // If every canonical section now matches and last canon token ends with ';', preserve ';'
-  const allMatchNow = cToks.every((ct, i) => i < nextToks.length && normSingleSection(nextToks[i]) === normSingleSection(ct));
+  const allMatchNow = cToks.every((ct, i) => i < nextToks.length && sectionTokensMatch(nextToks[i], ct));
   if (allMatchNow) {
     nextToks.length = cToks.length;
     if (cToks[cToks.length - 1].endsWith(";") && !nextToks[cToks.length - 1].endsWith(";")) {
@@ -1947,6 +2287,27 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Path Error (Ch. 0.5 / 3.4.3): A DC block has CAS_IN_D and SP_D — NO parameter named CAS_SP! CAS_SP lives on the CM front door ('//CM_NAME/CAS_SP.CV')." };
   }
 
+  // Catch non-existent SELECTED parameter or unsupported CAS mode on CTLSL (FBR PDF pp. 187–190)
+  if (/\/CTLSL\d*\/SELECTED\b/i.test(s)) {
+    return { ok: false, msg: "Official Block Error (FBR PDF pp. 188–190 • Ch. 9.2): CTLSL has NO SELECTED parameter (SELECTED belongs to ISEL)! Compare upstream PID OUT.CV values while CTLSL/MODE.ACTUAL = AUTO." };
+  }
+  if (/\/CTLSL\d*\/MODE\.(TARGET|ACTUAL)'\s*(:=|=)\s*CAS\b/i.test(s)) {
+    return { ok: false, msg: "Official Mode Error (FBR PDF p. 187 • Ch. 9.2): CTLSL supports ONLY 4 modes (OOS, IMan, Man, Auto) — Cas does NOT exist on a Control Selector! Use AUTO." };
+  }
+
+  // Catch missing underscore on ISEL input pin (IN_1..IN_4 vs SGSL/CALC IN1..IN16, FBR PDF p. 200)
+  if (/\/ISEL\d*\/IN[1-8]\b/i.test(s)) {
+    return { ok: false, msg: "Pin Spelling Error (FBR PDF p. 200 • Ch. 10.2): ISEL input pins require an underscore ('IN_1..IN_4'), unlike SGSL and CALC ('IN1..IN16')!" };
+  }
+
+  // Catch non-existent MAN mode or missing underscore on SPLTR pins (FBR PDF pp. 303, 306 • Ch. 11.6)
+  if (/\/SPLTR\d*\/MODE\.(TARGET|ACTUAL)'\s*(:=|=)\s*MAN\b/i.test(s)) {
+    return { ok: false, msg: "Official Mode Error (FBR PDF p. 306 • Ch. 11.6): SPLTR supports ONLY 4 modes (OOS, IMan, Auto, Cas) — Man is NOT permitted on a Splitter block! Use CAS (closed-loop) or AUTO (bench test)." };
+  }
+  if (/\/SPLTR\d*\/(OUT[12]|BKCAL_IN[12])\b/i.test(s)) {
+    return { ok: false, msg: "Pin Spelling Error (FBR PDF p. 303 • Ch. 11.6): SPLTR function block pins require an underscore ('OUT_1', 'OUT_2', 'BKCAL_IN_1', 'BKCAL_IN_2')!" };
+  }
+
   // Catch EM-root '^/PENDING_CONFIRMS' instead of step-scoped 'STEP_NAME/PENDING_CONFIRMS'
   if (/'\^\/(PENDING_CONFIRMS|FAILED_CONFIRMS|CONFIRM_FAIL)\b/i.test(s)) {
     return { ok: false, msg: "Path Error (CONFIG PDF p. 86 • Ch. 4.1.2): Pulse confirm parameters live on the SFC Step itself ('STEP_NAME/PENDING_CONFIRMS.CV' & 'STEP_NAME/CONFIRM_FAIL.CV'), NEVER at EM root '^/'!" };
@@ -1974,6 +2335,16 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
   }
   if (expectedKind === "cond" && hasAssign) {
     return { ok: false, msg: "Condition Error: Transitions & CND blocks test equality with '=' — never ':='!" };
+  }
+
+  // Catch writing to read-only A_PV or A_ERROR on an Equipment Module (CONFIG p. 487)
+  if (expectedKind === "assign" && /\/a_(pv|error)(\.cv)?'\s*:=/i.test(s)) {
+    return { ok: false, msg: "Writability Error (CONFIG p. 487 • Ch. 7.1.1): A_PV and A_ERROR are read-only Equipment Module status outputs! Write requested commands/states to A_COMMAND.CV := ... instead." };
+  }
+
+  // Catch writing to read-only ALARMS[1] summary fields CUALM / LAALM / NALM / OPSUP (Course 7009 p. 285)
+  if (expectedKind === "assign" && /\/alarms(\[\d+\])?\.(cualm|laalm|nalm|opsup)'\s*:=/i.test(s)) {
+    return { ok: false, msg: "Writability Error (Course 7009 p. 285 • Ch. 12.1.1): ALARMS[1].CUALM, LAALM, NALM, and OPSUP are read-only summary fields! Acknowledge alarms via '//MOD/ALARMS.F_MACK' := 1; instead." };
   }
 
   // Catch writing to read-only MODE.ACTUAL or writing non-selectable LO / IMAN to MODE.TARGET (FBR p. 31)

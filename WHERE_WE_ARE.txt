@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-12 (Edition v6.5+ — Study Guide Deep Expansion: Ch. 0–2, Ch. 4 & Ch. 5 [3 WS / 12 Labs Each] & Ch. 3 [3 WS / 14 Labs!],
-                          Ch. 6–10 Full 4-Pillar Engineering Upgrade + Lesson-Grade WS 0A–11;
-                          Visual Explorer 9 Modules / 31 Views • 27 Workshops / 113 Labs / 290 Checkpoints;
-                          Expression Forge 78 Drills; reference.pdf Ch. 0–12 Sync)
+Last Updated: 2026-12-12 (Edition v6.5+ — ALL 13 CHAPTERS [Ch. 0–12] Expanded to 3 Themed Workshops & 12–14 Deep Labs Each!
+                          Ch. 0–2, Ch. 4–6 & Ch. 8–12 [3 WS / 12 Labs Each] + Ch. 3 & Ch. 7 [3 WS / 14 Labs Each] = 39 WS / 160 Labs;
+                          Visual Explorer 9 Modules / 31 Views • 39 Workshops / 160 Labs / 425 Checkpoints;
+                          Expression Forge 99 Drills; reference.pdf 10-Page Ch. 0–12 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -73,14 +73,17 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      DC1/STATE_MASKS 4-Checkbox Decoder/'11' Dual-Switch Fault & MTR-11_ILOCK BFI1
      16-Input First-Out Cascade Trip Latch!)
    - LIVE_SAFETY_12 (Control Studio Live Safety Lab — 2 tabs: Tab 1 DeltaV Live
-     GEM Icon Priority Masking + DLSYS[...] links + 4-Tier ALARMS[1] & F_MACK;
+     GEM Icon Priority Masking & Sub-Badges + DLSYS[...] links + Quick Online
+     View live-write trap + 4-Tier ALARMS[1] & F_MACK + F_ENAB/-NIU suppression;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 27 workshops, 113 labs, 290
-   auto-checked checkpoints. Click '⚡ Load Lab' before each lab: checkpoints
-   only count for the loaded lab, inspection checkpoints need a click on the
-   named block, and '↺ Reset Checks' clears saved progress. Deep links:
-   index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6 through ws14.
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 39 workshops, 160 labs, 425
+   auto-checked checkpoints (3 themed workshops per chapter across all 13
+   chapters Ch. 0 through Ch. 12 = 12 to 14 deep labs per chapter). Click
+   '⚡ Load Lab' before each lab: checkpoints only count for the loaded lab,
+   inspection checkpoints need a click on the named block, and '↺ Reset Checks'
+   clears saved progress. Deep links:
+   index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6, ws6b, ws6c, ws7, ws7b, ws8, ws9, ws9b, ws9c, ws10, ws10b, ws10c, ws11, ws11b, ws11c, ws12, ws12b, ws13, ws14, ws14b, ws14c.
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
    - Gray dotted/dashed (#475569) = REAL DeltaV feedback wires (next-scan delay)
@@ -88,30 +91,47 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 78 self-tested drills across 4 modes + live Section Progress
+   trainer with 99 self-tested drills across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (26 drills — incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD
-     vs = GOOD, Ch. 1.1.2 A_ABT_ON_NEW_CMD=FALSE + A_CMD_CHANGED trap, Ch. 2.1.1b ACT1 FAIL_REQ:=1 latch, Ch. 3.1.2 IMan > LO priority, Ch. 4.2.2 CND5 PRE_OUT_D=1 vs DISABLE=True bypass trap, Ch. 5.1.1 FAIL_MONITOR BLOCK1 4..254 root-cause latch, FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL
-     vs OUT in MAN, AO1 Increase-to-Close MAN trap, cross-controller .CST,
-     Stored Assignment ACTIVE:=False, Unit Alias '//#CHARGE_EM#/' + '/+/',
-     DC1 CAS + FAIL_ACTIVE hardware-jam proof, Subordinate '^/CM_DRIB_XV/PV.ST',
-     5-step BKCAL AO1 TARGET=CAS / ACTUAL=AUTO stall, CTLSL1 AUTO takeover,
-     & BFI1 binary-weighted FIRST_OUT=4 vs OUT_INT=6 root-cause decoder)
-   - Mode 2: Forge Builder (28 drills — incl. Ch. 0.6/0.9 status-guarded
-     .ST >= GOOD AND .CV >= 600.0 cutoff, Ch. 1.1.1 Unit Phase A_PV completion wait, Ch. 2.5.4 Class '$' Shortcut PID1$GAIN.CV, Ch. 3.4.3 Cross-Controller .CST >= GOOD guard, Ch. 4.1.1 Stored Assignment 'S10_CHARGE_OPEN/A2/ACTIVE.CV':=False, Ch. 5.1.1 '/FAIL_MONITOR/BFI1/RESET_IN.CV':=1, AIC002/_REQ_MODE.CV := RCAS;,
-     AI1/FIELD_VAL, DC1/SP_D baton pass, .CST >= GOOD, step-scoped
-     PENDING_CONFIRMS/CONFIRM_FAIL, official '/SAMPLE_VLV.IGN' := TRUE;,
-     Course 7017 p. 27 PID1 TARGET=AUTO + ACTUAL=IMAN output-side check,
-     EM_XFER_HDR CND_HDR_HI > 6.0 bar OR .ST <= BAD override, FIC_101 3-block
-     readiness, CASCADE_201 4-block closed-loop cascade readiness check, &
-     FIC_101 ISEL1 2oo3 quorum + OP_SELECT=0 + PID1 != LO permissive)
-   - Mode 3: Fix the Bug (24 drills — incl. Ch. 0.9 3-bug CAS_SP := 'vlvnc-sp:CLOSE';,
-     Ch. 1.1.1 3-tier Unit Phase A_COMMAND action fix, Ch. 2.4.1 CND '=' vs ':=' fix, Ch. 3.1/3.4.3 illegal '/* */' & MODE.TARGET := LO fix, Ch. 4.1.2 step-scoped PENDING_CONFIRMS+CONFIRM_FAIL & TIME.CV>=5 fix, Ch. 5.1.2 '/+/RESTART_TYPE.CV':='$phase_restart_types:Continue' fix, AI02AVG/_ENABLE_AVG.CV := 1;,
-     DC1/CAS_SP path fix, read-only MODE.ACTUAL, AI1 vs AO1 units/direction,
-     STEP/TIME.CV >= 5 jitter rule, RESTART_LOGIC FAIL_REQ:=0 vs re-tare,
-     DC1 Cascade hardware-jam mode check, EM Class '^/' vs '//' contained CM fix,
-     PID1 option-edit 'OS' vs 'OOS' mode keyword, CTLSL1 AUTO vs CAS mode fix,
-     & BFI1 RESET_IN vs non-existent RESET_IN_D first-out reset fix)
+   - Mode 1: Decode Cold (33 drills — spanning all 13 chapters Ch. 0 through
+     Ch. 12: incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD vs = GOOD, Ch. 1.1.2
+     A_ABT_ON_NEW_CMD=FALSE + A_CMD_CHANGED trap, Ch. 2.1.1b ACT1 FAIL_REQ:=1
+     latch, Ch. 3.1.2 IMan > LO priority, Ch. 4.2.2 CND5 PRE_OUT_D=1 vs
+     DISABLE=True bypass trap, Ch. 5.1.1 FAIL_MONITOR BLOCK1 4..254 root-cause
+     latch, Ch. 6.0 hidden SIMULATE under default BAD_MASK [ABNORM_ACTIVE +
+     Yellow '?' BLOCK_ERR], Ch. 7.2 CND_ALIGN_ALM 8.0s TIME_DURATION + Idle
+     (255) filter, Ch. 8.1.1 AI1=MAN Constant integral-freeze, Ch. 9.1.2 Bad
+     CAS_IN Slave CAS-to-AUTO shed vs Bad IN Master shed, Ch. 10.1.2 TRACK_OPT=
+     Track if Bad across controller switchover, Ch. 11 OPR_CMD_MASK=47 &
+     SENTINEL_MONITOR vs HOLD_MONITOR, Ch. 12 4-Tier ALARMS[1] & GEM masking,
+     FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL vs OUT in MAN, AO1 Increase-to-Close
+     MAN trap, cross-controller .CST, Stored Assignment ACTIVE:=False, Unit
+     Alias '//#CHARGE_EM#/' + '/+/', & BFI1 FIRST_OUT=4 vs OUT_INT=6)
+   - Mode 2: Forge Builder (35 drills — spanning Ch. 0 through Ch. 12: incl.
+     Ch. 0.6/0.9 status-guarded .ST >= GOOD AND .CV >= 600.0 cutoff, Ch. 1.1.1
+     Unit Phase A_PV completion wait, Ch. 2.5.4 Class '$' Shortcut PID1$GAIN.CV,
+     Ch. 3.4.3 Cross-Controller .CST >= GOOD guard, Ch. 4.1.1 Stored Assignment
+     'S10_CHARGE_OPEN/A2/ACTIVE.CV':=False, Ch. 5.1.1 '/FAIL_MONITOR/BFI1/RESET_IN.CV':=1,
+     Ch. 6.0 Course 7017 p. 27 input-side vs output-side PID1 sheds, Ch. 7.1.2
+     Subordinate '^/CM_DRIB_XV/PV.ST <= BAD OR ^/CM_BULK_XV/PV.ST <= BAD',
+     Ch. 8.4 Problem 6 4-clause FIC_101 > 50 gpm closed-loop permissive,
+     Ch. 9 CASCADE_201 4-block closed-loop readiness & Slave SP_HI_LIM clamp,
+     Ch. 10 FIC_101 ISEL1 2oo3 quorum + OP_SELECT=0 + PID1 != LO permissive,
+     Ch. 11 3WT-0001-NEUT TP006=15% OR TP002=80% TRANSFER termination, &
+     Ch. 12 '//CM_FEED_XV/ALARMS.F_MACK' := 1; mass acknowledge)
+   - Mode 3: Fix the Bug (31 drills — spanning Ch. 0 through Ch. 12: incl.
+     Ch. 0.9 3-bug CAS_SP := 'vlvnc-sp:CLOSE';, Ch. 1.1.1 3-tier Unit Phase
+     A_COMMAND action fix, Ch. 2.4.1 CND '=' vs ':=' fix, Ch. 3.1/3.4.3 illegal
+     '/* */' & MODE.TARGET := LO fix, Ch. 4.1.2 step-scoped PENDING_CONFIRMS +
+     CONFIRM_FAIL & TIME.CV>=5 fix, Ch. 5.1.2 '/+/RESTART_TYPE.CV':=
+     '$phase_restart_types:Continue' fix, Ch. 6.0/6.1 DC_STATE=Locked
+     '//CM_PMP_101/DC1/RESET_D.CV':=1 unlock vs read-only MODE.ACTUAL,
+     Ch. 7.0/7.2.2 '//EM_XFER_HDR/A_COMMAND.CV':='em_hdr:ROUTE_TANK_A' vs
+     read-only A_PV, Ch. 8.1.3.6 '//CM_TANK_WT/AI1/OUT.CV >= 4500.0' vs
+     AO1/OUT.CV + '>= GOOD', Ch. 9.2 CTLSL1 AUTO mode & zero SELECTED parameter,
+     Ch. 10.2 ISEL1 underscore 'IN_1' + '>= GOOD' + OP_SELECT=0, Ch. 11.6
+     SPLTR1 non-existent MAN mode & underscore 'OUT_1.CV', & Ch. 12.1.1
+     read-only ALARMS[1].NALM vs ALARMS.F_MACK := 1;)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
@@ -123,8 +143,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    + Chapters 1–12 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability
    Tiers), Section 8.1.3 (AI1/OUT vs AO1/OUT Checkpoints & Increase-to-Close MAN
    trap), 100% 5-Box Pedagogy, Vector SVGs across Ch. 0–12 + Field Guide, 39+
-   worked Mastery Drills, 27 Deep Correlated Visual Explorer Engineering Workshops
-   (113 Guided Labs / 290 Checkpoints), 25-Question Mastery Exam & Appendix A/C.
+   worked Mastery Drills, 39 Deep Correlated Visual Explorer Engineering Workshops
+   (160 Guided Labs / 425 Checkpoints — 3 themed workshops / 12–14 labs per
+   chapter across every single chapter Ch. 0 through Ch. 12!), 25-Question
+   Mastery Exam & Appendix A/C.
    Rebuild anytime via: .\build-pdf.ps1
    Companion Quick-Recall Sheet: reference.html, built into reference.pdf
    (Chapters 0–12 Memorization Reference + 9-Block Pin Cheat Sheet, linked from
@@ -172,7 +194,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          double BKCAL chain + CTLSL Low-Select Override with BKCAL_SEL1..2 & FBR
          p. 187 Bad-input MAN shed), plus ISEL & Embedded vs. Linked Composites.
 
-[DONE] v3.1 — Real Plant PCSD EM Case Study (Ch. 11 + Workshop 12 + Module 6)
+[DONE] v3.1 — Real Plant PCSD EM Case Study (Ch. 11 + Workshop 11A [ws12] + Module 6)
        - Transcribed 41 live plant photos of N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT
          (_EM_CMD32_140): 6/11 commands, 19/32 shared devices, 1/8 timers (TMR1 90m),
          8/40 TPs (TP001–TP008), zero-wire Main FBD (Hide Stubs + 4-Pattern Lens),
@@ -241,7 +263,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
            real gray dotted BKCAL wires + live V-Curve crosshair & 49–51% deadband.
          * Tab 2: Live side-by-side 50% Safe Track vs 0% Acid Dump comparison +
            live-highlighted official Emerson FBR p. 307 SPLTR BKCAL limit matrix.
-       - Added Section 11.6 + Workshop 13 + Field Guide FB-7 SPLTR + Appendix A
+       - Added Section 11.6 + Workshop 11C [ws13] + Field Guide FB-7 SPLTR + Appendix A
          SPLTR entry to Study Guide & rebuilt PDF; added SPLTR to DELTAV_VERIFIED_FACTS.md.
        - Added Section 2.4 Plain-English Decoder callout (from explain_further.txt):
          "Child Control Modules" (Subordinate Nested CM vs. Standalone/Shared CM)
@@ -268,7 +290,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
          worked Mastery Drill problems, numerical scan-by-scan math, 3 live-call
          walkthroughs, 7-page reference.pdf).
        - Upgraded all 14 existing Study Guide workshops AND added brand-new
-         Workshop 14 (Chapter 12 Live Safety) for 15 deep multi-lab engineering
+         Workshop 12A [ws14] (Chapter 12 Live Safety) for 15 deep multi-lab engineering
          workshops (10–12 min each), correlated 1-to-1 with Visual Explorer v6.1
          (expanded to 9 Modules / 27 Views, adding FIC_101 Tab 4 ISEL & Composites,
          Module 9 LIVE_SAFETY_12, and live fault toggles for #1->#3->#2 feedback
@@ -557,12 +579,18 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       28 Checkpoints + live FAIL_MONITOR BFI1/FIRST_OUT & FAIL_INDEX 4..6 + Case 5C FAIL_REQ:=0 Bounce & Stale FIRST_OUT
       pills + Overfill Trap #2 From_Start vs TARE_CAPTURED pill + Case 5D 4201 Shared-Header Hijack pill + 7016 p. 74
       '/CHARGE_EM.IGN' vs '//#CHARGE_EM#.IGN' SyntaxErr pill on Tab 1 + d26/b28/x24)!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + Ch. 0–10 deep sync, strictly 10 pages)
-  * index.html (Visual Explorer — 9 modules / 31 views [incl. EM_TANK_CHARGE Tab 6 Ch. 0 Signal & Baton X-Ray,
-    Tab 1/3 Ch. 1 A_* & Scan-Rate benches, Tab 2/3 & FIC_101 Tab 3 Ch. 2/3 Race/Worse-Status/Unwired-MODE/Pull-Push-.CST benches,
-    Tab 1–4 Ch. 4 Stored-[S]/Confirm/ACT-Bad-.ST/XFR-BAL_TIME/CND5-DISABLE benches, Tab 1 Ch. 5 FAIL_MONITOR/Trap2/4201/.IGN benches,
-    FIC_101 Tab 4 ISEL1 OP_SELECT=2 / COMP_PMP_ILOCK BFI1], 27 workshops / 113 labs / 290 checkpoints)
-  * ex.html (Expression Forge — 78 self-tested drills: 26 Decode, 28 Build, 24 Bug Hunt + Mode 4)
+    + Chapters 6–12 Complete Deep 10+ Workshop Expansion Across Every Remaining Chapter (Ch. 6 WS 6A/6B/6C [12 Labs /
+      33 Checkpoints + Online Disable/Force Input & BAD_MASK/SIMULATE benches + d27/b29/x25]; Ch. 7 WS 7A/7B/7C [13 Labs /
+      33 Checkpoints + Course 7017 p. 244 Child CM Prep & Auto Mode Slam benches + d28/b30/x26]; Ch. 8 WS 8A/8B/8C [13 Labs /
+      34 Checkpoints + AI1 MAN Constant integral freeze & Increase-to-Close MAN benches + d29/b31/x27]; Ch. 9 WS 9A/9B/9C
+      [13 Labs / 34 Checkpoints + Slave SP_HI_LIM clamp & Bad CAS_IN shed benches + d30/b32/x28]; Ch. 10 WS 10A/10B/10C
+      [13 Labs / 34 Checkpoints + TRACK_OPT=Track if Bad, ISEL1 OP_SELECT=2 & BFI1 SM_BYPASS benches + d31/b33/x29];
+      Ch. 11 WS 11A/11B/11C [12 Labs / 36 Checkpoints + MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
+      AI02RMP step-through benches + d32/b34/x30]; Ch. 12 WS 12A/12B/12C [12 Labs / 36 Checkpoints + GEM Sub-Badges,
+      Quick Online View trap, 4-Tier ALARMS[1] tie-break & F_ENAB/-NIU suppression benches + d33/b35/x31])!
+  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + 39-WS / 160-Lab / 99-Drill sync, strictly 10 pages)
+  * index.html (Visual Explorer — 9 modules / 31 views, 39 workshops / 160 guided labs / 425 auto-checked checkpoints, 100% E2E verified)
+  * ex.html (Expression Forge — 99 self-tested drills: 33 Decode, 35 Build, 31 Bug Hunt + Mode 4 + case-sensitive Named-Set Complete Section)
   * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 
