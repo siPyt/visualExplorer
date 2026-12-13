@@ -62,7 +62,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      Expression Tree & Stubs Hider; Tab 3 5-Way MONITOR, SENTINEL_MONITOR,
      HOLD_MONITOR, OAR w/ wired CND1/TIME_DURATION & TMR1 00:01:30:00 Drill-Down;
      Tab 4 Operating Params, OPR_CMD_MASK=47 Binary Decoder & 16 PCSD Module
-     Configuration Rules; Tab 5 Full Batch Cycle & Windows w/ Guided 8-Stage
+     Configuration Rules; Tab 5 Full Batch Cycle & Windows w/ Guided 9-Stage
      Wastewater Lifecycle Bar & Live LI001/LI002/3-Way XV01-XV05/pH 6–10 Windows!)
    - 3WT-0001-AIC002 (Split-Range pH CM — 3 tabs: Tab 1 AI02AVG->PID1->SPLTR1->2xAO
      + Live V-Curve Deadband [49-51%] + IN_ARRAY [49,0..] OOS ConfigErr; Tab 2
@@ -587,7 +587,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       34 Checkpoints + AI1 MAN Constant integral freeze & Increase-to-Close MAN benches + d29/b31/x27]; Ch. 9 WS 9A/9B/9C
       [13 Labs / 34 Checkpoints + Slave SP_HI_LIM clamp & Bad CAS_IN shed benches + d30/b32/x28]; Ch. 10 WS 10A/10B/10C
       [13 Labs / 34 Checkpoints + TRACK_OPT=Track if Bad, ISEL1 OP_SELECT=2 & BFI1 SM_BYPASS benches + d31/b33/x29];
-      Ch. 11 WS 11A/11B/11C [13 Labs / 39 Checkpoints + Tab 5 8-Stage Batch Lifecycle & Operating Windows, Clickable SFC Step X-Ray, EM<->CM Bridge, Fig. 11.1B, Sec. 11.2.1/11.3.3/11.4.0/11.4.2/11.5.2, Cases 11A–11F, 8-Problem Drill, MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
+      Ch. 11 WS 11A/11B/11C [13 Labs / 39 Checkpoints + Tab 5 9-Stage Batch Lifecycle & Operating Windows, Clickable SFC Step X-Ray, EM<->CM Bridge, Fig. 11.1B, Sec. 11.2.1/11.3.3/11.4.0/11.4.2/11.5.2, Cases 11A–11F, 8-Problem Drill, MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
       AI02RMP step-through benches + d32/b34/x30]; Ch. 12 WS 12A/12B/12C [12 Labs / 36 Checkpoints + GEM Sub-Badges,
       Quick Online View trap, 4-Tier ALARMS[1] tie-break & F_ENAB/-NIU suppression benches + d33/b35/x31])!
   * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + 39-WS / 161-Lab / 99-Drill sync, strictly 10 pages)

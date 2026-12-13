@@ -6002,12 +6002,13 @@ function renderPwTab2(vp, pw) {
   const arbLines = [
     `OWNER_ID : Operator (OWNED=True)`,
     `HOLD_REQ : ${pw.holdReq ? "True (Manual Op 🔓)" : "False (EM Locked 🔒)"}`,
-    `OPR_MASK : 47 (Bit4 DISCH=0!)`,
+    state.pwMask63Hazard ? `OPR_MASK : 63 (Bit4=1 HAZARD!)` : `OPR_MASK : 47 (Bit4 DISCH=0!)`,
     `OVR/REL/RST_ENAB : All False`,
     `FAILURE  : ${pw.anyFailure ? "TRUE (TRIP!)" : "False"}`
   ];
   arbLines.forEach((ln, i) => {
-    arbG.appendChild(el("text", { x: 36, y: 84 + i * 20, "font-size": 8.9, "font-weight": i === 4 && pw.anyFailure ? 800 : 600, fill: i === 4 && pw.anyFailure ? "#dc2626" : "#1e293b", "font-family": "ui-monospace, monospace" }, ln));
+    const isBadLine = (i === 2 && state.pwMask63Hazard) || (i === 4 && pw.anyFailure);
+    arbG.appendChild(el("text", { x: 36, y: 84 + i * 20, "font-size": 8.9, "font-weight": isBadLine ? 800 : 600, fill: isBadLine ? "#dc2626" : "#1e293b", "font-family": "ui-monospace, monospace" }, ln));
   });
   vp.appendChild(arbG);
 
@@ -6517,51 +6518,57 @@ function renderPwTab4(vp, pw) {
 const PW_CYCLE_STAGES = [
   {
     short: "1.OFF", cmd: "OFF", last: "OFF", eq: 35.6, trt: 85.3, ph: 7.8, rec: false, tmr: false, sm: false,
-    title: "Stage 1/8: Verbatim Plant OFF Snapshot (IMG_1154 — A_TIME = 23.001 s Complete)",
+    title: "Stage 1/9: Verbatim Plant OFF Snapshot (IMG_1154 — A_TIME = 23.001 s Complete)",
     story: "Both pumps stopped (FAL001/002 _DISC_ENAB=0 so No Flow never alarms), XV01/XV05 in fail-safe RECIRC, AI02AVG frozen at 7.84 pH (_ENABLE_AVG=0), AIC002 parked in purple LO at _TRK_VAL = 50% (0% Base, 0% Acid), and HOLD_REQ = True releasing manual mode locks.",
     stCode: "'//3WT-0001-AIC002/_TRK_VAL.CV' := 50.0;  '//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 0;  '//3WT-0001-FAL001/_DISC_ENAB.CV' := 0;"
   },
   {
     short: "2.IDLE", cmd: "IDLE", last: "IDLE", eq: 48.0, trt: 20.0, ph: 7.8, rec: false, tmr: false, sm: false,
-    title: "Stage 2/8: IDLE Standby (CMD1 / S0200 — Waiting for LI001 >= TP001 50%)",
+    title: "Stage 2/9: IDLE Standby (CMD1 / S0200 — Waiting for LI001 >= TP001 50%)",
     story: "S0100 aligned valves to RECIRC (T0200A skips if already aligned) and S0200 holds ready standby. Notice Neutralization Tank sits at TP004 = 20.0% wet heel so pump P02 stays flooded and dual glass pH bulbs never dry out!",
     stCode: "(* Waiting in IDLE S0200 for Transfer Permissive: *)\n('//3WT-0001-LI001/AI1/OUT.CV' >= '^/TP001_VALUE.CV') AND ('//3WT-0001-LI002/AI1/OUT.CV' < '^/TP002_VALUE.CV')"
   },
   {
     short: "3.XFER", cmd: "TRANSFER", last: "TRANSFER", eq: 62.0, trt: 54.0, ph: 10.4, rec: false, tmr: false, sm: false,
-    title: "Stage 3/8: TRANSFER Active Fill (CMD2 / S0100 — Pumping EQ Into Neutralization Tank)",
+    title: "Stage 3/9: TRANSFER Active Fill (CMD2 / S0100 — Pumping EQ Into Neutralization Tank)",
     story: "LI001 crossed TP001 (50%): XV01 energized to TRANSFER, pump P01 started, and FAL001 armed _DISC_ENAB := 1! Runs until LI002 >= TP002 (80%) OR CND1 (#42) catches LI001 <= TP006 (15% dry-pump cutoff).",
     stCode: "'//3WT-0001-XV01/_REQ_SP.CV' := 'vlv3w-sp:TRANSFER';  '//3WT-0001-P01/_REQ_SP.CV' := 'mtr2-sp:START';  '//3WT-0001-FAL001/_DISC_ENAB.CV' := 1;"
   },
   {
     short: "4.TREAT", cmd: "TREAT", last: "TREAT", eq: 28.0, trt: 80.0, ph: 10.4, rec: false, tmr: false, sm: false,
-    title: "Stage 4/8: Initial TREAT & AI02RMP Ramp (CMD3 / S0100 — Alkaline 10.4 pH Dosing Acid)",
+    title: "Stage 4/9: Initial TREAT & AI02RMP Ramp (CMD3 / S0100 — Alkaline 10.4 pH Dosing Acid)",
     story: "P02 recirculates through XV05=RECIRC (FAL002 EN=1), AI02AVG unfreezes (_ENABLE_AVG=1), retentive 90-min TMR1 starts counting, and AI02RMP ramps AIC002 RCAS_IN smoothly toward TP003 = 8.0 pH so Acid doses without 100% titration overshoot!",
     stCode: "'//3WT-0001-AI02AVG/_ENABLE_AVG.CV' := 1;  '//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;  '^/TMR1/TM_HOLD.CV' := 1;"
   },
   {
     short: "5.H3000!", cmd: "TREAT", last: "TREAT", eq: 34.0, trt: 80.0, ph: 9.4, rec: false, tmr: true, sm: false,
-    title: "Stage 5/8: FAULT #1 — 90-Min TMR1 Timeout Trips HOLD_MONITOR Into Branch H3000!",
+    title: "Stage 5/9: FAULT #1 — 90-Min TMR1 Timeout Trips HOLD_MONITOR Into Branch H3000!",
     story: "Acid drum ran empty at 9.4 pH! After 90 min (00:01:30:00), TMR1/TM_COMPLETE=True trips HOLD_MONITOR (HM_01) -> CMD0 HOLD selects branch H3000 (interrupted TREAT S0100), stopping P02 and parking AIC002 in purple LO at 50% (0% Acid, 0% Base)!",
     stCode: "(* HOLD H3000 Safe Park: *)\n'//3WT-0001-P02/_REQ_SP.CV' := 'mtr2-sp:STOP';  '//3WT-0001-AIC002/_TRK_VAL.CV' := 50.0;  '^/TMR1/TM_HOLD.CV' := 0;"
   },
   {
     short: "6.S0100R", cmd: "TREAT", last: "TREAT", eq: 39.0, trt: 80.0, ph: 8.0, rec: true, tmr: false, sm: false,
-    title: "Stage 6/8: TREAT Recovery Branch S0100R & CND2 (#43) pH Stabilization Confirmed!",
+    title: "Stage 6/9: TREAT Recovery Branch S0100R & CND2 (#43) pH Stabilization Confirmed!",
     story: "Operator replaced Acid tote and resumed TREAT via parallel branch T0100R -> S0100R (preserving retentive TMR1; pairs with H3000R if re-tripped!). Tank reached 8.0 pH inside 49–51% deadband (0%/0% pumps) and CND2 (#43) confirmed stability!",
     stCode: "(* CND2 (#43) Stabilization Gate Passed -> T9900R = True! *)\n('//3WT-0001-AI02AVG/PV.CV' >= 7.3) AND ('//3WT-0001-AI02AVG/PV.CV' <= 8.7) AND ('//3WT-0001-AI02RMP/RAMP_COMPLETE.CV' = 1)"
   },
   {
     short: "7.DISCH", cmd: "DISCHARGE", last: "DISCHARGE", eq: 41.0, trt: 46.0, ph: 7.9, rec: false, tmr: false, sm: false,
-    title: "Stage 7/8: Auto-Only DISCHARGE (CMD4 / S0100 — Bit 4 = 0 Masked in OPR_CMD_MASK = 47!)",
+    title: "Stage 7/9: Auto-Only DISCHARGE (CMD4 / S0100 — Bit 4 = 0 Masked in OPR_CMD_MASK = 47!)",
     story: "Only automated logic after CND2 can enter DISCHARGE (manual HMI click blocked by OPR_CMD_MASK=47!). XV05 energizes (24 VDC) to DRAIN while P02 pumps 7.9 pH water past effluent sensor AI001 (CND3=0) toward TP004 = 20% wet heel.",
     stCode: "'//3WT-0001-XV05/_REQ_SP.CV' := 'vlv3w-sp:DRAIN';  '//3WT-0001-P02/_REQ_SP.CV' := 'mtr2-sp:START';  (* Watched every scan by CND3 #44 *)"
   },
   {
     short: "8.H4000!", cmd: "DISCHARGE", last: "DISCHARGE", eq: 43.0, trt: 36.0, ph: 10.8, rec: false, tmr: false, sm: false,
-    title: "Stage 8/8: FAULT #2 — Caustic Pocket (10.8 pH) Trips CND3 (#44) Into HOLD Branch H4000!",
+    title: "Stage 8/9: FAULT #2 — Caustic Pocket (10.8 pH) Trips CND3 (#44) Into HOLD Branch H4000!",
     story: "Unmixed 10.8 pH pocket (> 10.0 limit!) hit effluent probe AI001 mid-drain! On that exact scan, CND3 (#44) = 1 aborts DISCHARGE into CMD0 HOLD branch H4000 — spring-returning 3-way XV05 (0 VDC = Confirmed Closed) to RECIRC to protect the city sewer!",
     stCode: "(* CND3 (#44) Sewer Compliance Trip -> HOLD H4000! *)\n('//3WT-0001-AI001/AI1/OUT.CV' < 6.0) OR ('//3WT-0001-AI001/AI1/OUT.CV' > 10.0) OR ('//3WT-0001-AI001/AI1/OUT.ST' <= BAD)"
+  },
+  {
+    short: "9.DONE", cmd: "OFF", last: "OFF", eq: 44.0, trt: 20.0, ph: 7.9, rec: false, tmr: false, sm: false,
+    title: "Stage 9/9: Drain Complete at TP004 = 20.0% Wet Heel -> OFF (23.001 s Release)",
+    story: "After re-treating & draining down to TP004 = 20.0% (keeping pump P02 flooded and dual glass pH probes submerged wet!), CMD5 OFF stopped all pumps, parked AIC002 in LO (50%), and ran S9900 (13.001 s) releasing all 19 CMs (HOLD_REQ = True)!",
+    stCode: "(* DISCHARGE T9900 Exit -> CMD5 OFF (23.001 s): *)\n('//3WT-0001-LI002/AI1/OUT.CV' <= '^/TP004_VALUE.CV') AND ('^/CND3/OUT_D.CV' = FALSE)"
   }
 ];
 
@@ -6586,35 +6593,35 @@ function applyPwCycleStage(idx) {
 
 function renderPwTab5(vp, pw) {
   const stg = PW_CYCLE_STAGES[state.pwCycleStage] || PW_CYCLE_STAGES[0];
-  drawSectionStrip(vp, 18, 12, 904, 560, "GUIDED 8-STAGE WASTEWATER BATCH LIFECYCLE & OPERATING WINDOWS (STUDY AID)", "#0f766e");
+  drawSectionStrip(vp, 18, 12, 904, 560, "GUIDED 9-STAGE WASTEWATER BATCH LIFECYCLE & OPERATING WINDOWS (STUDY AID)", "#0f766e");
 
   const jmpBtn = el("g", { class: "clickable", "data-id": "PW_AIC002", "data-ch11act": "jumpaic" });
   jmpBtn.appendChild(el("rect", { x: 744, y: 15, width: 170, height: 19, rx: 4, fill: "#6b21a8", stroke: "#f3e8ff", "stroke-width": 1 }));
   jmpBtn.appendChild(el("text", { x: 829, y: 28, "text-anchor": "middle", "font-size": 8.0, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" }, "🔗 Drill Into AIC002 CM"));
   vp.appendChild(jmpBtn);
 
-  // Row 1 (y: 42..68): Prev + 8 Stage Pills + Next
+  // Row 1 (y: 42..68): Prev + 9 Stage Pills (Matched 1-to-1 to Study Guide Table 11.4.2!) + Next
   const prevBtn = el("g", { class: "clickable", "data-id": "PW_CYCLE_STAGE", "data-ch11act": "pwstage", "data-stidx": "prev" });
-  prevBtn.appendChild(el("rect", { x: 28, y: 42, width: 64, height: 25, rx: 4, fill: "#1e293b" }));
-  prevBtn.appendChild(el("text", { x: 60, y: 58, "text-anchor": "middle", "font-size": 8.4, "font-weight": 800, fill: "#fff" }, "◀ Prev"));
+  prevBtn.appendChild(el("rect", { x: 28, y: 42, width: 58, height: 25, rx: 4, fill: "#1e293b" }));
+  prevBtn.appendChild(el("text", { x: 57, y: 58, "text-anchor": "middle", "font-size": 8.2, "font-weight": 800, fill: "#fff" }, "◀ Prev"));
   vp.appendChild(prevBtn);
 
   PW_CYCLE_STAGES.forEach((s, i) => {
-    const bx = 98 + i * 93;
+    const bx = 91 + i * 84;
     const isCur = i === state.pwCycleStage;
     const isFault = i === 4 || i === 7;
     const fill = isCur ? (isFault ? "#dc2626" : "#0284c7") : (isFault ? "#fef2f2" : "#f1f5f9");
     const stroke = isCur ? "#0f172a" : (isFault ? "#f87171" : "#94a3b8");
     const fg = isCur ? "#ffffff" : (isFault ? "#991b1b" : "#0f172a");
     const pg = el("g", { class: "clickable", "data-id": "PW_CYCLE_STAGE", "data-ch11act": "pwstage", "data-stidx": String(i) });
-    pg.appendChild(el("rect", { x: bx, y: 42, width: 88, height: 25, rx: 4, fill, stroke, "stroke-width": isCur ? 2.2 : 1.2 }));
-    pg.appendChild(el("text", { x: bx + 44, y: 58, "text-anchor": "middle", "font-size": 8.3, "font-weight": 800, fill: fg, "font-family": "ui-monospace, monospace" }, s.short));
+    pg.appendChild(el("rect", { x: bx, y: 42, width: 80, height: 25, rx: 4, fill, stroke, "stroke-width": isCur ? 2.2 : 1.2 }));
+    pg.appendChild(el("text", { x: bx + 40, y: 58, "text-anchor": "middle", "font-size": 8.0, "font-weight": 800, fill: fg, "font-family": "ui-monospace, monospace" }, s.short));
     vp.appendChild(pg);
   });
 
   const nextBtn = el("g", { class: "clickable", "data-id": "PW_CYCLE_STAGE", "data-ch11act": "pwstage", "data-stidx": "next" });
-  nextBtn.appendChild(el("rect", { x: 844, y: 42, width: 68, height: 25, rx: 4, fill: "#0f766e" }));
-  nextBtn.appendChild(el("text", { x: 878, y: 58, "text-anchor": "middle", "font-size": 8.4, "font-weight": 800, fill: "#fff" }, "Next ▶"));
+  nextBtn.appendChild(el("rect", { x: 851, y: 42, width: 61, height: 25, rx: 4, fill: "#0f766e" }));
+  nextBtn.appendChild(el("text", { x: 881.5, y: 58, "text-anchor": "middle", "font-size": 8.2, "font-weight": 800, fill: "#fff" }, "Next ▶"));
   vp.appendChild(nextBtn);
 
   // Row 2 (y: 74..166): Stage Story & Full DeltaV Expression Card
@@ -6622,8 +6629,9 @@ function renderPwTab5(vp, pw) {
   const isHoldNow = pw.activeCmd === "HOLD";
   storyG.appendChild(el("rect", { x: 28, y: 74, width: 884, height: 95, rx: 5, fill: isHoldNow ? "#fef2f2" : "#f0fdf4", stroke: isHoldNow ? "#dc2626" : "#16a34a", "stroke-width": 1.7 }));
   storyG.appendChild(el("text", { x: 40, y: 92, "font-size": 9.4, "font-weight": 800, fill: isHoldNow ? "#991b1b" : "#14532d" }, stg.title));
-  const s1 = stg.story.slice(0, 126);
-  const s2 = stg.story.slice(126);
+  const wrapAt = stg.story.length > 128 ? stg.story.lastIndexOf(" ", 128) : stg.story.length;
+  const s1 = stg.story.slice(0, wrapAt > 0 ? wrapAt : 128);
+  const s2 = stg.story.slice(wrapAt > 0 ? wrapAt + 1 : 128);
   storyG.appendChild(el("text", { x: 40, y: 109, "font-size": 8.3, fill: "#1e293b" }, s1));
   if (s2) storyG.appendChild(el("text", { x: 40, y: 123, "font-size": 8.3, fill: "#1e293b" }, s2));
   const codeLines = stg.stCode.split("\n");
@@ -6714,9 +6722,9 @@ function renderPwTab5(vp, pw) {
   // Row 4 (y: 438..558): 4-Column Synchronized Skid Telemetry Matrix
   const stripG = el("g", { class: "clickable", "data-id": "PW_CYCLE_STAGE" });
   stripG.appendChild(el("rect", { x: 28, y: 438, width: 884, height: 120, rx: 5, fill: "#0f172a", stroke: "#334155" }));
-  stripG.appendChild(el("text", { x: 42, y: 457, "font-size": 8.8, "font-weight": 800, fill: "#38bdf8", "font-family": "ui-monospace, monospace" }, "SYNCHRONIZED 19-DEVICE SKID TELEMETRY AT THIS STAGE (DRAG TOP SLIDERS OR CLICK STAGES 1–8 ABOVE!):"));
+  stripG.appendChild(el("text", { x: 42, y: 457, "font-size": 8.8, "font-weight": 800, fill: "#38bdf8", "font-family": "ui-monospace, monospace" }, "SYNCHRONIZED 19-DEVICE SKID TELEMETRY AT THIS STAGE (DRAG TOP SLIDERS OR CLICK STAGES 1–9 ABOVE!):"));
   const cols = [
-    ["EM & ARBITRATION", `A_TARGET : ${pw.activeCmd}`, `HOLD_REQ : ${pw.holdReq} (${pw.holdReq ? "Manual" : "Locked"})`, `MASK=47  : Bit4 DISCH=0`],
+    ["EM & ARBITRATION", `A_TARGET : ${pw.activeCmd}`, `HOLD_REQ : ${pw.holdReq} (${pw.holdReq ? "Manual" : "Locked"})`, state.pwMask63Hazard ? "MASK=63  : Bit4=1 HAZARD!" : "MASK=47  : Bit4 DISCH=0"],
     ["TRANSFER LEG", `P01 (#12): ${pw.p01Run ? "RUNNING" : "STOPPED"}`, `XV01(#15): ${pw.xv01Pos}${pw.xv01Lo ? " [LO]" : ""}`, `FAL1 (#8): _DISC_ENAB=${pw.fal001Enab}`],
     ["TREAT & DRAIN LEG", `P02 (#13): ${pw.p02Run ? "RUNNING" : "STOPPED"}`, `XV05(#14): ${pw.xv05Pos}`, `FAL2(#11): _DISC_ENAB=${pw.fal002Enab}`],
     ["pH & WATCHDOGS", `AI02AVG  : EN=${pw.enableAvg} (${pw.enableAvg ? state.pwPh.toFixed(1) : "7.84"} pH)`, `AIC002   : ${pw.aicMode} SP=${pw.aicWorkSp.toFixed(1)}`, `MONITOR  : ${pw.anyFailure ? "HOLD " + pw.holdBranch + "!" : "Armed OK"}`]
@@ -6735,7 +6743,7 @@ function renderPwTab5(vp, pw) {
 // MODULE 7: 3WT-0001-AIC002 (SPLIT-RANGE pH CM — AI -> PID -> SPLTR -> 2x AO)
 // =========================================================================
 function renderSpltTab1(vp, sp) {
-  drawSectionStrip(vp, 22, 14, 896, 330, "SPLIT-RANGE pH CM: 3WT-0001-AIC002 (AI02AVG → PID1 → SPLTR1 → AO_ACID & AO_BASE • FBR pp. 302–313)", "#1e3a8a");
+  drawSectionStrip(vp, 22, 14, 896, 330, "SPLIT-RANGE pH CM: 3WT-0001-AIC002 (AI02AVG → PID1 → SPLTR1 • FBR pp. 302–313)", "#1e3a8a");
   const backEm1 = el("g", { class: "clickable", "data-id": "SP_PID_BLK", "data-ch11act": "jumpneut" });
   backEm1.appendChild(el("rect", { x: 752, y: 17, width: 160, height: 19, rx: 4, fill: "#0f766e", stroke: "#ccfbf1", "stroke-width": 1 }));
   backEm1.appendChild(el("text", { x: 832, y: 30, "text-anchor": "middle", "font-size": 7.9, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" }, "🔗 Back to 3WT-0001-NEUT"));
@@ -6745,9 +6753,9 @@ function renderSpltTab1(vp, sp) {
   drawFbdBlock(vp, {
     id: "SP_AI_BLK", x: 34, y: 84, w: 130, h: 120, cls: "AI", name: "AI02AVG (pH)", execNum: 1,
     inputs: [], outputs: [{ name: "OUT", dy: 78 }],
-    bodyLines: ["2-Probe pH Avg", `PV: ${state.spPh.toFixed(1)} pH`, sp.aiBad ? ".ST: BAD ✕" : ".ST: GOOD"],
-    status: sp.aiBad ? "bad" : "ok",
-    liveBadge: sp.aiBad ? "BAD✕" : `${state.spPh.toFixed(1)}pH`
+    bodyLines: [state.spOffSnap ? "EN=0 (OFF Hold!)" : "2-Probe pH Avg", `PV: ${state.spOffSnap ? "7.84 pH" : state.spPh.toFixed(1) + " pH"}`, sp.aiBad ? ".ST: BAD ✕" : ".ST: GOOD"],
+    status: sp.aiBad ? "bad" : (state.spOffSnap ? "warn" : "ok"),
+    liveBadge: sp.aiBad ? "BAD✕" : (state.spOffSnap ? "7.84pH" : `${state.spPh.toFixed(1)}pH`)
   });
 
   // #2 PID1 (Reverse-Acting pH Controller with TRK_VAL = 50%)
@@ -6757,7 +6765,7 @@ function renderSpltTab1(vp, sp) {
     outputs: [{ name: "OUT", dy: 114 }],
     bodyLines: [
       `TGT: ${state.spPidTarget} | ACT: ${sp.pidActual}`,
-      `SP: ${sp.spPh.toFixed(1)} | PV: ${state.spPh.toFixed(1)} pH`,
+      `SP: ${sp.effWorkSp.toFixed(1)} | PV: ${sp.effPvPh.toFixed(1)} pH`,
       `OUT: ${sp.pidOut.toFixed(1)}% (Rev Act)`,
       `TRK_VAL: ${state.spTrkSafe ? "50% Safe" : "0% BUG!"}`
     ],
@@ -6991,7 +6999,7 @@ function renderSpltTab2(vp, sp) {
 }
 
 function renderSpltTab3(vp, sp) {
-  drawSectionStrip(vp, 22, 14, 896, 332, "3-CM pH ECOSYSTEM: AI02AVG (#19) + AI02RMP (#20) DRIVING AIC002 (#18 RCAS)", "#1e3a8a");
+  drawSectionStrip(vp, 22, 14, 896, 332, "3-CM pH ECOSYSTEM: AI02AVG (#19) & AI02RMP (#20) → AIC002 (#18)", "#1e3a8a");
   const backEm3 = el("g", { class: "clickable", "data-id": "SP_DEV17_AIC", "data-ch11act": "jumpneut" });
   backEm3.appendChild(el("rect", { x: 534, y: 17, width: 156, height: 22, rx: 4, fill: "#0f766e", stroke: "#ccfbf1", "stroke-width": 1 }));
   backEm3.appendChild(el("text", { x: 612, y: 32, "text-anchor": "middle", "font-size": 8.0, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" }, "🔗 Back to 3WT-0001-NEUT"));
@@ -8594,12 +8602,12 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
     PW_CYCLE_STAGE: (() => {
       const stg = PW_CYCLE_STAGES[state.pwCycleStage] || PW_CYCLE_STAGES[0];
       return {
-        type: `CH. 11.4.2 FULL BATCH LIFECYCLE WALKTHROUGH (STAGE ${state.pwCycleStage + 1} OF 8)`,
+        type: `CH. 11.4.2 FULL BATCH LIFECYCLE WALKTHROUGH (STAGE ${state.pwCycleStage + 1} OF ${PW_CYCLE_STAGES.length})`,
         title: stg.title,
         role: `Plain-English Job: ${stg.story}`,
         paths: [["Active PCSD Command", pw.activeCmd + (pw.activeCmd === "HOLD" ? ` (Branch ${pw.holdBranch})` : "")], ["1-Click CM Bridge", "Click '🔗 Drill Into AIC002 CM' to inspect PID1 + SPLTR1 at this exact pH!"]],
         expr: stg.stCode,
-        live: [["Batch Stage", `${state.pwCycleStage + 1} / 8 (${stg.short})`, "v-info"], ["LI001 / LI002", `${state.pwEqLvl.toFixed(1)}% / ${state.pwTrtLvl.toFixed(1)}%`, "v-good"], ["pH / AIC002", `${state.pwPh.toFixed(1)} pH / ${pw.aicMode}`, pw.cnd3PhOut ? "v-bad" : "v-good"]]
+        live: [["Batch Stage", `${state.pwCycleStage + 1} / ${PW_CYCLE_STAGES.length} (${stg.short})`, "v-info"], ["LI001 / LI002", `${state.pwEqLvl.toFixed(1)}% / ${state.pwTrtLvl.toFixed(1)}%`, "v-good"], ["pH / AIC002", `${state.pwPh.toFixed(1)} pH / ${pw.aicMode}`, pw.cnd3PhOut ? "v-bad" : "v-good"]]
       };
     })(),
     PW_TRT_TANK: {
@@ -8640,7 +8648,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       role: "Acquires/releases the 19 Shared Devices (DEV1–DEV19). HOLD_REQ = True in OFF removes mode locks ('Equipment Placed in Manual Operation' on HMI; non-shared devices check '<EM>/HOLD_REQ.CV' = False in MODELOCK!). OPR_CMD_MASK = 47 is a bitmask (1+2+4+8+32) masking which commands operators can click on the faceplate; OVR_ENAB, OPER_REL_ENAB & RESTART_CMD_ENAB are False.",
       paths: [["HOLD_REQ", "True = removes mode lock from subordinate devices (IMG_1117/1124)"], ["OPR_CMD_MASK = 47", "Bitmask controlling clickable HMI commands (bit 4 = 16 masked off)"]],
       expr: `(* Non-Shared Device Mode-Lock — IMG_1124 Item 6 *)\n'//3WT-0001-NEUT/HOLD_REQ.CV' = False\n(* OWNER_ID = Operator | OPR_CMD_MASK = 47 | TP_PERMIT = True *)`,
-      live: [["Execution Order", "#1", "v-info"], ["HOLD_REQ", pw.holdReq ? "True (Manual)" : "False (Locked)", "v-info"], ["OPR_CMD_MASK", "47 (Bitmask)", "v-info"]]
+      live: [["Execution Order", "#1", "v-info"], ["HOLD_REQ", pw.holdReq ? "True (Manual)" : "False (Locked)", "v-info"], ["OPR_CMD_MASK", state.pwMask63Hazard ? "63 (Bit4=1 HAZARD!)" : "47 (Bitmask)", state.pwMask63Hazard ? "v-bad" : "v-info"]]
     },
     PW_CND_BOX: {
       type: "PATTERN 2 — MAIN DIAGRAM TIMED CONDITIONS & PCSD EXPRESSIONS (IMG_1117, 1124, 1152)",
@@ -8741,7 +8749,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       role: "AT Counting Trick (IMG_1141): SM_AT1 has 16 zeros (T_OUT_D1..16 = 0) and SM_AT2 has 3 zeros (T_OUT_D1..3 = 0, D4..16 = ???) → 16+3 = 19 bound devices! SM_01..SM_17 = True monitor all 17 physical field devices, while SM_18..19 = False mask out software helpers AI02AVG & AI02RMP! Inside SENTINEL_MONITOR sits CALC SM_1_32 (#1) + master SM_BYPASS.",
       paths: [["SM_01..SM_17 = True", "Active Sentinel masks for all 17 physical field devices"], ["SM_18..SM_32 = False", "Masks out AI02AVG (DEV18), AI02RMP (DEV19) & unused DEV20–32"]],
       expr: `(* SM_AT1: 16 zeros + SM_AT2: 3 zeros = 19 configured devices! *)\n(* Inside C_SNTL_32MON_V01: CALC SM_1_32 (#1) + SM_BYPASS *)`,
-      live: [["Configured / Active", "19 cfg'd / 17 True", "v-info"], ["Sentinel Status", pw.sentinelFault ? "TRIPPED (P02/XV05)!" : "Clear", pw.sentinelFault ? "v-bad" : "v-good"]]
+      live: [["Configured / Active", "19 cfg'd / 17 True", "v-info"], ["SM_BYPASS", state.pwSmBypass ? "TRUE (MASKED!)" : "False (Armed)", state.pwSmBypass ? "v-bad" : "v-good"], ["Sentinel Status", pw.sentinelFault ? "TRIPPED (P02/XV05)!" : (state.pwSentinelTrip && state.pwSmBypass ? "FAULT MASKED!" : "Clear"), (pw.sentinelFault || (state.pwSentinelTrip && state.pwSmBypass)) ? "v-bad" : "v-good"]]
     },
     PW_MONITOR_HM: {
       type: "PATTERN 2 — HOLD MONITOR (IMG_1139–1141, 1151)",
@@ -8993,7 +9001,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       role: "Plain-English Job: Controls which Command buttons an Operator is allowed to click manually on the DeltaV Live EM faceplate! Binary 47 = 0000101111₂ = 1 (HOLD) + 2 (IDLE) + 4 (TRANSFER) + 8 (TREAT) + 0 (DISCHARGE = 16!) + 32 (OFF). Masking off Bit 4 prevents an operator from manually clicking DISCHARGE to dump untreated wastewater straight to the plant drain!",
       paths: [["^/OPR_CMD_MASK.CV = 47", "1 + 2 + 4 + 8 + 32 = 47 (Bit 4 = 16 DISCHARGE = 0!)"], ["Environmental Guard", "Only automated sequence logic after TREAT can transition to DISCHARGE"]],
       expr: `OPR_CMD_MASK = 1(HOLD) + 2(IDLE) + 4(TRANSFER) + 8(TREAT) + 0(DISCHARGE) + 32(OFF) = 47`,
-      live: [["OPR_CMD_MASK", "47 (00101111₂)", "v-info"], ["Bit 4 (DISCHARGE)", "0 (MASKED OFF!)", "v-bad"]]
+      live: [["OPR_CMD_MASK", state.pwMask63Hazard ? "63 (00111111₂ HAZARD!)" : "47 (00101111₂)", state.pwMask63Hazard ? "v-bad" : "v-info"], ["Bit 4 (DISCHARGE)", state.pwMask63Hazard ? "1 (UNMASKED ⚠️!)" : "0 (MASKED OFF!)", state.pwMask63Hazard ? "v-bad" : "v-good"]]
     },
     PW_OP_PARAMS: {
       type: "BOTTOM PARAMETER VIEW X-RAY (IMG_1114–1115)",
@@ -9025,7 +9033,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls) {
       role: "Plain-English Job: Displayed right under AIC002 on DeltaV Live (IMG_1154: 'Ramp Mod: 3WT-0001-AI02RMP')! Instead of stepping AIC002's setpoint abruptly from 11.1 pH to 8.0 pH (which would slam Acid dosing to 100% and overshoot the steep titration curve), AI02RMP ramps AIC002's RCAS_IN setpoint smoothly toward TP003 = 8.0 pH and sets RAMP_COMPLETE = 1 when finished!",
       paths: [["RAMP_COMPLETE = 1 | _LOCK_OVR = False", "Signals TREAT SFC when pH setpoint ramp finishes"], ["Tracks BKCAL_OUT = 10 in LO", "Prevents ramp jump when AIC002 leaves LO for RCAS!"]],
       expr: `'//3WT-0001-AIC002/_REQ_MODE.CV' := RCAS;\n(* AI02RMP ramps RCAS_IN smoothly -> TP003 (8.0 pH); SM_19 = False *)`,
-      live: [["RAMP_COMPLETE", "1 (True)", "v-good"], ["Tracking BKCAL_OUT", `${sp.effWorkSp.toFixed(1)} pH`, "v-info"], ["SM_19 Sentinel", "False (Masked Helper)", "v-info"]]
+      live: [["RAMP_COMPLETE", (state.spOffSnap || state.spRampStage === 2) ? "1 (True)" : "0 (Ramping...)", (state.spOffSnap || state.spRampStage === 2) ? "v-good" : "v-warn"], ["RCAS_OUT / BKCAL", `${sp.effWorkSp.toFixed(1)} pH`, "v-info"], ["SM_19 Sentinel", "False (Masked Helper)", "v-info"]]
     },
     SP_DEV17_AIC: {
       type: "DEV17 (#18) — FULL 18-PIN PCSD SPLIT-RANGE pH CM (IMG_1121, 1154)",
@@ -9256,7 +9264,7 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     push("sel", "BKCAL_SEL1 / BKCAL_SEL2", `SEL1=[${cas.sel1Bkcal}] | SEL2=[${cas.sel2Bkcal}]`, cas.ctlslActual === "OOS" ? "BadOutOfService" : "GoodCascade", "No '_' before 1/2/3!", `FlowPID=${cas.flowPidMode} | PressPID=${cas.pressPidMode}(${cas.pressPidOut}%)`, "Gray Dotted NotSelected + LimHigh/Low Standby Wires", state.casCalcMinBug || cas.ctlslActual === "OOS" ? "pv-bad" : "");
   } else if (m === "pwneut") {
     push("mod", "A_COMMAND / A_TARGET / A_PV", `${pw.activeCmd === "OFF" ? "Undefined" : pw.activeCmd} / ${pw.activeCmd} / ${pw.activeCmd}`, "GoodNonCascade", "OFF (Complete)", "A_TIME=23.001s | TIME=1.62e6s", "PCSD _EM_CMD32_140 (3N1-CTR-03)");
-    push("mod", "HOLD_REQ & OPR_CMD_MASK", `HOLD_REQ=${pw.holdReq} | MASK=47`, "GoodNonCascade", "True in OFF/HOLD", "1+2+4+8+32 (Bit4 DISCH=0!)", "ACQ_REL (#1) Arbitration & Mode-Lock", !pw.holdReq ? "pv-warn" : "pv-ok");
+    push("mod", "HOLD_REQ & OPR_CMD_MASK", `HOLD_REQ=${pw.holdReq} | MASK=${pw.oprMaskVal}`, "GoodNonCascade", "True in OFF/HOLD", state.pwMask63Hazard ? "⚠ Bit4=1 UNMASKED (63)!" : "1+2+4+8+32 (Bit4 DISCH=0!)", "ACQ_REL (#1) Arbitration & Mode-Lock", state.pwMask63Hazard ? "pv-bad" : (!pw.holdReq ? "pv-warn" : "pv-ok"));
     push("mod", "TP001..TP008 (TP_PERMIT=True)", "50%, 80%, 8pH, 20%, 0.7, 15%, 0.5, 2%", "GoodNonCascade", "8 Active / 32 Unused", "TP1/6 dup desc; TP8 0/0!", "Unwired Tuning Setpoints (IMG_1122–23)");
     const selDevM = state.selectedId && state.selectedId.match(/^PW_DEV_(\d+)$/);
     if (selDevM) {
@@ -9265,10 +9273,11 @@ function buildParamViewRows(d, h, ts, pid, cas, pw, sp, dc, ls) {
     }
     push("sel", "FAL001(#8) & FAL002(#11) _DISC_ENAB", `FAL1_EN=${pw.fal001Enab} | FAL2_EN=${pw.fal002Enab}`, "GoodNonCascade", "0 when Stopped!", "PV_D=1 ('No Flow')", "Suppresses Nuisance Alarms in OFF (IMG_1119)");
     push("sel", "CND1(#42) / CND2(#43) / CND3(#44)", `EQ_Low=${pw.cnd1EqLow} | Stab=${pw.cnd2Stable} | pH_Out=${pw.cnd3PhOut}`, "GoodNonCascade", "Unwired Main FBD", `Tree=${state.pwExprSel.toUpperCase()}`, "Continuous Timed Conditions", pw.cnd3PhOut ? "pv-bad" : "");
-    push("sel", `MONITOR (Drill=${state.pwMonDrill.toUpperCase()})`, `Sentinel=${pw.sentinelFault} | HoldMon=${pw.holdMonFault} | Br=${pw.holdBranch}`, "GoodNonCascade", "SM:19 cfg/17 on", "SM_18..32=False", "C_SNTL_32MON + C_H_32MON + OAR + TMR1", pw.anyFailure ? "pv-bad" : "pv-ok");
+    push("sel", `MONITOR (Drill=${state.pwMonDrill.toUpperCase()})`, `Sentinel=${pw.sentinelFault} (Byp=${state.pwSmBypass}) | HoldMon=${pw.holdMonFault} | Br=${pw.holdBranch}`, "GoodNonCascade", "SM:19 cfg/17 on", "SM_18..32=False", "C_SNTL_32MON + C_H_32MON + OAR + TMR1", (pw.anyFailure || state.pwSmBypass) ? "pv-bad" : "pv-ok");
   } else if (m === "splt") {
+    const rmpDoneNow = state.spOffSnap || state.spRampStage === 2;
     push("mod", "PID1 (3WT-0001-AIC002 • DEV17 #18)", `ACT: ${sp.pidActual} | SP: ${sp.effWorkSp.toFixed(1)} | OUT: ${sp.pidOut}%`, sp.aiBad ? "Bad PV→MAN" : "GoodCascade", "_REQ_MODE=RCAS", `TRK_VAL=${state.spTrkSafe ? "50%✓" : "0%⚠"} | BKCAL_OUT=${sp.effWorkSp.toFixed(0)}`, "Reverse-Acting Split-Range PID (Lim 6..10)", sp.acidDumpHazard || sp.aiBad ? "pv-bad" : "");
-    push("mod", "AI02AVG (DEV18 #19) & AI02RMP (DEV19 #20)", `AVG_EN=${state.spOffSnap ? 0 : 1} (${state.spOffSnap ? "7.84" : state.spPh.toFixed(2)}pH) | RMP_DONE=1`, "GoodNonCascade", "DATA_INPS=2 Probes", "SM_18=False & SM_19=False", "2-Probe Averager + RCAS Ramp Helper", state.spOffSnap ? "pv-warn" : "pv-ok");
+    push("mod", "AI02AVG (DEV18 #19) & AI02RMP (DEV19 #20)", `AVG_EN=${state.spOffSnap ? 0 : 1} (${state.spOffSnap ? "7.84" : state.spPh.toFixed(2)}pH) | RMP_DONE=${rmpDoneNow ? 1 : 0}`, "GoodNonCascade", "DATA_INPS=2 Probes", "SM_18=False & SM_19=False", "2-Probe Averager + RCAS Ramp Helper", (state.spOffSnap || !rmpDoneNow) ? "pv-warn" : "pv-ok");
     push("sel", "SPLTR1/IN_ARRAY & OUT_ARRAY", state.spArrayBug ? "[49, 0, 51, 100] ✕" : "[0, 49, 51, 100] → [100, 0, 0, 100]", state.spArrayBug ? "Bad:ConfigErr" : "GoodCascade", "LOCKVAL=Hold", `ACT=${sp.spltActual} (No MAN!)`, "Splitter Block (#3 — FBR pp. 302–313)", state.spArrayBug ? "pv-bad" : "pv-ok");
     push("sel", "SPLTR1/OUT_1 (Acid) & OUT_2 (Base)", `Acid=${sp.acidOut}% (${state.spAcidMode}) | Base=${sp.baseOut}% (${state.spBaseMode})`, "GoodCascade", "Deadband 49–51% (TP008=2%)", `BKCAL_OUT=${sp.spltBkcalSt}`, "Slope-Aware Dual BKCAL Chain", sp.acidDumpHazard ? "pv-bad" : "");
   } else if (m === "dcsafe") {
@@ -11291,9 +11300,9 @@ function getWorkshopDefs(d, h, ts, pid, cas, pw, sp, dc, ls) {
           ]
         },
         {
-          id: "12a5", title: "Lab 11A5: Full 8-Stage Wastewater Batch Lifecycle, Tank/pH Windows & EM-to-AIC002 Drill-Through (Tab 5)",
-          steps: "Click '⚡ Load Lab' (opens Tab '5. Full Batch Cycle & Windows' at Stage 1 OFF Snapshot). 1) Click '4.TREAT' (or 'Next ▶' to Stage 4) to watch P02 recirculate, AI02AVG (_ENABLE_AVG = 1) unfreeze, and AIC002 dose Acid in RCAS, then click '5.H3000!' to watch 90-min TMR1 trip HOLD_MONITOR (HM_01) into HOLD branch H3000! 2) Click '8.H4000!' to watch a mid-drain 10.8 pH caustic slug trip CND3 (#44), spring-returning 3-way XV05 to RECIRC and routing HOLD via H4000! 3) Click '🔗 Drill Into AIC002 CM' at the top-right of Tab 5 to jump straight into 3WT-0001-AIC002 Split-Range pH CM with live pH synced!",
-          watch: "Tab 5 Guided 8-Stage Batch Bar, Dual-Tank & pH Operating Window Gauges, and 1-Click EM-to-AIC002 Bridge.",
+          id: "12a5", title: "Lab 11A5: Full 9-Stage Wastewater Batch Lifecycle, Tank/pH Windows & EM-to-AIC002 Drill-Through (Tab 5)",
+          steps: "Click '⚡ Load Lab' (opens Tab '5. Full Batch Cycle & Windows' at '1.OFF' Snapshot, mirrored stage-for-stage to Study Guide Table 11.4.2). 1) Click '4.TREAT' (or 'Next ▶' to Stage 4) to watch P02 recirculate, AI02AVG (_ENABLE_AVG = 1) unfreeze, and AIC002 dose Acid in RCAS, then click '5.H3000!' to watch 90-min TMR1 trip HOLD_MONITOR (HM_01) into HOLD branch H3000! 2) Click '8.H4000!' to watch a mid-drain 10.8 pH caustic slug trip CND3 (#44) (spring-returning 3-way XV05 to RECIRC via H4000), and optionally click '9.DONE' to inspect clean drain completion at TP004 = 20.0% wet heel. 3) Click '🔗 Drill Into AIC002 CM' at the top-right of Tab 5 to jump straight into 3WT-0001-AIC002 Split-Range pH CM with live pH synced!",
+          watch: "Tab 5 Guided 9-Stage Batch Bar, Dual-Tank & pH Operating Window Gauges, and 1-Click EM-to-AIC002 Bridge.",
           focusControls: [],
           setup: () => { state.module = "pwneut"; state.online = true; document.getElementById("btnPwReset").click(); applyPwCycleStage(0); state.pwJumpedToAic = false; state.tab = "pw5"; state.selectedId = "PW_CYCLE_STAGE"; state.showParamView = true; state.labSeen = {}; [0,1,2].forEach(i => delete state.wsDoneChecks["ws12:12a5:" + i]); state.notice = ""; },
           checks: [
@@ -12117,7 +12126,7 @@ function render() {
     banner.className = "diag-banner" + (lvl !== "info" ? " " + lvl : "");
     const defPwMsg = pw.anyFailure
       ? `${pw.failMsg} → MONITOR triggered COMMAND_00000 (HOLD via ${pw.holdBranch})!`
-      : `3WT-0001-NEUT (${pw.pill}): Explore Tabs 1–5 — clickable SFC step X-Ray, 19 DEV cards, 5-way MONITOR, Mask=47 & 8-Stage Batch Cycle!`;
+      : `3WT-0001-NEUT (${pw.pill}): Explore Tabs 1–5 — clickable SFC step X-Ray, 19 DEV cards, 5-way MONITOR, Mask=47 & 9-Stage Batch Cycle!`;
     document.getElementById("diagText").textContent = state.notice || defPwMsg;
     document.getElementById("diagMetrics").textContent = `A_PV: ${pw.activeCmd} | HOLD_REQ: ${pw.holdReq} | LI001: ${state.pwEqLvl.toFixed(0)}% | LI002: ${state.pwTrtLvl.toFixed(0)}% | pH: ${state.pwPh.toFixed(1)}`;
 

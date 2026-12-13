@@ -11939,11 +11939,11 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <td><strong>Wide 5–16 Zone Temp Max/Min/Avg:</strong> Ignores <code>Bad</code> values in math (unless all <code>Bad</code>), but sets <code>OUT.ST</code> to the <strong>worst</strong> status among inputs!</td>
     </tr>
     <tr>
-      <td><strong><code>XFR</code></strong><br/>Transfer<br/><em>(PDF pp. 469–472)</em></td>
+      <td><strong><code>XFR</code></strong><br/>Transfer<br/><em>(PDF pp. 453–455)</em></td>
       <td><code>IN_1</code>, <code>IN_2</code>, discrete <code>SELECTOR</code>, <code>BAL_TIME</code>; out: <code>OUT</code></td>
-      <td><strong>3 Modes:</strong><br/><code>OOS, Man, Auto</code></td>
+      <td><strong>None</strong><br/>(Mode-less)</td>
       <td><code>SELECTOR = 0</code> picks <code>IN_1</code>; <code>1</code> picks <code>IN_2</code> (ramps difference over <code>BAL_TIME</code>)</td>
-      <td><strong>Bumpless 2-Way Setpoint or Sensor Switch:</strong> Smoothly ramps between Recipe SP and Local SP (Ch. 4 <code>XFR_SP</code>).</td>
+      <td><strong>Bumpless 2-Way Setpoint or Sensor Switch:</strong> Auto worse-status of selected input <strong>AND <code>SELECTOR</code></strong> (Ch. 4 <code>XFR1</code>).</td>
     </tr>
     <tr>
       <td><strong><code>CTLSL</code></strong><br/>Control Selector<br/><em>(PDF pp. 185–191)</em></td>
@@ -13033,6 +13033,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 <span class="cmt">(* 7. Commanding 3-Way Discharge Valve XV05 (DEV13) &amp; Pump P02 (DEV12) + Confirming PCSD PV_STATE *)</span>
 <span class="str">'//3WT-0001-XV05/_REQ_MODE.CV'</span> <span class="kw">:=</span> <span class="kw">CAS</span>;
 <span class="str">'//3WT-0001-XV05/_REQ_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlv3w-sp:DRAIN'</span>;</div>
+<p style="margin:4px 0 8px; font-size:8.6pt;"><strong>PCSD Front-Door Promoted <code>/PV.CV</code> vs. Inner Block <code>/AI1/OUT.CV</code> Note (Connecting Ch. 0.5):</strong> On PCSD analog Control Modules (<code>3WT-0001-AI001</code>, <code>3WT-0001-LI001</code>, <code>3WT-0001-LI002</code>), Emerson promotes internal <code>AI1/OUT</code> to the CM-level front-door output parameter <strong><code>PV</code></strong> (seen directly on <code>DEV1–DEV3</code> on the Main FBD sheet, <em>Getting Started</em> pp. 60, 63). That is why 3-box front-door <code>'//3WT-0001-LI001/PV.CV'</code> and 4-box block path <code>'//3WT-0001-LI001/AI1/OUT.CV'</code> carry the exact same live engineering value and <code>.ST</code> health status!</p>
 
 <h4>11.4.2 Synchronized 9-Stage Full Wastewater Batch Numerical Trace (Normal Cycle + Two Mid-Process Faults)</h4>
 <p>Follow every interacting parameter across one complete wastewater neutralization cycle—including a <strong>90-minute <code>TMR1</code> timeout during <code>TREAT</code></strong> (recovering via <code>S0100R</code>) and a <strong>caustic slug hitting outlet sensor <code>AI001</code> mid-<code>DISCHARGE</code></strong> (caught on the very next scan by <code>CND3 #44</code>):</p>
@@ -13106,9 +13107,9 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     </tr>
     <tr>
       <td><strong>8. Fault #2: Sewer Guard!</strong><br/><code>CMD0 / H4000</code></td>
-      <td><code>42.0%</code> /<br/><code>46.0%</code></td>
+      <td><code>43.0%</code> /<br/><code>36.0%</code></td>
       <td><code>STOP / RECIRC[LO] / EN=0</code><br/><strong><code>STOP / RECIRC / EN=0</code></strong></td>
-      <td><code>AI001 = 10.6 pH!</code><br/>(Caustic pocket hit drain)</td>
+      <td><code>AI001 = 10.8 pH!</code><br/>(Caustic pocket hit drain)</td>
       <td><strong><code>LO</code></strong> • <code>SP=10.0</code><br/><code>50.0%</code> (<code>0% / 0%</code>)</td>
       <td><strong><code>CND3 (#44) = 1</code>!</strong> Slams <code>XV05</code> to <code>RECIRC</code> &amp; trips <code>HOLD</code> branch <strong><code>H4000</code></strong>!</td>
     </tr>
@@ -13126,7 +13127,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 <!-- WORKSHOP 11A (ws12) -->
 <div class="workshop page-break">
   <div class="workshop-head">
-    <span class="ws-title">Workshop 11A: <code>3WT-0001-NEUT</code> Live P&amp;ID, <code>23.001 s</code> <code>OFF</code> Post-Mortem, Multi-Branch SFCs (<code>S0100R</code> / <code>H3000R</code>), <code>FAL001</code> Gating, <code>OPR_CMD_MASK = 47</code> &amp; Full 8-Stage Batch Cycle</span>
+    <span class="ws-title">Workshop 11A: <code>3WT-0001-NEUT</code> Live P&amp;ID, <code>23.001 s</code> <code>OFF</code> Post-Mortem, Multi-Branch SFCs (<code>S0100R</code> / <code>H3000R</code>), <code>FAL001</code> Gating, <code>OPR_CMD_MASK = 47</code> &amp; Full 9-Stage Batch Cycle</span>
     <a class="ws-launch-btn" href="index.html?ws=ws12" target="_blank" title="Open Workshop 11A directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
     <span class="ws-badge">5 Guided Labs • 26 Min</span>
   </div>
@@ -13161,10 +13162,10 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
           <li>Click <strong><code>HOLD_REQ: Auto</code></strong> (<code>HOLD_REQ: Locked 🔒</code>) to prove how <code>HOLD_REQ = False</code> activates child Control Module <code>MODELOCK</code> (<code>'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE</code>)!</li>
         </ul>
       </li>
-      <li><strong>Lab 11A5 — Full 8-Stage Wastewater Batch Lifecycle, Tank/pH Windows &amp; 1-Click EM-to-<code>AIC002</code> Drill-Through (Tab <code>5</code>, Sec. 11.3.3 &amp; 11.4.2):</strong>
+      <li><strong>Lab 11A5 — Full 9-Stage Wastewater Batch Lifecycle, Tank/pH Windows &amp; 1-Click EM-to-<code>AIC002</code> Drill-Through (Tab <code>5</code>, Sec. 11.3.3 &amp; 11.4.2):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens brand-new Tab <strong><code>5. Full Batch Cycle &amp; Windows</code></strong> at Stage 1 <code>OFF</code> Snapshot). Click <strong><code>4. TREAT</code></strong> (or <strong><code>Next ▶</code></strong> to Stage 4) to watch <code>P02</code> recirculate, <code>AI02AVG/_ENABLE_AVG = 1</code> unfreeze, and <code>AIC002</code> dose Acid in <code>RCAS</code>, then click <strong><code>5. 90m HOLD</code></strong> to watch 90-minute <code>TMR1</code> trip <code>HOLD_MONITOR (HM_01)</code> into <code>H3000</code>!</li>
-          <li>Click <strong><code>8. H4000 Trip</code></strong> to watch a mid-drain <code>10.8 pH</code> caustic pocket trip <code>CND3 (#44)</code> (spring-returning 3-way <code>XV05</code> to <code>RECIRC</code> and routing <code>HOLD</code> via <code>H4000</code>), and click <strong><code>🔗 Drill Into AIC002 CM</code></strong> to jump directly into <code>3WT-0001-AIC002</code> with live pH synced!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>5. Full Batch Cycle &amp; Windows</code></strong> at <code>1.OFF</code> Snapshot, mirrored stage-for-stage to Table 11.4.2). Click <strong><code>4.TREAT</code></strong> (or <strong><code>Next ▶</code></strong> to Stage 4) to watch <code>P02</code> recirculate, <code>AI02AVG/_ENABLE_AVG = 1</code> unfreeze, and <code>AIC002</code> dose Acid in <code>RCAS</code>, then click <strong><code>5.H3000!</code></strong> to watch 90-minute <code>TMR1</code> trip <code>HOLD_MONITOR (HM_01)</code> into <code>H3000</code>!</li>
+          <li>Click <strong><code>8.H4000!</code></strong> to watch a mid-drain <code>10.8 pH</code> caustic pocket trip <code>CND3 (#44)</code> (spring-returning 3-way <code>XV05</code> to <code>RECIRC</code> via <code>H4000</code>), click <strong><code>9.DONE</code></strong> to verify clean drain completion at <code>TP004 = 20.0%</code> wet heel into <code>OFF</code> (<code>23.001 s</code>), and click <strong><code>🔗 Drill Into AIC002 CM</code></strong> to jump straight into <code>3WT-0001-AIC002</code> with live pH synced!</li>
         </ul>
       </li>
     </ol>
@@ -14287,27 +14288,27 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     </tr>
     <tr>
       <td><strong><code>AO</code></strong><br/><em>FBR p. 106</em></td>
-      <td>In: <code>CAS_IN</code>, <code>IO_OUT</code><br/>Out: <code>OUT</code>, <code>BKCAL_OUT</code></td>
+      <td>In: <code>CAS_IN</code>, <code>IO_OUT</code>, <code>IO_READBACK</code><br/>Out: <code>OUT</code>, <code>BKCAL_OUT</code></td>
       <td><code>OOS</code>, <code>Man</code>, <code>Auto</code>, <code>Cas</code>, <code>RCas</code> (auto: <code>IMan</code>, <code>LO</code>)</td>
-      <td>Fail-open Air-to-Close valve: check <code>IO_OPTS: Increase to close</code>. Bad <code>CAS_IN</code> fail-safe: configure <code>FSTATE_TIME</code> &amp; <code>FSTATE_VAL</code>. Fisher DVC replacement throwing <code>Bad ConfigErr</code>: change AMS Input Range from <code>4–20 mA</code> to <code>%</code>!</td>
+      <td>Fail-open Air-to-Close valve: check <code>IO_OPTS: Increase to Close</code> (inverts in <code>Cas/Auto</code>, skips inversion in <code>Man</code>!). 4–20 mA channel fail-safe uses <code>FAIL_ACTION_MODE</code> (<code>FSTATE_TIME</code>/<code>FSTATE_VAL</code> exist on Fieldbus <code>AO</code> only). Fisher DVC throwing <code>Bad ConfigErr</code>: change AMS Input Range from <code>4–20 mA</code> to <code>%</code>!</td>
     </tr>
     <tr>
       <td><strong><code>SPLTR</code></strong><br/><em>FBR p. 302</em></td>
       <td>In: <code>CAS_IN</code>, <code>BKCAL_IN_1</code>, <code>BKCAL_IN_2</code><br/>Out: <code>OUT_1</code>, <code>OUT_2</code>, <code>BKCAL_OUT</code></td>
       <td><strong><code>OOS</code>, <code>Auto</code>, <code>Cas</code> ONLY</strong> (auto: <code>IMan</code>; <strong>NO <code>Man</code>!</strong>)</td>
-      <td>Acid/Base deadband: <code>IN_ARRAY = [0, 49, 51, 100]</code>, <code>OUT_ARRAY = [100, 0, 0, 100]</code>, <code>LOCKVAL = Hold</code>, <code>BAL_TIME &gt;= 2×RESET</code>. Track value: <code>'//3WT-0001-AIC002/PID1/TRK_VAL.CV' := 50.0;</code> (NEVER <code>0.0</code>!).</td>
+      <td>Acid/Base deadband: <code>IN_ARRAY = [0, 49, 51, 100]</code>, <code>OUT_ARRAY = [100, 0, 0, 100]</code>, <code>LOCKVAL = Hold</code>, <code>BAL_TIME &gt;= 2×RESET</code>. Track value: <code>'//3WT-0001-AIC002/_TRK_VAL.CV' := 50.0;</code> (NEVER <code>0.0</code>!).</td>
     </tr>
     <tr>
       <td><strong><code>CTLSL</code></strong><br/><em>FBR p. 185</em></td>
-      <td>In: <code>SEL_1..SEL_3</code>, <code>BKCAL_IN</code><br/>Out: <code>OUT</code>, <code>BKCAL_SEL1..3</code>, <code>SELECTED</code></td>
-      <td><code>OOS</code>, <code>Man</code>, <code>Auto</code> (auto: <code>IMan</code>)</td>
-      <td>Use <code>CTLSL</code> (never <code>CALC</code>/<code>XFR</code>) for PID overrides so <code>BKCAL_SEL1..3</code> stops standby windup. If ANY connected <code>SEL_1..3</code> goes <code>BAD</code>, <code>CTLSL</code> sheds from <code>AUTO</code> to <code>MAN</code>!</td>
+      <td>In: <code>SEL_1..SEL_3</code>, <code>BKCAL_IN</code><br/>Out: <code>OUT</code>, <code>BKCAL_SEL1..3</code> (<strong>no <code>_</code>, no <code>SELECTED</code>!</strong>)</td>
+      <td><code>OOS</code>, <code>Man</code>, <code>Auto</code> (auto: <code>IMan</code>; <strong>NO <code>Cas</code>!</strong>)</td>
+      <td>Use <code>CTLSL</code> (never <code>CALC</code>/<code>XFR</code>) for PID overrides so <code>BKCAL_SEL1..3</code> (<code>Not Selected, High/Low Limited</code>) stops standby windup. If ANY connected <code>SEL_1..3</code> goes <code>BAD</code> in <code>Auto</code>, <code>CTLSL</code> sheds to <code>Man</code>!</td>
     </tr>
     <tr>
-      <td><strong><code>ISEL</code></strong><br/><em>FBR p. 201</em></td>
-      <td>In: <code>IN_1..IN_4</code>, <code>DISABLE_1..4</code><br/>Out: <code>OUT</code>, <code>SELECTED</code></td>
-      <td>None (<code>OP_SELECT</code> 0=auto, 1..4=manual)</td>
-      <td><code>SELECT_TYPE</code> = <code>MAX</code>, <code>MIN</code>, <code>MID</code>, <code>FIRST_GOOD</code>, or <code>AVG</code>. Automatically ignores any sensor with <code>.ST &lt;= BAD</code> or <code>DISABLE_x = 1</code>!</td>
+      <td><strong><code>ISEL</code></strong><br/><em>FBR p. 200</em></td>
+      <td>In: <code>IN_1..IN_4</code>, <code>DISABLE_1..4</code>, <code>OP_SELECT</code><br/>Out: <code>OUT</code>, <code>SELECTED</code></td>
+      <td><strong><code>OOS</code>, <code>Man</code>, <code>Auto</code></strong><br/>(<code>OP_SELECT</code> <code>0</code>=auto, <code>1..4</code>=manual)</td>
+      <td><code>SELECT_TYPE</code> = <code>First Good</code>, <code>Minimum</code>, <code>Maximum</code>, <code>Middle</code>, <code>Average</code>, or <code>Hot Backup</code>. Auto-ignores <code>Bad</code> &amp; <code>DISABLE_n = 1</code> inputs; sets <code>OUT.ST = Bad</code> if usable count <code>&lt; MIN_GOOD</code>!</td>
     </tr>
     <tr>
       <td><strong><code>RET</code> &amp; <code>AT</code></strong><br/><em>PCSD Ch. 11</em></td>

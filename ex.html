@@ -780,7 +780,7 @@ const DECODE_DRILLS = [
     context: "Found inside 3WT-0001-NEUT on the Main FBD sheet in CND3 (#44: Discharge pH Out of Range, Limits 6.0–10.0 pH)",
     tokens: [
       { t: "(", cls: "tok-op", tip: "Groups the low-pH (acidic) trip branch." },
-      { t: "'//3WT-0001-AI001/PV.CV'", cls: "tok-path", tip: "DEV1 (DISCH_PH): Discharge line pH transmitter upstream of Drain (IMG_1118 & IMG_1154)." },
+      { t: "'//3WT-0001-AI001/PV.CV'", cls: "tok-path", tip: "DEV1 (DISCH_PH): Discharge line pH transmitter upstream of Drain (IMG_1118 & IMG_1154). Note: PCSD promotes internal AI1/OUT to front-door parameter PV, so '//3WT-0001-AI001/PV.CV' and '//3WT-0001-AI001/AI1/OUT.CV' carry the exact same live pH!" },
       { t: "<", cls: "tok-op", tip: "Strictly less than low discharge compliance limit." },
       { t: "6.0", cls: "tok-num", tip: "Low pH compliance limit (_SP_LO_LIM = 6 on 3WT-0001-AIC002, IMG_1121)." },
       { t: ")", cls: "tok-op", tip: "Closes low-pH branch." },
@@ -1405,11 +1405,11 @@ const BUILD_DRILLS = [
     level: "Forge 10 • Real Plant EQ Transfer Start",
     kind: "cond",
     title: "Check Equalization Tank Level >= TP001 (50%)",
-    prompt: "Write the TRANSFER start check verifying that Equalization Tank level ('//3WT-0001-LI001/PV.CV') is greater than or equal to local tuning parameter '^/TP001_VALUE.CV'.",
+    prompt: "Write the TRANSFER start check verifying that Equalization Tank level ('//3WT-0001-LI001/PV.CV' — or inner block '//3WT-0001-LI001/AI1/OUT.CV') is greater than or equal to local tuning parameter '^/TP001_VALUE.CV'.",
     hint: "Wrap both paths in single quotes with >= between them: '//3WT-0001-LI001/PV.CV' >= '^/TP001_VALUE.CV'",
     chips: ["'//3WT-0001-LI001/PV.CV'", "'^/TP001_VALUE.CV'", "'^/TP006_VALUE.CV'", ">=", "<=", "="],
     canon: "'//3WT-0001-LI001/PV.CV' >= '^/TP001_VALUE.CV'",
-    validate: (norm) => norm === "'//3wt-0001-li001/pv.cv'>='^/tp001_value.cv'" || norm === "'3wt-0001-li001/pv.cv'>='^/tp001_value.cv'"
+    validate: (norm) => norm === "'//3wt-0001-li001/pv.cv'>='^/tp001_value.cv'" || norm === "'3wt-0001-li001/pv.cv'>='^/tp001_value.cv'" || norm === "'//3wt-0001-li001/ai1/out.cv'>='^/tp001_value.cv'" || norm === "'3wt-0001-li001/ai1/out.cv'>='^/tp001_value.cv'"
   },
   {
     id: "b11",
@@ -1722,7 +1722,7 @@ const BUILD_DRILLS = [
     chips: ["(", "'//3WT-0001-LI001/AI1/OUT.CV'", "<=", ">=", "'^/TP006_VALUE.CV'", "'^/TP001_VALUE.CV'", ")", "OR", "'//3WT-0001-LI002/AI1/OUT.CV'", "'^/TP002_VALUE.CV'"],
     canon: "('//3WT-0001-LI001/AI1/OUT.CV' <= '^/TP006_VALUE.CV') OR ('//3WT-0001-LI002/AI1/OUT.CV' >= '^/TP002_VALUE.CV')",
     validate: (norm) => {
-      const s = norm.replace(/[()]/g, "");
+      const s = norm.replace(/[()]/g, "").replace(/\/pv\.cv/g, "/ai1/out.cv");
       return s === "'//3wt-0001-li001/ai1/out.cv'<='^/tp006_value.cv'or'//3wt-0001-li002/ai1/out.cv'>='^/tp002_value.cv'"
           || s === "'//3wt-0001-li002/ai1/out.cv'>='^/tp002_value.cv'or'//3wt-0001-li001/ai1/out.cv'<='^/tp006_value.cv'";
     }
@@ -2116,7 +2116,7 @@ const DEBUG_DRILLS = [
     title: "Split-Range pH Guard Checks Illegal MAN Mode & Misspells SPLTR1/OUT_1!",
     symptom: "Before opening an acid-line maintenance drain on 3WT-0001-AIC002, an engineer wrote a CND check verifying SPLTR1 is running in closed-loop Cascade from PID1 with Acid output at 0.0% — making two classic Section 11.6 mistakes: testing 'MODE.ACTUAL = MAN' (SPLTR supports OOS, IMan, Auto, and Cas ONLY — Man does NOT exist!) and omitting the underscore on 'SPLTR1/OUT1.CV' (official SPLTR pin is 'OUT_1.CV', FBR PDF p. 303)! Fix both bugs!",
     buggy: "('//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL' = MAN) AND ('//3WT-0001-AIC002/SPLTR1/OUT1.CV' = 0.0)",
-    whyBug: "1) Per FBR PDF p. 306, SPLTR supports ONLY OOS, IMan, Auto, and Cas — Man mode is NOT permitted on a Splitter block; normal closed-loop operation from PID1 is CAS! 2) Per FBR PDF p. 303, SPLTR block pins require underscores ('OUT_1', 'OUT_2', 'BKCAL_IN_1', 'BKCAL_IN_2')!",
+    whyBug: "1) Per FBR PDF p. 306, SPLTR supports ONLY OOS, IMan, Auto, and Cas — Man mode is NOT permitted on a Splitter block; normal closed-loop operation from PID1 is CAS! 2) Per FBR PDF p. 303, SPLTR block pins require underscores ('OUT_1', 'OUT_2', 'BKCAL_IN_1', 'BKCAL_IN_2' — unlike outer PCSD CM wrapper outputs OUT1/OUT2 on DEV17)!",
     chips: ["(", "'//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL'", "=", "CAS", "MAN", ")", "AND", "'//3WT-0001-AIC002/SPLTR1/OUT_1.CV'", "'//3WT-0001-AIC002/SPLTR1/OUT1.CV'", "0.0"],
     canon: "('//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL' = CAS) AND ('//3WT-0001-AIC002/SPLTR1/OUT_1.CV' = 0.0)",
     validate: (norm) => {
@@ -2404,7 +2404,9 @@ const app = {
     "//CM_FEED_XV/PV.CV": "vlvnc-pv:CLOSED",
     "^/HI_HI_LVL.CV": 0,
     "//3WT-0001-LI001/PV.CV": 35.6,
+    "//3WT-0001-LI001/AI1/OUT.CV": 35.6,
     "//3WT-0001-AI001/PV.CV": 7.8,
+    "//3WT-0001-AI001/AI1/OUT.CV": 7.8,
     "//3WT-0001-NEUT/HOLD_REQ.CV": 1
   },
   sandboxExpr: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD) AND ('//CM_TANK_WT/AI1/OUT.CV' - '^/START_WT.CV' < '^/TARGET_WT.CV')"
@@ -2936,7 +2938,10 @@ function renderSandboxMode(stage) {
 
   stage.querySelectorAll("[data-numtag]").forEach(sl => {
     sl.addEventListener("input", () => {
-      app.tags[sl.dataset.numtag] = parseFloat(sl.value);
+      const v = parseFloat(sl.value);
+      app.tags[sl.dataset.numtag] = v;
+      if (sl.dataset.numtag === "//3WT-0001-LI001/PV.CV") app.tags["//3WT-0001-LI001/AI1/OUT.CV"] = v;
+      if (sl.dataset.numtag === "//3WT-0001-AI001/PV.CV") app.tags["//3WT-0001-AI001/AI1/OUT.CV"] = v;
       renderStage();
     });
   });
