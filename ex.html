@@ -2512,6 +2512,11 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Verified Status Trap (CONFIG p. 81): '= GOOD' only matches GoodNonCascade (128..191) and misses GoodCascade (192..255)! Always write '>= GOOD'." };
   }
 
+  // Warn specifically on testing PROMPT_BOOL/INT/FLOAT/STRING in a condition without REQUEST.CV = 0 (Batch Tutorial p. 150)
+  if (expectedKind === "cond" && /prompt_(bool|int|float|string)\b/i.test(s) && !/request(\.cv)?'/i.test(s)) {
+    return { ok: false, msg: "Stale Prompt Engineering Trap (Batch Tutorial p. 150 • Ch. 15.2): PROMPT_BOOL/INT/FLOAT/STRING retains the prior batch's stale answer while REQUEST is pending! Always guard with ('^/REQUEST.CV' = 0) AND ...!" };
+  }
+
   return { ok: true, msg: "0 error(s), 0 warning(s) — Valid DeltaV Structured Text syntax." };
 }
 
@@ -2721,7 +2726,7 @@ function renderBuildOrDebugMode(stage, isDebug) {
         <div class="deck-row-label">Quick-Tap Parameters &amp; Keywords (No Tiny Quotes Needed on Mobile!)</div>
         <div class="chip-bank" id="drillChips">
           ${drill.chips.map(c => {
-            const cls = c.startsWith("'") ? "ref" : (/^(:=|=|!=|<=|>=|<|>|\+|-|\(|\))$/.test(c) ? "op" : "kw");
+            const cls = c.startsWith("'") ? "ref" : (/^(:=|=|!=|<=|>=|<|>|\+|-|\*|\/|\(|\))$/.test(c) ? "op" : "kw");
             return `<button class="key-btn ${cls}" data-ins="${c}">${c}</button>`;
           }).join("")}
         </div>

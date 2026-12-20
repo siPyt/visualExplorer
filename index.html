@@ -8608,7 +8608,7 @@ function renderFlowTotTab2(vp, ft) {
   });
 
   drawFbdBlock(vp, {
-    id: "FT_LL1_BLK", x: 218, y: 344, w: 234, h: 162,
+    id: "FT_LL1_BLK", x: 212, y: 344, w: 226, h: 162,
     cls: "LEAD/LAG BLOCK (LL — NEVER LDLG!)", name: "LL1", execNum: 1,
     status: state.ftLlSignBug ? "bad" : (state.ftLlFollow ? "warn" : "ok"),
     liveBadge: `G=${ft.llGain > 0 ? "+" : ""}${ft.llGain.toFixed(2)}`,
@@ -8627,7 +8627,7 @@ function renderFlowTotTab2(vp, ft) {
   });
 
   drawFbdBlock(vp, {
-    id: "FT_DT1_BLK", x: 478, y: 356, w: 146, h: 118,
+    id: "FT_DT1_BLK", x: 458, y: 356, w: 132, h: 118,
     cls: "DEADTIME (DT)", name: "DT1", execNum: 2,
     status: "ok",
     liveBadge: "DT=6.0s",
@@ -8637,7 +8637,7 @@ function renderFlowTotTab2(vp, ft) {
   });
 
   drawFbdBlock(vp, {
-    id: "FT_PID_TEMP", x: 652, y: 344, w: 252, h: 166,
+    id: "FT_PID_TEMP", x: 660, y: 344, w: 244, h: 166,
     cls: "EXCHANGER OUTLET PID", name: "PID_TEMP", execNum: 3,
     status: Math.abs(ft.tempDeviation) > 3.0 ? "bad" : (Math.abs(ft.tempDeviation) > 1.0 ? "warn" : "ok"),
     liveBadge: `${ft.outletTempC.toFixed(1)} °C`,
@@ -8655,9 +8655,9 @@ function renderFlowTotTab2(vp, ft) {
     ]
   });
 
-  drawWire(vp, [[192, 383], [205, 383], [205, 388], [218, 388]], { active: state.ftDisturb, fault: state.ftDisturb });
-  drawWire(vp, [[452, 408], [465, 408], [465, 404], [478, 404]], { active: state.ftDisturb });
-  drawWire(vp, [[624, 404], [638, 404], [638, 440], [652, 440]], { active: state.ftFfEnable && state.ftDisturb, fault: state.ftLlSignBug, label: `FF=${ft.ffVal}`, labelPos: [638, 386] });
+  drawWire(vp, [[192, 383], [202, 383], [202, 388], [212, 388]], { active: state.ftDisturb, fault: state.ftDisturb });
+  drawWire(vp, [[438, 408], [448, 408], [448, 404], [458, 404]], { active: state.ftDisturb });
+  drawWire(vp, [[590, 404], [625, 404], [625, 440], [660, 440]], { active: state.ftFfEnable && state.ftDisturb, fault: state.ftLlSignBug, label: `FF=${ft.ffVal}`, labelPos: [625, 386] });
 
   // Interactive LL1 Tuning & FOLLOW Pills (Labs 14C3 & 14C4)
   const llSignBtn = el("g", { class: "clickable", "data-id": "FT_LL1_BLK", "data-ch14act": "llsign" });
@@ -8872,22 +8872,21 @@ function renderArbSyncTab2(vp, as) {
     "UNIT CLASS OWNERSHIP, #ALIAS# & DOWNLOAD PRE-FLIGHT"));
   ownCard.appendChild(el("text", { x: 504, y: 270, "font-size": 9.2, fill: "#334155" },
     "Explorer 'References' misses #ALIAS# & Dynamic Refs -> use F3 Find!"));
+  ownCard.appendChild(el("text", { x: 504, y: 291, "font-size": 9.0, fill: "#475569" },
+    "Download > Unit Module and contained modules pushes Unit + CMs + Phases."));
   vp.appendChild(ownCard);
 
   const ownBtn = el("g", { class: "clickable", "data-id": "AS_OWN_CARD", "data-ch15act": "ownmode" });
-  ownBtn.appendChild(el("rect", { x: 504, y: 284, width: 388, height: 28, rx: 4, fill: "#0f766e" }));
-  ownBtn.appendChild(el("text", { x: 698, y: 302, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" },
+  ownBtn.appendChild(el("rect", { x: 504, y: 324, width: 388, height: 25, rx: 4, fill: "#0f766e" }));
+  ownBtn.appendChild(el("text", { x: 698, y: 340, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" },
     `Ownership Mode: ${as.ownModeText}`));
   vp.appendChild(ownBtn);
 
   const ptBtn = el("g", { class: "clickable", "data-id": "AS_OWN_CARD", "data-ch15act": "phasetype" });
-  ptBtn.appendChild(el("rect", { x: 504, y: 322, width: 388, height: 28, rx: 4, fill: state.asPhaseController ? "#15803d" : "#dc2626" }));
-  ptBtn.appendChild(el("text", { x: 698, y: 340, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" },
+  ptBtn.appendChild(el("rect", { x: 504, y: 355, width: 388, height: 25, rx: 4, fill: state.asPhaseController ? "#15803d" : "#dc2626" }));
+  ptBtn.appendChild(el("text", { x: 698, y: 371, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" },
     state.asPhaseController ? "Phase Type: Controller + Always in Memory ✓" : "Phase Type: Disabled (Skipped by Unit Download!)"));
   vp.appendChild(ptBtn);
-
-  vp.appendChild(el("text", { x: 504, y: 374, "font-size": 9.0, fill: "#475569" },
-    "Download > Unit Module and contained modules pushes Unit + CMs + Phases."));
 
   // Right Bottom: Consolidated Unit Alarms Card (UMC_fp / UMC_dt, Lab 15C3)
   const almCard = el("g", { class: "clickable", "data-id": "AS_UNITALM_CARD" });
