@@ -607,10 +607,10 @@
   <h1 style="font-size:21pt; margin-bottom:5px;">Reading &amp; Troubleshooting DeltaV Control Studio</h1>
   <p class="subtitle" style="margin-bottom:8px;">Complete in-depth native DeltaV lessons, pin-by-pin Control Studio schematics, real-plant engineering nuances, and step-by-step interactive workshops paired with <strong>Visual Explorer</strong>.</p>
   <div class="meta-strip" style="gap:5px;">
-    <span class="meta-pill">Edition: v6.5 (Complete Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 39 Deep Lab Worksheets / 161 Guided Labs Matched Click-for-Click to Visual Explorer)</span>
+    <span class="meta-pill">Edition: v7.0 (Complete 16-Chapter Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 48 Deep Lab Worksheets / 197 Guided Labs Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
-    <span class="meta-pill">9 Lab EMs &amp; CMs / 32 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (99-Drill Expression Forge)</span>
+    <span class="meta-pill">12 Lab EMs &amp; CMs / 38 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12 • CM_AGIT_403 • EM_FLOW_TOT • ARB_SYNC_15</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (108-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -650,8 +650,8 @@
     <strong>Ch. 7:</strong> State-Driven EMs (Items × States, Child CM 4-Piece Prep, Slam Trap &amp; 2-Stage Valve)
   </div>
   <div class="roadmap-item done" style="padding:7px 9px;">
-    <span class="tag done">15 Workshops • 61 Labs</span><br />
-    <strong>Ch. 8–12:</strong> PID/BKCAL (3 WS / 12 Labs), Cascade/CTLSL (3 WS / 12 Labs), Tracking/ISEL/Composites (3 WS / 12 Labs), <code>3WT-0001-NEUT</code> / <code>SPLTR1</code> (3 WS / 13 Labs) &amp; Live Safety (3 WS / 12 Labs)
+    <span class="tag done">24 Workshops • 97 Labs</span><br />
+    <strong>Ch. 8–15:</strong> PID/BKCAL (12), Cascade/CTLSL (12), Tracking/ISEL (12), <code>3WT-0001-NEUT</code>/<code>SPLTR1</code> (13), Live Safety (12), <code>EDC</code>/<code>DCC</code>/<code>AT</code> (12), <code>TOTALIZER</code>/<code>INT</code>/<code>RTO</code>/<code>LL</code> (12) &amp; <code>40nn</code>/<code>52nn</code>/<code>34nn</code> Arbitration (12)
   </div>
 </div>
 
@@ -14095,6 +14095,1231 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+<!-- =====================================================================
+     CHAPTER 13: ENHANCED DEVICE CONTROL (EDC), DISCRETE CONTROL CONDITION (DCC) & ANALOG TRACKING (AT)
+     ===================================================================== -->
+<h2 class="page-break">Chapter 13: Modern Multistate &amp; PCSD Device Control — <code>EDC</code>, <code>DCC</code> &amp; <code>AT</code> (<code>CM_AGIT_403</code> &amp; <code>FIC_506</code>)</h2>
+
+<div class="why-box">
+  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Modern DeltaV Plants &amp; PCSD Libraries Pair <code>DCC</code> + <code>EDC</code> and <code>AT</code> + <code>PID</code> Instead of 20 Loose Logic Blocks</div>
+  In Chapters 3 and 10, you saw how a traditional 2-state motor Control Module (<code>MTR-11_ILOCK</code>) wires separate <code>CND</code> blocks into a <code>BFI1</code> first-out block, a <code>NOT1</code> inverter, an <code>OR1</code> bypass block, and a 2-state <code>DC1</code> block. While that works for a simple On/Off pump on an S-series controller, real batch and PCSD plants (including your plant's <code>3WT-0001-NEUT</code> skid and Ethernet I/O Cards, <code>EIOC</code>s) immediately hit three limits:<br/>
+  1. <strong>Multistate Field Hardware (Up to 6 States):</strong> A 2-speed reactor agitator (<code>STOP / SLOW / FAST</code>), a 3-position diverter valve, or an <code>EIOC</code> valve Control Module (<em>PLAN</em> pp. 65–67: an <code>EIOC</code> does <strong>not</strong> support standard <code>DC</code>, only <strong><code>EDC</code></strong> and <strong><code>DCC</code></strong>!) needs up to <strong>6 named states</strong> across up to <strong>4 discrete output channels</strong> and <strong>4 discrete input feedback channels</strong>—plus the ability to interlock from <code>FAST</code> down to a non-passive <code>SLOW</code> state instead of slamming completely off!<br/>
+  2. <strong>One Unified Discrete Interlock/Permissive/Force Engine (<code>DCC</code>):</strong> Instead of cluttering the FBD wire sheet with 16 separate <code>CND</code>, <code>BFI</code>, <code>NOT</code>, and <code>OR</code> blocks, Emerson's <strong><code>Discrete Control Condition (DCC)</code></strong> block (<em>Official DeltaV</em>, <em>Course 7017</em> pp. 282–300) consolidates up to <strong>16 Interlocks</strong>, <strong>8 Permissives</strong>, and <strong>8 one-shot Force Setpoint conditions</strong> (with built-in first-out latching, on/off delays, and automatic bypass alarming) into a single block wired straight into <strong><code>Enhanced Device Control (EDC)</code></strong>!<br/>
+  3. <strong>One Unified 16-Priority Analog Override Engine (<code>AT</code>):</strong> For continuous loops (<code>PID</code>, <code>RTO</code>, <code>BG</code>) and PCSD supervisory watchdogs (like <code>SM_AT1</code>, <code>SM_AT2</code>, <code>HM_AT1</code>, and <code>HM_AT2</code> inside <code>3WT-0001-NEUT/MONITOR</code>!), Emerson's <strong><code>Analog Tracking (AT)</code></strong> block (<em>Official DeltaV</em>, <em>Course 7017</em> pp. 301–309) evaluates up to <strong>16 prioritized tracking expressions</strong> top-to-bottom and outputs both the winning discrete trigger (<code>OUT_D</code>) and winning analog track value (<code>OUT</code>) plus binary <code>OUT_INT</code> and latched <code>FIRST_OUT</code>!
+</div>
+
+<h3>13.1 Visual Architecture Map: <code>DCC1</code> Driving <code>EDC1</code> (<code>CM_AGIT_403</code>) &amp; <code>AT1</code> Driving <code>PID1</code> (<code>FIC_506</code>)</h3>
+<p>Before touching a single parameter name, study how all pins connect on the Control Studio FBD wire sheet for a 3-state reactor agitator Control Module (<code>CM_AGIT_403</code>: <code>State 0 = STOP [Passive]</code>, <code>State 1 = SLOW</code>, <code>State 2 = FAST</code>, <em>Course 7017</em> pp. 253–300) alongside a 16-condition Analog Tracking loop (<code>FIC_506</code>, <em>Course 7017</em> pp. 301–309):</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 860 300" width="100%" height="286" xmlns="http://www.w3.org/2000/svg">
+    <rect width="860" height="300" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+    <!-- Left Strip: DCC1 (#1) to EDC1 (#2) -->
+    <text x="16" y="20" fill="#0f2942" font-size="9.5" font-weight="800" font-family="Segoe UI, sans-serif">A. MULTISTATE AGITATOR CM_AGIT_403 (Course 7017 pp. 252–300 • Official DeltaV Pins)</text>
+
+    <!-- DCC1 (#1) -->
+    <rect x="18" y="34" width="212" height="236" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+    <rect x="19" y="35" width="210" height="20" fill="#dbeafe"/>
+    <text x="124" y="49" text-anchor="middle" fill="#1e3a8a" font-size="8.8" font-weight="800" font-family="Consolas, monospace">DCC1 (Discrete Ctrl Cond)</text>
+    <rect x="28" y="63" width="192" height="52" rx="3" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="34" y="76" fill="#991b1b" font-size="7.6" font-weight="800" font-family="Consolas, monospace">16 INTERLOCKS (Tab 1):</text>
+    <text x="34" y="89" fill="#1e293b" font-size="7.2" font-family="Consolas, monospace">1: LI_401 &lt; 400 gal (State: STOP)</text>
+    <text x="34" y="101" fill="#1e293b" font-size="7.2" font-family="Consolas, monospace">2: VISC_HI = 1 (State: SLOW!)</text>
+    <rect x="28" y="121" width="192" height="36" rx="3" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="34" y="134" fill="#1e3a8a" font-size="7.6" font-weight="800" font-family="Consolas, monospace">8 PERMISSIVES (Tab 2):</text>
+    <text x="34" y="146" fill="#1e293b" font-size="7.2" font-family="Consolas, monospace">1: LI_401 &gt;= 400 AND SEAL_OK=1</text>
+    <rect x="28" y="163" width="192" height="42" rx="3" fill="#fefce8" stroke="#fde047"/>
+    <text x="34" y="176" fill="#854d0e" font-size="7.6" font-weight="800" font-family="Consolas, monospace">8 FORCE SETPOINTS (Tab 3):</text>
+    <text x="34" y="188" fill="#1e293b" font-size="7.2" font-family="Consolas, monospace">1: XFR_ACTIVE=1 (1-Shot: SLOW)</text>
+    <text x="224" y="76" text-anchor="end" fill="#991b1b" font-size="7.5" font-weight="700" font-family="Consolas, monospace">I_OUT_D □</text>
+    <text x="224" y="96" text-anchor="end" fill="#991b1b" font-size="7.5" font-weight="700" font-family="Consolas, monospace">I_OUT □</text>
+    <text x="224" y="138" text-anchor="end" fill="#1e3a8a" font-size="7.5" font-weight="700" font-family="Consolas, monospace">P_OUT_D □</text>
+    <text x="224" y="178" text-anchor="end" fill="#854d0e" font-size="7.5" font-weight="700" font-family="Consolas, monospace">F_OUT_D □</text>
+    <text x="224" y="198" text-anchor="end" fill="#854d0e" font-size="7.5" font-weight="700" font-family="Consolas, monospace">F_OUT □</text>
+    <text x="34" y="224" fill="#6b21a8" font-size="7.2" font-weight="700" font-family="Consolas, monospace">I_OUT_INT | I_FIRST_OUT | BYP</text>
+    <rect x="202" y="250" width="22" height="15" rx="2" fill="#e2e8f0"/>
+    <text x="213" y="261" text-anchor="middle" font-size="8.0" font-weight="800" font-family="Consolas, monospace">#1</text>
+
+    <!-- Wires DCC1 -> EDC1 -->
+    <line x1="230" y1="73" x2="278" y2="73" stroke="#dc2626" stroke-width="2"/>
+    <line x1="230" y1="93" x2="278" y2="93" stroke="#dc2626" stroke-width="1.8"/>
+    <line x1="230" y1="135" x2="278" y2="135" stroke="#0284c7" stroke-width="1.8"/>
+    <line x1="230" y1="175" x2="278" y2="175" stroke="#ca8a04" stroke-width="1.8"/>
+    <line x1="230" y1="195" x2="278" y2="195" stroke="#ca8a04" stroke-width="1.8"/>
+
+    <!-- EDC1 (#2) -->
+    <rect x="278" y="34" width="244" height="236" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+    <rect x="279" y="35" width="242" height="20" fill="#ccfbf1"/>
+    <text x="400" y="49" text-anchor="middle" fill="#115e59" font-size="8.8" font-weight="800" font-family="Consolas, monospace">EDC1 (6-State Enhanced DC)</text>
+    <text x="284" y="76" fill="#991b1b" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ INTERLOCK_D</text>
+    <text x="284" y="96" fill="#991b1b" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ INTERLOCK_STATE</text>
+    <text x="284" y="116" fill="#0f172a" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ CAS_IN_D (0..5)</text>
+    <text x="284" y="138" fill="#1e3a8a" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ PERMISSIVE_D</text>
+    <text x="284" y="158" fill="#991b1b" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ SHUTDOWN_D</text>
+    <text x="284" y="178" fill="#854d0e" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ FORCE_SP_D</text>
+    <text x="284" y="198" fill="#854d0e" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ FORCE_SP_VAL</text>
+    <text x="284" y="218" fill="#475569" font-size="7.4" font-weight="700" font-family="Consolas, monospace">□ F_IN_D1..4 (4x DI)</text>
+
+    <text x="516" y="76" text-anchor="end" fill="#0f766e" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT_D (0..5) □</text>
+    <text x="516" y="96" text-anchor="end" fill="#0f766e" font-size="7.4" font-weight="700" font-family="Consolas, monospace">CMD_D (+10 Pass) □</text>
+    <text x="516" y="118" text-anchor="end" fill="#0f172a" font-size="7.4" font-weight="700" font-family="Consolas, monospace">PV_D / PV_STATE □</text>
+    <text x="516" y="140" text-anchor="end" fill="#475569" font-size="7.4" font-weight="700" font-family="Consolas, monospace">OPERATION_STATE □</text>
+    <text x="516" y="162" text-anchor="end" fill="#991b1b" font-size="7.4" font-weight="700" font-family="Consolas, monospace">FAILURE_STATE □</text>
+    <text x="516" y="184" text-anchor="end" fill="#b91c1c" font-size="7.5" font-weight="800" font-family="Consolas, monospace">SENTINEL □</text>
+    <text x="516" y="218" text-anchor="end" fill="#0f766e" font-size="7.4" font-weight="700" font-family="Consolas, monospace">F_OUT_D1..4 (4x DO) □</text>
+    <text x="286" y="242" fill="#6b21a8" font-size="7.2" font-weight="800" font-family="Consolas, monospace">Modes: AUTO, CAS (+LO) | EIOC OK!</text>
+    <rect x="494" y="250" width="22" height="15" rx="2" fill="#e2e8f0"/>
+    <text x="505" y="261" text-anchor="middle" font-size="8.0" font-weight="800" font-family="Consolas, monospace">#2</text>
+
+    <!-- Divider -->
+    <line x1="538" y1="12" x2="538" y2="288" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.5"/>
+
+    <!-- Right Strip: AT1 (#1) -> PID1 (#2) -->
+    <text x="550" y="20" fill="#0f2942" font-size="9.3" font-weight="800" font-family="Segoe UI, sans-serif">B. ANALOG TRACKING FIC_506 (7017 p. 301)</text>
+    <rect x="550" y="34" width="142" height="236" rx="4" fill="#ffffff" stroke="#6b21a8" stroke-width="1.8"/>
+    <rect x="551" y="35" width="140" height="20" fill="#f3e8ff"/>
+    <text x="621" y="49" text-anchor="middle" fill="#581c87" font-size="8.5" font-weight="800" font-family="Consolas, monospace">AT1 (16-Cond Track)</text>
+    <text x="557" y="70" fill="#581c87" font-size="7.2" font-weight="800" font-family="Consolas, monospace">Top-Down Priority:</text>
+    <text x="557" y="85" fill="#991b1b" font-size="7.1" font-family="Consolas, monospace">1: ESTOP=1 (0.0%)</text>
+    <text x="557" y="99" fill="#b45309" font-size="7.1" font-family="Consolas, monospace">2: LO_SUCT (15.0%)</text>
+    <text x="557" y="113" fill="#0369a1" font-size="7.1" font-family="Consolas, monospace">3: WARMUP (35.0%)</text>
+    <text x="557" y="131" fill="#475569" font-size="6.9" font-family="Consolas, monospace">+ Hold in Manual opt</text>
+    <text x="557" y="144" fill="#475569" font-size="6.9" font-family="Consolas, monospace">+ T_OUT_D1..16 (PCSD)</text>
+    <text x="687" y="172" text-anchor="end" fill="#6b21a8" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT_D □</text>
+    <text x="687" y="196" text-anchor="end" fill="#6b21a8" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT □</text>
+    <text x="687" y="220" text-anchor="end" fill="#475569" font-size="7.1" font-family="Consolas, monospace">OUT_INT/FIRST_OUT □</text>
+    <rect x="665" y="250" width="22" height="15" rx="2" fill="#e2e8f0"/>
+    <text x="676" y="261" text-anchor="middle" font-size="8.0" font-weight="800" font-family="Consolas, monospace">#1</text>
+
+    <line x1="692" y1="169" x2="726" y2="169" stroke="#7c3aed" stroke-width="2"/>
+    <line x1="692" y1="193" x2="726" y2="193" stroke="#7c3aed" stroke-width="2"/>
+
+    <rect x="726" y="114" width="120" height="156" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+    <rect x="727" y="115" width="118" height="20" fill="#dcfce7"/>
+    <text x="786" y="129" text-anchor="middle" fill="#14532d" font-size="8.5" font-weight="800" font-family="Consolas, monospace">PID1 (FIC_506)</text>
+    <text x="731" y="172" fill="#6b21a8" font-size="7.3" font-weight="700" font-family="Consolas, monospace">□ TRK_IN_D</text>
+    <text x="731" y="196" fill="#6b21a8" font-size="7.3" font-weight="700" font-family="Consolas, monospace">□ TRK_VAL</text>
+    <text x="731" y="220" fill="#14532d" font-size="7.1" font-weight="700" font-family="Consolas, monospace">Track Enable = True</text>
+    <text x="731" y="234" fill="#6b21a8" font-size="7.1" font-weight="800" font-family="Consolas, monospace">ACTUAL = LO (Purple)</text>
+    <rect x="818" y="250" width="22" height="15" rx="2" fill="#e2e8f0"/>
+    <text x="829" y="261" text-anchor="middle" font-size="8.0" font-weight="800" font-family="Consolas, monospace">#2</text>
+
+    <text x="430" y="289" text-anchor="middle" fill="#334155" font-size="7.8" font-weight="700" font-family="Segoe UI, sans-serif">Figure 13.1 — Left: DCC1 (#1) feeding multistate EDC1 (#2). Right: AT1 (#1) top-down priority tracking feeding PID1 (#2).</text>
+  </svg>
+</div>
+
+<h3>13.2 Component-by-Component Engineering Breakdown: <code>EDC1</code>, <code>DCC1</code> &amp; <code>AT1</code></h3>
+<p>Every block below solves <strong>continuously on every module scan</strong> in ascending execution-order badge sequence (<code>#1</code> before <code>#2</code>). Master what each block does, how to open it in Control Studio, its exact full parameter syntax, and what breaks in the plant if it is deleted or miswired:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:16%;">Block &amp; Source</th>
+      <th style="width:22%;">Plain-English Job &amp; Modes</th>
+      <th style="width:22%;">Exact Control Studio Clicks</th>
+      <th style="width:22%;">Full Verified DeltaV Syntax</th>
+      <th style="width:18%;">Failure If Deleted / Miswired</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>EDC1</code></strong><br/>Enhanced Device Control<br/><em>Official DeltaV</em><br/><em>7017 pp. 252–281</em></td>
+      <td>Commands and confirms multistate discrete equipment across up to <strong>6 named states</strong> (<code>State 0..5</code>, one <code>PASSIVE_STATE</code>) using up to 4 DOs and 4 DIs.<br/><strong>Modes:</strong> <code>AUTO</code>, <code>CAS</code> (+ automatic <code>LO</code>; <strong>no <code>MAN</code>!</strong>). Runs on S-series controllers <strong>and <code>EIOC</code>s</strong>!</td>
+      <td>Select <code>EDC1</code> in <code>Diagram View</code>, double-click <code>STATE_MASKS</code>, <code>DEVICE_OPTS</code>, or <code>PASSIVE_STATE</code> in <code>Parameter View</code>; use <code>Right-Click &gt; Show Parameter</code> to expose <code>F_OUT_D1..4</code> &amp; <code>F_IN_D1..4</code>.</td>
+      <td><code>'//CM_AGIT_403/EDC1/MODE.TARGET' := CAS;</code><br/><code>'//CM_AGIT_403/EDC1/CAS_IN_D.CV' := 'agit3-sp:FAST';</code><br/>Check health:<br/><code>'//CM_AGIT_403/EDC1/SENTINEL.CV' = FALSE</code></td>
+      <td>No multistate bit-mask decoding, no <code>FAILURE_STATE</code> crack/travel/lost-confirm timers, no non-passive <code>INTERLOCK_STATE</code> fallback, and <strong>cannot deploy onto an <code>EIOC</code></strong>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>DCC1</code></strong><br/>Discrete Control Condition<br/><em>Official DeltaV</em><br/><em>7017 pp. 282–300</em></td>
+      <td>Mode-less condition engine evaluating up to <strong>16 Interlocks</strong> (<code>I_OUT_D</code>, <code>I_OUT</code>, <code>I_OUT_INT</code>, <code>I_FIRST_OUT</code>), <strong>8 Permissives</strong> (<code>P_OUT_D</code>), and <strong>8 Force Setpoints</strong> (<code>F_OUT_D</code> one-shot, <code>F_OUT</code>).</td>
+      <td>Double-click <code>DCC1</code> in <code>Diagram View</code> to open its 3-tab <code>Properties</code> dialog (<code>Interlock</code>, <code>Permissive</code>, <code>Force Setpoint</code>); double-click any row to edit expression, state, delay, or <code>Disable</code>.</td>
+      <td>Inside <code>DCC1</code> Tab 1 Cond 1:<br/><code>'//LI_401/AI1/OUT.CV' &lt; 400.0</code><br/>Reset first-out:<br/><code>'//CM_AGIT_403/DCC1/I_RESET.CV' := 1;</code></td>
+      <td>Leaves <code>EDC1/INTERLOCK_D</code>, <code>PERMISSIVE_D</code>, and <code>FORCE_SP_D</code> unguarded—losing binary first-out root-cause trapping and automatic disabled-interlock bypass alarms!</td>
+    </tr>
+    <tr>
+      <td><strong><code>AT1</code></strong><br/>Analog Tracking<br/><em>Official DeltaV</em><br/><em>7017 pp. 301–309</em></td>
+      <td>Mode-less 16-condition priority tracking selector driving analog blocks (<code>PID</code>, <code>RTO</code>, <code>BG</code>) or PCSD 16-channel fault banks (<code>SM_AT1/2</code>, <code>HM_AT1/2</code>).</td>
+      <td>Double-click <code>AT1</code> in <code>Diagram View</code>, double-click Condition <code>1..16</code> (<strong>Condition 1 = highest priority!</strong>) to set <code>Expression</code>, <code>Track Value</code>, <code>Delay On/Off</code>, <code>Reset Required</code>, and <code>Hold in Manual</code>.</td>
+      <td>Inside <code>AT1</code> Cond 1:<br/><code>'//MTR_505/EDC1/PV_D.CV' = 'mtr2-pv:STOPPED'</code> (Track Val = <code>0.0</code>)<br/>Check active mask:<br/><code>'//FIC_506/AT1/FIRST_OUT.CV'</code></td>
+      <td>Multiple competing analog overrides fight each other with no deterministic priority winner, no latched <code>FIRST_OUT</code>, and no <code>Hold in Manual</code> post-trip latch!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>13.3 Deep-Dive Into <code>EDC1</code> Internals: <code>STATE_MASKS</code>, <code>PV_STATE (0–11)</code>, <code>FAILURE_STATE (0–18)</code>, <code>CMD_D (+10)</code> &amp; <code>SENTINEL</code></h3>
+<p>When you open any modern PCSD motor or 3-way valve Control Module (remember <code>PV_STATE = Confirmed Stopped</code> and <code>PV_STATE = Confirmed Closed</code> on <code>3WT-0001-P01</code> and <code>3WT-0001-XV05</code> in Chapter 11!), you are looking directly at <strong><code>EDC</code></strong> parameters (<em>Course 7017</em> pp. 253–273):</p>
+
+<ol>
+  <li><strong>Up to 6 States Across <code>4 × 4</code> <code>STATE_MASKS</code> (<em>Course 7017</em> pp. 253–254, 261–262, 276):</strong> On a 3-state reactor agitator (<code>CM_AGIT_403</code>: <code>Number of states = 3</code>, <code>PASSIVE_STATE = STOP [State 0]</code>), <code>EDC1</code> drives two discrete output channels (<code>IO_OUT_1</code> Low-Speed contactor, <code>IO_OUT_2</code> High-Speed contactor—exposed on the FBD diagram as wireable pins <code>F_OUT_D1</code> and <code>F_OUT_D2</code>) and verifies two maintained auxiliary contacts (<code>IO_IN_1</code> / <code>F_IN_D1</code>, <code>IO_IN_2</code> / <code>F_IN_D2</code>):
+    <ul>
+      <li><code>State 0 (STOP — Passive)</code>: Outputs <code>IO_OUT_1 = 0, IO_OUT_2 = 0</code>; Expected Feedback <code>IO_IN_1 = 0, IO_IN_2 = 0</code>.</li>
+      <li><code>State 1 (SLOW — Active)</code>: Outputs <code>IO_OUT_1 = 1, IO_OUT_2 = 0</code>; Expected Feedback <code>IO_IN_1 = 1, IO_IN_2 = 0</code>.</li>
+      <li><code>State 2 (FAST — Active)</code>: Outputs <code>IO_OUT_1 = 0, IO_OUT_2 = 1</code>; Expected Feedback <code>IO_IN_1 = 0, IO_IN_2 = 1</code> (channels 3 and 4 set to <code>Not Used</code>).</li>
+    </ul>
+  </li>
+  <li><strong>Why <code>CMD_D</code> Suddenly Reads <code>10</code> Instead of <code>0</code> (<em>Course 7017</em> p. 255):</strong> Unlike <code>OUT_D</code> (which always outputs the commanded state index <code>0..5</code>), <strong><code>EDC1/CMD_D</code></strong> equals <code>OUT_D</code> when commanding an Active state, <strong>and equals <code>OUT_D + 10</code> whenever <code>OUT_D</code> is in the <code>PASSIVE_STATE</code></strong> (so Passive <code>State 0</code> displays <code>CMD_D = 10</code>; if <code>State 2</code> were configured as <code>PASSIVE_STATE</code>, Passive would display <code>CMD_D = 12</code>)! Never mistake <code>CMD_D = 10</code> for an invalid state—it is Emerson's built-in flag confirming the block is commanding its designated fail-safe Passive state!</li>
+  <li><strong>The Three State Registers (<code>PV_STATE</code> vs. <code>OPERATION_STATE</code> vs. <code>FAILURE_STATE</code>, <em>Course 7017</em> pp. 256–258):</strong> Memorize how <code>EDC1</code> splits physical travel, operating override cause, and exact timer failure into three crystal-clear integers:</li>
+</ol>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:22%;"><code>EDC1</code> Diagnostic Parameter</th>
+      <th style="width:39%;">Official Emerson Index Values (<em>Course 7017</em> pp. 256–258)</th>
+      <th style="width:39%;">2:00 AM Control Studio Triage Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>PV_STATE</code></strong><br/>Physical Travel Status</td>
+      <td><strong><code>0..5</code>:</strong> <code>Confirmed State 0..5</code> (Steady)<br/><strong><code>6</code>:</strong> <code>Going to State 0</code> (Transient)<br/><strong><code>7..11</code>:</strong> <code>Expecting State 1..5</code> (Transient)</td>
+      <td>Tells you whether field contacts match right now (<code>0..5</code>) or the actuator/MCC is currently mid-transition (<code>6..11</code> while <code>TRAVEL_TIMER</code> counts toward <code>CFM_STATEn_TIME</code>).</td>
+    </tr>
+    <tr>
+      <td><strong><code>OPERATION_STATE</code></strong><br/>Mode / Override Status</td>
+      <td><strong><code>0</code>:</strong> <code>Normal</code> • <strong><code>1</code>:</strong> <code>Interlocked</code> • <strong><code>2</code>:</strong> <code>Tripped</code><br/><strong><code>3</code>:</strong> <code>Shutdown</code> • <strong><code>4</code>:</strong> <code>Locked</code> • <strong><code>5</code>:</strong> <code>Tracking</code></td>
+      <td>Instantly separates a process interlock (<code>1</code>), a mid-run lost-confirm hardware trip (<code>2</code>), an E-Stop shutdown (<code>3</code>), an unreset latch waiting for <code>RESET_D</code> (<code>4</code>), and <code>TRK_IN_D</code> override (<code>5</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong><code>FAILURE_STATE</code></strong><br/>Exact Timer Failure Cause</td>
+      <td><strong><code>0</code>:</strong> <code>Clear</code><br/><strong><code>1..6</code>:</strong> <code>State (0..5) crack time exceeded</code><br/><strong><code>7..12</code>:</strong> <code>State (0..5) travel time exceeded</code><br/><strong><code>13..18</code>:</strong> <code>State (0..5) confirm lost (&gt; TRIP_TIME)</code></td>
+      <td>Pinpoints <em>which exact mechanical stage failed</em>: <code>1..6</code> = valve never left its old seat; <code>7..12</code> = left old seat but never reached target limit switch; <code>13..18</code> = was running confirmed, then lost auxiliary contact for longer than <code>TRIP_TIME</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <div class="callout-title">Official DeltaV Discovery (<em>Course 7017</em> pp. 260, 268, 271): Where PCSD <code>SENTINEL</code> Comes From &amp; Two Critical <code>EDC1</code> Safety Rules</div>
+  • <strong>1. The Exact 3-Condition Formula Driving <code>EDC1/SENTINEL</code> (<em>Course 7017</em> p. 260):</strong> Now you know why your plant's <code>3WT-0001-NEUT/MONITOR</code> calls its equipment-fault block <strong><code>SENTINEL_MONITOR</code></strong>! On every <code>EDC</code> block, <code>SENTINEL.CV</code> becomes <code>True (1)</code> whenever <strong>at least one</strong> of three internal flags turns True: <strong><code>FAIL_ACTIVE = True</code></strong> (crack/travel/confirm failure), <strong><code>ILK_SHUTD_ACTIVE = True</code></strong> (interlock or shutdown overriding the device), or <strong><code>WRITE_ERR_ACTIVE = True</code></strong> (invalid/rejected setpoint write). An Equipment Module or Unit Phase only needs to monitor one parameter—<code>'//CM_AGIT_403/EDC1/SENTINEL.CV'</code>—to know instantly if the device cannot obey commands!<br/>
+  • <strong>2. Never Check <code>Permissive to Any State</code> Blindly (<em>Course 7017</em> p. 271):</strong> Standard <code>Permissive</code> only requires <code>PERMISSIVE_D = 1</code> to move into an <em>Active</em> state (so returning to Passive <code>STOP</code>/<code>CLOSE</code> is always allowed). If someone checks <strong><code>Permissive to Any State</code></strong> in <code>DEVICE_OPTS</code> and <code>PERMISSIVE_D</code> drops to <code>0</code> while <code>CM_AGIT_403</code> is spinning <code>FAST</code>, <strong>even commanding <code>SP_D := STOP</code> is rejected by <code>EDC1</code></strong> unless <code>SHUTDOWN_D = 1</code> or a Passive-state <code>INTERLOCK_D = 0</code> fires!<br/>
+  • <strong>3. Bad-Wire Behavior (<code>INTERLOCK_OPT</code>, <em>Course 7017</em> p. 268):</strong> By default, <code>EDC1/INTERLOCK_OPT</code> is set to <strong><code>Always Use Value</code></strong> (if a remote <code>INTERLOCK_D</code> reference loses comms with <code>.CV = 1</code> and <code>.ST = Bad</code>, <code>EDC1</code> keeps running!). Change <code>INTERLOCK_OPT</code> to <strong><code>Passive if Bad</code></strong> on critical machinery so any <code>Bad</code> status on <code>INTERLOCK_D</code>, <code>PERMISSIVE_D</code>, or <code>SHUTDOWN_D</code> automatically substitutes the safe Passive value (<code>0</code> for Interlock/Permissive, <code>1</code> for Shutdown)!
+</div>
+
+<h3>13.4 Synchronized 7-Stage Numerical Trace: <code>DCC1</code> + <code>EDC1</code> Across Multistate Run, Force-Setpoint, Non-Passive Interlock &amp; Trip</h3>
+<p>Follow every parameter across one complete <code>CM_AGIT_403</code> batch sequence (<code>State 0 = STOP [Passive]</code>, <code>State 1 = SLOW</code>, <code>State 2 = FAST</code>; <code>DEVICE_OPTS</code>: <code>Interlock</code>, <code>Permissive</code>, <code>SP Track on Shutdown/Interlock</code>, <code>Reset Required</code>, <code>Force Setpoint in CAS</code>):</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:17%;">Stage &amp; Event</th>
+      <th style="width:22%;"><code>DCC1</code> Outputs (<code>#1</code>)</th>
+      <th style="width:19%;"><code>EDC1</code> Mode &amp; <code>SP_D</code>/<code>OUT_D</code></th>
+      <th style="width:22%;"><code>CMD_D</code>, <code>PV_STATE</code> &amp; <code>OP_STATE</code></th>
+      <th style="width:20%;"><code>FAILURE_STATE</code> &amp; <code>SENTINEL</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Idle Ready</strong><br/><code>LI_401 = 650 gal</code></td>
+      <td><code>I_OUT_D=1</code>, <code>P_OUT_D=1</code>, <code>F_OUT_D=0</code>, <code>I_FIRST_OUT=0</code></td>
+      <td><code>CAS / CAS</code><br/><code>SP=STOP(0)</code>, <code>OUT_D=0</code></td>
+      <td><code>CMD_D = 10</code> (<code>0+10</code> Pass!)<br/><code>PV_STATE=0</code>, <code>OP=0 (Normal)</code></td>
+      <td><code>FAIL_STATE = 0 (Clear)</code><br/><code>SENTINEL = False</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. EM Starts <code>FAST</code></strong><br/><code>CAS_IN_D := FAST(2)</code></td>
+      <td><code>I_OUT_D=1</code>, <code>P_OUT_D=1</code>, <code>F_OUT_D=0</code></td>
+      <td><code>CAS / CAS</code><br/><code>SP=FAST(2)</code>, <code>OUT_D=2</code></td>
+      <td><code>CMD_D = 2</code> • <code>PV_STATE: 8</code> (<em>Expecting 2</em>) to <code>2</code> (<em>Confirmed 2</em>)</td>
+      <td><code>FAIL_STATE = 0</code><br/><code>SENTINEL = False</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. One-Shot Force SP</strong><br/><code>XFR_ACTIVE</code> rises <code>0..1</code></td>
+      <td><code>F_OUT_D = 1</code> (1-shot!), <code>F_OUT = SLOW(1)</code></td>
+      <td><strong>Stays <code>CAS / CAS</code>!</strong><br/><code>CAS_IN_D := SLOW(1)</code></td>
+      <td><code>CMD_D = 1</code> • <code>PV_STATE = 1</code><br/><code>OP_STATE = 0 (Normal)</code></td>
+      <td><code>FAIL_STATE = 0</code><br/><code>SENTINEL = False</code> (gentle!)</td>
+    </tr>
+    <tr>
+      <td><strong>4. High-Visc Interlock</strong><br/><code>VISC_HI = 1</code> (Cond 2)</td>
+      <td><code>I_OUT_D = 0</code>, <code>I_OUT = SLOW(1)</code>, <code>I_FIRST_OUT = 2</code></td>
+      <td><strong><code>CAS / LO</code> (Purple!)</strong><br/><code>OUT_D = SLOW(1)</code></td>
+      <td><code>CMD_D = 1</code> • <code>PV_STATE = 1</code><br/><code>OP_STATE = 1 (Interlocked)</code></td>
+      <td><code>FAIL_STATE = 0</code><br/><strong><code>SENTINEL = True</code></strong> (<code>ILK_SHUTD</code>!)</td>
+    </tr>
+    <tr>
+      <td><strong>5. Low-Level Interlock</strong><br/><code>LI_401 = 350 gal</code> (Cond 1)</td>
+      <td><code>I_OUT_D = 0</code>, <code>I_OUT = STOP(0)</code>, <code>I_OUT_INT = 3</code>, <code>FO = 2</code></td>
+      <td><strong><code>CAS / LO</code></strong><br/><code>SP_D := STOP(0)</code> (Track!)</td>
+      <td><code>CMD_D = 10</code> • <code>PV_STATE = 0</code><br/><code>OP_STATE = 1 (Interlocked)</code></td>
+      <td><code>FAIL_STATE = 0</code><br/><strong><code>SENTINEL = True</code></strong></td>
+    </tr>
+    <tr>
+      <td><strong>6. Trips Clear, Latched</strong><br/><code>LI_401 = 650, VISC = 0</code></td>
+      <td><code>I_OUT_D = 1</code>, <code>I_OUT_INT = 0</code>, <code>I_FIRST_OUT = 2</code></td>
+      <td><strong><code>CAS / LO</code> (Held!)</strong><br/><code>OUT_D = STOP(0)</code></td>
+      <td><code>CMD_D = 10</code> • <code>PV_STATE = 0</code><br/><strong><code>OP_STATE = 4 (Locked!)</code></strong></td>
+      <td>Waiting for <code>RESET_D := 1</code> (or <code>Lock Recovery</code> write)</td>
+    </tr>
+    <tr>
+      <td><strong>7. Mid-Run Aux Lost</strong><br/><code>F_IN_D2</code> drops &gt; <code>TRIP_TIME</code></td>
+      <td><code>I_OUT_D = 1</code> (Software innocent; field contact!)</td>
+      <td><code>CAS / CAS</code> (or <code>LO</code>)<br/><code>OUT_D := STOP(0)</code> (Trip!)</td>
+      <td><code>CMD_D = 10</code> • <code>PV_STATE = 0</code><br/><strong><code>OP_STATE = 2 (Tripped)</code></strong></td>
+      <td><strong><code>FAIL_STATE = 15</code></strong> (<em>State 2 confirm lost</em>), <code>SENTINEL = True</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>13.5 <code>Analog Tracking (AT1)</code> Priority Rules &amp; Real-Plant PCSD Crosswalk</h3>
+<p>Compare the three ways DeltaV implements safety/process overrides across legacy Control Modules, modern <code>DCC</code>/<code>EDC</code>/<code>AT</code> Control Modules, and PCSD Equipment Modules:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:22%;">Engineering Feature</th>
+      <th style="width:26%;">Legacy Discrete / Analog CM (<code>Ch. 3 &amp; 10</code>)</th>
+      <th style="width:26%;">Modern <code>Course 7017</code> CM (<code>DCC</code> + <code>EDC</code> / <code>AT</code> + <code>PID</code>)</th>
+      <th style="width:26%;">Real-Plant PCSD 32-Device EM (<code>3WT-0001-NEUT</code>, <code>Ch. 11</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Multi-Condition Priority &amp; First-Out</strong></td>
+      <td><code>CND1..N</code> wired into <code>BFI1</code> (<code>OUT_INT</code>, <code>FIRST_OUT</code>) + <code>NOT1</code> + <code>OR1</code></td>
+      <td>Single <strong><code>DCC1</code></strong> (<code>I_OUT_INT</code>, <code>I_FIRST_OUT</code>) or <strong><code>AT1</code></strong> (<strong>top row Cond 1 wins</strong> <code>OUT</code>; latches <code>FIRST_OUT</code>)</td>
+      <td><code>MONITOR</code> embeds <strong><code>SM_AT1/2</code></strong> &amp; <strong><code>HM_AT1/2</code></strong> exposing <code>T_OUT_D1..16</code> into <code>SENTINEL</code> &amp; <code>HOLD_MONITOR</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>Post-Override Recovery Mode</strong></td>
+      <td><code>PID1/STATUS_OPTS: Target to Manual if Bad IN</code> (only on Bad PV!)</td>
+      <td>Per-condition <strong><code>Hold in Manual</code></strong> checkbox inside <strong><code>AT1</code></strong> forces <code>PID1</code> target mode to <code>MAN</code> on specific trips!</td>
+      <td><code>OFF</code>/<code>HOLD</code> tracks <code>AIC002</code> in purple <code>LO</code> at <code>_TRK_VAL = 50.0%</code>; <code>TREAT</code> writes <code>_REQ_MODE := RCAS</code></td>
+    </tr>
+    <tr>
+      <td><strong>Gentle Setpoint Step-Down Without <code>LO</code> Alarm</strong></td>
+      <td>Requires separate supervisory <code>ACT</code> block fighting EM writes</td>
+      <td><strong><code>DCC1/F_OUT_D</code></strong> (one-shot!) + <strong><code>F_OUT</code></strong> into <code>EDC1/FORCE_SP_D</code> &amp; <code>FORCE_SP_VAL</code> (<code>Force Setpoint in CAS</code>)</td>
+      <td><code>TREAT</code> branches <code>S0100</code> vs. <code>S0100R</code> or <code>AI02RMP</code> ramping <code>AIC002/RCAS_IN</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>13.6 2:00 AM Plant Troubleshooting Dispatches (Cases 13A–13D)</h3>
+<ul>
+  <li><strong>Case 13A — "Operators Clicked <code>STOP</code> on Spinning Agitator <code>CM_AGIT_403</code>, Yet <code>EDC1</code> Refused to Stop!"</strong> You open <code>CM_AGIT_403</code> On-Line: <code>OUT_D = FAST (2)</code>, <code>PERMISSIVE_D = 0</code>, and <code>DEVICE_OPTS</code> has <strong><code>Permissive to Any State</code></strong> checked! Per <em>Course 7017</em> p. 271, <code>Permissive to Any State</code> blocks <em>every</em> setpoint transition—even to Passive <code>STOP</code>—whenever <code>PERMISSIVE_D = 0</code>! Uncheck <code>Permissive to Any State</code> (use standard <code>Permissive</code> so Passive <code>STOP</code> is never gated!).</li>
+  <li><strong>Case 13B — "Two Track Conditions Fired on <code>FIC_506/AT1</code> (<code>Warmup = 35%</code> and <code>E-Stop = 0%</code>), Yet the Valve Opened to <code>35%</code> During E-Stop!"</strong> Someone put <code>Warmup (35%)</code> in <strong>Condition 1</strong> and <code>E-Stop (0%)</code> in <strong>Condition 4</strong> of <code>AT1</code>! Per <em>Course 7017</em> p. 304, <code>AT</code> evaluates priority in <strong>decreasing order from the top of the list</strong> (Condition 1 always beats Conditions 2..16). Always place <code>0%</code> safety shutdowns at <strong>Condition 1</strong>!</li>
+  <li><strong>Case 13C — "An Interlock Cleared on <code>FIC_506/AT1</code>, Yet <code>PID1</code> Refused to Resume <code>AUTO</code> and Stayed Stuck in <code>MAN</code>!"</strong> Double-click <code>AT1</code> and inspect the condition that tripped: its <strong><code>Hold in Manual</code></strong> checkbox is enabled (<em>Course 7017</em> pp. 304, 309), which deliberately sets the downstream <code>PID1</code> into <code>MAN</code> so an operator must verify the process before returning <code>PID1</code> to <code>AUTO</code>!</li>
+  <li><strong>Case 13D — "Remote Level Transmitter Lost Comms (<code>BadNoComm</code>), Yet <code>EDC1</code> Kept Running the Agitator Dry!"</strong> <code>EDC1/INTERLOCK_OPT</code> was left at default <code>Always Use Value</code> (<em>Course 7017</em> p. 268). Set <code>INTERLOCK_OPT = Passive if Bad</code> so any <code>Bad</code> status on <code>INTERLOCK_D</code> forces <code>EDC1</code> to its safe Passive state!</li>
+</ul>
+
+<!-- WORKSHOP 13A (ws15) -->
+<div class="workshop page-break">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 13A: <code>EDC1</code> 3-State <code>STATE_MASKS</code>, <code>CMD_D (+10)</code>, <code>FAILURE_STATE (1–18)</code>, <code>SENTINEL</code> &amp; The <code>Permissive to Any State</code> Trap</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws15" target="_blank" title="Open Workshop 13A directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 22 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 13A (Ch. 13.1–13.3)</code></strong> (or launch <code>index.html?ws=ws15</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>13A1</code> through <code>13A4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>CM_AGIT_403</code> in <code>Diagram View</code> | Click <code>EDC1 (#2)</code> | Inspect <code>STATE_MASKS</code>, <code>CMD_D</code>, <code>PV_STATE</code>, <code>OPERATION_STATE</code>, <code>FAILURE_STATE</code>, and <code>SENTINEL</code> in <code>Parameter View</code> (<em>Course 7017</em> pp. 253–273).
+    </div>
+    <ol>
+      <li><strong>Lab 13A1 — 3-State Agitator (<code>STOP / SLOW / FAST</code>) <code>STATE_MASKS</code>, <code>CMD_D = OUT_D + 10</code> &amp; <code>PV_STATE</code> Audit (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens <code>10. CM_AGIT_403</code> Tab <code>1. DCC1 &amp; EDC1 3-State Agitator</code> in Passive <code>STOP</code>). Click <strong><code>EDC1 (#2)</code></strong> on the sheet: verify <code>OUT_D = 0 (STOP)</code> while <strong><code>CMD_D = 10</code></strong> (<code>OUT_D + 10</code> in Passive, <em>Course 7017</em> p. 255) and <code>PV_STATE = 0 (Confirmed State 0)</code>!</li>
+          <li>Switch <strong><code>SP:</code></strong> from <code>STOP</code> to <strong><code>SLOW (State 1)</code></strong> (<code>F_OUT_D1=1, F_OUT_D2=0</code>, <code>CMD_D=1</code>), then switch <strong><code>SP:</code></strong> to <strong><code>FAST (State 2)</code></strong> (<code>F_OUT_D1=0, F_OUT_D2=1</code>, <code>CMD_D=2</code>, <code>PV_STATE=2</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13A2 — <code>FAILURE_STATE</code> Diagnosis (<code>7–12</code> Travel Timeout vs. <code>13–18</code> Lost Confirm) &amp; <code>SENTINEL</code> 3-OR Rollup (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>FAST</code>). Click <strong><code>Confirm: OK</code></strong> once (<code>Confirm: Travel Timeout!</code>) to simulate contactor feedback failing to arrive before <code>CFM_STATE2_TIME</code>: verify <strong><code>FAILURE_STATE = 9</code></strong> (<em>State 2 travel time exceeded</em>) and <strong><code>SENTINEL = True</code></strong>!</li>
+          <li>Click <strong><code>Confirm: Travel Timeout!</code></strong> again (<code>Confirm: Lost (&gt;TRIP_TIME)!</code>) to simulate losing auxiliary contact mid-run: verify <strong><code>OPERATION_STATE = 2 (Tripped)</code></strong> and <strong><code>FAILURE_STATE = 15</code></strong> (<em>State 2 confirm lost</em>, <em>Course 7017</em> p. 258), then click once more to restore <code>Confirm: OK</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13A3 — Reproducing &amp; Fixing the <code>Permissive to Any State</code> Stop-Lockout Trap (<em>Course 7017</em> p. 271, Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 spinning <code>FAST</code>). Click <strong><code>PermToAny: OFF ✓</code></strong> (<code>PermToAny: ON (Traps STOP!)</code>), click <strong><code>PERM: 1 (OK)</code></strong> (<code>PERM: 0 (Blocked)</code>), and switch <strong><code>SP:</code></strong> to <strong><code>STOP (Passive 0)</code></strong>: witness <strong><code>EDC1</code> refuse to stop (<code>OUT_D</code> stays <code>FAST</code>!)</strong> because <code>Permissive to Any State</code> requires <code>PERMISSIVE_D = 1</code> even to enter Passive!</li>
+          <li>Click <strong><code>PermToAny: ON (Traps STOP!)</code></strong> back to <strong><code>PermToAny: OFF ✓</code></strong> (standard <code>Permissive</code>) and watch <code>CM_AGIT_403</code> drop safely to <code>STOP</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13A4 — Clearing <code>OPERATION_STATE = Locked (4)</code>: Manual <code>Pulse RESET_D</code> vs. <code>Lock Recovery</code> (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 in <code>OPERATION_STATE = 4 [Locked]</code> after a cleared low-level interlock). Try setting <strong><code>SP:</code></strong> to <code>SLOW</code>: <code>EDC1</code> stays locked in purple <code>LO</code>! Click <strong><code>Pulse RESET_D</code></strong> to unlock cleanly to <code>CAS</code>.</li>
+          <li>Drag <strong><code>LI_401</code></strong> to <code>320 gal</code> (<code>&lt; 400</code>) and back to <code>650 gal</code> to re-latch <code>Locked (4)</code>, then click <strong><code>Lock Recovery: OFF</code></strong> (<code>Lock Recovery: ON ✓</code>) on the sheet and switch <strong><code>SP:</code></strong> to <strong><code>SLOW (State 1)</code></strong>—proving <em>Course 7017</em> p. 271 automatic <code>CAS</code> unlock on a fresh setpoint write!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 13A Sign-Off:</strong> On <code>EDC</code> blocks, <code>CMD_D = OUT_D + 10</code> is normal Passive indication, <code>FAILURE_STATE</code> separates crack (<code>1–6</code>), travel (<code>7–12</code>), and lost-confirm (<code>13–18</code>) faults into <code>SENTINEL = True</code>, and <code>Permissive to Any State</code> must stay unchecked whenever operators need unrestricted Passive <code>STOP</code>/<code>CLOSE</code> authority!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 13B (ws15b) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 13B: <code>DCC1</code> Multistate Interlocking (<code>SLOW</code> vs. <code>STOP</code>), One-Shot <code>F_OUT_D</code> Force Setpoint &amp; <code>INTERLOCK_OPT</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws15b" target="_blank" title="Open Workshop 13B directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 13B (Ch. 13.2–13.4)</code></strong> (or launch <code>index.html?ws=ws15b</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>13B1</code> through <code>13B4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Double-click <code>DCC1 (#1)</code> in <code>Diagram View</code> (<code>Interlock</code>, <code>Permissive</code>, and <code>Force Setpoint</code> tabs, <em>Course 7017</em> pp. 268, 272–273, 282–292).
+    </div>
+    <ol>
+      <li><strong>Lab 13B1 — Non-Passive Multistate Interlock: Stepping <code>FAST</code> Down to <code>INTERLOCK_STATE = SLOW</code> vs. Passive <code>STOP</code> (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>FAST</code> at <code>650 gal</code>). Click <strong><code>Visc Ilk: Normal</code></strong> (<code>Visc Ilk: HIGH (SLOW!)</code>): verify <code>DCC1</code> sets <code>I_OUT_D = 0</code> and <strong><code>I_OUT = SLOW (1)</code></strong>, shifting <code>EDC1</code> into purple <code>LO</code> at <strong><code>SLOW</code></strong> instead of killing batch mixing!</li>
+          <li>Now drag <strong><code>LI_401</code></strong> below <code>400 gal</code> (e.g., <code>330 gal</code>): verify Condition 1 (higher priority Passive interlock!) overrides <code>I_OUT = STOP (0)</code> to protect the shaft from whipping in air!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13B2 — One-Shot <code>DCC1/F_OUT_D</code> &amp; <code>F_OUT</code> Driving <code>EDC1/FORCE_SP_D</code> &amp; <code>FORCE_SP_VAL</code> Without Entering <code>LO</code> (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>FAST</code> in <code>CAS</code>). Click <strong><code>DCC1 (#1)</code></strong>, then click <strong><code>Pulse F_OUT_D (SLOW)</code></strong> in the Sim-Bar: watch <code>DCC1</code> pulse one-shot <code>F_OUT_D = 1</code> with <code>F_OUT = SLOW</code>, copying <code>SLOW</code> into <code>EDC1/CAS_IN_D</code> while <strong>keeping <code>MODE.ACTUAL = CAS</code> and <code>SENTINEL = False</code></strong>!</li>
+          <li>Switch <strong><code>SP:</code></strong> back to <strong><code>FAST (State 2)</code></strong> to prove why one-shot <code>F_OUT_D</code> allows subsequent normal commands once the transfer trigger has passed!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13B3 — Bad-Status Interlock Survival: <code>INTERLOCK_OPT = Always Use Value</code> vs. <code>Passive if Bad</code> (<em>Course 7017</em> p. 268, Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>FAST</code> with <code>ILK_OPT: AlwaysUse</code>). Click <strong><code>ILK .ST: GOOD</code></strong> (<code>ILK .ST: BAD (✕)</code>): witness the hazard—even with a Red <code>✕</code> Bad status on <code>INTERLOCK_D</code>, default <code>Always Use Value</code> keeps <code>CM_AGIT_403</code> spinning blind!</li>
+          <li>Click <strong><code>ILK_OPT: AlwaysUse</code></strong> so it reads <strong><code>ILK_OPT: PassiveIfBad ✓</code></strong>: watch <code>EDC1</code> immediately treat Bad <code>INTERLOCK_D</code> as <code>0</code> and drop safely to Passive <code>STOP</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13B4 — <code>DCC1</code> Binary <code>I_OUT_INT</code> vs. Latched <code>I_FIRST_OUT</code> &amp; Disabled-Condition Bypass Alarm (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>FAST</code>). Trip <strong><code>Visc Ilk: HIGH (SLOW!)</code></strong> FIRST (bit 2 = <code>2</code>), then drag <strong><code>LI_401</code></strong> to <code>330 gal</code> SECOND (bit 1 = <code>1</code>): verify <code>I_OUT_INT = 3</code> (<code>1 + 2</code>) while <strong><code>I_FIRST_OUT = 2</code></strong> proves Viscosity tripped first!</li>
+          <li>Click <strong><code>DCC Cond1: Enabled</code></strong> (<code>DCC Cond1: DISABLED (Byp!)</code>) and click <strong><code>DCC1 (#1)</code></strong> to confirm <code>DCC1</code> automatically asserts its <strong>Bypass Alarm</strong> whenever any condition is disabled!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 13B Sign-Off:</strong> Use <code>DCC1/I_OUT</code> + <code>EDC1/INTERLOCK_STATE</code> for hard protective speed/state limits (<code>LO</code>), use one-shot <code>DCC1/F_OUT_D</code> + <code>FORCE_SP_VAL</code> for bumpless operational downshifts that stay in <code>CAS</code>, and configure <code>INTERLOCK_OPT = Passive if Bad</code> on critical equipment!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 13C (ws15c) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 13C: <code>AT1</code> 16-Condition Top-Down Priority Tracking, <code>Hold in Manual</code> &amp; PCSD <code>MONITOR</code> Crosswalk</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws15c" target="_blank" title="Open Workshop 13C directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 13C (Ch. 13.5–13.6)</code></strong> (or launch <code>index.html?ws=ws15c</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>13C1</code> through <code>13C4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>FIC_506</code> (Tab <code>2. AT1 (16-Cond Priority) &amp; PID1</code>) | Double-click <code>AT1 (#1)</code> (<em>Course 7017</em> pp. 301–309) • <strong>Expression Forge:</strong> Drills <code>d34</code>, <code>b36</code>, <code>x32</code>.
+    </div>
+    <ol>
+      <li><strong>Lab 13C1 — Proving <code>AT1</code>'s Top-Down Decreasing Priority Rule Across Competing Overrides (<em>Course 7017</em> p. 304, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <code>2. AT1 (16-Cond Priority) &amp; PID1</code> in normal <code>AUTO</code> at <code>62.0%</code>). Click <strong><code>Cond 3: Warmup (35%)</code></strong> on the <code>AT1</code> card: <code>AT1</code> sets <code>OUT_D = 1</code> and <code>OUT = 35.0%</code>, locking <code>PID1</code> in purple <code>LO</code> at <code>35.0%</code>!</li>
+          <li>While Condition 3 is still active, click <strong><code>Cond 2: Low Suction (15%)</code></strong> (<code>OUT</code> drops to <code>15.0%</code>), then click <strong><code>Cond 1: E-Stop (0%)</code></strong>: prove <strong>top-row Condition 1 (<code>0.0%</code>) wins deterministically</strong> (<code>OUT_INT = 7</code>, <code>FIRST_OUT = 4</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13C2 — <code>AT1</code> <code>Hold in Manual</code> Option Forcing <code>PID1</code> Target Mode to <code>MAN</code> on Trip Recovery (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 in <code>AUTO</code>). Click <strong><code>Hold in Manual: OFF</code></strong> (<code>Hold in Manual: ON ✓</code>) on <code>AT1</code>, then fire <strong><code>Cond 1: E-Stop (0%)</code></strong> (<code>PID1</code> tracks <code>0.0%</code> in <code>LO</code>).</li>
+          <li>Click <strong><code>Cond 1: E-Stop (0%)</code></strong> again to clear the trip: verify <code>PID1</code> does <strong>not</strong> jump back to <code>AUTO</code>—<code>AT1</code>'s <code>Hold in Manual</code> set <code>PID1</code> into <strong><code>MAN</code> at <code>0.0%</code></strong> awaiting operator sign-off!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13C3 — <code>AT1</code> Disabled-Condition Bypass Alarm &amp; <code>FIRST_OUT</code> Latch Reset (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2). Fire <strong><code>Cond 2: Low Suction (15%)</code></strong> (<code>FIRST_OUT = 2</code>), clear <strong><code>Cond 2</code></strong>, and click <strong><code>Reset AT1 FIRST_OUT</code></strong> to zero the first-out trap.</li>
+          <li>Click <strong><code>Cond 1 Bypass: OFF</code></strong> (<code>Cond 1: DISABLED (Byp!)</code>) and click <strong><code>AT1 (#1)</code></strong> to inspect the active <code>AT1</code> Bypass Alarm (<code>BYPASSED = True</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 13C4 — Real-Plant PCSD Crosswalk: <code>AT1</code> (<code>T_OUT_D1..16</code>) &amp; <code>EDC1/SENTINEL</code> Inside <code>3WT-0001-NEUT/MONITOR</code>:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 2). Click the bottom <strong><code>🔗 PCSD MONITOR Crosswalk (Jump to 3WT-0001-NEUT Tab 3)</code></strong> card on Tab 2 to jump straight into your real plant's <code>3WT-0001-NEUT</code> <code>MONITOR</code> sheet!</li>
+          <li>Click <strong><code>SENTINEL_MONITOR</code></strong> (<code>SM_AT1</code> + <code>SM_AT2</code>) and <strong><code>HOLD_MONITOR</code></strong> (<code>HM_AT1</code>) to confirm how PCSD uses <code>AT</code> blocks' 16 individual expression slots (<code>0</code> = configured vs. <code>???</code> = unused) to aggregate every <code>EDC1/SENTINEL</code> device flag!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 13C Sign-Off:</strong> Always order <code>AT</code> conditions from <strong>most severe safe state at Row 1 (<code>0%</code>)</strong> down to gentle operational clamps at lower rows, use <code>Hold in Manual</code> whenever unattended <code>AUTO</code> resumption is unsafe, and recognize <code>AT</code> + <code>EDC/SENTINEL</code> immediately inside any PCSD <code>MONITOR</code> composite!
+    </div>
+  </div>
+</div>
+
+<div class="check-box">
+  <div class="box-head"><span class="box-tag tag-check">Chapter 13 Mastery Drill</span> 4 Applied Problems — Solve Before Reading the Solutions!</div>
+  <ol style="margin:4px 0 4px;">
+    <li><strong>Problem 1 (<code>EDC1/CMD_D</code> &amp; <code>FAILURE_STATE</code> Decoding):</strong> On a 3-state agitator (<code>State 0 = STOP [Passive]</code>, <code>State 1 = SLOW</code>, <code>State 2 = FAST</code>), you see <code>CMD_D = 10</code>, <code>OPERATION_STATE = 2</code>, <code>FAILURE_STATE = 15</code>, and <code>SENTINEL = True</code>. Translate every number into plain English!</li>
+    <li><strong>Problem 2 (<code>DCC1</code> Force Setpoint vs. Interlock):</strong> During tank transfer out of <code>BASE_400</code>, you want agitator <code>AGIT_403</code> (running <code>FAST</code> in <code>CAS</code>) to downshift to <code>SLOW</code> without entering purple <code>LO</code> or raising <code>SENTINEL = True</code>, while still stopping in <code>LO</code> if level drops below <code>400 gal</code>. Which two <code>DCC1</code> tabs and <code>EDC1</code> pin pairs do you use?</li>
+    <li><strong>Problem 3 (<code>Permissive to Any State</code> &amp; <code>INTERLOCK_OPT</code>):</strong> Why is checking <code>Permissive to Any State</code> dangerous on a rotating motor, and which <code>INTERLOCK_OPT</code> choice protects <code>EDC1</code> if a remote interlock reference loses communication (<code>BadNoComm</code>)?</li>
+    <li><strong>Problem 4 (<code>AT1</code> Priority &amp; <code>Hold in Manual</code>):</strong> Condition 1 (<code>Track = 40%</code>) and Condition 3 (<code>Track = 0%</code>) inside <code>AT1</code> both evaluate <code>True</code> on the same scan. What value appears on <code>AT1/OUT</code>—and what happens when both conditions clear if Condition 1 has <code>Hold in Manual</code> checked?</li>
+  </ol>
+  <div class="worked-ans">
+    <strong>Worked Solutions:</strong><br/>
+    • <strong>1:</strong> <code>CMD_D = 10</code> means <code>EDC1</code> is commanding its Passive state (<code>State 0 + 10 = 10</code>); <code>OPERATION_STATE = 2</code> (<code>Tripped</code>) + <code>FAILURE_STATE = 15</code> (<code>State 2 confirm lost</code>) means the agitator was running confirmed in <code>FAST (State 2)</code>, then lost its auxiliary feedback contact for longer than <code>TRIP_TIME</code>, tripping to <code>STOP</code> and asserting <code>SENTINEL = True</code>!<br/>
+    • <strong>2:</strong> Configure the transfer downshift on <code>DCC1</code>'s <strong>Force Setpoint</strong> tab (<code>F_OUT_D</code> + <code>F_OUT = SLOW</code> wired to <code>EDC1/FORCE_SP_D</code> &amp; <code>FORCE_SP_VAL</code> with <code>DEVICE_OPTS: Force Setpoint in CAS</code>), and configure <code>LI_401 &lt; 400 gal</code> on <code>DCC1</code>'s <strong>Interlock</strong> tab (<code>I_OUT_D</code> + <code>I_OUT = STOP</code> wired to <code>EDC1/INTERLOCK_D</code> &amp; <code>INTERLOCK_STATE</code>)!<br/>
+    • <strong>3:</strong> <code>Permissive to Any State</code> blocks <em>all</em> state changes when <code>PERMISSIVE_D = 0</code>—even blocking a command to Passive <code>STOP</code> (<code>7017</code> p. 271)! Set <code>INTERLOCK_OPT = Passive if Bad</code> (<code>7017</code> p. 268) so Bad status forces <code>0</code> on <code>INTERLOCK_D</code>/<code>PERMISSIVE_D</code>.<br/>
+    • <strong>4:</strong> <strong><code>40.0%</code> wins</strong> because <code>AT1</code> evaluates priority top-down (<strong>Condition 1 outranks Condition 3</strong>—which is why <code>0%</code> emergency trips must always sit at Condition 1!). When cleared, <code>Hold in Manual</code> leaves downstream <code>PID1</code> in <strong><code>MAN</code></strong> at <code>40.0%</code>.
+  </div>
+</div>
+
+<!-- =====================================================================
+     CHAPTER 14: FLOW TOTALIZER EMs (INT), RATIO BLENDING (RTO), BIAS/GAIN (BG) & DYNAMIC FEEDFORWARD (LL + PID/FF_VAL)
+     ===================================================================== -->
+<h2 class="page-break">Chapter 14: Flow Totalizer EMs (<code>INT</code>), Ratio Blending (<code>RTO</code>), Bias/Gain (<code>BG</code>) &amp; Dynamic Feedforward (<code>LL</code> + <code>PID/FF_VAL</code>)</h2>
+
+<div class="why-box">
+  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Mastering the Other Half of Batch &amp; Continuous Liquid Dosing When There Is No Weigh Scale</div>
+  Chapters 4 and 5 taught weigh-scale charging (<code>EM_TANK_CHARGE</code> reading load cell <code>CM_TANK_WT</code>). In real chemical, pharmaceutical, and biotech plants, huge tanks, inline buffer skids, and continuous headers do <strong>not</strong> sit on load cells—they meter liquid using three native Emerson DeltaV strategies verified across the <em>Batch Tutorial</em> (pp. 32–37), <em>Function Block Reference</em> (pp. 197–286, 315–324), and <em>Course 7017</em> (pp. 94–102, 145–158):<br/>
+  1. <strong>Flow-Totalized Batch Charging (<code>TOTALIZER</code> Command-Driven EM + <code>Integrator [INT]</code>):</strong> Integrates live flow rate (<code>L/min</code>, <code>gpm</code>, or <code>kg/hr</code>) over time into total delivered volume/mass, stepping from fast <code>75%</code> bulk charge down to <code>25%</code> dribble via pre-trip (<code>OUT_PTRIP</code>) before cutting off at target (<code>OUT_TRIP</code>)—where one wrong <code>TIME_UNIT1</code> dropdown (<code>Seconds</code> vs. <code>Minutes</code>) or one misplaced <code>RESET_IN := 1</code> action on Hold/Restart ruins an entire batch!<br/>
+  2. <strong>Continuous In-Line Ratio &amp; Bias/Gain Blending (<code>RTO</code> &amp; <code>BG</code>):</strong> Scales a secondary additive flow (<code>PID_ADD</code>) in exact proportion to a fluctuating wild feed stream (<code>RTO1/OUT = IN_1 * SP * GAIN</code>), or biases parallel feed headers under a master total-flow controller (<code>BG1/OUT = (SP + IN_1) * GAIN</code>), complete with <code>BKCAL</code> windup protection!<br/>
+  3. <strong>Dynamic Feedforward Disturbance Rejection (<code>Lead/Lag [LL]</code> + <code>Deadtime [DT]</code> into <code>PID/FF_VAL</code>):</strong> Measures a load disturbance (such as inlet flow or steam header sag) and reshapes it through <code>LL1</code> (<code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -(KL / KM)</code>) into <code>PID1/FF_VAL</code> so the control valve counteracts the disturbance <em>before</em> reactor temperature or composition ever deviates!
+</div>
+
+<h3>14.1 Visual Architecture Map: Official <code>TOTALIZER</code> EM (<code>INT1</code>) + In-Line <code>RTO1</code> / <code>BG1</code> / <code>LL1</code> Feedforward</h3>
+<p>Study how the Command-Driven <code>EM_TOTAL_100</code> Equipment Module supervises its two contained Subordinate Control Modules (<code>^/FLOW_CONTRO_1</code> and <code>^/TOTAL_FLOW_1</code>, <em>Batch Tutorial</em> pp. 32–37) alongside the continuous <code>RTO1</code> and <code>LL1</code>-to-<code>PID/FF_VAL</code> FBD sheets:</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 860 304" width="100%" height="290" xmlns="http://www.w3.org/2000/svg">
+    <rect width="860" height="304" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+    <!-- Left Half: Official Batch Tutorial TOTALIZER EM + INT1 -->
+    <text x="16" y="20" fill="#0f2942" font-size="9.3" font-weight="800" font-family="Segoe UI, sans-serif">A. COMMAND-DRIVEN EM_TOTAL_100 &amp; INT1 (Batch Tutorial pp. 32–37; FBR pp. 315–324)</text>
+
+    <!-- EM_TOTAL_100 Command Box -->
+    <rect x="18" y="32" width="184" height="240" rx="4" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8"/>
+    <rect x="19" y="33" width="182" height="20" fill="#dbeafe"/>
+    <text x="110" y="47" text-anchor="middle" fill="#1e3a8a" font-size="8.4" font-weight="800" font-family="Consolas, monospace">EM_TOTAL_100 (NamedSet)</text>
+    <rect x="26" y="61" width="168" height="44" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="32" y="74" fill="#14532d" font-size="7.4" font-weight="800" font-family="Consolas, monospace">CMD_00001: Totalize_fast (1)</text>
+    <text x="32" y="86" fill="#1e293b" font-size="6.9" font-family="Consolas, monospace">RESET:=FALSE; MODE:=CAS;</text>
+    <text x="32" y="97" fill="#1e293b" font-size="6.9" font-family="Consolas, monospace">CAS_IN := 0.75 * SP_HI_LIM</text>
+    <rect x="26" y="111" width="168" height="42" rx="3" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="32" y="124" fill="#1e3a8a" font-size="7.4" font-weight="800" font-family="Consolas, monospace">CMD_00002: Totalize_acc (2)</text>
+    <text x="32" y="136" fill="#1e293b" font-size="6.9" font-family="Consolas, monospace">CAS_IN := 0.25 * SP_HI_LIM</text>
+    <text x="32" y="146" fill="#475569" font-size="6.8" font-family="Consolas, monospace">(Triggered at OUT_PTRIP=1!)</text>
+    <rect x="26" y="159" width="168" height="44" rx="3" fill="#fef2f2" stroke="#ef4444"/>
+    <text x="32" y="172" fill="#991b1b" font-size="7.4" font-weight="800" font-family="Consolas, monospace">CMD_00099: Reset (99)</text>
+    <text x="32" y="184" fill="#1e293b" font-size="6.9" font-family="Consolas, monospace">CAS_IN:=0; MODE:=MAN;</text>
+    <text x="32" y="195" fill="#991b1b" font-size="6.9" font-weight="700" font-family="Consolas, monospace">RESET:=TRUE (NEVER on Hold!)</text>
+    <rect x="26" y="209" width="168" height="24" rx="3" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="32" y="224" fill="#334155" font-size="7.3" font-weight="700" font-family="Consolas, monospace">CMD_00255: Idle (255 Req!)</text>
+    <text x="32" y="255" fill="#6b21a8" font-size="7.1" font-weight="800" font-family="Consolas, monospace">Subordinate '^/' Child CMs!</text>
+
+    <!-- INT1 Block -->
+    <rect x="220" y="32" width="214" height="240" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+    <rect x="221" y="33" width="212" height="20" fill="#ccfbf1"/>
+    <text x="327" y="47" text-anchor="middle" fill="#115e59" font-size="8.4" font-weight="800" font-family="Consolas, monospace">INT1 (Integrator — NOT INTG!)</text>
+    <text x="226" y="72" fill="#0f172a" font-size="7.3" font-weight="700" font-family="Consolas, monospace">□ IN_1 (TIME_UNIT1=Min!)</text>
+    <text x="226" y="92" fill="#475569" font-size="7.3" font-family="Consolas, monospace">□ IN_2 (UNIT_CONV=3.785)</text>
+    <text x="226" y="112" fill="#475569" font-size="7.3" font-family="Consolas, monospace">□ REV_FLOW1 / REV_FLOW2</text>
+    <text x="226" y="132" fill="#991b1b" font-size="7.3" font-weight="700" font-family="Consolas, monospace">□ RESET_IN (or OP_CMD_INT)</text>
+    <text x="428" y="74" text-anchor="end" fill="#0f766e" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT (L) □</text>
+    <text x="428" y="102" text-anchor="end" fill="#0369a1" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT_PTRIP □</text>
+    <text x="428" y="130" text-anchor="end" fill="#15803d" font-size="7.4" font-weight="800" font-family="Consolas, monospace">OUT_TRIP (5s) □</text>
+    <text x="428" y="156" text-anchor="end" fill="#475569" font-size="7.2" font-family="Consolas, monospace">N_RESET □</text>
+    <rect x="228" y="168" width="198" height="72" rx="3" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="234" y="182" fill="#115e59" font-size="7.2" font-weight="800" font-family="Consolas, monospace">SP=200 L | PRE_TRIP=20 L (180L)</text>
+    <text x="234" y="196" fill="#0f172a" font-size="7.1" font-family="Consolas, monospace">PCT_INCL: &gt;75% Good | 25–75% Unc</text>
+    <text x="234" y="209" fill="#991b1b" font-size="7.1" font-weight="700" font-family="Consolas, monospace">&lt;25% BAD! | RTOTAL | STOTAL</text>
+    <text x="234" y="224" fill="#6b21a8" font-size="7.1" font-weight="700" font-family="Consolas, monospace">Modes: OOS, Man, Auto (7 Types)</text>
+    <rect x="404" y="250" width="22" height="15" rx="2" fill="#e2e8f0"/>
+    <text x="415" y="261" text-anchor="middle" font-size="8.0" font-weight="800" font-family="Consolas, monospace">#2</text>
+
+    <!-- Divider -->
+    <line x1="446" y1="12" x2="446" y2="288" stroke="#94a3b8" stroke-dasharray="4,3" stroke-width="1.5"/>
+
+    <!-- Right Top: RTO1 -> PID_ADD -->
+    <text x="458" y="20" fill="#0f2942" font-size="9.2" font-weight="800" font-family="Segoe UI, sans-serif">B. RATIO (RTO1) &amp; DYNAMIC FEEDFORWARD (LL1 + PID/FF_VAL)</text>
+    <rect x="458" y="32" width="188" height="112" rx="4" fill="#ffffff" stroke="#6b21a8" stroke-width="1.7"/>
+    <rect x="459" y="33" width="186" height="18" fill="#f3e8ff"/>
+    <text x="552" y="45" text-anchor="middle" fill="#581c87" font-size="8.2" font-weight="800" font-family="Consolas, monospace">RTO1 (Ratio — FBR p. 261)</text>
+    <text x="464" y="63" fill="#0f172a" font-size="7.1" font-weight="700" font-family="Consolas, monospace">□ IN_1 (Wild; Bad=MAN!)</text>
+    <text x="464" y="79" fill="#475569" font-size="7.1" font-family="Consolas, monospace">□ IN (Sec; PV = IN/IN_1)</text>
+    <text x="464" y="95" fill="#475569" font-size="7.1" font-family="Consolas, monospace">□ BKCAL_IN ( Dotted #3 )</text>
+    <text x="640" y="72" text-anchor="end" fill="#6b21a8" font-size="7.3" font-weight="800" font-family="Consolas, monospace">OUT □</text>
+    <text x="464" y="116" fill="#581c87" font-size="7.0" font-weight="800" font-family="Consolas, monospace">OUT = IN_1 * SP * GAIN</text>
+    <text x="464" y="131" fill="#334155" font-size="6.9" font-family="Consolas, monospace">BG1: OUT = (SP + IN_1)*GAIN</text>
+
+    <line x1="646" y1="69" x2="686" y2="69" stroke="#7c3aed" stroke-width="2"/>
+    <line x1="686" y1="92" x2="646" y2="92" stroke="#64748b" stroke-dasharray="3,2" stroke-width="1.6"/>
+
+    <rect x="686" y="32" width="158" height="112" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.7"/>
+    <rect x="687" y="33" width="156" height="18" fill="#dcfce7"/>
+    <text x="765" y="45" text-anchor="middle" fill="#14532d" font-size="8.2" font-weight="800" font-family="Consolas, monospace">PID_ADD (Slave CAS)</text>
+    <text x="692" y="72" fill="#6b21a8" font-size="7.2" font-weight="700" font-family="Consolas, monospace">□ CAS_IN (Additive SP)</text>
+    <text x="692" y="95" fill="#475569" font-size="7.1" font-family="Consolas, monospace">□ BKCAL_OUT (Anti-Wind)</text>
+    <text x="692" y="118" fill="#14532d" font-size="7.0" font-weight="700" font-family="Consolas, monospace">Tracks Wild Stream Live!</text>
+
+    <!-- Right Bottom: LL1 (#1) + DT1 (#2) -> PID_TEMP/FF_VAL (#3) -->
+    <rect x="458" y="156" width="178" height="116" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1.7"/>
+    <rect x="459" y="157" width="176" height="18" fill="#e0f2fe"/>
+    <text x="547" y="169" text-anchor="middle" fill="#0c4a6e" font-size="8.1" font-weight="800" font-family="Consolas, monospace">LL1 (Lead/Lag — NOT LDLG!)</text>
+    <text x="464" y="188" fill="#0f172a" font-size="7.1" font-weight="700" font-family="Consolas, monospace">□ IN (Disturbance Flow)</text>
+    <text x="464" y="203" fill="#475569" font-size="7.1" font-family="Consolas, monospace">□ FOLLOW (1 = IN*GAIN)</text>
+    <text x="464" y="220" fill="#0369a1" font-size="7.0" font-weight="800" font-family="Consolas, monospace">LEAD_TIME=Tm | LAG_TIME=Td</text>
+    <text x="464" y="234" fill="#991b1b" font-size="7.0" font-weight="800" font-family="Consolas, monospace">GAIN = -(KL / KM)</text>
+    <text x="464" y="248" fill="#475569" font-size="6.9" font-family="Consolas, monospace">+ DT1: DEAD_TIME = DT2-DT1</text>
+    <text x="630" y="198" text-anchor="end" fill="#0369a1" font-size="7.3" font-weight="800" font-family="Consolas, monospace">OUT □</text>
+
+    <line x1="636" y1="195" x2="686" y2="195" stroke="#0284c7" stroke-width="2"/>
+
+    <rect x="686" y="156" width="158" height="116" rx="4" fill="#ffffff" stroke="#b45309" stroke-width="1.7"/>
+    <rect x="687" y="157" width="156" height="18" fill="#fef3c7"/>
+    <text x="765" y="169" text-anchor="middle" fill="#78350f" font-size="8.1" font-weight="800" font-family="Consolas, monospace">PID_TEMP (FF_VAL)</text>
+    <text x="692" y="198" fill="#0369a1" font-size="7.2" font-weight="800" font-family="Consolas, monospace">□ FF_VAL (EU FF_SCALE)</text>
+    <text x="692" y="216" fill="#78350f" font-size="7.1" font-weight="800" font-family="Consolas, monospace">FF_ENABLE = True</text>
+    <text x="692" y="232" fill="#1e293b" font-size="7.0" font-family="Consolas, monospace">Adds FF_VAL * FF_GAIN</text>
+    <text x="692" y="247" fill="#15803d" font-size="7.0" font-weight="700" font-family="Consolas, monospace">Acts BEFORE PV drops!</text>
+
+    <text x="430" y="292" text-anchor="middle" fill="#334155" font-size="7.8" font-weight="700" font-family="Segoe UI, sans-serif">Figure 14.1 — Left: Official Batch Tutorial TOTALIZER EM + INT1. Right: Ratio (RTO1) &amp; Lead/Lag (LL1) Feedforward into PID/FF_VAL.</text>
+  </svg>
+</div>
+
+<h3>14.2 Component-by-Component Engineering Breakdown: <code>TOTALIZER</code> EM, <code>INT1</code>, <code>RTO1</code>, <code>BG1</code> &amp; <code>LL1</code></h3>
+<p>Memorize the exact official mnemonic (notice Emerson uses <strong><code>INT</code></strong>—never <code>INTG</code>—and <strong><code>LL</code></strong>—never <code>LDLG</code>!), mode list, click path, full expression syntax, and deletion failure for every block:</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:16%;">Block / EM &amp; Source</th>
+      <th style="width:22%;">Plain-English Job &amp; Modes</th>
+      <th style="width:21%;">Exact Control Studio Clicks</th>
+      <th style="width:23%;">Full Verified DeltaV Syntax</th>
+      <th style="width:18%;">Failure If Deleted / Misconfigured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>EM_TOTAL_100</code></strong><br/>Command-Driven EM<br/><em>Official DeltaV</em><br/><em>BT pp. 32–37</em></td>
+      <td>Supervises subordinate flow PID (<code>^/FLOW_CONTRO_1</code>) and totalizer (<code>^/TOTAL_FLOW_1</code>) across <code>Totalize_fast (1)</code>, <code>Totalize_accurate (2)</code>, <code>Reset (99)</code>, and <code>Idle (255)</code>.</td>
+      <td>DeltaV Explorer: <code>System Configuration &gt; Setup &gt; Named Sets</code> (<code>totalizer</code> with <code>255 = Idle</code>); open EM in Control Studio &amp; click <code>COMMAND_00001..99</code> in <code>Hierarchy View</code>.</td>
+      <td><code>'^/TOTAL_FLOW_1/RESET.CV' := FALSE;</code><br/><code>'^/FLOW_CONTRO_1/PID_MODE.TARGET' := CAS;</code><br/><code>'^/FLOW_CONTRO_1/PID_CAS_IN.CV' := 0.75 * '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';</code></td>
+      <td>Omitting <code>255</code> breaks Named Set requirements; placing <code>RESET := TRUE</code> inside Hold/Restart wipes accumulated total and <strong>double-charges</strong> the vessel!</td>
+    </tr>
+    <tr>
+      <td><strong><code>INT1</code></strong><br/>Integrator Block<br/><em>Official DeltaV</em><br/><em>FBR pp. 315–324</em></td>
+      <td>Integrates 1 or 2 flow rates over time into total volume/mass (<code>OUT</code>), firing <code>OUT_PTRIP</code> at <code>SP - PRE_TRIP</code> and a <code>5 s</code> <code>OUT_TRIP</code> pulse at <code>SP</code>.<br/><strong>Modes:</strong> <code>OOS</code>, <code>Man</code>, <code>Auto</code>.</td>
+      <td>Select <code>INT1</code> in <code>Diagram View</code>; set <code>TIME_UNIT1</code> (<code>Minutes</code> for <code>gpm</code>/<code>L/min</code>!), <code>INTEG_TYPE</code>, <code>SP</code>, <code>PRE_TRIP</code>, <code>GOOD_LIM</code>, and <code>UNCERT_LIM</code> in <code>Parameter View</code>.</td>
+      <td>Cutoff check:<br/><code>'^/TOTAL_FLOW_1/INT1/OUT_PTRIP.CV' = TRUE</code><br/>Quality guard:<br/><code>'^/TOTAL_FLOW_1/INT1/PCT_INCL.CV' &gt;= 75.0</code></td>
+      <td>Leaving <code>TIME_UNIT1 = Seconds</code> on a <code>L/min</code> meter integrates <strong>60× too fast</strong> (stopping a 200 L batch after just <code>3.33 L</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong><code>RTO1</code> &amp; <code>BG1</code></strong><br/>Ratio &amp; Bias/Gain<br/><em>Official DeltaV</em><br/><em>FBR p. 261; 7017 p. 145</em></td>
+      <td><code>RTO1</code> multiplies wild flow <code>IN_1</code> by ratio <code>SP * GAIN</code>; <code>BG1</code> adds bias <code>(SP + IN_1) * GAIN</code>.<br/><strong><code>RTO</code> Modes:</strong> <code>OOS</code>, <code>IMan</code>, <code>LO</code>, <code>Man</code>, <code>Auto</code>, <code>Cas</code>, <code>RCas</code>.</td>
+      <td>Wire wild stream to <code>RTO1/IN_1</code>, secondary flow to <code>RTO1/IN</code> (for <code>PV = IN / IN_1</code>), <code>RTO1/OUT</code> to Slave <code>PID/CAS_IN</code>, and Slave <code>BKCAL_OUT</code> back to <code>RTO1/BKCAL_IN</code>.</td>
+      <td><code>'//CM_RATIO/RTO1/MODE.TARGET' := AUTO;</code><br/><code>'//CM_RATIO/RTO1/SP.CV' := 0.25;</code></td>
+      <td>Using raw <code>CALC</code> multiply loses <code>BKCAL</code> anti-windup, <code>BAL_TIME</code> bumpless zero-flow recovery, and automatic <code>Man</code> shedding when wild <code>IN_1.ST</code> goes <code>Bad</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>LL1</code> + <code>PID/FF_VAL</code></strong><br/>Lead/Lag Feedforward<br/><em>Official DeltaV</em><br/><em>FBR pp. 197, 218; 7017 p. 96</em></td>
+      <td><code>LL1</code> dynamically reshapes a measured load disturbance into <code>PID1/FF_VAL</code> (<code>FF_ENABLE = True</code>) to cancel upsets before <code>PV</code> moves.<br/><strong><code>LL</code> Modes:</strong> <code>OOS</code>, <code>Man</code>, <code>Auto</code>.</td>
+      <td>Right-click <code>PID1 &gt; Show Parameter &gt; FF_VAL</code>; wire disturbance <code>AI</code> through <code>LL1</code> (and <code>DT1</code> if <code>DT2 &gt; DT1</code>) into <code>PID1/FF_VAL</code>; set <code>FF_ENABLE = True</code>, <code>FF_SCALE</code>, <code>FF_GAIN</code>.</td>
+      <td><code>'//TIC_301/PID1/FF_ENABLE.CV' := TRUE;</code><br/><code>'//TIC_301/LL1/FOLLOW.CV' := FALSE;</code></td>
+      <td>Feedback-only <code>PID</code> must wait until thermal inertia lets outlet temperature sag before starting to open the steam valve!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>14.3 Five Official <code>INT</code>, <code>RTO</code> &amp; <code>LL</code> Rules That Save Batches at 2:00 AM</h3>
+<ol>
+  <li><strong>The 60× <code>TIME_UNIT1</code> Trap &amp; The <code>UNIT_CONV</code> No-Time-Factor Rule (<em>FBR</em> PDF pp. 334, 340):</strong> On every scan (<code>Δt</code> in seconds), <code>INT1</code> divides <code>IN_1</code> by <code>TIME_UNIT1</code> (<code>Seconds = 1</code>, <code>Minutes = 60</code>, <code>Hours = 3600</code>, <code>Days = 86400</code>) before multiplying by <code>Δt</code>. If <code>FT_101</code> outputs <code>120.0 L/min</code> (<code>2.0 L/s</code>) and <code>TIME_UNIT1</code> is accidentally left at <code>Seconds</code>, <code>INT1</code> adds <code>120.0 L</code> <em>every single second</em>—hitting <code>SP = 200 L</code> in <code>1.67 s</code> after only <code>3.33 L</code> entered the reactor! Furthermore, when <code>ENABLE_IN_2 = True</code> (e.g., subtracting a return flow line via <code>REV_FLOW2 = True</code>), <strong><code>UNIT_CONV</code> converts volume/mass units ONLY—never include a time factor in <code>UNIT_CONV</code></strong>! Per <em>FBR</em> p. 324 verbatim: if <code>IN_1</code> is <code>L/hr</code> and <code>IN_2</code> is <code>gal/min</code>, set <code>TIME_UNIT1 = Hours</code>, <code>TIME_UNIT2 = Minutes</code>, and <strong><code>UNIT_CONV = 3.785</code></strong> (not <code>3.785 × 60</code>!).</li>
+  <li><strong><code>PCT_INCL</code> Accumulated Signal-Quality Thresholds (<code>25%</code> &amp; <code>75%</code>, <em>FBR</em> PDF pp. 336–337):</strong> What happens if a Coriolis meter briefly entrains a gas bubble and flashes <code>Uncertain</code> or <code>Bad</code> for 4 seconds during a 100-second charge? Instead of aborting or throwing away the total, <code>INT1</code> keeps integrating using the <strong>last Good flow rate</strong> while accumulating that questionable volume into rejected register <strong><code>RTOTAL</code></strong> (treating <code>Uncertain</code> as <code>Bad</code> for quality) and computing <strong><code>PCT_INCL</code></strong> (percentage of total integrated <code>ABSTOTAL</code> accumulated with <code>Good</code> status):
+    <ul>
+      <li><code>PCT_INCL &gt; GOOD_LIM (75% default)</code>: <code>INT1/OUT.ST = Good</code> (batch total trusted!).</li>
+      <li><code>UNCERT_LIM (25%) &lt;= PCT_INCL &lt;= GOOD_LIM (75%)</code>: <code>INT1/OUT.ST = Uncertain</code> (Blue <code>?</code> — QA review required!).</li>
+      <li><code>PCT_INCL &lt; UNCERT_LIM (25% default)</code>: <code>INT1/OUT.ST = Bad</code> (Red <code>✕</code> — transmitter was dead for &gt;75% of the charge!).</li>
+    </ul>
+  </li>
+  <li><strong>Pre-Reset Snapshot Registers (<code>STOTAL</code>, <code>SRTOTAL</code>, <code>SSP</code>, <code>N_RESET</code>, <em>FBR</em> PDF pp. 339–340):</strong> Even after <code>COMMAND_00099 (Reset)</code> zeroes <code>INT1/OUT</code> for the next batch, <strong><code>INT1/STOTAL.CV</code></strong> preserves the exact final <code>TOTAL</code> immediately prior to reset (and <code>N_RESET.CV</code> increments by 1)—so you can always recover the last batch's delivered liters even after an operator hits Reset!</li>
+  <li><strong><code>RTO1</code> Asymmetric Bad-Input Shedding (<em>FBR</em> PDF p. 282):</strong> On a <code>Ratio (RTO)</code> block, <strong><code>IN_1</code></strong> (primary wild stream) and <strong><code>IN</code></strong> (secondary measured stream) do <strong>not</strong> behave the same on sensor failure! When wild stream <strong><code>IN_1.ST</code> goes <code>Bad</code></strong>, <code>RTO1</code> <strong>automatically sheds its actual mode to <code>Man</code></strong> (holding <code>OUT</code> steady with <code>GoodCascade, Constant</code> so Slave <code>PID_ADD</code> doesn't slam to zero!). By contrast, when secondary <strong><code>IN.ST</code> goes <code>Bad</code></strong>, <code>RTO1</code> keeps computing <code>OUT = IN_1 * SP * GAIN</code> undisturbed unless you explicitly check <strong><code>STATUS_OPTS: Target to Manual if Bad IN</code></strong> (editable in <code>Man</code> or <code>OOS</code> only)!</li>
+  <li><strong>Exact <code>LL1</code> + <code>DT1</code> Dynamic Feedforward Tuning Formulas (<em>Course 7017</em> pp. 96–97; <em>FBR</em> PDF pp. 218–219):</strong> When disturbance gain is <code>KL</code> with time lag <code>Td</code> and deadtime <code>DT2</code>, and manipulated valve gain is <code>KM</code> with time lag <code>Tm</code> and deadtime <code>DT1</code>:
+    <ul>
+      <li>Set <strong><code>LL1/LEAD_TIME = Tm</code></strong> (accelerates slow valve/jacket lag) and <strong><code>LL1/LAG_TIME = Td</code></strong> (delays fast disturbance arrival so both meet in phase!).</li>
+      <li>Set <strong><code>LL1/GAIN = -(KL / KM)</code></strong> (equal and opposite steady-state cancellation; setting <code>LL1/FOLLOW = True</code> bypasses lead/lag dynamics to output pure steady-state <code>IN * GAIN</code>).</li>
+      <li>If disturbance deadtime exceeds manipulated deadtime (<code>DT2 &gt; DT1</code>), insert <strong><code>DT1</code></strong> with <strong><code>DEAD_TIME = DT2 - DT1</code></strong> before <code>PID1/FF_VAL</code>!</li>
+    </ul>
+  </li>
+</ol>
+
+<h3>14.4 Synchronized 6-Stage Numerical Trace: <code>EM_TOTAL_100</code> 200 L Batch Addition With Mid-Charge Bubble &amp; Hold</h3>
+<p>Trace a <code>200.0 L</code> color addition (<code>FIC_COLOR_100</code> <code>SP_HI_LIM = 160 L/min</code>, <code>INT1/SP = 200.0 L</code>, <code>PRE_TRIP = 20.0 L</code>, <code>TIME_UNIT1 = Minutes</code>, <code>INTEG_TYPE = 0 to SP - demand reset</code>):</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:18%;">Batch Stage</th>
+      <th style="width:20%;"><code>EM_TOTAL_100</code> Cmd</th>
+      <th style="width:20%;"><code>FIC_COLOR_100</code> Flow</th>
+      <th style="width:22%;"><code>INT1/OUT</code>, <code>PTRIP</code> &amp; <code>TRIP</code></th>
+      <th style="width:20%;"><code>RTOTAL</code>, <code>PCT_INCL</code> &amp; <code>STOTAL</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Pre-Batch Reset</strong></td>
+      <td><code>Reset (99)</code></td>
+      <td><code>MAN</code>, <code>CAS_IN = 0 L/min</code></td>
+      <td><code>RESET_IN = 1</code>: <code>OUT = 0.0 L</code>, <code>PTRIP = 0</code>, <code>TRIP = 0</code></td>
+      <td>Previous batch saved in <code>STOTAL</code>; <code>N_RESET + 1</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. Fast Bulk (<code>0..75 s</code>)</strong></td>
+      <td><code>Totalize_fast (1)</code></td>
+      <td><code>CAS</code>, <code>0.75 × 160 = 120 L/min</code> (<code>2.0 L/s</code>)</td>
+      <td><code>RESET_IN = 0</code>: <code>OUT</code> climbs <code>0.0</code> up to <code>150.0 L</code></td>
+      <td><code>RTOTAL = 0.0 L</code>, <code>PCT_INCL = 100% (Good)</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. 5 s Gas Bubble (<code>75..80 s</code>)</strong></td>
+      <td><code>Totalize_fast (1)</code></td>
+      <td><code>IN_1.ST = Bad</code> (uses last Good <code>2.0 L/s</code> = <code>10 L</code>)</td>
+      <td><code>OUT = 160.0 L</code> (no dropout loss!)</td>
+      <td><code>RTOTAL = 10.0 L</code>, <code>PCT_INCL = 93.8% (&gt;75% Good!)</code></td>
+    </tr>
+    <tr>
+      <td><strong>4. Phase HOLD (<code>80 s</code>)</strong></td>
+      <td><code>Idle / Valve Shut</code></td>
+      <td><code>0.0 L/min</code> (<strong><code>RESET_IN</code> stays <code>0</code>!</strong>)</td>
+      <td><strong><code>OUT</code> freezes at <code>160.0 L</code>!</strong> (Zero double-charge!)</td>
+      <td><code>PCT_INCL = 93.8%</code> preserved across Hold</td>
+    </tr>
+    <tr>
+      <td><strong>5. Pre-Trip at <code>180 L</code></strong></td>
+      <td><code>Totalize_accurate (2)</code></td>
+      <td><code>CAS</code>, <code>0.25 × 160 = 40 L/min</code> (<code>0.67 L/s</code>)</td>
+      <td>At <code>200 - 20 = 180.0 L</code>: <strong><code>OUT_PTRIP = 1</code></strong> shifts to dribble!</td>
+      <td>Slow <code>25%</code> flow eliminates valve-closure tail error</td>
+    </tr>
+    <tr>
+      <td><strong>6. Final Trip at <code>200 L</code></strong></td>
+      <td><code>Idle (255)</code> &amp; Shut</td>
+      <td><code>0.0 L/min</code></td>
+      <td>At <code>200.0 L</code>: <strong><code>OUT_TRIP = 1</code></strong> (5 s pulse) closes valve!</td>
+      <td><code>OUT = 200.0 L</code>, <code>PCT_INCL = 95.0% (Good)</code> reported!</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- WORKSHOP 14A (ws16) -->
+<div class="workshop page-break">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 14A: Official <code>TOTALIZER</code> Command-Driven EM, <code>INT1</code> Two-Stage Cutoff, <code>TIME_UNIT1</code> 60× Bug &amp; Hold/Restart Safety</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws16" target="_blank" title="Open Workshop 14A directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 22 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 14A (Ch. 14.1–14.4)</code></strong> (or launch <code>index.html?ws=ws16</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>14A1</code> through <code>14A4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>EM_TOTAL_100</code> (<code>11. EM_FLOW_TOT</code> Tab <code>1. TOTALIZER EM &amp; INT1 Totalizer</code>) | Inspect <code>COMMAND_00001..99</code> &amp; <code>INT1 (#2)</code> (<em>Batch Tutorial</em> pp. 32–37; <em>FBR</em> PDF pp. 331–340).
+    </div>
+    <ol>
+      <li><strong>Lab 14A1 — Running Official <code>TOTALIZER</code> EM Commands (<code>Reset = 99</code>, <code>Totalize_fast = 1</code> at <code>75%</code>, <code>Totalize_accurate = 2</code> at <code>25%</code>, Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens <code>11. EM_FLOW_TOT</code> Tab 1). Click <strong><code>Reset (99)</code></strong> in the Sim-Bar: verify <code>COMMAND_00099</code> puts <code>FLOW_CONTRO_1</code> in <code>MAN</code> at <code>0 L/min</code>, pulses <code>RESET_IN = 1</code> to zero <code>INT1/OUT</code>, and saves the old total into <code>STOTAL</code>!</li>
+          <li>Click <strong><code>Totalize_fast (1)</code></strong> (<code>CAS</code>, <code>0.75 * 160 = 120.0 L/min</code>), then click <strong><code>Totalize_accurate (2)</code></strong> (<code>0.25 * 160 = 40.0 L/min</code>) and click <strong><code>EM_TOTAL_100</code></strong> on the sheet to verify its <code>'^/'</code> subordinate CM paths!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14A2 — <code>INT1</code> Two-Stage Cutoff: <code>PRE_TRIP = 20 L</code> (<code>OUT_PTRIP</code> at <code>180 L</code>) &amp; <code>5 s</code> <code>OUT_TRIP</code> Pulse at <code>200 L</code> (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>Totalize_fast</code> at <code>120 L/min</code>). Drag <strong><code>Volume</code></strong> into the <code>180..198 L</code> pre-trip zone (e.g., <code>185 L</code>): verify <strong><code>OUT_PTRIP = 1</code></strong> fires at <code>SP - PRE_TRIP = 180 L</code> and downshifts flow to <code>Totalize_accurate (40 L/min)</code>!</li>
+          <li>Now drag <strong><code>Volume</code></strong> to <code>200 L</code> (<code>&gt;= SP</code>): verify <strong><code>OUT_TRIP = 1</code></strong> pulses for <code>5 s</code> (<code>FBR</code> p. 316) and closes the charge cleanly at <code>200.0 L</code>, and click <strong><code>INT1 (#2)</code></strong> to inspect its pins!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14A3 — The <code>TIME_UNIT1 = Seconds</code> vs. <code>Minutes</code> 60× Flow Overcharge/Undercharge Trap &amp; <code>UNIT_CONV</code> Rule (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 running <code>120 L/min</code>). Click <strong><code>TIME_UNIT1: Minutes ✓</code></strong> so it flips to <strong><code>TIME_UNIT1: Seconds (60x BUG!)</code></strong>: watch <code>INT1</code> treat <code>120 L/min</code> as <code>120 L/sec</code>—tripping <code>200 L</code> in <code>1.67 s</code> when only <strong><code>3.33 L</code></strong> actually entered the vessel!</li>
+          <li>Click <strong><code>TIME_UNIT1: Seconds (60x BUG!)</code></strong> back to <strong><code>TIME_UNIT1: Minutes ✓</code></strong> (<code>2.0 L/sec</code> true accumulation) and inspect <code>UNIT_CONV = 3.785</code> (zero time factor!) in the <code>INT1</code> Inspector!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14A4 — Reproducing &amp; Defeating the Mid-Batch <code>RESET_IN := 1</code> Hold/Restart Double-Charge Disaster (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 paused in Phase Hold at <code>140.0 L</code> already delivered). Click <strong><code>Hold/Restart: Keep Total ✓</code></strong> (<code>Hold/Restart: RESET_IN:=1 BUG!</code>): witness <code>INT1/OUT</code> wipe <code>140.0 L</code> to <code>0.0 L</code> so resuming charges another <code>200 L</code> = <strong><code>340.0 L</code> (<code>+140 L</code> reactor overfill!)</strong>—while <code>STOTAL = 140.0 L</code> and <code>N_RESET</code> expose the unwanted reset!</li>
+          <li>Click <strong><code>Hold/Restart: RESET_IN:=1 BUG!</code></strong> back to <strong><code>Hold/Restart: Keep Total ✓</code></strong> so Hold simply stops flow (<code>RESET_IN = 0</code>) and delivers <code>200.0 L</code> exact!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 14A Sign-Off:</strong> Always match <code>INT1/TIME_UNIT1</code> to your flowmeter's denominator (<code>Minutes</code> for <code>gpm</code>/<code>L/min</code>, <code>Hours</code> for <code>kg/hr</code>), never put a time factor in <code>UNIT_CONV</code>, and execute <code>COMMAND_00099 (Reset)</code> <strong>only once before batch start</strong>—never inside Hold or Restart!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 14B (ws16b) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 14B: <code>INT1/PCT_INCL</code> Signal-Quality Accumulation &amp; In-Line <code>Ratio (RTO1)</code> Control</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws16b" target="_blank" title="Open Workshop 14B directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 14B (Ch. 14.3–14.4)</code></strong> (or launch <code>index.html?ws=ws16b</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>14B1</code> through <code>14B4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> <code>INT1</code> <code>PCT_INCL</code> / <code>RTOTAL</code> (Tab 1, <em>FBR</em> PDF p. 337) | <code>RTO1</code> &amp; <code>PID_ADD</code> (Tab <code>2. RTO1 Ratio, BG1 &amp; LL1 to FF_VAL</code>, <em>FBR</em> PDF pp. 277–284).
+    </div>
+    <ol>
+      <li><strong>Lab 14B1 — <code>INT1/PCT_INCL</code> Accumulated Status Thresholds (<code>&gt; 75% Good</code>, <code>25–75% Uncertain</code>, <code>&lt; 25% Bad</code>, Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 at <code>100.0 L</code>, <code>PCT_INCL = 100% Good</code>). Click <strong><code>Flow .ST: 100% Good</code></strong> once (<code>60% Good [Uncertain!]</code>): verify <code>INT1</code> accumulates rejected volume in <code>RTOTAL</code> (<code>40.0 L</code>) and sets <code>INT1/OUT.ST = Uncertain (Blue ?)</code> because <code>25% &lt;= 60% &lt;= 75%</code>!</li>
+          <li>Click again (<code>15% Good [BAD!]</code>): verify <code>PCT_INCL &lt; 25%</code> flips <code>INT1/OUT.ST = Bad (Red ✕)</code>, proving why batch completion transitions must check <code>'INT1/OUT.ST' &gt;= GOOD</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14B2 — In-Line <code>Ratio (RTO1)</code> Blending (<code>OUT = IN_1 * SP * GAIN</code>, <code>PV = IN / IN_1</code> &amp; <code>BKCAL</code>, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <code>2. RTO1 Ratio, BG1 &amp; LL1 to FF_VAL</code> with Wild Flow <code>IN_1 = 60 gpm</code> and Ratio <code>SP = 0.25</code> driving <code>PID_ADD/CAS_IN = 15.0 gpm</code>).</li>
+          <li>Drag <strong><code>Wild Flow IN_1</code></strong> up to <code>80 gpm</code> (and above <code>90 gpm</code>): watch <code>RTO1/OUT</code> scale Slave <code>PID_ADD</code> to <code>20.0 gpm</code> (<code>0.25 × 80</code>) automatically, and click <strong><code>RTO1 (#2)</code></strong> to inspect live <code>PV = IN / IN_1</code> and gray dotted <code>BKCAL_IN</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14B3 — <code>RTO1</code> Asymmetric Bad-Sensor Shedding (<code>IN_1</code> Bad Auto-Sheds to <code>Man</code> vs. <code>IN</code> <code>Target to Manual if Bad IN</code>, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 in <code>AUTO</code>). Click <strong><code>IN_1 .ST: GOOD</code></strong> (<code>IN_1 .ST: BAD (RTO to MAN!)</code>): verify <em>FBR</em> PDF p. 282—a failed primary wild meter <strong>automatically sheds <code>RTO1</code> to <code>MAN</code></strong> (<code>OUT.ST = GoodCascade, Constant</code>) so additive dosing holds steady instead of dropping to <code>0</code>!</li>
+          <li>Click <strong><code>IN_1 .ST: BAD</code></strong> back to <code>GOOD</code>, then click <strong><code>Sec IN .ST: GOOD</code></strong> on the <code>RTO1</code> card to contrast how secondary <code>IN</code> Bad affects <code>PV</code> only unless <code>Target to Manual if Bad IN</code> is enabled!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14B4 — Zero Wild-Flow (<code>IN_1 = 0</code>) Division Guard &amp; <code>RTO1/BAL_TIME</code> Bumpless Re-Entry (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2). Drag <strong><code>Wild Flow IN_1</code></strong> all the way down to <code>0 gpm</code>: inspect why <code>RTO1</code> cannot back-calculate <code>SP = OUT / IN_1</code> when <code>IN_1 = 0</code> (<em>FBR</em> PDF p. 281)!</li>
+          <li>Click <strong><code>BAL_TIME: 0s (Bump!)</code></strong> (<code>BAL_TIME: 15s ✓</code>) on the <code>RTO1</code> card and drag <strong><code>Wild Flow IN_1</code></strong> back to <code>60 gpm</code> to verify smooth bumpless bias dissipation!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 14B Sign-Off:</strong> Guard batch totalizer sign-offs with <code>'INT1/OUT.ST' &gt;= GOOD</code> (verifying <code>PCT_INCL &gt;= GOOD_LIM</code>), and always use native <code>RTO</code> (with <code>BAL_TIME &gt; 0</code> and <code>BKCAL</code>) rather than <code>CALC</code> multiplication for ratio blending!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 14C (ws16c) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 14C: <code>Bias/Gain (BG1)</code> Parallel Split Biasing &amp; <code>Lead/Lag (LL1)</code> Dynamic Feedforward Into <code>PID/FF_VAL</code></span>
+    <a class="ws-launch-btn" href="index.html?ws=ws16c" target="_blank" title="Open Workshop 14C directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 14C (Ch. 14.2–14.3)</code></strong> (or launch <code>index.html?ws=ws16c</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>14C1</code> through <code>14C4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> <code>BG1</code>, <code>LL1</code>, <code>DT1</code> &amp; <code>PID_TEMP/FF_VAL</code> on Tab <code>2</code> (<em>Course 7017</em> pp. 95–102, 150–158; <em>FBR</em> PDF pp. 213–219, 234, 245) • <strong>Expression Forge:</strong> Drills <code>d35</code>, <code>b37</code>, <code>x33</code>.
+    </div>
+    <ol>
+      <li><strong>Lab 14C1 — <code>Bias/Gain (BG1)</code> (<code>OUT = (SP + IN_1) * GAIN</code>) Biasing Parallel Feed Lines (<em>Course 7017</em> pp. 150–158, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2). Click the <strong><code>BG1 (Bias = 0.0)</code></strong> card (<code>OUT = (0 + 60) × 1.0 = 60.0 gpm</code>), then click <strong><code>Bias SP: +10 gpm</code></strong> on the <code>BG1</code> card: verify <code>BG1/OUT</code> shifts Line 1 to <code>70.0 gpm</code> while Master Flow <code>PID</code> trims Line 2 so total header flow stays constant!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14C2 — Feedback-Only Temperature Drop vs. Enabling <code>PID_TEMP/FF_ENABLE = True</code> (<code>FF_VAL</code>, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 bottom strip: <code>FF_ENABLE: OFF</code>, <code>PID_TEMP</code> steady at <code>85.0 °C</code>). Click <strong><code>Steam Sag: None</code></strong> (<code>Steam Sag: -25% Load Hit!</code>): watch outlet temperature sag <code>-6.8 °C</code> because feedback-only <code>PID_TEMP</code> waits for thermal lag!</li>
+          <li>Click <strong><code>FF_ENABLE: OFF</code></strong> (<code>FF_ENABLE: True (LL1+DT1 ✓)</code>): watch <code>PID_TEMP</code> add <code>FF_VAL * FF_GAIN</code> immediately on disturbance arrival, cutting peak temperature deviation to <code>&lt; 0.6 °C</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14C3 — Tuning <code>LL1</code> (<code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -(KL / KM)</code>) &amp; <code>DT1</code> (<code>DT2 - DT1</code>, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 with <code>FF_ENABLE = True</code> and <code>-25%</code> Load Hit active). Click <strong><code>LL1 (#1)</code></strong> to inspect <code>LEAD_TIME = 24 s (Tm)</code>, <code>LAG_TIME = 12 s (Td)</code>, and <code>GAIN = -0.80 (-KL/KM)</code>.</li>
+          <li>Click <strong><code>LL1 Tuning: Matched ✓</code></strong> (<code>LL1 Sign Bug: +KL/KM!</code>) on the <code>LL1</code> card to witness inverted feedforward sign <em>doubling</em> the excursion, then click back to <code>LL1 Tuning: Matched ✓</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 14C4 — Testing <code>LL1/FOLLOW = True</code> Dynamic Bypass (<em>FBR</em> PDF pp. 213–215, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 with <code>FF_ENABLE = True</code>). Click <strong><code>FOLLOW: False (Lead/Lag Active)</code></strong> (<code>FOLLOW: True (Static IN*GAIN!)</code>) on <code>LL1</code>: verify <em>FBR</em> p. 199—setting <code>FOLLOW = True</code> disables lead/lag timing compensation and passes pure <code>IN * GAIN</code> straight to <code>OUT</code>, then restore <code>FOLLOW: False</code>!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 14C Sign-Off:</strong> Memorize the official Lead/Lag mnemonic <strong><code>LL</code></strong> (never <code>LDLG</code>), set <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -(KL / KM)</code>, <code>DT1/DEAD_TIME = DT2 - DT1</code>, and wire into <code>PID1/FF_VAL</code> with <code>FF_ENABLE = True</code>!
+    </div>
+  </div>
+</div>
+
+<div class="check-box">
+  <div class="box-head"><span class="box-tag tag-check">Chapter 14 Mastery Drill</span> 4 Applied Problems — Solve Before Reading the Solutions!</div>
+  <ol style="margin:4px 0 4px;">
+    <li><strong>Problem 1 (60× <code>TIME_UNIT1</code> &amp; <code>UNIT_CONV</code> Math):</strong> <code>INT1</code> receives supply flow <code>IN_1 = 90.0 L/min</code> and return flow <code>IN_2 = 5.0 gal/min</code> (<code>ENABLE_IN_2 = True</code>, <code>REV_FLOW2 = True</code>). (A) What must <code>TIME_UNIT1</code>, <code>TIME_UNIT2</code>, and <code>UNIT_CONV</code> be set to? (B) How many true liters enter the tank if <code>SP = 180.0 L</code> while <code>TIME_UNIT1</code> is left at <code>Seconds</code>?</li>
+    <li><strong>Problem 2 (<code>PCT_INCL</code> &amp; <code>STOTAL</code>):</strong> During a <code>200.0 L</code> batch charge, <code>FT_101</code> drops to <code>Bad</code> status for <code>60%</code> of the total integrated volume (<code>RTOTAL = 120.0 L</code>). What exact status appears on <code>INT1/OUT.ST</code>—and where do you read the final <code>200.0 L</code> total if an operator accidentally runs <code>COMMAND_00099 (Reset)</code> before writing it down?</li>
+    <li><strong>Problem 3 (<code>RTO1</code> Bad-Input Asymmetry):</strong> On <code>RTO1</code> running in <code>AUTO</code>, what happens to <code>RTO1/MODE.ACTUAL</code> when wild stream <code>IN_1.ST</code> turns <code>Bad</code> versus when secondary stream <code>IN.ST</code> turns <code>Bad</code> (with default <code>STATUS_OPTS</code>)?</li>
+    <li><strong>Problem 4 (<code>LL1</code> Feedforward Setup):</strong> In a heat exchanger, manipulated steam valve lag is <code>Tm = 30 s</code> (<code>KM = +2.0 °C/%</code>) and cold feed disturbance lag is <code>Td = 10 s</code> (<code>KL = -1.5 °C/%</code>). Give the official block mnemonic and exact <code>LEAD_TIME</code>, <code>LAG_TIME</code>, and <code>GAIN</code> values!</li>
+  </ol>
+  <div class="worked-ans">
+    <strong>Worked Solutions:</strong><br/>
+    • <strong>1:</strong> (A) <code>TIME_UNIT1 = Minutes</code>, <code>TIME_UNIT2 = Minutes</code>, and <strong><code>UNIT_CONV = 3.785</code></strong> (volume ratio <code>L/gal</code> only—never include a time factor, <em>FBR</em> p. 324!). (B) At <code>90 L/min = 1.5 L/s</code>, <code>TIME_UNIT1 = Seconds</code> integrates <code>90 L</code> per second, tripping <code>180.0 L</code> in <code>2.0 s</code> after <strong>only <code>3.0 L</code></strong> actually entered the vessel!<br/>
+    • <strong>2:</strong> <code>PCT_INCL = 40.0%</code> Good (between <code>UNCERT_LIM = 25%</code> and <code>GOOD_LIM = 75%</code>), so <code>INT1/OUT.ST = Uncertain</code> (Blue <code>?</code>, <em>FBR</em> p. 321). After a reset, read pre-reset register <strong><code>INT1/STOTAL.CV</code></strong> (<code>200.0 L</code>)!<br/>
+    • <strong>3:</strong> When <code>IN_1.ST = Bad</code>, <code>RTO1</code> <strong>automatically sheds to <code>Man</code></strong> (<code>OUT.ST = GoodCascade, Constant</code>). When <code>IN.ST = Bad</code>, <code>RTO1</code> stays in <code>AUTO</code> (only <code>PV.ST</code> turns <code>Bad</code>) unless <code>STATUS_OPTS: Target to Manual if Bad IN</code> is checked (<em>FBR</em> p. 266)!<br/>
+    • <strong>4:</strong> Official mnemonic is <strong><code>LL</code></strong> (<code>LL1</code>): <code>LEAD_TIME = Tm = 30 s</code>, <code>LAG_TIME = Td = 10 s</code>, and <code>GAIN = -(KL / KM) = -(-1.5 / 2.0) = +0.75</code> (<em>Course 7017</em> p. 96)!
+  </div>
+</div>
+
+<!-- =====================================================================
+     CHAPTER 15: MULTI-UNIT EQUIPMENT ARBITRATION (40nn/42nn), PARTNER-PHASE SYNC (52nn/55nn), PROMPTS (30nn-35nn), LOGEVENT & CLASS/UNIT ARCHITECTURE
+     ===================================================================== -->
+<h2 class="page-break">Chapter 15: Multi-Unit Equipment Arbitration (<code>40nn</code>/<code>42nn</code>), Partner-Phase Sync (<code>52nn</code>/<code>55nn</code>), Prompts (<code>30nn</code>–<code>35nn</code>), <code>LOGEVENT</code> &amp; Classes</h2>
+
+<div class="why-box">
+  <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> How Multiple Batch Units Share Headers Without Cross-Contamination, Coordinate Live Transfers &amp; Prompt Operators</div>
+  Up to now, we looked inside a single Equipment Module or a single Unit Phase at a time. Walk into any multi-vessel batch cell (such as Emerson's official <em>Batch Tutorial</em> paint facility with <code>UM_COLOR_100..300</code> feeding <code>UM_BLEND_500..600</code> through shared header <code>COLOR_HEADER</code>, or a multi-skid bioprocess suite) and four higher-level Control Studio mechanisms immediately govern the sheet (<em>Batch Tutorial</em> pp. 16, 42–52, 98–111, 124–126, 147–152; <em>Course 7017</em> pp. 312–326):<br/>
+  1. <strong>Multi-Unit Equipment Arbitration (<code>40nn</code> Acquire / <code>42nn</code> Release):</strong> Two blenders share one transfer header (<code>COLOR_HEADER</code>, <code>Equipment ID = 15</code>, <code>Maximum Owners = 1</code>) whose <code>Equipment Needed</code> list binds <code>XV_COLOR_500</code> and <code>XV_COLOR_600</code> together so two batches can never mix in the same pipe!<br/>
+  2. <strong>Unit-to-Unit Partner-Phase Coordination (<code>52nn</code> Send / <code>55nn</code> Wait):</strong> When source tank <code>UM_COLOR_100</code> runs its <code>DUMP</code> Phase into destination vessel <code>UM_BLEND_500</code> running <code>CHG_COLOR</code> across a Recipe <code>Link Group</code>, neither phase may open a valve or pump against a dead-headed partner—they handshake step-by-step via paired <code>REQUEST</code> codes (<code>5201</code> with <code>5501</code>, <code>5202</code> with <code>5502</code>, <code>5203</code> with <code>5503</code>)!<br/>
+  3. <strong>Phase Operator Prompts (<code>30nn</code>–<code>35nn</code>) &amp; <code>LOGEVENT</code> Records:</strong> Mid-recipe steps pause cleanly to ask the operator a question (<code>REQUEST := 3401</code> Boolean <em>Product or Waste?</em> into <code>PROMPT_BOOL</code>, or <code>REQUEST := 3302</code> Float gallons into <code>PROMPT_FLOAT</code>) and stamp permanent batch chronicle audit trails via <code>LOGEVENT</code>!<br/>
+  4. <strong>Class vs. Template Inheritance &amp; Consolidated Unit Alarms (<code>UMC_fp</code>):</strong> Understanding <code>Use default value from library object</code>, <code>Private / Shared / Variant</code> module blocks, and <code>Alarm Banner shows: Unit Name</code> explains how one library edit propagates safely across 20 plant vessels without alarm floods!
+</div>
+
+<h3>15.1 Visual Architecture Map: <code>DUMP</code> &amp; <code>CHG_COLOR</code> Coordinating Across Shared <code>COLOR_HEADER (EqID = 15)</code></h3>
+<p>Trace the complete multi-unit handshake between <code>UM_COLOR_100</code> (<code>DUMP</code> Phase), the Batch Executive, shared arbitration resource <code>COLOR_HEADER</code> (<code>Equipment ID = 15</code>), and <code>UM_BLEND_500</code> (<code>CHG_COLOR</code> &amp; <code>DRAIN</code> Phases, <em>Batch Tutorial</em> pp. 98–111, 147–151):</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 860 302" width="100%" height="288" xmlns="http://www.w3.org/2000/svg">
+    <rect width="860" height="302" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+    <text x="16" y="20" fill="#0f2942" font-size="9.4" font-weight="800" font-family="Segoe UI, sans-serif">MULTI-UNIT ARBITRATION (4015/4215), PARTNER SYNC (52nn/55nn) &amp; PROMPTS (3401/3302) — Batch Tutorial pp. 98–151</text>
+
+    <!-- Left Column: UM_COLOR_100 / DUMP Phase -->
+    <rect x="18" y="34" width="234" height="236" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1.8"/>
+    <rect x="19" y="35" width="232" height="20" fill="#e0f2fe"/>
+    <text x="135" y="49" text-anchor="middle" fill="#0c4a6e" font-size="8.4" font-weight="800" font-family="Consolas, monospace">UM_COLOR_100 • DUMP Phase</text>
+    <rect x="28" y="64" width="214" height="36" rx="3" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="34" y="78" fill="#1e3a8a" font-size="7.4" font-weight="800" font-family="Consolas, monospace">S1 (WAIT_FOR_CHG):</text>
+    <text x="34" y="91" fill="#0f172a" font-size="7.1" font-family="Consolas, monospace">'^/REQUEST.CV' := 5501 (Wait #01)</text>
+    <rect x="28" y="108" width="214" height="44" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="34" y="122" fill="#14532d" font-size="7.4" font-weight="800" font-family="Consolas, monospace">S2 (OPEN_OUTLET):</text>
+    <text x="34" y="135" fill="#0f172a" font-size="7.1" font-family="Consolas, monospace">Open XV_OUT_100; REQUEST := 5202</text>
+    <text x="34" y="146" fill="#475569" font-size="6.9" font-family="Consolas, monospace">(Tells Blender: Outlet Open!)</text>
+    <rect x="28" y="160" width="214" height="38" rx="3" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="34" y="174" fill="#1e3a8a" font-size="7.4" font-weight="800" font-family="Consolas, monospace">S3 (WAIT_DONE):</text>
+    <text x="34" y="187" fill="#0f172a" font-size="7.1" font-family="Consolas, monospace">'^/REQUEST.CV' := 5503 (Wait #03)</text>
+    <rect x="28" y="206" width="214" height="34" rx="3" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="34" y="220" fill="#0f172a" font-size="7.4" font-weight="800" font-family="Consolas, monospace">S4 (CLOSE_OUTLET):</text>
+    <text x="34" y="232" fill="#334155" font-size="7.1" font-family="Consolas, monospace">Close XV_OUT_100; Complete!</text>
+    <text x="34" y="258" fill="#0369a1" font-size="7.1" font-weight="800" font-family="Consolas, monospace">Every step waits: REQUEST = 0!</text>
+
+    <!-- Center Column: Batch Executive + COLOR_HEADER (EqID=15) -->
+    <rect x="282" y="34" width="256" height="122" rx="4" fill="#ffffff" stroke="#6b21a8" stroke-width="1.8"/>
+    <rect x="283" y="35" width="254" height="20" fill="#f3e8ff"/>
+    <text x="410" y="49" text-anchor="middle" fill="#581c87" font-size="8.4" font-weight="800" font-family="Consolas, monospace">BATCH EXECUTIVE (Link Group)</text>
+    <text x="292" y="70" fill="#581c87" font-size="7.3" font-weight="800" font-family="Consolas, monospace">• 4015 Acquire / 4215 Release:</text>
+    <text x="292" y="83" fill="#1e293b" font-size="7.1" font-family="Consolas, monospace">  Grants if free &amp; clears REQUEST:=0</text>
+    <text x="292" y="101" fill="#0f766e" font-size="7.3" font-weight="800" font-family="Consolas, monospace">• 52nn (Send) + 55nn (Wait):</text>
+    <text x="292" y="114" fill="#1e293b" font-size="7.1" font-family="Consolas, monospace">  Holds until BOTH partners hit nn,</text>
+    <text x="292" y="127" fill="#1e293b" font-size="7.1" font-family="Consolas, monospace">  then clears BOTH REQUESTs to 0!</text>
+    <text x="292" y="145" fill="#b45309" font-size="7.2" font-weight="800" font-family="Consolas, monospace">• 3401/3302 Prompts: Clears on Ack!</text>
+
+    <rect x="282" y="168" width="256" height="102" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+    <rect x="283" y="169" width="254" height="20" fill="#ccfbf1"/>
+    <text x="410" y="183" text-anchor="middle" fill="#115e59" font-size="8.3" font-weight="800" font-family="Consolas, monospace">COLOR_HEADER (Equipment ID = 15)</text>
+    <text x="292" y="203" fill="#0f172a" font-size="7.2" font-weight="700" font-family="Consolas, monospace">Participate in Arbitration: ☑ True</text>
+    <text x="292" y="218" fill="#0f172a" font-size="7.2" font-weight="700" font-family="Consolas, monospace">Maximum Owners: 1 (Queues BLEND_600)</text>
+    <text x="292" y="233" fill="#115e59" font-size="7.2" font-weight="800" font-family="Consolas, monospace">Equipment Needed:</text>
+    <text x="292" y="247" fill="#334155" font-size="7.1" font-family="Consolas, monospace">  XV_COLOR_500 &amp; XV_COLOR_600</text>
+    <text x="292" y="261" fill="#991b1b" font-size="7.0" font-weight="700" font-family="Consolas, monospace">Only owner can stroke header valves!</text>
+
+    <!-- Dashed Handshake Lines -->
+    <line x1="252" y1="82" x2="282" y2="82" stroke="#6b21a8" stroke-dasharray="3,2" stroke-width="1.8"/>
+    <line x1="538" y1="82" x2="568" y2="82" stroke="#6b21a8" stroke-dasharray="3,2" stroke-width="1.8"/>
+    <line x1="538" y1="215" x2="568" y2="215" stroke="#0f766e" stroke-width="1.8"/>
+
+    <!-- Right Column: UM_BLEND_500 / CHG_COLOR & DRAIN Phases -->
+    <rect x="568" y="34" width="274" height="236" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+    <rect x="569" y="35" width="272" height="20" fill="#dcfce7"/>
+    <text x="705" y="49" text-anchor="middle" fill="#14532d" font-size="8.3" font-weight="800" font-family="Consolas, monospace">UM_BLEND_500 • CHG_COLOR &amp; DRAIN</text>
+    <rect x="578" y="62" width="254" height="106" rx="3" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="584" y="75" fill="#14532d" font-size="7.3" font-weight="800" font-family="Consolas, monospace">CHG_COLOR Running Logic:</text>
+    <text x="584" y="88" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">1. REQUEST := 4015 (Acquire Header 15)</text>
+    <text x="584" y="100" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">2. REQUEST := 5201 (Sync w/ DUMP 5501)</text>
+    <text x="584" y="112" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">3. REQUEST := 5502 (Wait XV_OUT_100)</text>
+    <text x="584" y="124" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">4. Open #COLOR_IN_VLV#; Fill +15 gal</text>
+    <text x="584" y="136" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">5. REQUEST := 5203; Close #COLOR_IN_VLV#</text>
+    <text x="584" y="148" fill="#15803d" font-size="7.0" font-weight="800" font-family="Consolas, monospace">6. REQUEST := 4215 (Release Header 15!)</text>
+
+    <rect x="578" y="176" width="254" height="84" rx="3" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="584" y="190" fill="#92400e" font-size="7.3" font-weight="800" font-family="Consolas, monospace">DRAIN Prompts &amp; LOGEVENT (p. 150):</text>
+    <text x="584" y="204" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">REQUEST := 3401 (Product=1 / Waste=0)</text>
+    <text x="584" y="217" fill="#991b1b" font-size="7.0" font-weight="800" font-family="Consolas, monospace">Wait: REQUEST=0 AND PROMPT_BOOL=1!</text>
+    <text x="584" y="230" fill="#0f172a" font-size="7.0" font-family="Consolas, monospace">REQUEST := 3302 (Gallons: PROMPT_FLOAT)</text>
+    <text x="584" y="244" fill="#6b21a8" font-size="6.9" font-weight="700" font-family="Consolas, monospace">'DRAIN_WASTE.CV' := LOGEVENT(...)</text>
+
+    <text x="430" y="290" text-anchor="middle" fill="#334155" font-size="7.8" font-weight="700" font-family="Segoe UI, sans-serif">Figure 15.1 — Complete multi-unit Batch Executive REQUEST handshake across DUMP, COLOR_HEADER (EqID 15), CHG_COLOR, and DRAIN.</text>
+  </svg>
+</div>
+
+<h3>15.2 Master Reference Table: All Official DeltaV Phase <code>REQUEST</code> Codes (<em>Batch Tutorial</em> pp. 98–108, 147–151)</h3>
+<p>Every request from a Unit Phase to the Batch Executive works the exact same way: an SFC Step Action writes a 4-digit code into <strong><code>'^/REQUEST.CV'</code></strong>, and the immediately following SFC Transition waits until the Batch Executive finishes servicing the request and clears <strong><code>'^/REQUEST.CV' = 0</code></strong>. Never write <code>0</code> manually to <code>REQUEST</code> in a production plant—only the Batch Executive clears <code>REQUEST</code> (<em>Batch Tutorial</em> p. 106)!</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:15%;"><code>REQUEST</code> Code</th>
+      <th style="width:23%;">Official DeltaV Meaning</th>
+      <th style="width:32%;">Exact Step Action &amp; Transition Syntax</th>
+      <th style="width:30%;">Batch Executive &amp; Plant Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>40nn</code></strong><br/><em>Acquire</em></td>
+      <td>Acquire single arbitrated resource (<code>nn</code> = 2-digit Equipment ID, e.g., <code>15</code>)</td>
+      <td>Step: <code>'^/REQUEST.CV' := 4015;</code><br/>Trans: <code>'^/REQUEST.CV' = 0</code></td>
+      <td>Grants ownership (including <code>Equipment Needed</code> valves) and clears <code>REQUEST = 0</code>; if busy, queues until current owner runs <code>4215</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>42nn</code></strong><br/><em>Release</em></td>
+      <td>Release single arbitrated resource (<code>nn</code> = Equipment ID)</td>
+      <td>Step: <code>'^/REQUEST.CV' := 4215;</code><br/>Trans: <code>'^/REQUEST.CV' = 0</code></td>
+      <td>Releases header so queued units can proceed. <strong>Never execute <code>42nn</code> in <code>HOLD_LOGIC</code> while material is mid-pipe!</strong></td>
+    </tr>
+    <tr>
+      <td><strong><code>52nn</code></strong><br/><em>Send Sync</em></td>
+      <td>Send coordination message <code>nn</code> to linked partner phase</td>
+      <td>Step: <code>'^/REQUEST.CV' := 5201;</code><br/>Trans: <code>'^/REQUEST.CV' = 0</code></td>
+      <td>Holds non-zero until partner phase in the Recipe <code>Link Group</code> posts matching <strong><code>55nn</code></strong>—then clears <strong>both</strong> to <code>0</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>55nn</code></strong><br/><em>Wait Sync</em></td>
+      <td>Wait for coordination message <code>nn</code> from linked partner phase</td>
+      <td>Step: <code>'^/REQUEST.CV' := 5501;</code><br/>Trans: <code>'^/REQUEST.CV' = 0</code></td>
+      <td>Blocks step until partner posts matching <strong><code>52nn</code></strong>. Mismatched IDs (<code>5202</code> vs. <code>5509</code>) deadlock both units cleanly at their transitions!</td>
+    </tr>
+    <tr>
+      <td><strong><code>30nn</code> / <code>3100</code></strong><br/><em>Info Msg</em></td>
+      <td>Display message ID <code>nn</code> (no answer) / Clear message (<code>REQDATA1 = ID</code>)</td>
+      <td>Step: <code>'^/REQUEST.CV' := 3001;</code><br/>Clear: <code>'^/REQDATA1.CV' := 1; '^/REQUEST.CV' := 3100;</code></td>
+      <td>Posts informational banner message without blocking for an operator data-entry value.</td>
+    </tr>
+    <tr>
+      <td><strong><code>32nn</code> / <code>33nn</code></strong><br/><em>Int / Float</em></td>
+      <td>Prompt operator for Integer (<code>PROMPT_INT</code>) or Float (<code>PROMPT_FLOAT</code>)</td>
+      <td>Step: <code>'^/REQUEST.CV' := 3302;</code><br/>Trans: <code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_FLOAT.CV' &gt; 0.0)</code></td>
+      <td>Flashes Unacknowledged Operator Prompts button; writes typed number into <code>PROMPT_INT</code> or <code>PROMPT_FLOAT</code> and clears <code>REQUEST = 0</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>34nn</code> / <code>35nn</code></strong><br/><em>Bool / String</em></td>
+      <td>Prompt operator for Boolean <code>YES/NO</code> (<code>PROMPT_BOOL</code>) or String (<code>PROMPT_STRING</code>)</td>
+      <td>Step: <code>'^/REQUEST.CV' := 3401;</code><br/>YES: <code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code><br/>NO: <code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 0)</code></td>
+      <td><strong>Critical Trap (<em>BT</em> p. 150):</strong> <code>PROMPT_BOOL</code> retains its previous answer! Omitting <code>'^/REQUEST.CV' = 0</code> fires immediately before the operator even sees the dialog!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>15.3 Synchronized 7-Stage Multi-Unit Trace: <code>DUMP (UM_COLOR_100)</code> + <code>CHG_COLOR (UM_BLEND_500)</code> With Rival <code>UM_BLEND_600</code></h3>
+<p>Follow every <code>REQUEST</code> code, valve position, and ownership state as <code>UM_COLOR_100</code> transfers <code>15.0 gal</code> of pigment into <code>UM_BLEND_500</code> while <code>UM_BLEND_600</code> simultaneously attempts to grab <code>COLOR_HEADER (EqID = 15)</code> (<em>Batch Tutorial</em> pp. 104–108):</p>
+
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:17%;">Sync Stage</th>
+      <th style="width:21%;"><code>UM_COLOR_100</code> (<code>DUMP</code>)</th>
+      <th style="width:22%;"><code>UM_BLEND_500</code> (<code>CHG_COLOR</code>)</th>
+      <th style="width:20%;"><code>COLOR_HEADER (ID 15)</code></th>
+      <th style="width:20%;">Rival <code>UM_BLEND_600</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Phases Start</strong></td>
+      <td>Posts <code>REQUEST = 5501</code> (waits for receiver ready)</td>
+      <td>Snapshots <code>INIT_LEVEL</code>; posts <code>REQUEST = 4015</code></td>
+      <td>Free; Batch Exec grants <code>ID 15</code> to <code>UM_BLEND_500</code>!</td>
+      <td>Idle</td>
+    </tr>
+    <tr>
+      <td><strong>2. Header Acquired</strong></td>
+      <td>Still waiting at <code>5501</code> (<code>XV_OUT_100 = CLOSED</code>)</td>
+      <td><code>4015</code> clears to <code>0</code>; posts <code>REQUEST = 5201</code></td>
+      <td><strong>Owned by <code>UM_BLEND_500</code></strong> (<code>XV_COLOR_500/600</code> locked)</td>
+      <td>Starts &amp; posts <code>4015</code>: <strong>held in queue (<code>REQUEST = 4015</code>)!</strong></td>
+    </tr>
+    <tr>
+      <td><strong>3. Handshake #1</strong><br/>(<code>5201</code> + <code>5501</code>)</td>
+      <td>Exec clears <code>5501</code> to <code>0</code>; opens <code>XV_OUT_100</code>; posts <code>5202</code></td>
+      <td>Exec clears <code>5201</code> to <code>0</code>; posts <code>REQUEST = 5502</code></td>
+      <td>Owned by <code>UM_BLEND_500</code></td>
+      <td>Safely blocked at <code>4015</code> (cannot open <code>XV_COLOR_600</code>!)</td>
+    </tr>
+    <tr>
+      <td><strong>4. Handshake #2</strong><br/>(<code>5202</code> + <code>5502</code>)</td>
+      <td>Exec clears <code>5202</code> to <code>0</code>; posts <code>REQUEST = 5503</code> (waits for fill)</td>
+      <td>Exec clears <code>5502</code> to <code>0</code>; opens <code>#COLOR_IN_VLV#</code> (<code>XV_COLOR_500</code>)!</td>
+      <td>Pigment flows cleanly into <code>UM_BLEND_500</code> (+15 gal)</td>
+      <td>Queued at <code>4015</code></td>
+    </tr>
+    <tr>
+      <td><strong>5. Target Reached</strong><br/>(<code>+15.0 gal</code>)</td>
+      <td>Waiting at <code>5503</code> while <code>XV_OUT_100</code> stays <code>OPEN</code></td>
+      <td><code>LI_500 - INIT_LEVEL &gt;= 15.0</code>; posts <code>REQUEST = 5203</code></td>
+      <td>Owned by <code>UM_BLEND_500</code></td>
+      <td>Queued at <code>4015</code></td>
+    </tr>
+    <tr>
+      <td><strong>6. Handshake #3</strong><br/>(<code>5203</code> + <code>5503</code>)</td>
+      <td>Exec clears <code>5503</code> to <code>0</code>; closes <code>XV_OUT_100</code>; <code>DUMP Complete</code>!</td>
+      <td>Exec clears <code>5203</code> to <code>0</code>; closes <code>XV_COLOR_500</code>; posts <code>4215</code></td>
+      <td>Both isolation valves proven <code>CLOSED</code> before release!</td>
+      <td>Queued at <code>4015</code></td>
+    </tr>
+    <tr>
+      <td><strong>7. Header Released</strong><br/>(<code>4215</code>)</td>
+      <td><code>Complete</code> (ready for Reset)</td>
+      <td>Exec clears <code>4215</code> to <code>0</code>; <code>CHG_COLOR Complete</code>!</td>
+      <td><strong>Ownership transfers automatically to <code>UM_BLEND_600</code>!</strong></td>
+      <td><code>4015</code> clears to <code>0</code> and next batch begins cleanly!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>15.4 <code>LOGEVENT</code> Audit Records, Class vs. Template Inheritance &amp; Consolidated Unit Alarms (<code>UMC_fp</code>)</h3>
+<ul>
+  <li><strong>Recording Custom Batch Event Chronicle Lines With <code>LOGEVENT</code> (<em>Batch Tutorial</em> p. 151):</strong> Add a Phase Algorithm parameter of type <code>STRING</code> (for example, <code>DRAIN_WASTE</code>, default blank) in <code>RUN_LOGIC</code>, then write an SFC Step Action using <code>LOGEVENT(...)</code>:<br/>
+    <code>'DRAIN_WASTE.CV' := LOGEVENT("Sending " + 'INIT_LEVEL.CV' + " gallons to waste");</code><br/>
+    DeltaV writes that exact text into the <strong><code>Desc2</code></strong> column of an Event Record inside Process History View / Event Chronicle!</li>
+  <li><strong>Module Class vs. Library Template &amp; <code>Use default value from library object</code> (<em>Batch Tutorial</em> pp. 16, 24–26, 45–47):</strong>
+    <ul>
+      <li>A module dragged from <em>Module Templates</em> has <strong>zero ongoing link</strong> to the template—editing the template later updates zero existing plant modules.</li>
+      <li>A module instantiated from a <em>Module Class</em> inherits logic and default parameter updates automatically. Any parameter marked <em>Allow instance value to be configured</em> carries a checkbox on each instance named <strong><code>Use default value from library object</code></strong> (checked by default). Unchecking it breaks value inheritance on that one vessel so you can tune a custom value; re-checking it restores automatic class propagation!</li>
+      <li>Inside a <strong>Unit Class</strong> (<em>Batch Tutorial</em> pp. 45–47; <em>Course 7016</em> pp. 142–143), embedded module blocks choose <strong><code>Ownership = Private</code></strong> (creates a dedicated child module per unit), <strong><code>Ownership = Shared</code></strong> (creates an unbound placeholder bound per unit to a shared header/skid), or <strong><code>Allow variant module to be substituted on module instances</code></strong> (permits swapping an alternate module with identical interface parameter names/types).</li>
+    </ul>
+  </li>
+  <li><strong>Consolidated Unit Alarms (<code>UMC_fp</code> / <code>UMC_dt</code>, <em>Course 7017</em> pp. 312–326):</strong> Instead of flooding the operator's Alarm Banner with 14 separate Warning alarms from one reactor's child CMs, create a <strong>Unit Module</strong> under the Plant Area (assigning faceplate <code>UMC_fp</code> and detail display <code>UMC_dt</code>, which displays up to 16 subordinate modules, and downloading via <code>Download &gt; Unit Module and contained modules</code>). In <code>System Configuration &gt; Setup &gt; Alarm Priorities</code>, set <code>Warning</code> (and <code>Advisory</code>) <strong><code>Alarm Banner shows: Unit Name</code></strong> while keeping <code>Critical</code> set to <strong><code>Module Name</code></strong>—so Critical safety trips still name the exact valve/transmitter immediately while Warning alarms roll up cleanly under one Unit click!</li>
+</ul>
+
+<!-- WORKSHOP 15A (ws17) -->
+<div class="workshop page-break">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 15A: Shared Header Arbitration (<code>4015</code>/<code>4215</code>), Multi-Unit Queuing &amp; <code>52nn</code>/<code>55nn</code> Partner-Phase Synchronization</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws17" target="_blank" title="Open Workshop 15A directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 22 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 15A (Ch. 15.1–15.3)</code></strong> (or launch <code>index.html?ws=ws17</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>15A1</code> through <code>15A4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Module <code>Properties &gt; Arbitration</code> tab (<code>Participate in equipment arbitration</code>, <code>Equipment ID = 15</code>, <code>Equipment Needed</code>) | Dual Phase SFCs <code>DUMP</code> &amp; <code>CHG_COLOR</code> (<em>Batch Tutorial</em> pp. 98–108).
+    </div>
+    <ol>
+      <li><strong>Lab 15A1 — Inspecting <code>COLOR_HEADER (Equipment ID = 15)</code> Arbitration Setup &amp; Executing <code>REQUEST := 4015</code> Acquire (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens <code>12. ARB_SYNC_15</code> Tab <code>1. 4015 Arbitration &amp; 52nn/55nn Sync</code> at Stage 0). Click <strong><code>COLOR_HEADER (EqID = 15)</code></strong> in the center column to verify <code>Participate in equipment arbitration = True</code>, <code>Maximum Owners = 1</code>, and <code>Equipment Needed = XV_COLOR_500, XV_COLOR_600</code>.</li>
+          <li>Click <strong><code>Next Sync ▶</code></strong> twice (Stage 1 posts <code>DUMP = 5501</code> &amp; <code>CHG_COLOR = 4015</code>; Stage 2 Batch Executive grants <code>COLOR_HEADER</code> to <code>UM_BLEND_500</code> and clears <code>4015</code> to <code>0</code>, advancing <code>CHG_COLOR</code> to <code>5201</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15A2 — Stepping Through All Three <code>52nn</code> / <code>55nn</code> Partner Handshakes &amp; <code>4215</code> Release (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 at Stage 2: <code>DUMP = 5501</code>, <code>CHG_COLOR = 5201</code>). Click <strong><code>Next Sync ▶</code></strong> through Stages <code>3</code>, <code>4</code>, <code>5</code>, and <code>6</code>: watch <code>5201/5501</code> open <code>XV_OUT_100</code>, <code>5202/5502</code> open <code>XV_COLOR_500</code> to transfer <code>15.0 gal</code>, <code>5203/5503</code> close both isolation valves, and <code>4215</code> release <code>COLOR_HEADER</code> cleanly!</li>
+          <li>Click <strong><code>CHG_COLOR SFC</code></strong> (<code>UM_BLEND_500</code>) to inspect every step action and <code>'REQUEST.CV' = 0</code> transition!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15A3 — Multi-Unit Contention Queue (<code>UM_BLEND_600</code> Requesting <code>4015</code>) &amp; Handover on <code>4215</code> Release (Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 at Stage 3 while <code>UM_BLEND_500</code> owns <code>COLOR_HEADER</code>). Click <strong><code>UM_BLEND_600: Idle</code></strong> (<code>UM_BLEND_600: Req 4015 (Queued!)</code>): verify <code>UM_BLEND_600</code> stays safely blocked at <code>REQUEST = 4015</code> and cannot open <code>XV_COLOR_600</code>!</li>
+          <li>Click <strong><code>Next Sync ▶</code></strong> to Stage 6 (<code>4215</code> Release): watch ownership of <code>COLOR_HEADER</code> transfer automatically to queued <code>UM_BLEND_600</code> only after <code>XV_COLOR_500</code> is confirmed <code>CLOSED</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15A4 — Diagnosing a <code>52nn</code> / <code>55nn</code> Partner-Phase Deadlock (<code>5202</code> vs. <code>5509</code> Mismatch, Tab <code>1</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 at Stage 3). Click <strong><code>Sync IDs: Matched ✓</code></strong> (<code>Sync IDs: 5202 vs 5509 (DEADLOCK!)</code>) in the Sim-Bar: witness both units freeze permanently (<code>DUMP</code> posts <code>5202</code> while <code>CHG_COLOR</code> waits for <code>5509</code>, so the Batch Executive never clears either <code>REQUEST</code> to <code>0</code>)!</li>
+          <li>Click <strong><code>BATCH EXECUTIVE</code></strong> to inspect the Link Group mismatch diagnostic, then click <strong><code>Sync IDs: 5202 vs 5509 (DEADLOCK!)</code></strong> back to <strong><code>Sync IDs: Matched ✓</code></strong>!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 15A Sign-Off:</strong> Pair every <code>40nn</code> Acquire with a <code>42nn</code> Release <em>after</em> isolation valves close, pair every <code>52nn</code> Send with an identical <code>55nn</code> Wait ID inside a Recipe <code>Link Group</code>, and never clear <code>REQUEST</code> manually in production!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 15B (ws17b) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 15B: Phase Operator Prompts (<code>3401</code> Boolean &amp; <code>3302</code> Float), Stale-<code>PROMPT_BOOL</code> Bug &amp; <code>LOGEVENT</code> Records</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws17b" target="_blank" title="Open Workshop 15B directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 15B (Ch. 15.2 &amp; 15.4)</code></strong> (or launch <code>index.html?ws=ws17b</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>15B1</code> through <code>15B4</code>).<br/>
+      • <strong>Official Control Studio Click Path:</strong> Open <code>DRAIN</code> Phase <code>RUN_LOGIC</code> (Tab <code>2. 34nn Prompts, LOGEVENT &amp; Classes</code>, <em>Batch Tutorial</em> pp. 147–152).
+    </div>
+    <ol>
+      <li><strong>Lab 15B1 — Posting Boolean Prompt <code>REQUEST := 3401</code> &amp; Branching via <code>REQUEST = 0 AND PROMPT_BOOL</code> (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 2 with <code>DRAIN</code> waiting at <code>REQ_DRAIN_PATH</code>: <code>REQUEST = 3401</code>, flashing <em>Send batch to Product [YES] or Waste [NO]?</em>). Click <strong><code>DRAIN Prompt SFC</code></strong> on the sheet to verify both transitions stay <code>False</code> while <code>REQUEST = 3401</code>!</li>
+          <li>Click <strong><code>Operator Prompt: Unanswered</code></strong> once (<code>Answer YES [Product = 1]</code>): watch Batch Executive stamp <code>PROMPT_BOOL = 1</code> and clear <code>REQUEST = 0</code>, routing <code>DRAIN</code> down the Product branch (and posting follow-up float prompt <code>3302</code> into <code>PROMPT_FLOAT</code>)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15B2 — Reproducing &amp; Fixing the Stale-<code>PROMPT_BOOL</code> Missing-<code>REQUEST = 0</code> Race Bug (<em>Batch Tutorial</em> p. 150, Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 entering <code>REQ_DRAIN_PATH</code> with <code>REQUEST = 3401</code> unanswered while stale <code>PROMPT_BOOL = 1</code> remains from the previous batch!).</li>
+          <li>Click <strong><code>Prompt Guard: REQUEST=0 AND ✓</code></strong> (<code>Prompt Guard: OMIT REQUEST=0 BUG!</code>): witness the transition fire <strong>instantly on stale <code>PROMPT_BOOL = 1</code></strong> before the operator ever sees the prompt! Click back to <strong><code>Prompt Guard: REQUEST=0 AND ✓</code></strong> to restore the mandatory two-clause guard!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15B3 — Waste Branch Routing (<code>PROMPT_BOOL = 0</code>) &amp; Recording <code>LOGEVENT</code> Into Event Chronicle <code>Desc2</code> (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 at <code>REQUEST = 3401</code>). Click <strong><code>Operator Prompt</code></strong> until it reads <strong><code>Answer NO (Waste = 0)</code></strong>: watch <code>DRAIN</code> take the <code>NO</code> branch (<code>REQUEST = 0 AND PROMPT_BOOL = 0</code>) into <code>DRAINING_WASTE</code>!</li>
+          <li>Click the <strong><code>LOGEVENT Chronicle Card</code></strong> on Tab 2 to verify <code>'DRAIN_WASTE.CV' := LOGEVENT("Sending " + 'INIT_LEVEL.CV' + " gallons to waste");</code> stamped into the Event Chronicle <code>Desc2</code> column (<em>Batch Tutorial</em> p. 151)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15B4 — Real-Plant Prompt Crosswalk: Native Phase <code>REQUEST := 32nn..35nn</code> vs. PCSD <code>3WT-0001-NEUT/MONITOR/OAR</code>:</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2). Click <strong><code>DRAIN Prompt SFC</code></strong> (<code>3401</code>/<code>PROMPT_BOOL</code>), then click the <strong><code>🔗 Compare PCSD OAR (Jump to 3WT-0001-NEUT OAR)</code></strong> button on Tab 2 to jump directly into your plant's <code>3WT-0001-NEUT</code> <code>MONITOR/OAR</code> sheet (<code>PROMPT_INPUT = -999</code>, <code>CND1/TIME_DURATION</code> Horn timer)!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 15B Sign-Off:</strong> Never test <code>PROMPT_BOOL</code>, <code>PROMPT_INT</code>, <code>PROMPT_FLOAT</code>, or <code>PROMPT_STRING</code> without <code>('^/REQUEST.CV' = 0) AND ...</code>, save prompt answers to local variables when chaining multiple prompts, and use <code>LOGEVENT</code> on a <code>STRING</code> parameter to record batch decisions in <code>Desc2</code>!
+    </div>
+  </div>
+</div>
+
+<!-- WORKSHOP 15C (ws17c) -->
+<div class="workshop">
+  <div class="workshop-head">
+    <span class="ws-title">Workshop 15C: Class vs. Template Inheritance (<code>Use default value from library object</code>) &amp; Consolidated Unit Alarms (<code>UMC_fp</code>)</span>
+    <a class="ws-launch-btn" href="index.html?ws=ws17c" target="_blank" title="Open Workshop 15C directly inside Visual Explorer's Guided Lab Runner">🚀 Launch in Visual Explorer</a>
+    <span class="ws-badge">4 Guided Labs • 20 Min</span>
+  </div>
+  <div class="workshop-body">
+    <div class="workshop-setup">
+      <strong>Dual Workstation &amp; Simulator Setup:</strong><br/>
+      • <strong>Visual Explorer:</strong> Open <strong><code>🎓 Lab Runner</code></strong>, select <strong><code>Workshop 15C (Ch. 15.4)</code></strong> (or launch <code>index.html?ws=ws17c</code>), and click <strong><code>⚡ Load Lab</code></strong> before each lab (<code>15C1</code> through <code>15C4</code>).<br/>
+      • <strong>Official Control Studio / Explorer Click Path:</strong> Instance Parameter <code>Properties</code> (<code>Use default value from library object</code>, <em>Batch Tutorial</em> p. 16) | Unit Module <code>Properties</code> (<code>UMC_fp</code> / <code>UMC_dt</code>) &amp; <code>Alarm Priorities</code> (<code>Alarm Banner shows: Unit Name</code>, <em>Course 7017</em> pp. 312–326) • <strong>Expression Forge:</strong> Drills <code>d36</code>, <code>b38</code>, <code>x34</code>.
+    </div>
+    <ol>
+      <li><strong>Lab 15C1 — Class vs. Library Template Propagation &amp; <code>Use default value from library object</code> (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 right-hand Class &amp; Unit card: Class <code>GAIN = 1.0</code>, <code>FIC_500</code> has <code>☑ Use Default From Library</code>, <code>FIC_600</code> has <code>☐</code> unchecked at local <code>1.35</code>, and template-copy <code>FIC_TPL</code> has zero class link).</li>
+          <li>Click <strong><code>Edit Class Gain: 1.0 to 1.8</code></strong>: verify <code>FIC_500</code> updates automatically to <code>1.8</code>, <code>FIC_600</code> keeps its local <code>1.35</code> override, and template-copy <code>FIC_TPL</code> stays untouched at <code>1.0</code>! Then click <strong><code>☑ Use Default From Library</code></strong> to toggle local override behavior and inspect the Class card!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15C2 — Unit Class Ownership (<code>Private</code> vs. <code>Shared</code> vs. <code>Variant</code>) &amp; Explorer <code>References</code> Blind Spot (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2). Click the <strong><code>Unit Class Ownership &amp; Alias Card</code></strong> on Tab 2 and cycle <strong><code>Ownership Mode</code></strong> (<code>data-ch15act="ownmode"</code>) across <code>Private</code> (dedicated child CM), <code>Shared</code> (unbound placeholder for <code>COLOR_HEADER</code>), and <code>Variant</code> (<code>Allow variant module to be substituted</code>), confirming why <code>#ALIAS#</code> and Dynamic References require <code>F3 Find</code> rather than Explorer <code>References</code>!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15C3 — Consolidated Unit Alarms (<code>UMC_fp</code> / <code>UMC_dt</code>): Warning = <code>Unit Name</code> vs. Critical = <code>Module Name</code> (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 bottom-right Unit Alarm Banner showing 4 noisy Warning tags flooding the banner). Click <strong><code>Warn Banner: Module Name</code></strong> (<code>Warn Banner: Unit Name (UMC_fp ✓)</code>): watch all Warning alarms consolidate into a single <strong><code>BASE_400</code> Unit Alarm</strong> (<code>UMC_fp</code> / <code>UMC_dt</code> 16-module detail) while <strong>Critical Priority-15 trips remain on <code>Module Name</code></strong> (<em>Course 7017</em> pp. 318–326)!</li>
+        </ul>
+      </li>
+      <li><strong>Lab 15C4 — <code>Download &gt; Unit Module and contained modules</code> &amp; <code>Phase Type = Controller</code> Pre-Flight Audit (Tab <code>2</code>):</strong>
+        <ul>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 with newly assigned <code>CHG_COLOR</code> phase left at <code>Phase Type = Disabled</code>). Click <strong><code>Phase Type: Disabled ⚠️</code></strong> (<code>Phase Type: Controller + Always in Memory ✓</code>, <code>data-ch15act="phasetype"</code>) on the Unit card so <code>Download &gt; Unit Module and contained modules</code> downloads the Unit, its Subordinate EMs/CMs, and its Controller Unit Phases together!</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="workshop-takeaway">
+      <strong>Fix-It 15C Sign-Off:</strong> Build multi-unit equipment from <strong>Classes</strong> (not unlinked Templates), check <code>Use default value from library object</code> before assuming a class tuning edit reached every unit, consolidate Warning alarms under <code>Unit Name</code> (<code>UMC_fp</code>/<code>UMC_dt</code>) while keeping Critical on <code>Module Name</code>, and verify <code>Phase Type = Controller</code> + <code>Always in memory</code> before downloading!
+    </div>
+  </div>
+</div>
+
+<div class="check-box">
+  <div class="box-head"><span class="box-tag tag-check">Chapter 15 Mastery Drill</span> 4 Applied Problems — Solve Before Reading the Solutions!</div>
+  <ol style="margin:4px 0 4px;">
+    <li><strong>Problem 1 (<code>REQUEST</code> Code Translation):</strong> While troubleshooting <code>UM_BLEND_500/CHG_COLOR</code> On-Line, you see <code>REQUEST.CV = 4015</code>, then <code>5201</code>, then <code>5502</code>, and later <code>4215</code>. State what each 4-digit code asks the Batch Executive to do and who clears <code>REQUEST.CV</code> back to <code>0</code>!</li>
+    <li><strong>Problem 2 (Stale Operator Prompt Bug):</strong> An engineer writes an SFC transition <code>'PROMPT_BOOL.CV' = 1</code> immediately after a step posting <code>'^/REQUEST.CV' := 3401;</code>. What goes wrong on Batch #2—and what is the exact corrected transition expression?</li>
+    <li><strong>Problem 3 (<code>LOGEVENT</code> &amp; Class Inheritance):</strong> (A) Write the exact SFC action recording <code>"Sending 120 gallons to waste"</code> via a <code>STRING</code> parameter <code>DRAIN_WASTE</code> and <code>INIT_LEVEL.CV</code>. (B) Why did editing <code>GAIN</code> in a Control Module Class update 9 reactors but leave Reactor 4 unchanged?</li>
+    <li><strong>Problem 4 (Consolidated Unit Alarms):</strong> How do you consolidate subordinate Warning alarms under <code>BASE_400</code> on the Alarm Banner (<code>UMC_fp</code> / <code>UMC_dt</code>) without hiding the exact tag name of a Critical Priority-15 safety alarm?</li>
+  </ol>
+  <div class="worked-ans">
+    <strong>Worked Solutions:</strong><br/>
+    • <strong>1:</strong> <code>4015</code> = Acquire arbitrated resource <code>Equipment ID 15</code> (<code>COLOR_HEADER</code>); <code>5201</code> = Send partner sync message <code>01</code>; <code>5502</code> = Wait for partner sync message <code>02</code>; <code>4215</code> = Release <code>Equipment ID 15</code>. <strong>Only the Batch Executive</strong> clears <code>REQUEST.CV</code> to <code>0</code> once each request is satisfied (<em>Batch Tutorial</em> pp. 101–108)!<br/>
+    • <strong>2:</strong> <code>PROMPT_BOOL.CV</code> still holds <code>1</code> (<code>YES</code>) from Batch #1, so on Batch #2 the transition fires on Scan 1 before the operator ever answers! Fix: <code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code> (<em>Batch Tutorial</em> p. 150).<br/>
+    • <strong>3:</strong> (A) <code>'DRAIN_WASTE.CV' := LOGEVENT("Sending " + 'INIT_LEVEL.CV' + " gallons to waste");</code> (writes into Event Chronicle <code>Desc2</code>). (B) Reactor 4 has <strong><code>Use default value from library object</code></strong> unchecked on its <code>GAIN</code> parameter properties (<em>Batch Tutorial</em> p. 16)!<br/>
+    • <strong>4:</strong> Assign the child CMs to Unit Module <code>BASE_400</code> (<code>UMC_fp</code> / <code>UMC_dt</code>, up to 16 modules), then in <code>Alarm Priorities</code> set <code>Warning</code> <strong><code>Alarm Banner shows: Unit Name</code></strong> while leaving <code>Critical</code> set to <strong><code>Module Name</code></strong> (<em>Course 7017</em> pp. 318–326)!
+  </div>
+</div>
+
 <!-- =====================================================================
      FUNCTION BLOCK DEEP-DIVE FIELD GUIDE (ALL ACTIVE BLOCKS)
      ===================================================================== -->
@@ -14268,7 +15493,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </li>
 </ul>
 
-<h3>FB-7. Additional Plant Blocks Covered in Chapters 8–11 (<code>PID</code>, <code>AO</code>, <code>SPLTR</code>, <code>CTLSL</code>, <code>ISEL</code>, <code>RET</code> &amp; <code>AT</code>)</h3>
+<h3>FB-7. Additional Plant Blocks Covered in Chapters 8–15 (<code>PID</code>, <code>AO</code>, <code>SPLTR</code>, <code>CTLSL</code>, <code>ISEL</code>, <code>RET</code>, <code>AT</code>, <code>EDC</code>, <code>DCC</code>, <code>INT</code>, <code>RTO</code>, <code>BG</code> &amp; <code>LL</code>)</h3>
 <p>Every block below includes its exact official pins, selectable modes, and one complete character-for-character Control Studio expression or configuration check:</p>
 <table class="ch4-tbl">
   <thead>
@@ -14314,7 +15539,25 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <td><strong><code>RET</code> &amp; <code>AT</code></strong><br/><em>PCSD Ch. 11</em></td>
       <td><code>RET</code>: In <code>IN_D</code>, <code>RESET_IN</code>; Out <code>ELAPSED_TIMER</code><br/><code>AT</code>: 16 exprs driving <code>T_OUT_D1..16</code> &amp; <code>OUT_D</code></td>
       <td>None</td>
-      <td><code>RET</code> holds elapsed time when <code>IN_D = 0</code> (resets only on <code>RESET_IN = 1</code>). On <code>AT</code> blocks inside <code>MONITOR</code>, count outputs showing <code>0</code> (configured) vs. <code>???</code> (unused)!</td>
+      <td><code>RET</code> holds elapsed time when <code>IN_D = 0</code> (resets only on <code>RESET_IN = 1</code>). <code>AT</code> evaluates 16 track conditions in top-down priority (Row 1 wins <code>OUT</code>; latches <code>FIRST_OUT</code>; optional <code>Hold in Manual</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong><code>EDC</code> &amp; <code>DCC</code></strong><br/><em>7017 p. 252, 282</em></td>
+      <td><code>DCC</code>: Out <code>I_OUT_D</code>, <code>I_OUT</code>, <code>P_OUT_D</code>, <code>F_OUT_D</code>, <code>F_OUT</code><br/><code>EDC</code>: 6 states, <code>4×4</code> I/O, Out <code>OUT_D</code>, <code>CMD_D</code>, <code>SENTINEL</code></td>
+      <td><code>EDC</code>: <strong><code>AUTO</code>, <code>CAS</code></strong> (+ <code>LO</code>; no <code>MAN</code>)<br/><code>DCC</code>: None</td>
+      <td>Supported on <strong><code>EIOC</code></strong>! <code>CMD_D = OUT_D + 10</code> in Passive; <code>SENTINEL = FAIL_ACTIVE || ILK_SHUTD_ACTIVE || WRITE_ERR_ACTIVE</code>. Never check <code>Permissive to Any State</code> blindly; set <code>INTERLOCK_OPT = Passive if Bad</code>!</td>
+    </tr>
+    <tr>
+      <td><strong><code>INT</code></strong><br/><em>FBR p. 315</em></td>
+      <td>In: <code>IN_1</code>, <code>IN_2</code>, <code>REV_FLOW1/2</code>, <code>RESET_IN</code><br/>Out: <code>OUT</code>, <code>OUT_PTRIP</code>, <code>OUT_TRIP</code>, <code>N_RESET</code></td>
+      <td><strong><code>OOS</code>, <code>Man</code>, <code>Auto</code></strong><br/>(never <code>INTG</code>!)</td>
+      <td>Match <code>TIME_UNIT1</code> to flowmeter denominator (<code>Minutes</code> for <code>gpm</code>/<code>L/min</code> — <code>Seconds</code> is <strong>60× too fast</strong>!); no time factor in <code>UNIT_CONV</code>! <code>PCT_INCL</code>: <code>&gt;75% Good</code>, <code>25–75% Uncertain</code>, <code>&lt;25% Bad</code>; never pulse <code>RESET_IN := 1</code> on Hold!</td>
+    </tr>
+    <tr>
+      <td><strong><code>RTO</code>, <code>BG</code> &amp; <code>LL</code></strong><br/><em>FBR p. 197, 261</em></td>
+      <td><code>RTO</code>: In <code>IN_1</code>, <code>IN</code>, <code>CAS_IN</code>, <code>BKCAL_IN</code>; Out <code>OUT</code>, <code>BKCAL_OUT</code><br/><code>LL</code>: In <code>IN</code>, <code>FOLLOW</code>; Out <code>OUT</code></td>
+      <td><code>RTO</code>: 7 modes (<code>OOS..RCas</code>)<br/><code>LL</code>: <code>OOS, Man, Auto</code></td>
+      <td><code>RTO</code>: <code>OUT = IN_1 * SP * GAIN</code> (<code>IN_1</code> Bad auto-sheds to <code>Man</code>; set <code>BAL_TIME &gt; 0</code> for <code>IN_1 = 0</code>!). <code>BG</code>: <code>OUT = (SP + IN_1) * GAIN</code>. <code>LL</code> (never <code>LDLG</code>!): <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -(KL/KM)</code> wired to <code>PID1/FF_VAL</code>!</td>
     </tr>
   </tbody>
 </table>
@@ -14400,13 +15643,17 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     <tr><td><code>FIELD_VAL</code> / <code>PV</code> / <code>OUT</code> (AI)</td><td>Analog Input checkpoints <em>(FBR pp. 93–97; Ch. 8.1.3)</em></td><td><code>FIELD_VAL</code> = channel value in % of <code>XD_SCALE</code> (follows <code>SIMULATE</code>, keeps tracking in <code>MAN</code>). <code>PV</code> = scaled to <code>OUT_SCALE</code> engineering units with <code>PV_FTIME</code> filtering. <code>OUT</code> = what the rest of DeltaV reads: equals <code>PV</code> in <code>AUTO</code>, operator-typed value in <code>MAN</code>. Always check <code>OUT.ST</code> before trusting <code>OUT.CV</code>.</td></tr>
     <tr><td><code>SP</code> / <code>SP_WRK</code> / <code>OUT</code> / <code>READBACK</code> (AO)</td><td>Analog Output checkpoints <em>(FBR pp. 105–110; Ch. 8.1.3)</em></td><td><code>CAS_IN</code> becomes <code>SP</code> (<code>PV_SCALE</code> units), limited into <code>SP_WRK</code>, converted to % of <code>XD_SCALE</code> and stored in <code>OUT</code> (the command to the channel). <code>READBACK</code> (%) and <code>PV</code> (engineering units) are <em>feedback</em>, not setpoint. <code>BKCAL_OUT</code> = <code>SP_WRK</code>. <strong>Increase to Close trap:</strong> the inversion is skipped in <code>MAN</code>, so typing <code>30</code> into <code>OUT</code> on a fail-open valve gives <code>8.8</code> mA = 70% open.</td></tr>
     <tr><td><code>FBD Pull vs. Push &amp; Writability</code></td><td>Cross-CM Data Flow <em>(CONFIG PDF pp. 206–207, 291; Ch. 3.4.3)</em></td><td>Continuous FBD signals should <strong>Pull</strong> (<code>Input Parameter</code> / <code>Internal Read</code> with <code>External Reference</code>: visible on left edge, <code>BadNoCommNUV</code> / <code>.CST</code> on dead link, up to 1,000–2,000 unsolicited reads/s) rather than <strong>Push</strong> (blind write: freezes last value/status on lost link, writes even when Bad, <code>&lt;= 20</code> buffered 500 ms writes/s/node). Block <code>OUT.CV</code> is overwritten every scan unless <code>MODE.ACTUAL = Man</code>; <code>SP.CV</code> is overwritten in <code>Cas</code>; <code>MODE.ACTUAL</code> is strictly read-only.</td></tr>
-  </tbody>
+      <tr><td><code>EDC</code>, <code>DCC</code> &amp; <code>SENTINEL</code></td><td>Multistate &amp; EIOC Device Control <em>(7017 pp. 252–300; Ch. 13)</em></td><td><code>EDC</code> controls up to 6 states across 4 DOs / 4 DIs (<code>CMD_D = OUT_D + 10</code> in Passive; <code>PV_STATE 0..11</code>; <code>OPERATION_STATE 0..5</code>; <code>FAILURE_STATE 0..18</code>; <code>SENTINEL = FAIL_ACTIVE || ILK_SHUTD_ACTIVE || WRITE_ERR_ACTIVE</code>). <code>DCC</code> evaluates 16 Interlocks (<code>I_OUT_D</code>, non-passive <code>I_OUT</code>, <code>I_FIRST_OUT</code>), 8 Permissives (<code>P_OUT_D</code>), and 8 one-shot Force Setpoints (<code>F_OUT_D</code>, <code>F_OUT</code>).</td></tr>
+    <tr><td><code>AT</code> (Analog Tracking)</td><td>16-Priority Track Engine <em>(7017 pp. 301–309; Ch. 13)</em></td><td>Evaluates up to 16 expressions in <strong>decreasing priority from Condition 1 downward</strong>, driving <code>OUT_D</code> (into <code>TRK_IN_D</code>), <code>OUT</code> (into <code>TRK_VAL</code>), binary <code>OUT_INT</code>, latched <code>FIRST_OUT</code>, optional <code>Hold in Manual</code>, and individual pins <code>T_OUT_D1..16</code> (used in PCSD <code>MONITOR</code>).</td></tr>
+    <tr><td><code>INT</code>, <code>RTO</code>, <code>BG</code> &amp; <code>LL</code></td><td>Totalizer, Ratio &amp; Feedforward <em>(FBR pp. 197, 261, 315; Ch. 14)</em></td><td><code>INT</code> (not <code>INTG</code>!) integrates flow using <code>TIME_UNIT1</code> (<code>Minutes</code> for <code>L/min</code>), fires <code>OUT_PTRIP</code> at <code>SP - PRE_TRIP</code> and 5 s <code>OUT_TRIP</code> at <code>SP</code>, grades quality via <code>PCT_INCL</code> (<code>25%/75%</code>), and snapshots pre-reset total in <code>STOTAL</code>. <code>RTO</code> computes <code>IN_1 * SP * GAIN</code> (<code>IN_1</code> Bad sheds to <code>Man</code>); <code>BG</code> computes <code>(SP + IN_1) * GAIN</code>; <code>LL</code> (not <code>LDLG</code>!) feeds <code>PID1/FF_VAL</code> (<code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -KL/KM</code>).</td></tr>
+    <tr><td><code>REQUEST 40nn/52nn/34nn</code> &amp; <code>LOGEVENT</code></td><td>Batch Arbitration, Sync &amp; Prompts <em>(BT pp. 98–151; Ch. 15)</em></td><td>Phase writes <code>'^/REQUEST.CV'</code> and waits for Batch Executive to clear <code>REQUEST = 0</code>: <code>40nn</code>/<code>42nn</code> Acquire/Release Equipment ID <code>nn</code>; <code>52nn</code>/<code>55nn</code> Send/Wait partner sync in a Recipe <code>Link Group</code>; <code>32nn..35nn</code> prompts writing <code>PROMPT_INT/FLOAT/BOOL/STRING</code> (always guard with <code>REQUEST = 0 AND ...</code>!); <code>LOGEVENT(...)</code> writes Event Chronicle <code>Desc2</code>.</td></tr>
+</tbody>
 </table>
 
 <!-- =====================================================================
      APPENDIX B: MASTERY SELF-EXAM
      ===================================================================== -->
-<h2>Appendix B: Control Studio Mastery Check (Chapters 1–12)</h2>
+<h2>Appendix B: Control Studio Mastery Check (Chapters 1–15)</h2>
 <ol>
   <li>In Control Studio On-Line, what does a <strong>dashed connection wire</strong> actually mean—and why does reversing badges so <code>CND3</code> is <code>#1</code> and <code>CALC1</code> is <code>#2</code> cause batch weight overshoot?</li>
   <li>Inside <code>EM_TANK_CHARGE</code>, which of the 4 patterns steps through time, and what are the other 3 patterns doing while the EM sits in <code>S0_IDLE</code>?</li>
@@ -14433,6 +15680,11 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <li>On <code>CM_PMP_101/DC1</code>, an engineer checks <code>Reset Required</code> in <code>DEVICE_OPTS</code> but leaves <code>SP Track</code> UNCHECKED. What happens when <code>INTERLOCK_D</code> drops to <code>0</code>, returns to <code>1</code>, and an operator pulses <code>RESET_D</code> (<em>FBR</em> p. 421)?</li>
   <li>Why does <code>3WT-0001-AIC002/PID1</code> configure <code>TRK_VAL = 50.0%</code> instead of <code>0.0%</code>, and what happens to <code>SPLTR1</code> if an operator puts <code>AO_BASE</code> in <code>MAN</code> while leaving <code>AO_ACID</code> in <code>CAS</code>?</li>
   <li>In a modern S-series DeltaV plant, why can't you move a standard <code>DC</code> valve Control Module onto an <code>EIOC</code> (Ethernet I/O Card), and what happens if a <code>VIM</code> serial dataset maps a 0-based external register straight to DeltaV's 1-based register table?</li>
+  <li>On a 3-state reactor agitator <code>CM_AGIT_403</code> (<code>EDC1</code> paired with <code>DCC1</code>), why does <code>CMD_D</code> display <code>10</code> when stopped, what three internal flags roll up into <code>EDC1/SENTINEL = True</code>, and why does checking <code>Permissive to Any State</code> trap a running motor?</li>
+  <li>Inside an <code>Analog Tracking (AT1)</code> block driving <code>FIC_506/PID1</code>, Condition 1 (<code>Track = 35%</code>) and Condition 4 (<code>Track = 0%</code>) are both True. Which output wins—and how does <code>DCC1</code> step an <code>EDC1</code> agitator down from <code>FAST</code> to <code>SLOW</code> without forcing purple <code>LO</code>?</li>
+  <li>Why does leaving <code>INT1/TIME_UNIT1 = Seconds</code> on a <code>120 L/min</code> Coriolis meter undercharge a <code>200 L</code> batch to <code>3.33 L</code>, how does <code>PCT_INCL</code> grade <code>INT1/OUT.ST</code>, and why must <code>COMMAND_00099 (Reset)</code> never run during Phase Hold/Restart?</li>
+  <li>Compare what happens on <code>RTO1</code> when primary wild flow <code>IN_1.ST</code> turns <code>Bad</code> versus secondary <code>IN.ST</code> turning <code>Bad</code>, and give the official mnemonic and <code>LEAD_TIME</code> / <code>LAG_TIME</code> / <code>GAIN</code> settings for dynamic feedforward into <code>PID1/FF_VAL</code>!</li>
+  <li>Translate Phase <code>REQUEST</code> codes <code>4015</code>, <code>5202</code>, <code>5502</code>, <code>4215</code>, and <code>3401</code>—and explain why testing <code>'^/PROMPT_BOOL.CV' = 1</code> without <code>'^/REQUEST.CV' = 0</code> causes a race bug on Batch #2!</li>
 </ol>
 
 <div class="callout good">
@@ -14461,7 +15713,12 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <p style="margin-bottom:4px;"><strong>22.</strong> DeltaV Structured Text requires single quotes <code>'...'</code>, path prefix (<code>//</code> or <code>^/</code>), and trailing <code>;</code>: (a) <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code>; (b) <code>'//CM_FEED_XV/MODE.TARGET' := CAS;</code>; (c) <code>'^/CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> (or <code>'^/CM_FEED_XV/MODE.TARGET' := CAS;</code>); (d) State Table Write box takes bare CM-level <code>CM_FEED_XV/MODE.TARGET</code> (no quotes, no <code>//</code>, no <code>/DC1/</code>) with cell value <code>= Cascade/</code>!</p>
   <p style="margin-bottom:4px;"><strong>23.</strong> When <code>INTERLOCK_D = 0</code>, the pump stops in <code>LO</code>, but <code>SP_D</code> stays stuck at <code>START</code>. When <code>INTERLOCK_D</code> returns to <code>1</code>, <code>Reset Required</code> holds it in <code>DC_STATE = Locked (LO)</code>—<strong>but the instant the operator pulses <code>RESET_D</code>, the pump immediately auto-resumes because <code>SP_D</code> was never overwritten to <code>STOP</code>!</strong> Always check BOTH <code>SP Track</code> and <code>Reset Required</code>!</p>
   <p style="margin-bottom:4px;"><strong>24.</strong> On <code>SPLTR1</code> (<code>IN_ARRAY = [0, 49, 51, 100]</code>, <code>OUT_ARRAY = [100, 0, 0, 100]</code>), <code>0%</code> drives <strong>100% Acid</strong>, whereas <code>50%</code> sits dead-center in the <code>49–51%</code> deadband where BOTH pumps are <code>0%</code>! With <code>AO_BASE</code> in <code>MAN</code> and <code>AO_ACID</code> in <code>CAS</code>, <code>SPLTR1</code> stays in <code>CAS</code> letting Acid control alkaline spikes while sending <code>LimHigh</code> on <code>BKCAL_OUT</code> so <code>PID1</code> cannot wind up into the manual Base pump!</p>
-  <p style="margin:0;"><strong>25.</strong> Per <em>Planning &amp; Designing DeltaV 2015</em> (pp. 65–67), an <code>EIOC</code> supports <code>DCC</code>/<code>EDC</code> and up to 26 <code>PID</code>s, <strong>but does NOT support the standard <code>DC</code> block</strong>! On a <code>VIM</code>, DeltaV registers are <strong>1-based</strong> (<code>R1..R100</code>) while external Modbus/EtherNet devices are typically <strong>0-based</strong>—forgetting the +1 offset shifts every single tag by one register!</p>
+  <p style="margin-bottom:4px;"><strong>25.</strong> Per <em>Planning &amp; Designing DeltaV 2015</em> (pp. 65–67), an <code>EIOC</code> supports <code>DCC</code>/<code>EDC</code> and up to 26 <code>PID</code>s, <strong>but does NOT support the standard <code>DC</code> block</strong>! On a <code>VIM</code>, DeltaV registers are <strong>1-based</strong> (<code>R1..R100</code>) while external Modbus/EtherNet devices are typically <strong>0-based</strong>—forgetting the +1 offset shifts every single tag by one register!</p>
+  <p style="margin-bottom:4px;"><strong>26.</strong> Per <em>Course 7017</em> pp. 255–271, <code>EDC1/CMD_D</code> adds <code>+10</code> whenever <code>OUT_D</code> commands the designated <code>PASSIVE_STATE</code> (<code>0 + 10 = 10</code>); <code>SENTINEL</code> turns True on <code>FAIL_ACTIVE || ILK_SHUTD_ACTIVE || WRITE_ERR_ACTIVE</code>; and <code>Permissive to Any State</code> requires <code>PERMISSIVE_D = 1</code> for <em>all</em> setpoint changes—blocking even a command to Passive <code>STOP</code> when <code>PERMISSIVE_D = 0</code>!</p>
+  <p style="margin-bottom:4px;"><strong>27.</strong> <strong><code>35%</code> wins</strong> because <code>AT1</code> evaluates priority in decreasing order from Row 1 downward (<em>7017</em> p. 304—always put <code>0%</code> emergency trips at Condition 1!). To downshift <code>EDC1</code> in <code>CAS</code> without entering <code>LO</code>, use <code>DCC1</code>'s one-shot <strong>Force Setpoint</strong> outputs (<code>F_OUT_D</code> &amp; <code>F_OUT</code> wired to <code>EDC1/FORCE_SP_D</code> &amp; <code>FORCE_SP_VAL</code> with <code>Force Setpoint in CAS</code>).</p>
+  <p style="margin-bottom:4px;"><strong>28.</strong> With <code>TIME_UNIT1 = Seconds</code>, <code>INT1</code> adds <code>120 L</code> every second instead of per minute (60× too fast, hitting <code>200 L</code> in <code>1.67 s</code> = <code>3.33 L</code> actual). <code>PCT_INCL</code> sets <code>OUT.ST</code> to <code>Good (&gt;75%)</code>, <code>Uncertain (25–75%)</code>, or <code>Bad (&lt;25%)</code> (<em>FBR</em> p. 321). Running <code>Reset</code> during Hold zeroes already-delivered volume and double-charges the reactor (pre-reset volume is saved in <code>STOTAL</code>).</p>
+  <p style="margin-bottom:4px;"><strong>29.</strong> On <code>RTO1</code>, <code>IN_1.ST = Bad</code> automatically sheds actual mode to <code>Man</code> (<code>GoodCascade, Constant</code>), whereas <code>IN.ST = Bad</code> affects <code>PV</code> only unless <code>Target to Manual if Bad IN</code> is enabled (<em>FBR</em> p. 266). Dynamic feedforward uses <strong><code>LL</code></strong> (<code>LL1</code>, never <code>LDLG</code>): <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>GAIN = -(KL / KM)</code> wired into <code>PID1/FF_VAL</code> with <code>FF_ENABLE = True</code>.</p>
+  <p style="margin:0;"><strong>30.</strong> <code>4015</code> = Acquire EqID <code>15</code>; <code>5202</code> = Send partner sync <code>02</code>; <code>5502</code> = Wait for partner sync <code>02</code>; <code>4215</code> = Release EqID <code>15</code>; <code>3401</code> = Boolean operator prompt ID <code>01</code> (<em>Batch Tutorial</em> pp. 101–150). Because <code>PROMPT_BOOL</code> retains Batch #1's <code>1</code> until overwritten, omitting <code>('^/REQUEST.CV' = 0) AND</code> fires immediately on Scan 1 before the operator answers!</p>
 </div>
 
 <!-- =====================================================================
@@ -14503,7 +15760,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v6.5 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, DC Safety &amp; Ch. 12 Live Safety Labs • Ch. 0–12 + 39 Deep Lab Worksheets / 161 Guided Labs • 9 Lab EMs &amp; CMs / 32 Views + 99-Drill Expression Forge)</span>
+  <span>Edition v7.0 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, EDC/DCC/AT, TOTALIZER/INT/RTO/LL &amp; 40nn/52nn/34nn Multi-Unit Arbitration Labs • Ch. 0–15 + 48 Deep Lab Worksheets / 197 Guided Labs • 12 Lab EMs &amp; CMs / 38 Views + 108-Drill Expression Forge)</span>
 </div>
 
 </body>

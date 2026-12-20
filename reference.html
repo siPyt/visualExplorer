@@ -189,9 +189,9 @@
 <body>
 
 <div class="doc-header">
-  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v6.5</div>
+  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v7.0</div>
   <h1>Chapter-by-Chapter Memorization Reference</h1>
-  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 0–12.</p>
+  <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 0–15.</p>
 </div>
 
 <div class="legend-bar">
@@ -722,11 +722,113 @@
   </table>
 </div>
 
+<!-- CHAPTER 13 -->
+<div class="ch-block">
+  <div class="ch-head">
+    <span>Chapter 13: Modern Multistate &amp; PCSD Device Control — <code>EDC</code>, <code>DCC</code> &amp; <code>AT</code></span>
+    <span class="ch-sub"><code>CM_AGIT_403</code> &amp; <code>FIC_506</code></span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:23%;">Thing to Memorize</th>
+        <th style="width:57%;">What You Need to Memorize About It</th>
+        <th style="width:20%;">Click Path / Plant Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong><code>EDC</code> (Enhanced Device Control) &amp; <code>CMD_D (+10)</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Controls up to <strong>6 states</strong> (<code>State 0..5</code>, one <code>PASSIVE_STATE</code>), <strong>4 DOs</strong> (<code>F_OUT_D1..4</code>), and <strong>4 DIs</strong> (<code>F_IN_D1..4</code>); modes <code>AUTO</code>, <code>CAS</code> (auto <code>LO</code>); supported on <strong><code>EIOC</code></strong> (unlike <code>DC</code>!). <strong><code>CMD_D</code></strong> = <code>OUT_D</code> when Active (<code>1..5</code>) and <strong><code>OUT_D + 10</code> when Passive</strong> (<code>State 0 + 10 = 10</code>!). <code>PV_STATE</code>: <code>0..5</code> Confirmed, <code>6</code> Going to 0, <code>7..11</code> Expecting 1..5. <code>FAILURE_STATE</code>: <code>1..6</code> Crack, <code>7..12</code> Travel, <code>13..18</code> Confirm lost past <code>TRIP_TIME</code>.</td>
+        <td><strong><code>SENTINEL</code></strong> = <code>FAIL_ACTIVE</code> OR <code>ILK_SHUTD_ACTIVE</code> OR <code>WRITE_ERR_ACTIVE</code> (<em>7017</em> p. 259).</td>
+      </tr>
+      <tr>
+        <td><strong><code>Permissive to Any State</code> Trap, <code>Lock Recovery</code> &amp; <code>INTERLOCK_OPT</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><span class="trap">Leave <strong><code>Permissive to Any State</code></strong> unchecked on motors</span>—when <code>PERMISSIVE_D = 0</code>, it blocks <em>every</em> state change, even refusing Passive <code>STOP</code> (<em>7017</em> p. 271)! <strong><code>Lock Recovery</code></strong> unlocks <code>OPERATION_STATE = 4 (Locked)</code> automatically on a fresh <code>CAS</code> setpoint write. Set <strong><code>INTERLOCK_OPT = Passive if Bad</code></strong> (default <code>Always Use Value</code> ignores dead remote sensors!).</td>
+        <td>Check <code>EDC1/DEVICE_OPTS</code> &amp; <code>INTERLOCK_OPT</code> before downloading any multistate CM!</td>
+      </tr>
+      <tr>
+        <td><strong><code>DCC</code> Multistate Interlocks, 1-Shot Force SP &amp; <code>AT</code> Top-Down Priority</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>DCC</code>:</strong> 3 tabs—<em>Interlock</em> (<code>I_OUT_D</code>, <code>I_OUT</code> can step <code>FAST</code> down to non-passive <code>SLOW</code> in <code>LO</code>; <code>I_OUT_INT</code>, <code>I_FIRST_OUT</code>), <em>Permissive</em> (<code>P_OUT_D</code>), and <em>Force Setpoint</em> (one-shot <strong><code>F_OUT_D</code> + <code>F_OUT</code></strong> into <code>EDC1/FORCE_SP_D</code> &amp; <code>FORCE_SP_VAL</code>—keeps <code>CAS</code> without <code>LO</code>!). <strong><code>AT</code> (16 conditions):</strong> <span class="trap"><strong>Row 1 at top ALWAYS wins priority</strong></span> over Rows 2..16; per-row <strong><code>Hold in Manual</code></strong> parks <code>PID1</code> in <code>MAN</code> on recovery; disabling any row asserts automatic <strong>Bypass Alarm</strong>!</td>
+        <td>Always place <code>0%</code> E-Stop at <strong><code>AT1</code> Condition 1</strong> (<em>7017</em> p. 304)!</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- CHAPTER 14 -->
+<div class="ch-block">
+  <div class="ch-head">
+    <span>Chapter 14: Totalizer EMs (<code>INT</code>), Ratio (<code>RTO</code>), Bias/Gain (<code>BG</code>) &amp; Lead/Lag (<code>LL</code>)</span>
+    <span class="ch-sub"><code>EM_TOTAL_100</code> &amp; Dynamic Feedforward</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:23%;">Thing to Memorize</th>
+        <th style="width:57%;">What You Need to Memorize About It</th>
+        <th style="width:20%;">Click Path / Plant Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Official <code>TOTALIZER</code> EM &amp; <code>INT</code> Two-Stage Cutoff</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Official mnemonic is <strong><code>INT</code></strong> (never <code>INTG</code>!; modes <code>OOS, Man, Auto</code>). <code>TOTALIZER</code> EM Named Set: <code>1 = Totalize_fast</code> (<code>0.75 * PID_SP_HI_LIM</code>), <code>2 = Totalize_accurate</code> (<code>0.25 * PID_SP_HI_LIM</code>), <code>99 = Reset</code> (<code>MODE := MAN</code>, <code>CAS_IN := 0</code>, <code>RESET_IN := 1</code>), <code>255 = Idle</code>. <strong><code>OUT_PTRIP</code></strong> sets at <code>SP - PRE_TRIP</code>; <strong><code>OUT_TRIP</code></strong> pulses <code>5 s</code> at <code>SP</code> (<em>FBR</em> p. 316).</td>
+        <td><span class="trap">Never pulse <code>RESET_IN := 1</code> in Phase <code>HOLD</code> or <code>RESTART</code></span> (saves pre-reset total in <code>STOTAL</code>)!</td>
+      </tr>
+      <tr>
+        <td><strong>60× <code>TIME_UNIT1</code> Trap, <code>UNIT_CONV</code> &amp; <code>PCT_INCL</code> Quality</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>Match <strong><code>TIME_UNIT1/2</code></strong> (<code>Seconds/Minutes/Hours/Days</code>) to flowmeter rate (<span class="trap">leaving <code>Seconds</code> on an <code>L/min</code> meter integrates 60× too fast!</span>). <strong><code>UNIT_CONV</code></strong> scales volume/mass ONLY (<code>3.785 L/gal</code>—<strong>zero time factor!</strong>). <strong><code>PCT_INCL</code></strong> sets <code>OUT.ST</code>: <code>&gt;= 75%</code> (<code>GOOD_LIM</code>) = <code>Good</code>, <code>25..75%</code> = <code>Uncertain</code>, <code>&lt; 25%</code> (<code>UNCERT_LIM</code>) = <code>Bad</code> (rejected flow in <code>RTOTAL</code>).</td>
+        <td>Batch sign-off transitions must test <code>'INT1/OUT.ST' &gt;= GOOD</code>!</td>
+      </tr>
+      <tr>
+        <td><strong><code>RTO</code> Ratio, <code>BG</code> Bias/Gain &amp; <code>LL</code> + <code>DT</code> Feedforward</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td>• <strong><code>RTO</code>:</strong> <code>OUT = IN_1 * SP * GAIN</code>, <code>PV = IN / IN_1</code> (<span class="trap"><code>IN_1.ST = Bad</code> auto-sheds <code>RTO</code> to <code>Man</code></span>; secondary <code>IN</code> Bad stays <code>Auto</code> unless <code>Target to Manual if Bad IN</code>!).<br/>• <strong><code>BG</code>:</strong> <code>OUT = (SP + IN_1) * GAIN</code>.<br/>• <strong><code>LL</code> (never <code>LDLG</code>!):</strong> <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <strong><code>GAIN = -(KL / KM)</code></strong> (<code>FOLLOW = True</code> passes static <code>IN * GAIN</code>), wired via <code>DT1</code> (<code>DT2 - DT1</code>) to <strong><code>PID/FF_VAL</code></strong> (<code>FF_ENABLE = True</code>).</td>
+        <td>Wrong <code>+KL/KM</code> sign on <code>LL1/GAIN</code> drives the valve backward and <em>doubles</em> the excursion!</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- CHAPTER 15 -->
+<div class="ch-block">
+  <div class="ch-head">
+    <span>Chapter 15: Multi-Unit Arbitration (<code>40nn</code>), Partner Sync (<code>52nn</code>/<code>55nn</code>), Prompts &amp; <code>UMC_fp</code></span>
+    <span class="ch-sub"><code>ARB_SYNC_15</code> &amp; Class Governance</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:23%;">Thing to Memorize</th>
+        <th style="width:57%;">What You Need to Memorize About It</th>
+        <th style="width:20%;">Click Path / Plant Rule</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong><code>REQUEST</code> Codes: <code>40nn</code>/<code>42nn</code> Arbitration &amp; <code>52nn</code>/<code>55nn</code> Sync</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><strong><code>40nn</code></strong> = Acquire shared <code>Equipment ID nn</code>; <strong><code>42nn</code></strong> = Release <code>EqID nn</code>; <strong><code>52nn</code></strong> = Send partner sync <code>nn</code>; <strong><code>55nn</code></strong> = Wait partner sync <code>nn</code> (inside a Recipe <code>Link Group</code>). <strong>ONLY the Batch Executive clears <code>REQUEST.CV</code> back to <code>0</code>!</strong> <span class="trap">Always close and confirm your unit isolation valve BEFORE posting <code>42nn</code></span> so a queued rival unit cannot cross-contaminate your batch!</td>
+        <td>Shared EM: <code>Properties &gt; Arbitration</code> (<code>Participate = True</code>, <code>EqID = 15</code>, <code>Max Owners = 1</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Operator Prompts (<code>32nn</code>–<code>35nn</code>), Stale <code>PROMPT_*</code> Bug &amp; <code>LOGEVENT</code></strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><code>30nn</code>=Msg, <code>3100</code>=Clear (<code>REQDATA1</code>), <code>32nn</code>=<code>PROMPT_INT</code>, <code>33nn</code>=<code>PROMPT_FLOAT</code>, <code>34nn</code>=<code>PROMPT_BOOL</code>, <code>35nn</code>=<code>PROMPT_STRING</code>. <span class="trap"><code>PROMPT_BOOL</code> retains Batch #1's stale answer while <code>REQUEST = 3401</code> is pending</span>—transitions MUST test <strong><code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code></strong>! Assign <code>'DRAIN_WASTE.CV' := LOGEVENT(...);</code> (on a <code>STRING</code> param) to write custom text into Event Chronicle <strong><code>Desc2</code></strong>.</td>
+        <td>Contrast Phase <code>REQUEST := 3401</code> vs. PCSD EM <code>MONITOR/OAR</code> (<code>PROMPT_INPUT = -999</code>)!</td>
+      </tr>
+      <tr>
+        <td><strong>Class vs. Template Inheritance &amp; Consolidated Unit Alarms (<code>UMC_fp</code>)</strong><br/><span class="pill pill-off">Official DeltaV</span></td>
+        <td><em>Module Templates</em> copy once with <strong>zero ongoing link</strong>; <em>Module Classes</em> propagate edits to instances whose parameter Properties keep <strong><code>Use default value from library object</code></strong> checked (<em>Batch Tutorial</em> p. 16). Unit Classes support <code>Private</code>, <code>Shared</code>, and <code>Variant</code> ownership (use <code>F3 Find</code> for <code>#ALIAS#</code> &amp; Dynamic Refs!). Assign <strong><code>UMC_fp</code> / <code>UMC_dt</code></strong> (up to 16 child modules): set <code>Warning</code> banner to <strong><code>Unit Name</code></strong> while keeping <code>Critical</code> on <strong><code>Module Name</code></strong>!</td>
+        <td>Verify new Unit Phases are <code>Phase Type = Controller + Always in memory</code> before <code>Download &gt; Unit Module and contained modules</code>!</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 <!-- MASTER BLOCK PIN CHEAT SHEET -->
 <div class="ch-block" style="margin-bottom:2px;">
   <div class="ch-head">
-    <span>Bonus Quick-Recall: The 9 Most-Seen Control Studio Function Blocks</span>
-    <span class="ch-sub">Official Emerson FBR Facts</span>
+    <span>Bonus Quick-Recall: The 15 Most-Seen Control Studio Function Blocks</span>
+    <span class="ch-sub">Official Emerson FBR &amp; Course 7017 Facts</span>
   </div>
   <table style="font-size:8.1pt; line-height:1.32;">
     <thead>
@@ -792,13 +894,49 @@
         <td><code>OOS</code>, <code>Auto</code>, <code>Cas</code> (auto <code>IMan</code>)</td>
         <td><strong>NO <code>MAN</code> mode!</strong> Use <code>TRK_VAL = 50%</code> (deadband) on Acid/Base loops; <code>BAL_TIME &gt;= 2×RESET</code>.</td>
       </tr>
+      <tr>
+        <td><strong><code>EDC</code></strong></td>
+        <td><code>CAS_IN_D</code>, <code>INTERLOCK_D/STATE</code>, <code>FORCE_SP_D/VAL</code>, <code>RESET_D</code> to <code>OUT_D</code>, <code>CMD_D</code>, <code>SENTINEL</code></td>
+        <td><code>AUTO</code>, <code>CAS</code> (auto <code>LO</code>; runs on <code>EIOC</code>!)</td>
+        <td><code>CMD_D = OUT_D + 10</code> in Passive; uncheck <code>Permissive to Any State</code>; set <code>INTERLOCK_OPT = Passive if Bad</code>.</td>
+      </tr>
+      <tr>
+        <td><strong><code>DCC</code></strong></td>
+        <td><code>IN_1..20</code>, <code>RESET_IN</code> to <code>I_OUT_D</code>, <code>I_OUT</code>, <code>P_OUT_D</code>, <code>F_OUT_D</code>, <code>F_OUT</code></td>
+        <td>None</td>
+        <td>One-shot <code>F_OUT_D</code> + <code>F_OUT</code> forces <code>EDC</code> SP in <code>CAS</code> without <code>LO</code>; disabled row raises Bypass Alarm!</td>
+      </tr>
+      <tr>
+        <td><strong><code>AT</code></strong></td>
+        <td><code>IN_1..16</code>, <code>RESET_IN</code> to <code>OUT_D</code>, <code>OUT</code>, <code>OUT_INT</code>, <code>FIRST_OUT</code> (<code>T_OUT_D1..16</code>)</td>
+        <td>None</td>
+        <td><strong>Top row Condition 1 ALWAYS wins priority!</strong> Per-row <code>Hold in Manual</code> parks <code>PID</code> in <code>MAN</code> on clear.</td>
+      </tr>
+      <tr>
+        <td><strong><code>INT</code></strong></td>
+        <td><code>IN_1</code>, <code>IN_2</code>, <code>REV_FLOW1/2</code>, <code>RESET_IN</code> to <code>OUT</code>, <code>OUT_PTRIP</code>, <code>OUT_TRIP</code></td>
+        <td><code>OOS</code>, <code>Man</code>, <code>Auto</code></td>
+        <td>Official mnemonic is <strong><code>INT</code></strong> (never <code>INTG</code>!); match <code>TIME_UNIT1</code> to meter; <strong>no time factor in <code>UNIT_CONV</code></strong>!</td>
+      </tr>
+      <tr>
+        <td><strong><code>RTO</code></strong></td>
+        <td><code>IN_1</code> (wild), <code>IN</code> (sec), <code>BKCAL_IN</code> to <code>OUT</code>, <code>PV</code></td>
+        <td><code>OOS</code>, <code>Man</code>, <code>Auto</code>, <code>Cas</code>, <code>RCas</code> (auto <code>IMan</code>, <code>LO</code>)</td>
+        <td><code>OUT = IN_1 * SP * GAIN</code>; <code>IN_1.ST = Bad</code> <strong>automatically sheds <code>RTO</code> to <code>Man</code></strong> (<em>FBR</em> p. 282)!</td>
+      </tr>
+      <tr>
+        <td><strong><code>LL</code> / <code>BG</code></strong></td>
+        <td><code>LL</code>: <code>IN</code>, <code>FOLLOW</code> to <code>OUT</code> | <code>BG</code>: <code>IN_1</code>, <code>BKCAL_IN</code> to <code>OUT</code></td>
+        <td><code>LL</code>: <code>OOS, Man, Auto</code> | <code>BG</code>: <code>OOS..RCas</code></td>
+        <td>Official Lead/Lag mnemonic is <strong><code>LL</code></strong> (never <code>LDLG</code>!): <code>LEAD=Tm</code>, <code>LAG=Td</code>, <code>GAIN=-(KL/KM)</code> into <code>PID/FF_VAL</code>!</td>
+      </tr>
     </tbody>
   </table>
 </div>
 
 <div class="footer-note">
-  <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v6.5+) &amp; Visual Explorer (9 Lab EMs &amp; CMs / 32 Views • 39 Workshops / 161 Labs + 99-Drill Expression Forge)</span>
+  <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, Batch Tutorial, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v7.0) &amp; Visual Explorer (12 Lab EMs &amp; CMs / 38 Views • 48 Workshops / 197 Labs + 108-Drill Expression Forge)</span>
 </div>
 
 </body>

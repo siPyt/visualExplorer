@@ -1296,6 +1296,63 @@ const DECODE_DRILLS = [
       { text: "1) Inactive alarms cannot appear in ALARMS[1], and 2) Graphics Studio Quick Online View runs in an isolated local simulation sandbox.", ok: false }
     ],
     takeaway: "Memorize both Ch. 12 hierarchies cold: GEM Icon Masking = Not Running (MSTATUS) > Bad IO (BLOCK_ERR) > Simulate Active (SIMULATE) (LIVE p. 46); ALARMS[1] Ranking = 1. Unack > 2. Active > 3. Priority (15..3) > 4. Newer Timestamp (COURSE p. 279)!"
+  },
+  {
+    id: "d34",
+    level: "Decode 34 • EDC1 CMD_D (+10 Passive), FAILURE_STATE (1–18) & SENTINEL Rollup (Ch. 13.1–13.2 & Course 7017 pp. 255–259)",
+    title: "Decoding CMD_D = 10, OPERATION_STATE = 2, FAILURE_STATE = 15 & SENTINEL = TRUE on a 3-State Agitator",
+    context: "Found in a live troubleshooting watch on 3-state agitator Control Module CM_AGIT_403 (State 0 = STOP [Passive], State 1 = SLOW, State 2 = FAST) right after the motor tripped mid-batch (Sections 13.1–13.2)",
+    tokens: [
+      { t: "('//CM_AGIT_403/EDC1/CMD_D.CV' = 10)", cls: "tok-path", tip: "Per Official Course 7017 p. 255, EDC1/CMD_D equals OUT_D when Active (1..5), and equals OUT_D + 10 when commanding the Passive state (State 0 + 10 = 10)!" },
+      { t: "AND ('//CM_AGIT_403/EDC1/OPERATION_STATE.CV' = 2)", cls: "tok-path", tip: "OPERATION_STATE codes: 0 = Normal, 1 = Interlocked, 2 = Tripped, 3 = Shutdown, 4 = Locked, 5 = Tracking." },
+      { t: "AND ('//CM_AGIT_403/EDC1/FAILURE_STATE.CV' = 15)", cls: "tok-path", tip: "FAILURE_STATE separates 3 fault classes across States 0..5: 1..6 = Crack time exceeded, 7..12 = Travel time exceeded, and 13..18 = Confirm lost past TRIP_TIME (13 + State 2 = 15)!" },
+      { t: "AND ('//CM_AGIT_403/EDC1/SENTINEL.CV' = TRUE)", cls: "tok-path", tip: "SENTINEL is EDC1's unified abnormal rollup (FAIL_ACTIVE OR ILK_SHUTD_ACTIVE OR WRITE_ERR_ACTIVE, Course 7017 p. 259) monitored by PCSD SENTINEL_MONITOR!" }
+    ],
+    question: "Translate all four EDC1 parameter values on CM_AGIT_403 into plain engineering English:",
+    options: [
+      { text: "CM_AGIT_403 was running confirmed in FAST (State 2), lost its auxiliary run feedback contact for longer than TRIP_TIME (FAILURE_STATE = 15, OPERATION_STATE = 2 Tripped), dropped its output command to Passive STOP (CMD_D = 0 + 10 = 10), and raised SENTINEL = TRUE!", ok: true },
+      { text: "CM_AGIT_403 is currently running in State 10 at 15% speed while an operator holds the faceplate in Manual mode.", ok: false },
+      { text: "DCC1 pulsed a one-shot Force Setpoint to SLOW while keeping CM_AGIT_403 in healthy Cascade operation.", ok: false },
+      { text: "DEVICE_OPTS 'Permissive to Any State' blocked CM_AGIT_403 from stopping while PERMISSIVE_D = 0.", ok: false }
+    ],
+    takeaway: "Memorize EDC1's numbers (Course 7017 pp. 255–259): CMD_D adds +10 in Passive (State 0 gives 10), FAILURE_STATE splits Crack (1–6), Travel (7–12), and Lost Confirm (13–18), and SENTINEL = FAIL_ACTIVE OR ILK_SHUTD_ACTIVE OR WRITE_ERR_ACTIVE!"
+  },
+  {
+    id: "d35",
+    level: "Decode 35 • INT1/PCT_INCL Signal-Quality Gate & RTO1 Bad-Sensor Shedding (Ch. 14.3–14.4 & FBR PDF pp. 282, 337)",
+    title: "Why Totalizer Sign-Off Requires OUT.ST >= GOOD & What RTO1/MODE.ACTUAL = AUTO Proves",
+    context: "Found on a batch blending transition verifying both totalized solvent volume from subordinate EM_TOTAL_100/TOTAL_FLOW_1/INT1 and additive ratio loop BLEND_200/RTO1 (Sections 14.3–14.4)",
+    tokens: [
+      { t: "('^/TOTAL_FLOW_1/INT1/OUT.CV' >= 200.0)", cls: "tok-path", tip: "Official Integrator mnemonic is INT (never INTG!). Checks that accumulated total reached 200.0 L (with TIME_UNIT1 matched to Minutes for an L/min flowmeter!)." },
+      { t: "AND ('^/TOTAL_FLOW_1/INT1/OUT.ST' >= GOOD)", cls: "tok-path", tip: "Per FBR PDF p. 337, INT1 computes PCT_INCL (% of total integrated from Good inputs): >= 75% (GOOD_LIM) is Good, 25%..75% is Uncertain, and < 25% (UNCERT_LIM) is Bad (rejected volume accumulates in RTOTAL)!" },
+      { t: "AND ('//BLEND_200/RTO1/MODE.ACTUAL' = AUTO)", cls: "tok-path", tip: "Per FBR PDF p. 282, if primary wild stream IN_1.ST turns Bad, RTO1 automatically sheds MODE.ACTUAL from AUTO to MAN (Constant output) — so MODE.ACTUAL = AUTO confirms wild-stream ratio tracking stayed intact!" }
+    ],
+    question: "What happens if FT_101 drops to Bad status for 60% of the 200.0 L charge (so PCT_INCL = 40%), OR if primary wild meter FI_WILD feeding RTO1/IN_1 fails Bad?",
+    options: [
+      { text: "At PCT_INCL = 40% (between UNCERT_LIM 25% and GOOD_LIM 75%), INT1 stamps OUT.ST = Uncertain (blocking '>= GOOD' and logging rejected flow in RTOTAL); and when RTO1/IN_1.ST turns Bad, RTO1 automatically sheds MODE.ACTUAL to MAN!", ok: true },
+      { text: "INT1 resets OUT.CV to 0.0 L without saving STOTAL, and RTO1 enters Out of Service (OS).", ok: false },
+      { text: "INT1 stamps GoodCascade regardless of PCT_INCL, and RTO1 only sheds to MAN when secondary input IN turns Bad.", ok: false },
+      { text: "UNIT_CONV automatically divides the integrated total by 60 to compensate for Bad transmitter scans.", ok: false }
+    ],
+    takeaway: "Always guard batch totalizer transitions with 'INT1/OUT.ST' >= GOOD (enforcing PCT_INCL >= GOOD_LIM = 75%), match TIME_UNIT1 to meter rate (never put time factors in UNIT_CONV!), and remember RTO1 auto-sheds to MAN on Bad IN_1!"
+  },
+  {
+    id: "d36",
+    level: "Decode 36 • Batch Executive REQUEST = 0 Guard on Phase Operator Prompts (Ch. 15.2 & Batch Tutorial p. 150)",
+    title: "Why Every Operator Prompt Transition Must Require ('^/REQUEST.CV' = 0) Before Reading PROMPT_BOOL",
+    context: "Found on the Waste branch transition immediately below Step REQ_DRAIN_PATH (which posted '^/REQUEST.CV' := 3401;) inside Unit Phase DRAIN (Section 15.2)",
+    tokens: [
+      { t: "('^/REQUEST.CV' = 0)", cls: "tok-path", tip: "Step REQ_DRAIN_PATH wrote 3401 (Boolean operator prompt) to REQUEST.CV. ONLY the Batch Executive clears REQUEST.CV back to 0 once the operator submits a fresh answer!" },
+      { t: "AND ('^/PROMPT_BOOL.CV' = 0)", cls: "tok-path", tip: "Reads the fresh operator choice (0 = Waste, 1 = Product) AFTER REQUEST.CV = 0 confirms the prompt completed, routing to DRAINING_WASTE where LOGEVENT writes into Event Chronicle Desc2!" }
+    ],
+    question: "Why does Official Batch Tutorial p. 150 warn that writing '^/PROMPT_BOOL.CV' = 0 (or = 1) WITHOUT ('^/REQUEST.CV' = 0) AND ... causes a severe production bug on Batch #2?",
+    options: [
+      { text: "Because PROMPT_BOOL (and PROMPT_INT, PROMPT_FLOAT, PROMPT_STRING) retains the stale answer from Batch #1 while REQUEST.CV = 3401 is still awaiting the operator — so omitting ('^/REQUEST.CV' = 0) fires the transition on Scan 1 before the operator ever answers!", ok: true },
+      { text: "Because DeltaV requires phases to write '^/REQUEST.CV' := 0; in an SFC action before any transition can compile.", ok: false },
+      { text: "Because REQUEST code 3401 acquires shared Equipment ID 01 rather than posting a Boolean operator prompt.", ok: false },
+      { text: "Because PROMPT_BOOL automatically resets to -999 at the end of every controller scan.", ok: false }
+    ],
+    takeaway: "Memorize the Batch Executive REQUEST family (Batch Tutorial pp. 101–108, 150): 40nn Acquire, 42nn Release, 52nn Send Sync, 55nn Wait Sync, 32nn..35nn Prompts — ONLY Batch Exec clears REQUEST.CV to 0, and every prompt transition MUST guard with ('^/REQUEST.CV' = 0) AND ...!"
   }
 ];
 
@@ -1737,6 +1794,42 @@ const BUILD_DRILLS = [
     chips: ["'//CM_FEED_XV/ALARMS.F_MACK'", "'//CM_FEED_XV/ALARMS[1].NALM'", ":=", "=", "1;", "0;"],
     canon: "'//CM_FEED_XV/ALARMS.F_MACK' := 1;",
     validate: (norm) => norm === "'//cm_feed_xv/alarms.f_mack':=1" || norm === "'//cm_feed_xv/alarms.f_mack':=true"
+  },
+  {
+    id: "b36",
+    level: "Forge 36 • Checking EDC1 Unified SENTINEL Health Flag (Ch. 13.2 & Course 7017 p. 259)",
+    kind: "cond",
+    title: "Monitor CM_AGIT_403's Unified EDC1/SENTINEL Abnormal Health Flag",
+    prompt: "Per Official Course 7017 p. 259 (Section 13.2), Enhanced Device Control (EDC) combines FAIL_ACTIVE, ILK_SHUTD_ACTIVE, and WRITE_ERR_ACTIVE into a single Boolean output named SENTINEL. Write a Condition checking that '//CM_AGIT_403/EDC1/SENTINEL.CV' equals TRUE.",
+    hint: "'//CM_AGIT_403/EDC1/SENTINEL.CV' = TRUE",
+    chips: ["'//CM_AGIT_403/EDC1/SENTINEL.CV'", "'//CM_AGIT_403/EDC1/CMD_D.CV'", "=", ":=", "TRUE", "FALSE"],
+    canon: "'//CM_AGIT_403/EDC1/SENTINEL.CV' = TRUE",
+    validate: (norm) => norm === "'//cm_agit_403/edc1/sentinel.cv'=true" || norm === "'//cm_agit_403/edc1/sentinel.cv'=1"
+  },
+  {
+    id: "b37",
+    level: "Forge 37 • Official TOTALIZER EM 75% Fast Charge Setpoint Calculation (Ch. 14.1 & Batch Tutorial p. 35)",
+    kind: "assign",
+    title: "Stamp 75% of PID_SP_HI_LIM Into Subordinate FLOW_CONTRO_1/PID1/CAS_IN",
+    prompt: "Inside COMMAND_00001 (Totalize_fast) of Emerson's official TOTALIZER Equipment Module Class (Batch Tutorial p. 35, Section 14.1), write the Action assignment setting subordinate '^/FLOW_CONTRO_1/PID1/CAS_IN.CV' to 0.75 multiplied by '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV'.",
+    hint: "'^/FLOW_CONTRO_1/PID1/CAS_IN.CV' := 0.75 * '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';",
+    chips: ["'^/FLOW_CONTRO_1/PID1/CAS_IN.CV'", ":=", "0.75", "*", "'^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';", "0.25"],
+    canon: "'^/FLOW_CONTRO_1/PID1/CAS_IN.CV' := 0.75 * '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';",
+    validate: (norm) => norm === "'^/flow_contro_1/pid1/cas_in.cv':=0.75*'^/flow_contro_1/pid_sp_hi_lim.cv'" || norm === "'^/flow_contro_1/pid1/cas_in.cv':='^/flow_contro_1/pid_sp_hi_lim.cv'*0.75"
+  },
+  {
+    id: "b38",
+    level: "Forge 38 • Mandatory Two-Clause Operator Prompt Transition Guard (Ch. 15.2 & Batch Tutorial p. 150)",
+    kind: "cond",
+    title: "Guard Product Drain Transition With REQUEST = 0 AND PROMPT_BOOL = 1",
+    prompt: "Right after Step REQ_DRAIN_PATH posts '^/REQUEST.CV' := 3401; in a Unit Phase (Batch Tutorial p. 150, Section 15.2), write the two-clause Transition expression verifying BOTH that '^/REQUEST.CV' equals 0 AND '^/PROMPT_BOOL.CV' equals 1.",
+    hint: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    chips: ["(", "'^/REQUEST.CV'", "=", "0", ")", "AND", "'^/PROMPT_BOOL.CV'", "1"],
+    canon: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'^/request.cv'=0and'^/prompt_bool.cv'=1" || s === "'^/request.cv'=0and'^/prompt_bool.cv'=true";
+    }
   }
 ];
 
@@ -2136,6 +2229,49 @@ const DEBUG_DRILLS = [
     chips: ["'//CM_FEED_XV/ALARMS.F_MACK'", "'//CM_FEED_XV/ALARMS[1].NALM'", ":=", "1;", "0;"],
     canon: "'//CM_FEED_XV/ALARMS.F_MACK' := 1;",
     validate: (norm) => norm === "'//cm_feed_xv/alarms.f_mack':=1" || norm === "'//cm_feed_xv/alarms.f_mack':=true"
+  },
+  {
+    id: "x32",
+    level: "Bug Hunt 32 • Non-Existent FORCE_SP Pin on EDC1 Instead of Official FORCE_SP_VAL (Ch. 13.4 & Course 7017 p. 272)",
+    kind: "assign",
+    title: "Agitator Transfer Downshift Fails to Compile Because EDC1 Has No Parameter Named FORCE_SP!",
+    symptom: "To step CM_AGIT_403 down to State 1 (SLOW) without entering Local Override (LO), an engineer tried writing 1 to '//CM_AGIT_403/EDC1/FORCE_SP.CV' — and Control Studio rejected the path! Replace FORCE_SP with the official EDC target-value parameter name (Course 7017 p. 272).",
+    buggy: "'//CM_AGIT_403/EDC1/FORCE_SP.CV' := 1;",
+    whyBug: "Per Course 7017 p. 272 (Section 13.4), Enhanced Device Control exposes FORCE_SP_D (discrete trigger wired from one-shot DCC1/F_OUT_D) and FORCE_SP_VAL (target state wired from DCC1/F_OUT) — there is NO parameter named FORCE_SP!",
+    chips: ["'//CM_AGIT_403/EDC1/FORCE_SP_VAL.CV'", "'//CM_AGIT_403/EDC1/FORCE_SP.CV'", ":=", "1;", "0;"],
+    canon: "'//CM_AGIT_403/EDC1/FORCE_SP_VAL.CV' := 1;",
+    validate: (norm) => norm === "'//cm_agit_403/edc1/force_sp_val.cv':=1"
+  },
+  {
+    id: "x33",
+    level: "Bug Hunt 33 • Misspelled Integrator Block Mnemonic INTG1 Instead of Official INT1 (Ch. 14.2 & FBR PDF p. 331)",
+    kind: "cond",
+    title: "Batch Cutoff Transition Fails Because DeltaV's Integrator Block Is INT, Never INTG!",
+    symptom: "An engineer guessed the Integrator block tag inside subordinate '^/TOTAL_FLOW_1' was INTG1 — causing an Unresolved Parameter Reference error on download! Fix both paths to use Emerson's official 3-letter Integrator mnemonic INT1.",
+    buggy: "('^/TOTAL_FLOW_1/INTG1/OUT.CV' >= 200.0) AND ('^/TOTAL_FLOW_1/INTG1/OUT.ST' >= GOOD)",
+    whyBug: "Per Official FBR PDF p. 331 (Section 14.2), DeltaV's Integrator block mnemonic is strictly INT (default instance INT1), never INTG — just as Lead/Lag is strictly LL (default LL1), never LDLG!",
+    chips: ["(", "'^/TOTAL_FLOW_1/INT1/OUT.CV'", ">=", "200.0", ")", "AND", "'^/TOTAL_FLOW_1/INT1/OUT.ST'", "GOOD"],
+    canon: "('^/TOTAL_FLOW_1/INT1/OUT.CV' >= 200.0) AND ('^/TOTAL_FLOW_1/INT1/OUT.ST' >= GOOD)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'^/total_flow_1/int1/out.cv'>=200.0and'^/total_flow_1/int1/out.st'>=good"
+          || s === "'^/total_flow_1/int1/out.cv'>=200and'^/total_flow_1/int1/out.st'>=good";
+    }
+  },
+  {
+    id: "x34",
+    level: "Bug Hunt 34 • Missing ('^/REQUEST.CV' = 0) Guard Causes Premature Drain on Stale PROMPT_BOOL (Ch. 15.2 & Batch Tutorial p. 150)",
+    kind: "cond",
+    title: "Batch #2 Drains Immediately Before the Operator Ever Sees Prompt 3401!",
+    symptom: "Right below Step REQ_DRAIN_PATH (which writes '^/REQUEST.CV' := 3401;), this transition omitted ('^/REQUEST.CV' = 0) — so on Batch #2 it fired on Scan 1 using Batch #1's leftover PROMPT_BOOL.CV = 1! Add the mandatory ('^/REQUEST.CV' = 0) AND guard in front of ('^/PROMPT_BOOL.CV' = 1).",
+    buggy: "'^/PROMPT_BOOL.CV' = 1",
+    whyBug: "Per Batch Tutorial p. 150 (Section 15.2), PROMPT_BOOL retains the prior batch's answer until the operator submits a new response and the Batch Executive clears REQUEST.CV to 0. Always require ('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)!",
+    chips: ["(", "'^/REQUEST.CV'", "=", "0", ")", "AND", "'^/PROMPT_BOOL.CV'", "1"],
+    canon: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    validate: (norm) => {
+      const s = norm.replace(/[()]/g, "");
+      return s === "'^/request.cv'=0and'^/prompt_bool.cv'=1" || s === "'^/request.cv'=0and'^/prompt_bool.cv'=true";
+    }
   }
 ];
 
@@ -2306,6 +2442,17 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
   }
   if (/\/SPLTR\d*\/(OUT[12]|BKCAL_IN[12])\b/i.test(s)) {
     return { ok: false, msg: "Pin Spelling Error (FBR PDF p. 303 • Ch. 11.6): SPLTR function block pins require an underscore ('OUT_1', 'OUT_2', 'BKCAL_IN_1', 'BKCAL_IN_2')!" };
+  }
+
+  // Catch Ch. 13–14 non-existent pin / block mnemonic guesses (EDC FORCE_SP, INTG, LDLG)
+  if (/\/EDC\d*\/FORCE_SP(\.CV)?'/i.test(s)) {
+    return { ok: false, msg: "Official Pin Error (Course 7017 p. 272 • Ch. 13.4): EDC's force setpoint pins are 'FORCE_SP_D' (discrete trigger) and 'FORCE_SP_VAL' (target state) — there is NO parameter named FORCE_SP!" };
+  }
+  if (/\/INTG\d*\//i.test(s)) {
+    return { ok: false, msg: "Official Block Mnemonic Error (FBR PDF p. 331 • Ch. 14.2): DeltaV's Integrator block mnemonic is 'INT' (e.g., INT1), NEVER 'INTG'!" };
+  }
+  if (/\/LDLG\d*\//i.test(s)) {
+    return { ok: false, msg: "Official Block Mnemonic Error (FBR PDF p. 213 • Ch. 14.5): DeltaV's Lead/Lag block mnemonic is 'LL' (e.g., LL1), NEVER 'LDLG'!" };
   }
 
   // Catch EM-root '^/PENDING_CONFIRMS' instead of step-scoped 'STEP_NAME/PENDING_CONFIRMS'

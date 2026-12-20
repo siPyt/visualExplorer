@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-12 (Edition v6.5+ — ALL 13 CHAPTERS [Ch. 0–12] Expanded to 3 Themed Workshops & 12–14 Deep Labs Each!
-                          Ch. 0–2, Ch. 4–6, Ch. 8–10 & Ch. 12 [3 WS / 12 Labs Each] + Ch. 11 [3 WS / 13 Labs] + Ch. 3 & Ch. 7 [3 WS / 14 Labs Each] = 39 WS / 161 Labs;
-                          Visual Explorer 9 Modules / 32 Views • 39 Workshops / 161 Labs / 428 Checkpoints;
-                          Expression Forge 99 Drills; reference.pdf 10-Page Ch. 0–12 Sync)
+Last Updated: 2026-12-20 (Edition v7.0 — ALL 16 CHAPTERS [Ch. 0–15] Expanded to 3 Themed Workshops & 12–14 Deep Labs Each!
+                          Added Chapters 13, 14 & 15 [3 WS / 12 Labs Each = +9 WS / +36 Labs / +108 Checkpoints];
+                          Visual Explorer 12 Modules / 38 Views • 48 Workshops / 197 Labs / 536 Checkpoints;
+                          Expression Forge 108 Drills; reference.pdf 12-Page Ch. 0–15 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -28,7 +28,7 @@ sharpest engineer in the room — with zero made-up syntax and zero guessing.
 HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 ----------------------------------------------------
 1. Visual Explorer (index.html — launch anytime by typing 'run' in terminal):
-   Interactive visual Control Studio trainer with 9 selectable modules (32 views):
+   Interactive visual Control Studio trainer with 12 selectable modules (38 views):
    - EM_TANK_CHARGE (Command-Driven EM — 6 tabs incl. Full Control Studio Combo,
      Tab 6 Ch. 0 Signal & Baton X-Ray [4-20 mA 0..5000 kg loop math, 4-box vs 3-box
      front-door decoder, 4 .ST bands 0/80/128/200, 3-step DC1 baton pass, operator
@@ -79,13 +79,32 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      View live-write trap + 4-Tier ALARMS[1] & F_MACK + F_ENAB/-NIU suppression;
      Tab 2 Partial Download 3-Policy Simulator, Upload Select-None Trap, 2-Box
      Cold Restart NVM Lab & <=3 Dynamic Ref CPU Free Time Gauge)
-   Guided Lab Runner (top-right '🎓 Lab Runner'): 39 workshops, 161 labs, 428
-   auto-checked checkpoints (3 themed workshops per chapter across all 13
-   chapters Ch. 0 through Ch. 12 = 12 to 14 deep labs per chapter). Click
+   - CM_AGIT_403 & FIC_506 (Modern PCSD Device & Analog Priority Lab, Ch. 13 — 2 tabs:
+     Tab 1 DCC1 -> EDC1 3-State Agitator w/ CMD_D = OUT_D + 10 Passive rule,
+     FAILURE_STATE 1..18, SENTINEL 3-OR rollup, Permissive to Any State stop-lockout
+     trap, Lock Recovery, non-passive SLOW interlock, 1-shot F_OUT_D + FORCE_SP_VAL
+     in CAS, Passive if Bad, & Bypass Alarm; Tab 2 AT1 16-Condition Top-Down Priority
+     Table, Hold in Manual, FIRST_OUT & 1-click crosswalk to 3WT-0001-NEUT/MONITOR)
+   - EM_FLOW_TOT (Batch Totalizer EM, Ratio & Dynamic Feedforward Lab, Ch. 14 — 2 tabs:
+     Tab 1 Official TOTALIZER EM [Fast=75%, Accurate=25%, Reset=99, Idle=255] + INT1
+     2-Stage OUT_PTRIP/OUT_TRIP, 60x TIME_UNIT1 Seconds vs Minutes trap, UNIT_CONV
+     rule, Hold/Restart RESET_IN:=1 double-charge bench, & PCT_INCL/RTOTAL/STOTAL;
+     Tab 2 RTO1 In-Line Ratio [Bad IN_1 MAN shed vs Sec IN, BAL_TIME, DIV/0 guard],
+     BG1 Parallel Split Bias, & LL1 [LEAD=Tm, LAG=Td, GAIN=-KL/KM, FOLLOW] + DT1 -> FF_VAL)
+   - ARB_SYNC_15 (Multi-Unit Batch Arbitration, Sync, Prompts & Classes Lab, Ch. 15 — 2 tabs:
+     Tab 1 7-Stage DUMP + CHG_COLOR sharing COLOR_HEADER [EqID=15] via 4015/4215 &
+     5201/5501..5203/5503, UM_BLEND_600 queue & 5202 vs 5509 deadlock bench; Tab 2
+     REQUEST:=3401 Boolean Prompt, Stale PROMPT_BOOL missing-REQUEST=0 race bench,
+     LOGEVENT Chronicle Desc2, PCSD OAR crosswalk, Class vs Template 'Use default
+     value from library object' checkbox, Private/Shared/Variant ownership, Phase Type
+     = Controller pre-flight, & UMC_fp/UMC_dt Consolidated Unit Alarms)
+   Guided Lab Runner (top-right '🎓 Lab Runner'): 48 workshops, 197 labs, 536
+   auto-checked checkpoints (3 themed workshops per chapter across all 16
+   chapters Ch. 0 through Ch. 15 = 12 to 14 deep labs per chapter). Click
    '⚡ Load Lab' before each lab: checkpoints only count for the loaded lab,
    inspection checkpoints need a click on the named block, and '↺ Reset Checks'
    clears saved progress. Deep links:
-   index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6, ws6b, ws6c, ws7, ws7b, ws8, ws9, ws9b, ws9c, ws10, ws10b, ws10c, ws11, ws11b, ws11c, ws12, ws12b, ws13, ws14, ws14b, ws14c.
+   index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6, ws6b, ws6c, ws7, ws7b, ws8, ws9, ws9b, ws9c, ws10, ws10b, ws10c, ws11, ws11b, ws11c, ws12, ws12b, ws13, ws14, ws14b, ws14c, ws15, ws15b, ws15c, ws16, ws16b, ws16c, ws17, ws17b, ws17c.
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
    - Gray dotted/dashed (#475569) = REAL DeltaV feedback wires (next-scan delay)
@@ -93,7 +112,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 99 self-tested drills across 4 modes + live Section Progress
+   trainer with 108 self-tested drills (36 Decode, 38 Build, 34 Bug Hunt) across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
    - Mode 1: Decode Cold (33 drills — spanning all 13 chapters Ch. 0 through
      Ch. 12: incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD vs = GOOD, Ch. 1.1.2
@@ -137,21 +156,23 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
    - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
      AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
 
-3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v6.5):
+3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v7.0):
    Full zero-fluff engineering textbook: Deep Chapter 0 Foundation (0.1–0.9:
    4-Pane screen, 6 Building Blocks, Nesting SVG, Physical Signal Path w/ mA math,
    Dual-Chain Parameter Decoder 0.5, Status .ST w/ broken wire trace, Modes
    .TARGET vs .ACTUAL, FBD vs SFC scan-by-scan, 10 mistakes & 10-problem quiz)
-   + Chapters 1–12 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability
+   + Chapters 1–15 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability
    Tiers), Section 8.1.3 (AI1/OUT vs AO1/OUT Checkpoints & Increase-to-Close MAN
-   trap), 100% 5-Box Pedagogy, Vector SVGs across Ch. 0–12 + Field Guide, 39+
-   worked Mastery Drills, 39 Deep Correlated Visual Explorer Engineering Workshops
-   (161 Guided Labs / 428 Checkpoints — 3 themed workshops / 12–14 labs per
-   chapter across every single chapter Ch. 0 through Ch. 12!), 25-Question
+   trap), Ch. 13 (EDC, DCC & AT), Ch. 14 (TOTALIZER EM, INT, RTO, BG & LL),
+   Ch. 15 (40nn/52nn/34nn, LOGEVENT, Classes & UMC_fp), 100% 5-Box Pedagogy,
+   Vector SVGs across Ch. 0–15 + Field Guide, 48+ worked Mastery Drills,
+   48 Deep Correlated Visual Explorer Engineering Workshops
+   (197 Guided Labs / 536 Checkpoints — 3 themed workshops / 12–14 labs per
+   chapter across every single chapter Ch. 0 through Ch. 15!), 30-Question
    Mastery Exam & Appendix A/C.
    Rebuild anytime via: .\build-pdf.ps1
    Companion Quick-Recall Sheet: reference.html, built into reference.pdf
-   (Chapters 0–12 Memorization Reference + 9-Block Pin Cheat Sheet, linked from
+   (12-page Chapters 0–15 Memorization Reference + 15-Block Pin Cheat Sheet, linked from
    Visual Explorer and Expression Forge top bars!). build-pdf.ps1 rebuilds BOTH PDFs.
 
 4. Verified Truth Source (DELTAV_VERIFIED_FACTS.md + pdf reference/ + additionalPDFs/):
@@ -590,10 +611,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       Ch. 11 WS 11A/11B/11C [13 Labs / 39 Checkpoints + Tab 5 9-Stage Batch Lifecycle & Operating Windows, Clickable SFC Step X-Ray, EM<->CM Bridge, Fig. 11.1B, Sec. 11.2.1/11.3.3/11.4.0/11.4.2/11.5.2, Cases 11A–11F, 8-Problem Drill, MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
       AI02RMP step-through benches + d32/b34/x30]; Ch. 12 WS 12A/12B/12C [12 Labs / 36 Checkpoints + GEM Sub-Badges,
       Quick Online View trap, 4-Tier ALARMS[1] tie-break & F_ENAB/-NIU suppression benches + d33/b35/x31])!
-  * reference.html & rebuilt reference.pdf (Chapters 0–12 + 9-Block table + 39-WS / 161-Lab / 99-Drill sync, strictly 10 pages)
-  * index.html (Visual Explorer — 9 modules / 32 views, 39 workshops / 161 guided labs / 428 auto-checked checkpoints, 100% E2E verified)
-  * ex.html (Expression Forge — 99 self-tested drills: 33 Decode, 35 Build, 31 Bug Hunt + Mode 4 + case-sensitive Named-Set Complete Section)
-  * DELTAV_VERIFIED_FACTS.md, README.md, explain_further.txt, WHERE_WE_ARE.txt
+  * reference.html & rebuilt reference.pdf (Chapters 0–15 + 15-Block table + 48-WS / 197-Lab / 108-Drill sync, 12 pages)
+  * index.html (Visual Explorer — 12 modules / 38 views, 48 workshops / 197 guided labs / 536 auto-checked checkpoints, 100% E2E verified)
+  * ex.html (Expression Forge — 108 self-tested drills: 36 Decode, 38 Build, 34 Bug Hunt + Mode 4 + case-sensitive Named-Set Complete Section)
+  * DELTAV_VERIFIED_FACTS.md (Sections 1–16 verified directly vs Emerson PDFs), README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 
 ================================================================================
@@ -611,9 +632,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
        -> We can plug those exact expressions straight into Ch. 11, Visual
           Explorer Module 6, and Expression Forge!
 
-[PHASE 5] Next Control Studio Logic Labs (Ask First / Pick Next Inside 'pd'!):
-       - Feedforward (FF_VAL) & Ratio Control (RATIO) + Lead-Lag (LLAG) / CHAR
-         Signal Characterizer (e.g., nonlinear pH titration curves)
+[PHASE 5] Completed in Edition v7.0 + Future Plant Cold-Read Options:
+       - [DONE in Ch. 13 / CM_AGIT_403 & FIC_506!] EDC Multistate Device Control, DCC Multistate Interlock/Force SP & AT 16-Condition Top-Down Priority Lab
+       - [DONE in Ch. 14 / EM_FLOW_TOT!] Official TOTALIZER EM, INT Two-Stage & PCT_INCL Totalizer, RTO Ratio, BG Bias/Gain & LL + DT -> PID/FF_VAL Dynamic Feedforward Lab
+       - [DONE in Ch. 15 / ARB_SYNC_15!] Multi-Unit 40nn/42nn Arbitration, 52nn/55nn Partner Sync, 34nn Operator Prompts, LOGEVENT, Class Inheritance & UMC_fp Consolidated Unit Alarms Lab
        - [DONE in Ch. 10.2 / FIC_101 Tab 4!] Interactive ISEL 2oo3 Redundant Sensor Voting Lab (Middle/Avg/Max/Min +
          Bad-sensor auto-skip, MIN_GOOD=2, OP_SELECT=2 trap & AI02AVG 2-probe averaging)
        - [DONE in Ch. 3.2.4 / CM_PMP_101 Tab 3!] Interactive BFI First-Out Interlock & DC STATE_MASKS Lab
