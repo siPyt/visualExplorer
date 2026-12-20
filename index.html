@@ -947,9 +947,9 @@
     </div>
     <button class="btn-util" id="btnLabRunner" style="background:#4f46e5; border-color:#818cf8; color:#fff;" title="Open Interactive 48-Workshop Engineering Lab Runner (197 Guided Labs &amp; 536 Auto-Verified Checkpoints)">🎓 Lab Runner</button>
     <button class="btn-util" id="btnParamView" style="background:#334155; border-color:#94a3b8; color:#f8fafc;" title="Toggle Real Control Studio Bottom Parameter View (View > ☑ Parameter View)">📋 Param View</button>
-    <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — 108-Drill Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
-    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v7.0 Master-Class Textbook (16 Chapters 0–15, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 48 Deep Engineering Lab Worksheets / 197 Guided Labs) in a clean browser tab">📘 Study Guide</a>
-    <a class="btn-util" href="DeltaV_Study_Guide.pdf" target="_blank" style="text-decoration:none;" title="Open the v7.0 Master-Class Study Guide PDF in your browser">📄 PDF</a>
+    <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — 114-Drill Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
+    <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v7.1 Master-Class Textbook (16 Chapters 0–15, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 48 Deep Engineering Lab Worksheets / 197 Guided Labs) in a clean browser tab">📘 Study Guide</a>
+    <a class="btn-util" href="DeltaV_Study_Guide.pdf" target="_blank" style="text-decoration:none;" title="Open the v7.1 Master-Class Study Guide PDF in your browser">📄 PDF</a>
     <a class="btn-util" href="reference.pdf" target="_blank" style="text-decoration:none; background:#0f766e; border-color:#2dd4bf; color:#fff;" title="Open the 12-page Chapter-by-Chapter Memorization Reference PDF (Chapters 0–15)">📋 Ref PDF</a>
     <button class="btn-util" id="btnVocab">Session Vocab</button>
   </div>
@@ -1949,6 +1949,7 @@ const state = {
   atPidMode: "AUTO",
   atManHoldVal: 0.0,
   atByp: false,
+  atSwapBug: false,
   atResetCount: 0,
 
   // Module 11: EM_FLOW_TOT (Ch. 14 TOTALIZER EM, INT1, RTO1, BG1 & LL1)
@@ -1956,6 +1957,8 @@ const state = {
   ftVol: 0.0,
   ftStotal: 185.0,
   ftNReset: 0,
+  ftStageIdx: 0,
+  ftCountDown: false,
   ftHoldPaused: false,
   ftTimeUnitSecBug: false,
   ftHoldResetBug: false,
@@ -2955,8 +2958,8 @@ const VOCAB = [
   { term: "Partial Download & Cold Restart", full: "Live Download Safety (COURSE pp. 272–273, 318)", desc: "Safest Partial Download setting: Preserve user-defined and critical block values (keeps BOTH live Mode & SP). Upload dialog defaults to Select None! Cold Restart NVM persistence requires BOTH parameter-level AND EM/CM-level Restore checkboxes." },
   { term: "ALARMS[1] & BFI", full: "CM/EM Alarms & First-Out Trap (COURSE pp. 279, 285, 304)", desc: "ALARMS[1] surfaces highest-priority active alarm (Unack > Ack → Active > Inactive → Priority 15..4 → Timestamp); write '//MOD/ALARMS.F_MACK' := 1; to ack all. BFI (Boolean Fan Input) latches first-out interlock trips." },
   { term: "CHARMs / EIOC / VIM", full: "Modern DeltaV Field I/O (PLAN pp. 30–67; VIM pp. 1–22)", desc: "DST licensing hierarchy: AO > AI > DO > DI. CHARMs: 96/CIOC (50 ms). EIOC supports PID/DCC/EDC but does NOT support standard DC blocks! VIM serial registers are 1-based (R1..R100) vs. 0-based external devices." },
-  { term: "EDC & DCC", full: "Enhanced Device Control & Discrete Control Condition (7017 pp. 251–292)", desc: "EDC controls up to 6 states (1 Passive + 5 Active, 4 DOs, 4 DIs) on controllers and EIOCs. CMD_D = OUT_D + 10 when Passive; SENTINEL = FAIL_ACTIVE OR ILK_SHUTD_ACTIVE OR WRITE_ERR_ACTIVE. DCC drives multistate interlocks, permissives, and one-shot Force Setpoint (F_OUT_D + F_OUT into FORCE_SP_D + FORCE_SP_VAL)." },
-  { term: "AT (Analog Tracking)", full: "16-Condition Priority Override Block (7017 pp. 301–309)", desc: "Evaluates 16 conditions in strictly decreasing priority from Condition 1 at the top downward (always place 0% emergency trips at Row 1!). Supports per-row Hold in Manual and automatic Bypass Alarm on disabled rows." },
+  { term: "EDC & DCC", full: "Enhanced Device Control & Discrete Control Condition (7017 pp. 251–294)", desc: "EDC controls up to 6 states (1 Passive + 5 Active, 4 DOs, 4 DIs) on controllers and EIOCs. CMD_D = OUT_D + 10 when Passive; SENTINEL = FAIL_ACTIVE OR ILK_SHUTD_ACTIVE OR WRITE_ERR_ACTIVE. DCC has ZERO IN_1 pins (CMD_IN_D left pin fed by dotted feedback from EDC1/CMD_D; DISABLE_ACT right pin wired to BYPASSED) and evaluates 16 Interlocks, 8 Permissives, and 8 one-shot Force Setpoints (F_OUT_D + F_OUT into FORCE_SP_D + FORCE_SP_VAL)." },
+  { term: "AT (Analog Tracking)", full: "16-Condition Priority Override Block (7017 pp. 301–309)", desc: "Has ZERO IN_1 pins (FDBK_IN sole default left pin) and evaluates 16 internal expressions in strictly decreasing priority from Condition 1 at the top downward (always place 0% emergency trips at Row 1!). Supports per-row Hold in Manual and automatic Bypass Alarm on disabled rows." },
   { term: "INT & TOTALIZER EM", full: "Integrator Block & Totalizer EM Class (Batch Tutorial p. 32; FBR p. 331)", desc: "Official mnemonic is INT (never INTG!). Match TIME_UNIT1 to meter rate (Minutes for gpm or L/min); UNIT_CONV scales volume/mass ONLY (no time factor!). PCT_INCL sets OUT.ST (>75% Good, 25..75% Uncertain, <25% Bad); STOTAL saves pre-reset total; RTOTAL logs rejected volume." },
   { term: "RTO, BG & LL", full: "Ratio, Bias/Gain & Lead/Lag Feedforward (FBR pp. 213, 277; 7017 pp. 95, 150)", desc: "RTO computes OUT = IN_1 * SP * GAIN (Bad primary IN_1 auto-sheds RTO to Man!). BG computes OUT = (SP + IN_1) * GAIN. Official Lead/Lag mnemonic is LL (never LDLG!): LEAD_TIME = Tm, LAG_TIME = Td, GAIN = -(KL / KM), wired via DT into PID/FF_VAL." },
   { term: "REQUEST 40nn / 52nn / 34nn", full: "Batch Executive Phase Handshakes (Batch Tutorial pp. 98–111, 147–152)", desc: "40nn Acquire EqID nn, 42nn Release EqID nn, 52nn Send Partner Sync nn, 55nn Wait Partner Sync nn, 32nn..35nn Operator Prompts (PROMPT_INT/FLOAT/BOOL/STRING). Only Batch Exec clears REQUEST.CV to 0; transitions MUST check ('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)!" },
@@ -7928,18 +7931,27 @@ function computeEdcDerived() {
   const atOutD = atOutInt > 0;
   let atOutVal = 62.0;
   let atWinRow = "None (Normal Control)";
-  if (state.atCond1) { atOutVal = 0.0; atWinRow = "Cond 1: E-Stop (0.0% — Top Priority!)"; }
-  else if (state.atCond2) { atOutVal = 15.0; atWinRow = "Cond 2: Low Suction (15.0%)"; }
-  else if (state.atCond3) { atOutVal = 35.0; atWinRow = "Cond 3: Warmup Clamp (35.0%)"; }
+  if (state.atSwapBug) {
+    if (state.atCond3) { atOutVal = 35.0; atWinRow = "BUG Row 1: Warmup (35.0% BEATS E-Stop!)"; }
+    else if (state.atCond2) { atOutVal = 15.0; atWinRow = "Row 2: Low Suction (15.0%)"; }
+    else if (state.atCond1) { atOutVal = 0.0; atWinRow = "Row 3: E-Stop (0.0% — Demoted!)"; }
+  } else {
+    if (state.atCond1) { atOutVal = 0.0; atWinRow = "Cond 1: E-Stop (0.0% — Top Priority!)"; }
+    else if (state.atCond2) { atOutVal = 15.0; atWinRow = "Cond 2: Low Suction (15.0%)"; }
+    else if (state.atCond3) { atOutVal = 35.0; atWinRow = "Cond 3: Warmup Clamp (35.0%)"; }
+  }
 
   const atPidActual = atOutD ? "LO" : state.atPidMode;
   const atPidOut = atOutD ? atOutVal : (state.atPidMode === "MAN" ? state.atManHoldVal : 62.0);
+  const atPriorityHazard = Boolean(state.atSwapBug && state.atCond1 && state.atCond3);
 
   let pill = `${nameMap[outNum]} (CMD_D=${cmdD})`;
   let pillCls = "state-IDLE";
   if (state.tab === "edc2") {
-    pill = atOutD ? `AT1 LO (${atOutVal.toFixed(0)}%)` : `PID1 ${atPidActual} (${atPidOut.toFixed(0)}%)`;
-    pillCls = atOutD ? "state-FAILED" : (atPidActual === "MAN" ? "state-HELD" : "state-RUNNING");
+    pill = atPriorityHazard
+      ? "CASE 13B: 35% BEATS ESTOP!"
+      : (atOutD ? `AT1 LO (${atOutVal.toFixed(0)}%)` : `PID1 ${atPidActual} (${atPidOut.toFixed(0)}%)`);
+    pillCls = (atPriorityHazard || atOutD) ? "state-FAILED" : (atPidActual === "MAN" ? "state-HELD" : "state-RUNNING");
   } else if (permTrapActive || (state.edcIlkBad && !state.edcIlkOptPassive) || state.edcFailStage > 0) {
     pill = permTrapActive ? "STOP BLOCKED (PermToAny!)" : (state.edcFailStage > 0 ? `FAIL=${failStateNum} (SENTINEL!)` : "BAD ILK IGNORED!");
     pillCls = "state-FAILED";
@@ -7957,7 +7969,7 @@ function computeEdcDerived() {
     permTrapActive, opStateNum, opStateText, failStateNum, failStateText,
     cmdD, pvState, pvStateText, modeActual, failActive, ilkShutdActive, sentinel,
     fOutD1, fOutD2, fInD1, fInD2,
-    atOutInt, atOutD, atOutVal, atWinRow, atPidActual, atPidOut,
+    atOutInt, atOutD, atOutVal, atWinRow, atPidActual, atPidOut, atPriorityHazard,
     pill, pillCls
   };
 }
@@ -8058,9 +8070,13 @@ function computeFlowTotDerived() {
     pillCls = "state-RUNNING";
   }
 
+  const dispOutL = state.ftCountDown ? Math.max(0.0, +(intSp - state.ftVol).toFixed(1)) : +state.ftVol.toFixed(1);
+  const integTypeText = state.ftCountDown ? "SP to 0 - demand (Rem)" : "0 to SP - demand (Up)";
+
   return {
     spHiLim, intSp, preTrip, outPtrip, outTrip, pidMode, flowRateLpm, aCmdText,
     calcRatePerSec, trueLitersDelivered, pctIncl, rtotal, intOutSt, intStGeGood,
+    dispOutL, integTypeText,
     rtoRatioSp, rtoModeActual, rtoOut, rtoPv, rtoDivZeroGuard, rtoPvSt, rtoOutSt,
     bgBias, bgOut, line2Trim, llGain, ffVal, tempDeviation, outletTempC,
     pill, pillCls
@@ -8165,25 +8181,23 @@ function renderEdcTab1(vp, edc) {
     liveText: state.edcForcePulsed ? "1-SHOT!" : "0 (Idle)", status: state.edcForcePulsed ? "warn" : "normal"
   });
 
-  // DCC1 (#1) Block
+  // DCC1 (#1) Block — Official Course 7017 pp. 274, 282 Pinout: CMD_IN_D ONLY on left wall (zero IN_1 pins!), DISABLE_ACT on right wall!
   drawFbdBlock(vp, {
-    id: "DCC1_BLK", x: 256, y: 144, w: 238, h: 222,
+    id: "DCC1_BLK", x: 256, y: 144, w: 238, h: 232,
     cls: "DISCRETE CTRL COND (DCC)", name: "DCC1", execNum: 1,
     status: (edc.anyIlkActive || state.edcDccByp) ? (edc.cond1Trip ? "bad" : "warn") : "ok",
     liveBadge: state.edcDccByp ? "BYP ALM!" : `INT=${edc.iOutInt} FO=${state.edcDccFirstOut}`,
     badSt: state.edcIlkBad,
     inputs: [
-      { name: "IN_1", dy: 42 },
-      { name: "IN_2", dy: 104 },
-      { name: "IN_F1", dy: 166 },
-      { name: "RESET_IN", dy: 196 }
+      { name: "CMD_IN_D", dy: 38 }
     ],
     outputs: [
       { name: "I_OUT_D", dy: 44 },
       { name: "I_OUT", dy: 76 },
       { name: "P_OUT_D", dy: 112 },
       { name: "F_OUT_D", dy: 148 },
-      { name: "F_OUT", dy: 178 }
+      { name: "F_OUT", dy: 178 },
+      { name: "DISABLE_ACT", dy: 208 }
     ],
     bodyLines: [
       `C1(<400): ${state.edcDccByp ? "BYP!" : (edc.cond1Trip ? "STOP!" : "OK")}`,
@@ -8227,11 +8241,16 @@ function renderEdcTab1(vp, edc) {
     ]
   });
 
-  // Right Output Flags
+  // Right Output Flags (including official Course 7017 p. 274 BYPASSED driven by DCC1/DISABLE_ACT!)
   drawFlag(vp, {
     id: "EDC_DO_FLAGS", x: 816, y: 198, w: 94, h: 52, side: "right",
     label: "MCC DO1/2", sub: `D1=${edc.fOutD1} D2=${edc.fOutD2}`,
     liveText: edc.outName, status: edc.outNum > 0 ? "ok" : "normal"
+  });
+  drawFlag(vp, {
+    id: "EDC_BYP_FLAG", x: 816, y: 268, w: 94, h: 44, side: "right",
+    label: "BYPASSED", sub: "DCC1 DISABLE_ACT",
+    liveText: state.edcDccByp ? "1 (BYP!)" : "0 (Clear)", status: state.edcDccByp ? "warn" : "ok"
   });
   drawFlag(vp, {
     id: "EDC_SENTINEL_FLAG", x: 816, y: 334, w: 94, h: 42, side: "right",
@@ -8239,16 +8258,18 @@ function renderEdcTab1(vp, edc) {
     liveText: edc.sentinel ? "TRUE!" : "False", status: edc.sentinel ? "bad" : "ok"
   });
 
-  // Orthogonal Control Studio Wires
-  drawWire(vp, [[218, 84], [380, 84], [380, 100], [544, 100]], { active: edc.reqNum > 0, label: `CAS_SP=${edc.reqName}`, labelPos: [380, 68] });
-  drawWire(vp, [[218, 170], [237, 170], [237, 186], [256, 186]], { active: true, fault: edc.cond1Trip });
-  drawWire(vp, [[218, 232], [237, 232], [237, 248], [256, 248]], { active: edc.cond2Trip, fault: edc.cond2Trip });
-  drawWire(vp, [[218, 294], [237, 294], [237, 310], [256, 310]], { active: state.edcForcePulsed });
+  // Orthogonal Control Studio Wires + Gray Dotted CMD_D -> CMD_IN_D Feedback + Purple Expression Pointers (Zero fake IN_1 pins!)
+  drawWire(vp, [[792, 140], [806, 140], [806, 46], [238, 46], [238, 182], [256, 182]], { feedback: true, active: true, label: `CMD_D=${edc.cmdD} (Feedback)`, labelPos: [420, 44] });
+  drawWire(vp, [[218, 84], [380, 84], [380, 100], [544, 100]], { active: edc.reqNum > 0, label: `CAS_SP=${edc.reqName}`, labelPos: [315, 70] });
+  drawWire(vp, [[218, 170], [232, 170], [232, 214], [256, 214]], { ref: true });
+  drawWire(vp, [[218, 232], [232, 232], [232, 250], [256, 250]], { ref: true });
+  drawWire(vp, [[218, 294], [256, 294]], { ref: true });
   drawWire(vp, [[494, 188], [544, 188]], { active: !edc.anyIlkActive, fault: edc.anyIlkActive });
   drawWire(vp, [[494, 220], [544, 220]], { active: edc.anyIlkActive, fault: edc.cond1Trip });
   drawWire(vp, [[494, 256], [544, 256]], { active: state.edcPerm, fault: !state.edcPerm });
   drawWire(vp, [[494, 292], [544, 292]], { active: state.edcForcePulsed });
   drawWire(vp, [[494, 322], [544, 322]], { active: state.edcForcePulsed });
+  drawWire(vp, [[494, 352], [518, 352], [518, 386], [804, 386], [804, 290], [816, 290]], { active: state.edcDccByp, fault: state.edcDccByp });
   drawWire(vp, [[792, 224], [816, 224]], { active: edc.outNum > 0 });
   drawWire(vp, [[792, 356], [816, 356]], { active: edc.sentinel, fault: edc.sentinel });
 
@@ -8305,17 +8326,14 @@ function renderEdcTab2(vp, edc) {
     liveText: "84.8 gpm", status: "ok"
   });
 
-  // AT1 (#1) Block
+  // AT1 (#1) Block — Official Course 7017 pp. 301, 305 Pinout: FDBK_IN ONLY on left wall (zero IN_1 pins!)
   drawFbdBlock(vp, {
     id: "AT1_BLK", x: 242, y: 150, w: 256, h: 206,
     cls: "ANALOG TRACKING (AT)", name: "AT1", execNum: 1,
-    status: (edc.atOutD || state.atByp) ? (state.atCond1 ? "bad" : "warn") : "ok",
+    status: (edc.atPriorityHazard || state.atCond1) ? "bad" : ((edc.atOutD || state.atByp) ? "warn" : "ok"),
     liveBadge: state.atByp ? "BYP ALM!" : (edc.atOutD ? `OUT=${edc.atOutVal.toFixed(0)}%` : "OUT_D=0"),
     inputs: [
-      { name: "IN_1 (EStop)", dy: 46 },
-      { name: "IN_2 (LoSuc)", dy: 82 },
-      { name: "IN_3 (Warm)", dy: 118 },
-      { name: "RESET_IN", dy: 162 }
+      { name: "FDBK_IN", dy: 52 }
     ],
     outputs: [
       { name: "OUT_D", dy: 48 },
@@ -8324,7 +8342,7 @@ function renderEdcTab2(vp, edc) {
       { name: "FIRST_OUT", dy: 164 }
     ],
     bodyLines: [
-      "Top Row Cond 1 Wins!",
+      state.atSwapBug ? "BUG: Row1=35% > EStop!" : "1:EStop(0) 2:15% 3:35%",
       `INT=${edc.atOutInt} | FO=${state.atFirstOut}`,
       `HoldInMan=${state.atHoldMan ? "ON" : "OFF"}`,
       `BypAlm=${state.atByp ? "ACTIVE!" : "Clear"}`
@@ -8368,10 +8386,21 @@ function renderEdcTab2(vp, edc) {
 
   // Interactive 16-Condition Priority Table & PCSD MONITOR Crosswalk Card
   const card = el("g", { class: "clickable", "data-id": "AT1_BLK" });
-  card.appendChild(el("rect", { x: 36, y: 374, width: 870, height: 188, rx: 6, fill: "#f8fafc", stroke: "#64748b", "stroke-width": 1.5 }));
-  card.appendChild(el("text", { x: 52, y: 396, "font-size": 11, "font-weight": 800, fill: "#1e3a8a" },
-    `AT1 TOP-DOWN DECREASING PRIORITY TABLE (Course 7017 p. 304)  —  Winning Override: ${edc.atWinRow}`));
+  card.appendChild(el("rect", {
+    x: 36, y: 374, width: 870, height: 188, rx: 6,
+    fill: edc.atPriorityHazard ? "#fff5f5" : "#f8fafc",
+    stroke: edc.atPriorityHazard ? "#dc2626" : "#64748b", "stroke-width": 1.5
+  }));
+  card.appendChild(el("text", { x: 52, y: 396, "font-size": 10.4, "font-weight": 800, fill: edc.atPriorityHazard ? "#b91c1c" : "#1e3a8a" },
+    `AT1 TOP-DOWN PRIORITY (7017 p. 304) — Winner: ${edc.atWinRow}`));
   vp.appendChild(card);
+
+  // Case 13B Priority Order Bug Toggle Pill
+  const swapG = el("g", { class: "clickable", "data-id": "AT1_BLK", "data-ch13act": "atswapbug" });
+  swapG.appendChild(el("rect", { x: 620, y: 380, width: 270, height: 23, rx: 4, fill: state.atSwapBug ? "#dc2626" : "#0f766e", stroke: "#cbd5e1" }));
+  swapG.appendChild(el("text", { x: 755, y: 395, "text-anchor": "middle", "font-size": 8.9, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" },
+    state.atSwapBug ? "Case 13B Bug: 35% Row 1 Beats E-Stop!" : "Priority Order: Safe (0% Row 1) ✓"));
+  vp.appendChild(swapG);
 
   const btns = [
     { act: "atcond1", x: 52, y: 410, w: 266, fill: state.atCond1 ? "#dc2626" : "#334155", lbl: `Cond 1 (Top, Bit 1): E-Stop 0% [${state.atCond1 ? "ACTIVE!" : "Off"}]` },
@@ -8414,7 +8443,7 @@ function renderFlowTotTab1(vp, ft) {
   emG.appendChild(el("text", { x: 52, y: 88, "font-size": 10, "font-weight": 700, fill: "#0f172a", "font-family": "ui-monospace, monospace" },
     `A_COMMAND: ${ft.aCmdText}  |  CMD_1 Fast = 0.75 * 160 = 120.0 L/min  |  CMD_2 Accurate = 0.25 * 160 = 40.0 L/min`));
   emG.appendChild(el("text", { x: 52, y: 110, "font-size": 9.8, "font-weight": 600, fill: "#1e293b", "font-family": "ui-monospace, monospace" },
-    `CMD_99 Reset: '^/FLOW_CONTRO_1/PID1/MODE.TARGET' := MAN;  CAS_IN := 0.0;  '^/TOTAL_FLOW_1/INT1/RESET_IN.CV' := 1;`));
+    `CMD_99 Reset: '^/FLOW_CONTRO_1/PID_MODE.TARGET' := MAN;  PID_CAS_IN := 0.0;  '^/TOTAL_FLOW_1/RESET.CV' := TRUE;`));
   emG.appendChild(el("text", {
     x: 52, y: 134, "font-size": 9.8, "font-weight": 800,
     fill: state.ftHoldResetBug ? "#dc2626" : "#0f766e"
@@ -8450,7 +8479,7 @@ function renderFlowTotTab1(vp, ft) {
     id: "FT_INT1_BLK", x: 374, y: 184, w: 304, h: 214,
     cls: "INTEGRATOR BLOCK (FBR pp. 331–340)", name: "INT1", execNum: 2,
     status: (state.ftTimeUnitSecBug || state.ftPctStage === 2) ? "bad" : (state.ftPctStage === 1 ? "warn" : (ft.outTrip ? "ok" : "normal")),
-    liveBadge: `${state.ftVol.toFixed(1)} L`,
+    liveBadge: state.ftCountDown ? `${ft.dispOutL.toFixed(1)} L Rem` : `${state.ftVol.toFixed(1)} L`,
     badSt: state.ftPctStage === 2,
     inputs: [
       { name: "IN_1 (L/min)", dy: 46 },
@@ -8467,7 +8496,7 @@ function renderFlowTotTab1(vp, ft) {
     bodyLines: [
       `SP=200L PRE_TRIP=20L`,
       `TIME_UNIT1=${state.ftTimeUnitSecBug ? "Seconds!" : "Minutes"}`,
-      `UNIT_CONV=3.785 (L/gal)`,
+      state.ftCountDown ? `TYPE=SP to 0 (${ft.dispOutL.toFixed(0)}L)` : `UNIT_CONV=3.785 (L/gal)`,
       `STOTAL=${state.ftStotal.toFixed(1)}L`
     ]
   });
@@ -8488,29 +8517,42 @@ function renderFlowTotTab1(vp, ft) {
   drawWire(vp, [[678, 276], [716, 276]], { active: ft.outPtrip });
   drawWire(vp, [[678, 316], [697, 316], [697, 333], [716, 333]], { active: ft.outTrip });
 
-  // Bottom Diagnostic Card: TIME_UNIT1 Math & PCT_INCL / RTOTAL / STOTAL Audit
+  // Bottom Diagnostic Card: TIME_UNIT1 Math & PCT_INCL / RTOTAL / STOTAL Audit + Interactive 6-Stage Stepper & INTEG_TYPE Toggle
   const card = el("g", { class: "clickable", "data-id": "FT_PCT_CARD" });
   card.appendChild(el("rect", {
-    x: 36, y: 416, width: 868, height: 146, rx: 6,
+    x: 36, y: 416, width: 868, height: 148, rx: 6,
     fill: (state.ftTimeUnitSecBug || state.ftPctStage > 0) ? "#fffbeb" : "#f8fafc",
     stroke: (state.ftTimeUnitSecBug || state.ftPctStage === 2) ? "#dc2626" : "#64748b", "stroke-width": 1.5
   }));
-  card.appendChild(el("text", { x: 52, y: 438, "font-size": 11, "font-weight": 800, fill: "#0f172a" },
+  card.appendChild(el("text", { x: 52, y: 436, "font-size": 10.8, "font-weight": 800, fill: "#0f172a" },
     "INT1 ACCUMULATION AUDIT: TIME_UNIT1 RATE MATH, PCT_INCL QUALITY THRESHOLDS, RTOTAL & STOTAL  (FBR PDF pp. 336–340)"));
   const lines = [
     `1) Rate Scaling: Flow = ${ft.flowRateLpm.toFixed(1)} L/min  |  TIME_UNIT1 = ${state.ftTimeUnitSecBug ? "Seconds (60x BUG: adds " + ft.calcRatePerSec + " L/sec -> trips 200 L when only " + ft.trueLitersDelivered + " L entered!)" : "Minutes ✓ (adds " + ft.calcRatePerSec + " L/sec -> true " + ft.trueLitersDelivered + " L delivered)"}`,
     `2) UNIT_CONV Rule: UNIT_CONV = 3.785 converts IN_2 gal to L ONLY (NEVER put 1/60 time conversion inside UNIT_CONV — FBR p. 324!).`,
     `3) PCT_INCL Quality: PCT_INCL = ${ft.pctIncl.toFixed(1)}% (GOOD_LIM=75%, UNCERT_LIM=25%)  |  RTOTAL (Rejected) = ${ft.rtotal.toFixed(1)} L  |  OUT.ST = ${ft.intOutSt}`,
-    `4) Reset Registers: STOTAL (Saved Pre-Reset Total) = ${state.ftStotal.toFixed(1)} L  |  N_RESET Counter = ${state.ftNReset}  |  Transition Check ('INT1/OUT.ST' >= GOOD) = ${ft.intStGeGood ? "TRUE ✓" : "FALSE (BLOCKED!)"}`
+    `4) Reset Registers: STOTAL (Saved Pre-Reset) = ${state.ftStotal.toFixed(1)} L  |  N_RESET = ${state.ftNReset}  |  Check ('INT1/OUT.ST' >= GOOD) = ${ft.intStGeGood ? "TRUE ✓" : "FALSE (BLOCKED!)"}`
   ];
   lines.forEach((ln, i) => {
     card.appendChild(el("text", {
-      x: 52, y: 462 + i * 22, "font-size": 9.6, "font-weight": (i === 0 && state.ftTimeUnitSecBug) || (i === 2 && state.ftPctStage > 0) ? 800 : 600,
+      x: 52, y: 455 + i * 18.5, "font-size": 9.4, "font-weight": (i === 0 && state.ftTimeUnitSecBug) || (i === 2 && state.ftPctStage > 0) ? 800 : 600,
       fill: ((i === 0 && state.ftTimeUnitSecBug) || (i === 2 && state.ftPctStage === 2)) ? "#b91c1c" : "#1e293b",
       "font-family": "ui-monospace, Consolas, monospace"
     }, ln));
   });
   vp.appendChild(card);
+
+  const stgNames = ["Ready", "1:Pre-Reset(0L)", "2:Fast(150L)", "3:Bubble(160L)", "4:HOLD(160L)", "5:PreTrip(185L)", "6:Trip(200L)"];
+  const stgBtn = el("g", { class: "clickable", "data-id": "FT_INT1_BLK", "data-ch14act": "ftstage" });
+  stgBtn.appendChild(el("rect", { x: 52, y: 530, width: 396, height: 25, rx: 4, fill: "#0f766e", stroke: "#cbd5e1" }));
+  stgBtn.appendChild(el("text", { x: 250, y: 546, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" },
+    `▶ Step 6-Stage 200 L Batch Lifecycle (${stgNames[state.ftStageIdx] || stgNames[0]})`));
+  vp.appendChild(stgBtn);
+
+  const dirBtn = el("g", { class: "clickable", "data-id": "FT_INT1_BLK", "data-ch14act": "ftdir" });
+  dirBtn.appendChild(el("rect", { x: 462, y: 530, width: 426, height: 25, rx: 4, fill: state.ftCountDown ? "#7c3aed" : "#1e3a8a", stroke: "#cbd5e1" }));
+  dirBtn.appendChild(el("text", { x: 675, y: 546, "text-anchor": "middle", "font-size": 9.2, "font-weight": 800, fill: "#ffffff", "font-family": "ui-monospace, monospace" },
+    `INTEG_TYPE: ${ft.integTypeText} [Display OUT = ${ft.dispOutL.toFixed(1)} L]`));
+  vp.appendChild(dirBtn);
 }
 
 function renderFlowTotTab2(vp, ft) {
@@ -8936,12 +8978,12 @@ function getCh13To15InspectorMap(edc, ft, as) {
       ]
     },
     DCC1_BLK: {
-      type: "CHAPTER 13.3 & 13.4 — DISCRETE CONTROL CONDITION BLOCK (COURSE 7017 pp. 282–292)",
-      title: "DCC1 (#1) — 3 Tabs (Interlock, Permissive, One-Shot Force SP) + Bypass Alarm",
-      role: "DCC consolidates up to 20 condition rows across Interlock (I_OUT_D, I_OUT, I_OUT_INT, I_FIRST_OUT), Permissive (P_OUT_D), and Force Setpoint (one-shot F_OUT_D + F_OUT wired to EDC1/FORCE_SP_D & FORCE_SP_VAL). Unlike hard Interlocks that lock EDC1 into purple LO and assert SENTINEL, one-shot Force Setpoint writes a new CAS_IN_D state while keeping EDC1 in normal CAS! Disabling any condition automatically asserts DCC1's Bypass Alarm.",
+      type: "CHAPTER 13.3 & 13.4 — DISCRETE CONTROL CONDITION BLOCK (COURSE 7017 pp. 274, 282–294)",
+      title: "DCC1 (#1) — CMD_IN_D Feedback Pin (Zero IN_1 Pins!), 3 Tabs & DISABLE_ACT",
+      role: "Like CND, DCC has ZERO IN_1.. input wires! Its sole left-wall pin is CMD_IN_D (fed by a gray dotted feedback wire from EDC1/CMD_D), while all 16 Interlock, 8 Permissive, and 8 one-shot Force Setpoint conditions are typed inside DCC1 Properties! Right-wall outputs drive I_OUT_D, I_OUT, P_OUT_D, F_OUT_D, F_OUT, and DISABLE_ACT (wired to BYPASSED). Unlike hard Interlocks that lock EDC1 into purple LO and assert SENTINEL, one-shot Force Setpoint writes a new CAS_IN_D state while keeping EDC1 in normal CAS!",
       paths: [
-        ["//CM_AGIT_403/DCC1/I_OUT_D & I_OUT", "Hard interlock enable (0=Trip) and target INTERLOCK_STATE (STOP vs SLOW)"],
-        ["//CM_AGIT_403/DCC1/F_OUT_D & F_OUT", "One-shot Force Setpoint pulse into EDC1/FORCE_SP_D & FORCE_SP_VAL"]
+        ["DCC1/CMD_IN_D", "Left feedback input wired from EDC1/CMD_D (zero IN_1 pins!)"],
+        ["DCC1/DISABLE_ACT", "Right bypass flag wired to module output BYPASSED"]
       ],
       csExpr: {
         winTitle: "DCC1 [Interlock & Force SP Conditions]",
@@ -8980,12 +9022,20 @@ function getCh13To15InspectorMap(edc, ft, as) {
       live: [["Requested SP", edc.reqName, "v-info"]]
     },
     EDC_LI401_FLAG: {
-      type: "INTERLOCK CONDITION 1 INPUT (PASSIVE STOP)",
+      type: "INTERLOCK CONDITION 1 EXPRESSION OPERAND (PASSIVE STOP)",
       title: "//LI_401/AI1/OUT.CV (< 400 gal Low-Level Protection)",
-      role: "Wired to DCC1/IN_1. Below 400 gal, Condition 1 commands Passive STOP (0) so the agitator shaft never whips in air. If .ST turns Bad, EDC1 obeys INTERLOCK_OPT (Always Use Value vs. Passive if Bad).",
-      paths: [["//LI_401/AI1/OUT.CV", "Tank level feeding DCC1 Condition 1"]],
+      role: "Referenced directly inside DCC1 Condition 1's Expression Editor (DCC1 has zero IN_1 pins; purple dashed pointer indicates an expression reference!). Below 400 gal, Condition 1 commands Passive STOP (0) so the agitator shaft never whips in air. If .ST turns Bad, EDC1 obeys INTERLOCK_OPT (Always Use Value vs. Passive if Bad).",
+      paths: [["//LI_401/AI1/OUT.CV", "Tank level evaluated inside DCC1 Condition 1 expression"]],
       expr: `'//LI_401/AI1/OUT.CV' < 400.0  (* Current = ${state.edcLvl} gal *)`,
       live: [["Level / .ST", `${state.edcLvl} gal (${state.edcIlkBad ? "BAD" : "GOOD"})`, (edc.cond1Trip || state.edcIlkBad) ? "v-bad" : "v-good"]]
+    },
+    EDC_BYP_FLAG: {
+      type: "OFFICIAL COURSE 7017 p. 274 MODULE BYPASS OUTPUT",
+      title: "//CM_AGIT_403/BYPASSED.CV (Driven by DCC1/DISABLE_ACT)",
+      role: "In official Course 7017 CM templates, DCC1's 6th right-wall pin DISABLE_ACT wires straight to module-level output parameter BYPASSED so DeltaV Live GEMs display a yellow Bypassed indicator whenever any Interlock, Permissive, or Force SP row is disabled inside DCC1!",
+      paths: [["DCC1/DISABLE_ACT", "1 whenever any DCC1 row has Disable = Yes (drives BYPASSED)"]],
+      expr: `DCC1/DISABLE_ACT.CV = ${state.edcDccByp ? 1 : 0}`,
+      live: [["BYPASSED.CV", state.edcDccByp ? "1 (Bypass Active!)" : "0 (All Rows Enabled)", state.edcDccByp ? "v-warn" : "v-good"]]
     },
     EDC_VISC_FLAG: {
       type: "INTERLOCK CONDITION 2 INPUT (NON-PASSIVE SLOW)",
@@ -9021,8 +9071,8 @@ function getCh13To15InspectorMap(edc, ft, as) {
     },
     AT1_BLK: {
       type: "CHAPTER 13.5 — ANALOG TRACKING BLOCK (COURSE 7017 pp. 301–309)",
-      title: "AT1 (#1) — 16-Condition Top-Down Priority Table, Hold in Manual & Bypass Alarm",
-      role: "AT evaluates up to 16 analog override conditions in DECREASING priority order from Condition 1 at the top down to Condition 16 (Course 7017 p. 304). Always put your 0% emergency shutdown at Condition 1! Per-condition 'Hold in Manual' sets downstream PID1 target mode to MAN so the valve does not jump back to AUTO unattended when the trip clears.",
+      title: "AT1 (#1) — FDBK_IN Left Pin (Zero IN_1 Pins!), 16-Condition Top-Down Priority & Hold in Manual",
+      role: "Like CND and DCC, AT has ZERO IN_1.. input wires (FDBK_IN is its sole default left-wall pin, Course 7017 p. 301) and evaluates up to 16 internal expressions in DECREASING priority order from Condition 1 at the top down to Condition 16 (p. 304). Always put your 0% emergency shutdown at Condition 1! Per-condition 'Hold in Manual' sets downstream PID1 target mode to MAN so the valve does not jump back to AUTO unattended when the trip clears.",
       paths: [
         ["//FIC_506/AT1/OUT_D & OUT", "Wired to PID1/TRK_IN_D & PID1/TRK_VAL"],
         ["//FIC_506/AT1/OUT_INT & FIRST_OUT", "Bitmask of all active rows & latched first-trip bit"]
@@ -9122,8 +9172,8 @@ function getCh13To15InspectorMap(edc, ft, as) {
       title: "INT1 (#2) — Official Mnemonic INT (Never INTG!), TIME_UNIT1, UNIT_CONV & PCT_INCL",
       role: "Integrates 1 or 2 flow rates over time (modes OOS, Man, Auto). Memorize four rules: (1) TIME_UNIT1 must match your flowmeter denominator (Minutes for L/min or gpm — leaving Seconds integrates 60x too fast!); (2) UNIT_CONV scales mass/volume units ONLY (3.785 L/gal — zero time factor!); (3) OUT_PTRIP sets at SP - PRE_TRIP (180 L) and OUT_TRIP pulses 5 s at SP (200 L); (4) PCT_INCL sets OUT.ST (>75% Good, 25..75% Uncertain, <25% Bad) while RTOTAL logs rejected volume and STOTAL saves pre-reset volume!",
       paths: [
-        ["^/TOTAL_FLOW_1/INT1/OUT.CV & OUT.ST", "Accumulated total & PCT_INCL-derived status"],
-        ["^/TOTAL_FLOW_1/INT1/STOTAL.CV & RTOTAL.CV", "Saved pre-reset total & rejected bad/uncertain total"]
+        ["INT1/OUT.CV & OUT.ST", "Accumulated total & PCT_INCL-derived status"],
+        ["INT1/STOTAL & RTOTAL", "Saved pre-reset total & rejected bad/uncertain total"]
       ],
       expr: `OUT = ${state.ftVol.toFixed(1)} L (True Delivered = ${ft.trueLitersDelivered} L)  |  TIME_UNIT1 = ${state.ftTimeUnitSecBug ? "Seconds (60x BUG!)" : "Minutes ✓"}\nOUT_PTRIP (180 L) = ${ft.outPtrip}  |  OUT_TRIP (200 L, 5s) = ${ft.outTrip}\nPCT_INCL = ${ft.pctIncl}%  |  RTOTAL = ${ft.rtotal} L  |  STOTAL = ${state.ftStotal} L (N_RESET=${state.ftNReset})`,
       live: [
@@ -9941,7 +9991,7 @@ function renderCh13To15Module(vp, edc, ft, as) {
     bDb.className = state.edcDccByp ? "sim-btn warn" : "sim-btn";
 
     const banner = document.getElementById("diagBanner");
-    const lvl = (edc.sentinel || edc.permTrapActive || (state.edcIlkBad && !state.edcIlkOptPassive)) ? "alert" : ((edc.modeActual === "LO" || edc.atOutD || state.edcDccByp || state.atByp) ? "warn" : "ok");
+    const lvl = (edc.sentinel || edc.permTrapActive || edc.atPriorityHazard || (state.edcIlkBad && !state.edcIlkOptPassive)) ? "alert" : ((edc.modeActual === "LO" || edc.atOutD || state.edcDccByp || state.atByp) ? "warn" : "ok");
     banner.className = "diag-banner " + lvl;
     document.getElementById("diagText").textContent = state.notice || (state.tab === "edc2"
       ? `FIC_506 AT1 Top-Down Priority: ${edc.atWinRow} | PID1 = ${edc.atPidActual} (${edc.atPidOut.toFixed(1)}%)`
@@ -10110,6 +10160,21 @@ function handleCh13To15CanvasClick(target) {
       render();
       return true;
     }
+    if (ch13Act === "atswapbug") {
+      state.atSwapBug = !state.atSwapBug;
+      if (state.atSwapBug && (!state.atCond1 || !state.atCond3)) {
+        state.atCond1 = true;
+        state.atCond3 = true;
+        if (state.atFirstOut === 0) state.atFirstOut = 4;
+      }
+      state.selectedId = "AT1_BLK";
+      state.labSeen["AT1_BLK"] = true;
+      state.notice = state.atSwapBug
+        ? "CASE 13B HAZARD (Course 7017 p. 304): Warmup (35.0%) placed at Row 1 outranks E-Stop (0.0%) at Row 3 — valve opened to 35% during E-Stop!"
+        : "FIXED (Course 7017 p. 304): E-Stop (0.0%) placed at top Row 1 deterministically overrides Warmup (35.0%)!";
+      render();
+      return true;
+    }
     if (ch13Act === "jump_pwmon") {
       state.module = "pwneut";
       state.tab = "pw3";
@@ -10125,6 +10190,44 @@ function handleCh13To15CanvasClick(target) {
 
   const ch14Act = target.getAttribute("data-ch14act");
   if (ch14Act) {
+    if (ch14Act === "ftstage") {
+      state.ftStageIdx = (state.ftStageIdx % 6) + 1;
+      state.ftTimeUnitSecBug = false;
+      state.ftHoldResetBug = false;
+      if (state.ftStageIdx === 1) {
+        state.ftHoldPaused = false; state.ftCmd = "Reset"; state.ftStotal = 200.0; state.ftVol = 0.0; state.ftPctStage = 0;
+        state.notice = "STAGE 1 (Pre-Batch Reset 99): FLOW_CONTRO_1 -> MAN @ 0 L/min, saved STOTAL = 200.0 L, zeroed INT1/OUT = 0.0 L!";
+      } else if (state.ftStageIdx === 2) {
+        state.ftHoldPaused = false; state.ftCmd = "Fast"; state.ftVol = 150.0; state.ftPctStage = 0;
+        state.notice = "STAGE 2 (Totalize_fast 1): Running 75% bulk charge (120.0 L/min = 2.0 L/s), INT1/OUT = 150.0 L (100% Good)!";
+      } else if (state.ftStageIdx === 3) {
+        state.ftHoldPaused = false; state.ftCmd = "Fast"; state.ftVol = 160.0; state.ftPctStage = 0;
+        state.notice = "STAGE 3 (5 s Gas Bubble): Brief meter dropout uses last Good 2.0 L/s — PCT_INCL stays > 75% so OUT.ST remains Good!";
+      } else if (state.ftStageIdx === 4) {
+        state.ftHoldPaused = true; state.ftVol = 160.0; state.ftPctStage = 0;
+        state.notice = "STAGE 4 (Phase HOLD): Valve shut (0.0 L/min) with RESET.CV = FALSE — INT1/OUT freezes at 160.0 L (zero double-charge)!";
+      } else if (state.ftStageIdx === 5) {
+        state.ftHoldPaused = false; state.ftCmd = "Fast"; state.ftVol = 185.0; state.ftPctStage = 0;
+        state.notice = "STAGE 5 (Pre-Trip @ 180.0 L): OUT_PTRIP = 1 automatically downshifts EM_TOTAL_100 to Totalize_accurate (40.0 L/min)!";
+      } else {
+        state.ftHoldPaused = false; state.ftCmd = "Fast"; state.ftVol = 200.0; state.ftPctStage = 0;
+        state.notice = "STAGE 6 (Final Trip @ 200.0 L): OUT_TRIP = 1 (5 s pulse) closes charge at 200.0 L exact!";
+      }
+      state.selectedId = "FT_INT1_BLK";
+      state.labSeen["FT_INT1_BLK"] = true;
+      render();
+      return true;
+    }
+    if (ch14Act === "ftdir") {
+      state.ftCountDown = !state.ftCountDown;
+      state.selectedId = "FT_INT1_BLK";
+      state.labSeen["FT_INT1_BLK"] = true;
+      state.notice = state.ftCountDown
+        ? "FBR p. 316 INTEG_TYPE = SP to 0 - demand reset: INT1/OUT displays Remaining Liters to Target (200.0 L down to 0.0 L)!"
+        : "FBR p. 316 INTEG_TYPE = 0 to SP - demand reset: INT1/OUT counts up delivered volume (0.0 L up to 200.0 L)!";
+      render();
+      return true;
+    }
     if (ch14Act === "secinst") {
       state.ftSecInBad = !state.ftSecInBad;
       state.selectedId = "FT_RTO1_BLK";
@@ -10213,12 +10316,20 @@ function handleCh13To15CanvasClick(target) {
 }
 
 function bindCh13To15Events() {
+  const ensureTab = (mod, tabId) => {
+    if (state.module === mod && state.tab !== tabId) {
+      state.tab = tabId;
+      rebuildTabs();
+    }
+  };
   // --- Module 10 (edcdcc: CM_AGIT_403 & FIC_506) ---
   const spMap = { STOP: 0, SLOW: 1, FAST: 2 };
   document.getElementById("selEdcMode").addEventListener("change", (e) => {
+    ensureTab("edcdcc", "edc1");
     state.edcModeTgt = e.target.value; state.selectedId = "EDC1_BLK"; state.notice = ""; render();
   });
   document.getElementById("selEdcSp").addEventListener("change", (e) => {
+    ensureTab("edcdcc", "edc1");
     state.edcSp = e.target.value;
     state.edcForcePulsed = false;
     if (state.edcLocked && state.edcLockRec) {
@@ -10242,6 +10353,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("edcLvlSlider").addEventListener("input", (e) => {
+    ensureTab("edcdcc", "edc1");
     const prevLvl = state.edcLvl;
     state.edcLvl = parseInt(e.target.value, 10);
     const wasClear = (prevLvl >= 400 || state.edcDccByp) && !state.edcViscIlk;
@@ -10257,6 +10369,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcViscIlk").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     const wasClear = (state.edcLvl >= 400 || state.edcDccByp) && !state.edcViscIlk;
     state.edcViscIlk = !state.edcViscIlk;
     if (state.edcViscIlk) {
@@ -10270,6 +10383,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcXfrForce").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcForcePulsed = true;
     state.edcSp = "SLOW";
     if (!state.edcLocked && state.edcLvl >= 400) state.edcOutNum = 1;
@@ -10278,9 +10392,11 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcPerm").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcPerm = !state.edcPerm; state.selectedId = "EDC1_BLK"; state.notice = ""; render();
   });
   document.getElementById("btnEdcPermAny").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcPermAny = !state.edcPermAny;
     if (!state.edcPermAny && state.edcSp === "STOP") {
       state.edcOutNum = 0;
@@ -10292,6 +10408,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcIlkBad").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcIlkBad = !state.edcIlkBad;
     if (state.edcIlkBad && state.edcIlkOptPassive) state.edcOutNum = 0;
     state.selectedId = "EDC1_BLK";
@@ -10301,6 +10418,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcIlkOpt").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcIlkOptPassive = !state.edcIlkOptPassive;
     if (state.edcIlkBad && state.edcIlkOptPassive) state.edcOutNum = 0;
     state.selectedId = "EDC1_BLK";
@@ -10310,6 +10428,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcFailSim").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcFailStage = (state.edcFailStage + 1) % 3;
     if (state.edcFailStage === 0 && !state.edcLocked) state.edcOutNum = spMap[state.edcSp] ?? 0;
     state.selectedId = "EDC1_BLK";
@@ -10317,14 +10436,16 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnEdcDccByp").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcDccByp = !state.edcDccByp;
     state.selectedId = "DCC1_BLK";
     state.notice = state.edcDccByp
-      ? "COURSE 7017 p. 285: Disabled DCC1 Condition 1 — DCC1 automatically raised its Bypass Alarm!"
-      : "Re-enabled DCC1 Condition 1.";
+      ? "COURSE 7017 p. 274 & 285: Disabled DCC1 Condition 1 — DCC1 automatically raised Bypass Alarm and set DISABLE_ACT -> BYPASSED = 1!"
+      : "Re-enabled DCC1 Condition 1 (DISABLE_ACT -> BYPASSED = 0).";
     render();
   });
   document.getElementById("btnEdcResetD").addEventListener("click", () => {
+    ensureTab("edcdcc", "edc1");
     state.edcLocked = false;
     state.edcResetPulsedCount = (state.edcResetPulsedCount || 0) + 1;
     if (!state.edcViscIlk && (state.edcLvl >= 400 || state.edcDccByp)) state.edcDccFirstOut = 0;
@@ -10339,7 +10460,7 @@ function bindCh13To15Events() {
     state.edcFailStage = 0; state.edcDccByp = false; state.edcLocked = false; state.edcLockRec = false;
     state.edcWasLowLvl = false; state.edcResetPulsedCount = 0;
     state.atCond1 = false; state.atCond2 = false; state.atCond3 = false; state.atFirstOut = 0;
-    state.atHoldMan = false; state.atPidMode = "AUTO"; state.atManHoldVal = 0.0; state.atByp = false; state.atResetCount = 0;
+    state.atHoldMan = false; state.atPidMode = "AUTO"; state.atManHoldVal = 0.0; state.atByp = false; state.atSwapBug = false; state.atResetCount = 0;
     state.selectedId = state.tab === "edc2" ? "AT1_BLK" : "EDC1_BLK";
     state.notice = "Reset Chapter 13 Lab (CM_AGIT_403 & FIC_506).";
     render();
@@ -10348,6 +10469,7 @@ function bindCh13To15Events() {
   // --- Module 11 (flowtot: EM_FLOW_TOT) ---
   document.querySelectorAll(".ft-cmd-btn").forEach(btn => {
     btn.addEventListener("click", () => {
+      ensureTab("flowtot", "ft1");
       const cmd = btn.dataset.ftcmd;
       state.ftHoldPaused = false;
       state.ftCmd = cmd;
@@ -10363,11 +10485,13 @@ function bindCh13To15Events() {
     });
   });
   document.getElementById("ftVolSlider").addEventListener("input", (e) => {
+    ensureTab("flowtot", "ft1");
     state.ftVol = parseFloat(e.target.value);
     state.notice = "";
     render();
   });
   document.getElementById("btnFtTimeUnit").addEventListener("click", () => {
+    ensureTab("flowtot", "ft1");
     state.ftTimeUnitSecBug = !state.ftTimeUnitSecBug;
     state.selectedId = "FT_INT1_BLK";
     state.notice = state.ftTimeUnitSecBug
@@ -10376,6 +10500,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnFtHoldResetBug").addEventListener("click", () => {
+    ensureTab("flowtot", "ft1");
     state.ftHoldResetBug = !state.ftHoldResetBug;
     if (state.ftHoldResetBug) {
       state.ftStotal = state.ftVol || 140.0;
@@ -10389,18 +10514,21 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnFtPctIncl").addEventListener("click", () => {
+    ensureTab("flowtot", "ft1");
     state.ftPctStage = (state.ftPctStage + 1) % 3;
     state.selectedId = "FT_INT1_BLK";
     state.notice = "";
     render();
   });
   document.getElementById("ftWildSlider").addEventListener("input", (e) => {
+    ensureTab("flowtot", "ft2");
     state.ftWildFlow = parseFloat(e.target.value);
     if (!state.ftWildBad) state.ftRtoHoldOut = +(state.ftWildFlow * 0.25).toFixed(2);
     state.notice = "";
     render();
   });
   document.getElementById("btnFtWildSt").addEventListener("click", () => {
+    ensureTab("flowtot", "ft2");
     if (!state.ftWildBad) state.ftRtoHoldOut = +(state.ftWildFlow * 0.25).toFixed(2);
     state.ftWildBad = !state.ftWildBad;
     state.selectedId = "FT_RTO1_BLK";
@@ -10410,19 +10538,21 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnFtFfEnable").addEventListener("click", () => {
+    ensureTab("flowtot", "ft2");
     state.ftFfEnable = !state.ftFfEnable;
     state.selectedId = "FT_PID_TEMP";
     state.notice = "";
     render();
   });
   document.getElementById("btnFtDisturb").addEventListener("click", () => {
+    ensureTab("flowtot", "ft2");
     state.ftDisturb = !state.ftDisturb;
     state.selectedId = "FT_PID_TEMP";
     state.notice = "";
     render();
   });
   document.getElementById("btnFtResetAll").addEventListener("click", () => {
-    state.ftCmd = "Idle"; state.ftVol = 0.0; state.ftStotal = 185.0; state.ftNReset = 0;
+    state.ftCmd = "Idle"; state.ftVol = 0.0; state.ftStotal = 185.0; state.ftNReset = 0; state.ftStageIdx = 0; state.ftCountDown = false;
     state.ftHoldPaused = false; state.ftTimeUnitSecBug = false; state.ftHoldResetBug = false; state.ftPctStage = 0;
     state.ftWildFlow = 60; state.ftWildBad = false; state.ftRtoHoldOut = 15.0; state.ftSecInBad = false;
     state.ftRtoBal15 = false; state.ftBgBias10 = false; state.ftFfEnable = false; state.ftDisturb = false;
@@ -10434,11 +10564,13 @@ function bindCh13To15Events() {
 
   // --- Module 12 (arbsync: ARB_SYNC_15) ---
   document.getElementById("btnAsPrevStep").addEventListener("click", () => {
+    ensureTab("arbsync", "as1");
     state.asStage = Math.max(0, state.asStage - 1);
     state.notice = "";
     render();
   });
   document.getElementById("btnAsNextStep").addEventListener("click", () => {
+    ensureTab("arbsync", "as1");
     if (state.asIdMismatch && state.asStage === 3) {
       state.notice = "DEADLOCKED AT STAGE 3! DUMP posted 5202 while CHG_COLOR waits for 5509 — Batch Executive cannot clear REQUEST to 0!";
       render();
@@ -10449,12 +10581,14 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnAsRival600").addEventListener("click", () => {
+    ensureTab("arbsync", "as1");
     state.asRival600 = !state.asRival600;
     state.selectedId = "AS_RIVAL_600";
     state.notice = "";
     render();
   });
   document.getElementById("btnAsIdMismatch").addEventListener("click", () => {
+    ensureTab("arbsync", "as1");
     state.asIdMismatch = !state.asIdMismatch;
     if (state.asIdMismatch && state.asStage !== 3) state.asStage = 3;
     state.selectedId = "AS_BATCH_EXEC";
@@ -10464,12 +10598,14 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnAsPromptAns").addEventListener("click", () => {
+    ensureTab("arbsync", "as2");
     state.asPromptState = (state.asPromptState + 1) % 3;
     state.selectedId = state.asPromptState === 2 ? "AS_LOGEVENT_CARD" : "AS_DRAIN_SFC";
     state.notice = "";
     render();
   });
   document.getElementById("btnAsOmitReq0Bug").addEventListener("click", () => {
+    ensureTab("arbsync", "as2");
     state.asOmitReq0Bug = !state.asOmitReq0Bug;
     if (state.asOmitReq0Bug) state.asPromptState = 0;
     state.selectedId = "AS_DRAIN_SFC";
@@ -10479,12 +10615,14 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnAsLibDefault").addEventListener("click", () => {
+    ensureTab("arbsync", "as2");
     state.asLibDefault = !state.asLibDefault;
     state.selectedId = "AS_CLASS_CARD";
     state.notice = "";
     render();
   });
   document.getElementById("btnAsClassEdit").addEventListener("click", () => {
+    ensureTab("arbsync", "as2");
     state.asClassEdited = !state.asClassEdited;
     state.selectedId = "AS_CLASS_CARD";
     state.notice = state.asClassEdited
@@ -10493,6 +10631,7 @@ function bindCh13To15Events() {
     render();
   });
   document.getElementById("btnAsUnitAlmMode").addEventListener("click", () => {
+    ensureTab("arbsync", "as2");
     state.asUnitAlmConsolidated = !state.asUnitAlmConsolidated;
     state.selectedId = "AS_UNITALM_CARD";
     state.notice = state.asUnitAlmConsolidated

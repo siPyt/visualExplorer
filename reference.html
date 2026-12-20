@@ -189,7 +189,7 @@
 <body>
 
 <div class="doc-header">
-  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v7.0</div>
+  <div class="eyebrow">Emerson DeltaV Control Studio • Companion to Study Guide v7.1</div>
   <h1>Chapter-by-Chapter Memorization Reference</h1>
   <p class="subtitle">Every core concept, pin, polarity, mode rule, syntax trap, complete 41-photo <code>PW_Neutralization</code> plant rule, and Control Studio click path across Chapters 0–15.</p>
 </div>
@@ -902,13 +902,13 @@
       </tr>
       <tr>
         <td><strong><code>DCC</code></strong></td>
-        <td><code>IN_1..20</code>, <code>RESET_IN</code> to <code>I_OUT_D</code>, <code>I_OUT</code>, <code>P_OUT_D</code>, <code>F_OUT_D</code>, <code>F_OUT</code></td>
+        <td>In: <code>CMD_IN_D</code> (<strong>0 <code>IN_1</code> pins!</strong>) | Out: <code>P_OUT_D</code>, <code>I_OUT_D</code>, <code>I_OUT</code>, <code>F_OUT_D</code>, <code>F_OUT</code>, <code>DISABLE_ACT</code></td>
         <td>None</td>
-        <td>One-shot <code>F_OUT_D</code> + <code>F_OUT</code> forces <code>EDC</code> SP in <code>CAS</code> without <code>LO</code>; disabled row raises Bypass Alarm!</td>
+        <td>Dotted feedback from <code>EDC/CMD_D</code>; 1-shot <code>F_OUT_D</code> keeps <code>CAS</code>; <code>DISABLE_ACT</code> drives <code>BYPASSED</code>!</td>
       </tr>
       <tr>
         <td><strong><code>AT</code></strong></td>
-        <td><code>IN_1..16</code>, <code>RESET_IN</code> to <code>OUT_D</code>, <code>OUT</code>, <code>OUT_INT</code>, <code>FIRST_OUT</code> (<code>T_OUT_D1..16</code>)</td>
+        <td>In: <code>FDBK_IN</code> (<strong>0 <code>IN_1</code> pins!</strong>) | Out: <code>OUT_D</code>, <code>OUT</code> (+ <code>T_OUT_D1..16</code>)</td>
         <td>None</td>
         <td><strong>Top row Condition 1 ALWAYS wins priority!</strong> Per-row <code>Hold in Manual</code> parks <code>PID</code> in <code>MAN</code> on clear.</td>
       </tr>
@@ -936,7 +936,7 @@
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, Batch Tutorial, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
-  <span>Companion to DeltaV_Study_Guide.pdf (v7.0) &amp; Visual Explorer (12 Lab EMs &amp; CMs / 38 Views • 48 Workshops / 197 Labs + 108-Drill Expression Forge)</span>
+  <span>Companion to DeltaV_Study_Guide.pdf (v7.1) &amp; Visual Explorer (12 Lab EMs &amp; CMs / 38 Views • 48 Workshops / 197 Labs + 114-Drill Expression Forge)</span>
 </div>
 
 </body>

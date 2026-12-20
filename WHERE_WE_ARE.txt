@@ -1,9 +1,9 @@
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-20 (Edition v7.0 — ALL 16 CHAPTERS [Ch. 0–15] Expanded to 3 Themed Workshops & 12–14 Deep Labs Each!
-                          Added Chapters 13, 14 & 15 [3 WS / 12 Labs Each = +9 WS / +36 Labs / +108 Checkpoints];
-                          Visual Explorer 12 Modules / 38 Views • 48 Workshops / 197 Labs / 536 Checkpoints;
-                          Expression Forge 108 Drills; reference.pdf 12-Page Ch. 0–15 Sync)
+Last Updated: 2026-12-20 (Edition v7.1 — ALL 16 CHAPTERS [Ch. 0–15] Deeply Upgraded & Verified vs. Course 7017 / FBR / Batch Tutorial!
+                          Chapters 13, 14 & 15 Upgraded w/ Verbatim DCC1/AT1 Pinouts, 4-Bug Clinics, 6-Case 2AM Dispatches & 6-Problem Drills;
+                          Visual Explorer 12 Modules / 38 Views • 48 Workshops / 197 Labs / 536 Checkpoints + Smart Auto-Tab Switching;
+                          Expression Forge 114 Drills + Mode 4 Ch. 13–15 Live Tags; reference.pdf 12-Page Ch. 0–15 Sync)
 Repository:   https://github.com/siPyt/visualExplorer.git
 Release State: Previous v6.5 release was 23d546c; followed by commits 4d2a494
                (Sec. 8.1.3), 2f8c5a0 (Ch. 0 rebuild & PT_101 fix), 9bfdc7e
@@ -112,10 +112,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 2. Expression Forge (ex.html — launch anytime by typing 'run ex' in terminal):
    Web & mobile-ready interactive DeltaV Structured Text expression & parameter
-   trainer with 108 self-tested drills (36 Decode, 38 Build, 34 Bug Hunt) across 4 modes + live Section Progress
+   trainer with 114 self-tested drills (38 Decode, 40 Build, 36 Bug Hunt) across 4 modes + live Section Progress
    Strip & '🧩 Complete Section' step-by-step piece helper:
-   - Mode 1: Decode Cold (33 drills — spanning all 13 chapters Ch. 0 through
-     Ch. 12: incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD vs = GOOD, Ch. 1.1.2
+   - Mode 1: Decode Cold (38 drills — spanning all 16 chapters Ch. 0 through
+     Ch. 15: incl. Ch. 0.6 .ST=200 GoodCascade >= GOOD vs = GOOD, Ch. 1.1.2
      A_ABT_ON_NEW_CMD=FALSE + A_CMD_CHANGED trap, Ch. 2.1.1b ACT1 FAIL_REQ:=1
      latch, Ch. 3.1.2 IMan > LO priority, Ch. 4.2.2 CND5 PRE_OUT_D=1 vs
      DISABLE=True bypass trap, Ch. 5.1.1 FAIL_MONITOR BLOCK1 4..254 root-cause
@@ -125,10 +125,10 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      CAS_IN Slave CAS-to-AUTO shed vs Bad IN Master shed, Ch. 10.1.2 TRACK_OPT=
      Track if Bad across controller switchover, Ch. 11 OPR_CMD_MASK=47 &
      SENTINEL_MONITOR vs HOLD_MONITOR, Ch. 12 4-Tier ALARMS[1] & GEM masking,
-     FAL001/_DISC_ENAB:=0, AI1/FIELD_VAL vs OUT in MAN, AO1 Increase-to-Close
-     MAN trap, cross-controller .CST, Stored Assignment ACTIVE:=False, Unit
-     Alias '//#CHARGE_EM#/' + '/+/', & BFI1 FIRST_OUT=4 vs OUT_INT=6)
-   - Mode 2: Forge Builder (35 drills — spanning Ch. 0 through Ch. 12: incl.
+     Ch. 13 EDC1 CMD_D (+10) / FAILURE_STATE & AT1 top-down priority / FDBK_IN,
+     Ch. 14 INT1 PCT_INCL & RTO1 Bad-IN_1 MAN shed, and Ch. 15 REQUEST=0 +
+     PROMPT_BOOL guard & #COLOR_IN_VLV# CLOSED before 4215 Release)
+   - Mode 2: Forge Builder (40 drills — spanning Ch. 0 through Ch. 15: incl.
      Ch. 0.6/0.9 status-guarded .ST >= GOOD AND .CV >= 600.0 cutoff, Ch. 1.1.1
      Unit Phase A_PV completion wait, Ch. 2.5.4 Class '$' Shortcut PID1$GAIN.CV,
      Ch. 3.4.3 Cross-Controller .CST >= GOOD guard, Ch. 4.1.1 Stored Assignment
@@ -138,9 +138,11 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      Ch. 8.4 Problem 6 4-clause FIC_101 > 50 gpm closed-loop permissive,
      Ch. 9 CASCADE_201 4-block closed-loop readiness & Slave SP_HI_LIM clamp,
      Ch. 10 FIC_101 ISEL1 2oo3 quorum + OP_SELECT=0 + PID1 != LO permissive,
-     Ch. 11 3WT-0001-NEUT TP006=15% OR TP002=80% TRANSFER termination, &
-     Ch. 12 '//CM_FEED_XV/ALARMS.F_MACK' := 1; mass acknowledge)
-   - Mode 3: Fix the Bug (31 drills — spanning Ch. 0 through Ch. 12: incl.
+     Ch. 11 3WT-0001-NEUT TP006=15% OR TP002=80% TRANSFER termination,
+     Ch. 12 '//CM_FEED_XV/ALARMS.F_MACK' := 1; mass acknowledge, Ch. 13
+     EDC1/SENTINEL.CV = TRUE, Ch. 14 TOTALIZER 0.75 * PID_SP_HI_LIM & RTO1/SP := 0.25,
+     and Ch. 15 two-clause REQUEST=0 AND PROMPT_BOOL=1 & REQUEST := 4015)
+   - Mode 3: Fix the Bug (36 drills — spanning Ch. 0 through Ch. 15: incl.
      Ch. 0.9 3-bug CAS_SP := 'vlvnc-sp:CLOSE';, Ch. 1.1.1 3-tier Unit Phase
      A_COMMAND action fix, Ch. 2.4.1 CND '=' vs ':=' fix, Ch. 3.1/3.4.3 illegal
      '/* */' & MODE.TARGET := LO fix, Ch. 4.1.2 step-scoped PENDING_CONFIRMS +
@@ -151,12 +153,15 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      read-only A_PV, Ch. 8.1.3.6 '//CM_TANK_WT/AI1/OUT.CV >= 4500.0' vs
      AO1/OUT.CV + '>= GOOD', Ch. 9.2 CTLSL1 AUTO mode & zero SELECTED parameter,
      Ch. 10.2 ISEL1 underscore 'IN_1' + '>= GOOD' + OP_SELECT=0, Ch. 11.6
-     SPLTR1 non-existent MAN mode & underscore 'OUT_1.CV', & Ch. 12.1.1
-     read-only ALARMS[1].NALM vs ALARMS.F_MACK := 1;)
-   - Mode 4: On-Line Tree (8 live presets + 12 live controls incl. 3WT-0001,
-     AI1/FIELD_VAL, AO1/OUT, and cross-controller LIC_201 .CST)
+     SPLTR1 non-existent MAN mode & underscore 'OUT_1.CV', Ch. 12.1.1
+     read-only ALARMS[1].NALM vs ALARMS.F_MACK := 1;, Ch. 13 EDC1/FORCE_SP_VAL,
+     Ch. 14 INT1 [not INTG1] & LL1 [not LDLG1], and Ch. 15 stale PROMPT_BOOL
+     guard & REQUEST.CV := 4215 [never := 0!])
+   - Mode 4: On-Line Tree (11 live presets + 19 live controls incl. 3WT-0001,
+     AI1/FIELD_VAL, AO1/OUT, LIC_201 .CST, EDC1/SENTINEL & CMD_D, INT1/OUT & .ST,
+     and Phase REQUEST & PROMPT_BOOL)
 
-3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v7.0):
+3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v7.1):
    Full zero-fluff engineering textbook: Deep Chapter 0 Foundation (0.1–0.9:
    4-Pane screen, 6 Building Blocks, Nesting SVG, Physical Signal Path w/ mA math,
    Dual-Chain Parameter Decoder 0.5, Status .ST w/ broken wire trace, Modes
@@ -611,9 +616,9 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
       Ch. 11 WS 11A/11B/11C [13 Labs / 39 Checkpoints + Tab 5 9-Stage Batch Lifecycle & Operating Windows, Clickable SFC Step X-Ray, EM<->CM Bridge, Fig. 11.1B, Sec. 11.2.1/11.3.3/11.4.0/11.4.2/11.5.2, Cases 11A–11F, 8-Problem Drill, MONITOR SM_BYPASS, OPR_CMD_MASK=63 hazard, SPLTR1 BAL_TIME=60s &
       AI02RMP step-through benches + d32/b34/x30]; Ch. 12 WS 12A/12B/12C [12 Labs / 36 Checkpoints + GEM Sub-Badges,
       Quick Online View trap, 4-Tier ALARMS[1] tie-break & F_ENAB/-NIU suppression benches + d33/b35/x31])!
-  * reference.html & rebuilt reference.pdf (Chapters 0–15 + 15-Block table + 48-WS / 197-Lab / 108-Drill sync, 12 pages)
+  * reference.html & rebuilt reference.pdf (Chapters 0–15 + 15-Block table + 48-WS / 197-Lab / 114-Drill sync, 12 pages)
   * index.html (Visual Explorer — 12 modules / 38 views, 48 workshops / 197 guided labs / 536 auto-checked checkpoints, 100% E2E verified)
-  * ex.html (Expression Forge — 108 self-tested drills: 36 Decode, 38 Build, 34 Bug Hunt + Mode 4 + case-sensitive Named-Set Complete Section)
+  * ex.html (Expression Forge — 114 self-tested drills: 38 Decode, 40 Build, 36 Bug Hunt + Mode 4 Ch. 13–15 live tags + case-sensitive Named-Set Complete Section)
   * DELTAV_VERIFIED_FACTS.md (Sections 1–16 verified directly vs Emerson PDFs), README.md, explain_further.txt, WHERE_WE_ARE.txt
 - Copilot setup (2026-12-05): COPILOT_SETUP.txt & .vscode/settings.json present for any PC.
 
@@ -632,7 +637,7 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
        -> We can plug those exact expressions straight into Ch. 11, Visual
           Explorer Module 6, and Expression Forge!
 
-[PHASE 5] Completed in Edition v7.0 + Future Plant Cold-Read Options:
+[PHASE 5] Completed in Edition v7.1 + Future Plant Cold-Read Options:
        - [DONE in Ch. 13 / CM_AGIT_403 & FIC_506!] EDC Multistate Device Control, DCC Multistate Interlock/Force SP & AT 16-Condition Top-Down Priority Lab
        - [DONE in Ch. 14 / EM_FLOW_TOT!] Official TOTALIZER EM, INT Two-Stage & PCT_INCL Totalizer, RTO Ratio, BG Bias/Gain & LL + DT -> PID/FF_VAL Dynamic Feedforward Lab
        - [DONE in Ch. 15 / ARB_SYNC_15!] Multi-Unit 40nn/42nn Arbitration, 52nn/55nn Partner Sync, 34nn Operator Prompts, LOGEVENT, Class Inheritance & UMC_fp Consolidated Unit Alarms Lab

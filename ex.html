@@ -479,11 +479,13 @@
     grid-template-columns: 1.15fr 0.85fr;
     gap: 14px;
   }
+  .sandbox-grid > * { min-width: 0; }
   .tag-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px 8px;
     padding: 7px 0;
     border-bottom: 1px solid rgba(148, 163, 184, 0.15);
     font-size: 12.5px;
@@ -494,12 +496,14 @@
     color: #7dd3fc;
     font-weight: 700;
     cursor: pointer;
+    word-break: break-all;
   }
   .tag-name:hover { text-decoration: underline; }
   .tag-controls {
     display: flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
   }
   .tag-controls input[type="range"] { width: 95px; accent-color: #38bdf8; }
   .tag-controls select {
@@ -510,6 +514,7 @@
     padding: 3px 6px;
     font-family: var(--mono);
     font-size: 12px;
+    max-width: 100%;
   }
 
   .tree-box {
@@ -1353,6 +1358,43 @@ const DECODE_DRILLS = [
       { text: "Because PROMPT_BOOL automatically resets to -999 at the end of every controller scan.", ok: false }
     ],
     takeaway: "Memorize the Batch Executive REQUEST family (Batch Tutorial pp. 101–108, 150): 40nn Acquire, 42nn Release, 52nn Send Sync, 55nn Wait Sync, 32nn..35nn Prompts — ONLY Batch Exec clears REQUEST.CV to 0, and every prompt transition MUST guard with ('^/REQUEST.CV' = 0) AND ...!"
+  },
+  {
+    id: "d37",
+    level: "Decode 37 • Analog Tracking (AT1) Top-Down Priority, Zero IN_1 Pins & Hold in Manual (Ch. 13.5 & Course 7017 pp. 301–309)",
+    title: "Why Row 1 Must Always Be 0.0% E-Stop Inside an Analog Tracking (AT) Block",
+    context: "Monitoring FIC_506's Analog Tracking override status inside a supervisory Condition block (Section 13.5)",
+    tokens: [
+      { t: "('//FIC_506/AT1/OUT_D.CV' = TRUE)", cls: "tok-path", tip: "Like CND and DCC (CMD_IN_D), AT1 has zero IN_1 input wires (FDBK_IN is its sole default left-wall pin, Course 7017 p. 301) and sets OUT_D = True whenever any of its 16 internal condition expressions is active!" },
+      { t: "AND ('//FIC_506/AT1/OUT.CV' = 0.0)", cls: "tok-path", tip: "AT1 evaluates priority in DECREASING order from Condition 1 at the top downward (p. 304) — placing 0.0% E-Stop at Row 1 guarantees emergency shutoff beats lower-priority operational clamps!" },
+      { t: "AND ('//FIC_506/AT1/FIRST_OUT.CV' > 0)", cls: "tok-num", tip: "FIRST_OUT latches the binary bit (1, 2, 4...) of whichever row tripped first; if that row has Hold in Manual checked, downstream PID1 stays in MAN when the trip clears!" }
+    ],
+    question: "On FIC_506/AT1, Condition 1 (Row 1, Track = 35.0% Warmup) and Condition 3 (Row 3, Track = 0.0% E-Stop) both evaluate True on the same scan, and Condition 1 has Hold in Manual checked. What happens?",
+    options: [
+      { text: "AT1 outputs 35.0% (because priority decreases from Condition 1 downward — a Case 13B hazard proving why 0.0% E-Stop must sit at Row 1!), and when both conditions clear, Hold in Manual leaves PID1 in MAN awaiting operator review!", ok: true },
+      { text: "AT1 outputs 0.0% because it automatically picks the lowest numeric Track Value across IN_1 through IN_16 wires.", ok: false },
+      { text: "AT1 averages 35.0% and 0.0% to 17.5% and forces PID1 into Out of Service (OS).", ok: false },
+      { text: "AT1 rejects both rows until an operator writes 0 to FIRST_OUT.CV.", ok: false }
+    ],
+    takeaway: "Like CND and DCC (CMD_IN_D), AT has zero IN_1 input pins (only FDBK_IN on the left wall, Course 7017 p. 301) and evaluates priority top-down from Condition 1 — always put 0.0% emergency trips at Row 1 and enable Hold in Manual when unattended AUTO resumption is unsafe!"
+  },
+  {
+    id: "d38",
+    level: "Decode 38 • Multi-Unit Valve Isolation Before 4215 Release & Class Inheritance (Ch. 15.2–15.4 & Batch Tutorial pp. 16, 107)",
+    title: "Confirming Unit Alias #COLOR_IN_VLV# Closed Before Releasing Shared Header Equipment ID 15",
+    context: "Found on the transition leading into final release step S60_REL_4215 inside Unit Phase CHG_COLOR (Section 15.3)",
+    tokens: [
+      { t: "('#COLOR_IN_VLV#/PV.CV' = 'vlvnc-pv:CLOSED')", cls: "tok-set", tip: "Unit Alias #COLOR_IN_VLV# resolves at runtime to UM_BLEND_500's XV_COLOR_500 (invisible to static Explorer References — search with F3 Find!). Proving CLOSED before 4215 prevents cross-batch mixing!" },
+      { t: "AND ('^/REQUEST.CV' = 0)", cls: "tok-path", tip: "Confirms the 5203/5503 partner handshake finished and Batch Executive cleared REQUEST.CV to 0 before the next step posts '^/REQUEST.CV' := 4215; to release COLOR_HEADER (EqID 15)!" }
+    ],
+    question: "Why must CHG_COLOR confirm '#COLOR_IN_VLV#/PV.CV' = 'vlvnc-pv:CLOSED' BEFORE posting '^/REQUEST.CV' := 4215;, and why would editing a tuning default on a Module Class skip one blender instance?",
+    options: [
+      { text: "As soon as 4215 releases Equipment ID 15, queued rival UM_BLEND_600 acquires COLOR_HEADER and opens XV_COLOR_600 (cross-contaminating batches if XV_COLOR_500 is still open!); and a Class edit skips any instance where Use default value from library object is unchecked!", ok: true },
+      { text: "Writing '^/REQUEST.CV' := 0; automatically closes all Equipment Needed valves and forces every Template copy to inherit Class updates.", ok: false },
+      { text: "DeltaV Explorer's Right-Click > References automatically blocks 4215 whenever an #ALIAS# valve is open.", ok: false },
+      { text: "4215 acquires Equipment ID 15 while 4015 releases it.", ok: false }
+    ],
+    takeaway: "Always confirm isolation valves CLOSED before posting 42nn Release (never write 0 directly to REQUEST.CV!), search Unit Aliases (#ALIAS#) with F3 Find, and verify Use default value from library object (Batch Tutorial p. 16) when propagating Class updates!"
   }
 ];
 
@@ -1810,12 +1852,15 @@ const BUILD_DRILLS = [
     id: "b37",
     level: "Forge 37 • Official TOTALIZER EM 75% Fast Charge Setpoint Calculation (Ch. 14.1 & Batch Tutorial p. 35)",
     kind: "assign",
-    title: "Stamp 75% of PID_SP_HI_LIM Into Subordinate FLOW_CONTRO_1/PID1/CAS_IN",
-    prompt: "Inside COMMAND_00001 (Totalize_fast) of Emerson's official TOTALIZER Equipment Module Class (Batch Tutorial p. 35, Section 14.1), write the Action assignment setting subordinate '^/FLOW_CONTRO_1/PID1/CAS_IN.CV' to 0.75 multiplied by '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV'.",
+    title: "Stamp 75% of PID_SP_HI_LIM Into Subordinate FLOW_CONTRO_1 Setpoint",
+    prompt: "Inside COMMAND_00001 (Totalize_fast) of Emerson's official TOTALIZER Equipment Module Class (Batch Tutorial p. 35, Section 14.1 & 14.3B), write the Action assignment setting subordinate '^/FLOW_CONTRO_1/PID1/CAS_IN.CV' (or promoted front-door '^/FLOW_CONTRO_1/PID_CAS_IN.CV') to 0.75 multiplied by '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV'.",
     hint: "'^/FLOW_CONTRO_1/PID1/CAS_IN.CV' := 0.75 * '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';",
-    chips: ["'^/FLOW_CONTRO_1/PID1/CAS_IN.CV'", ":=", "0.75", "*", "'^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';", "0.25"],
+    chips: ["'^/FLOW_CONTRO_1/PID1/CAS_IN.CV'", "'^/FLOW_CONTRO_1/PID_CAS_IN.CV'", ":=", "0.75", "*", "'^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';"],
     canon: "'^/FLOW_CONTRO_1/PID1/CAS_IN.CV' := 0.75 * '^/FLOW_CONTRO_1/PID_SP_HI_LIM.CV';",
-    validate: (norm) => norm === "'^/flow_contro_1/pid1/cas_in.cv':=0.75*'^/flow_contro_1/pid_sp_hi_lim.cv'" || norm === "'^/flow_contro_1/pid1/cas_in.cv':='^/flow_contro_1/pid_sp_hi_lim.cv'*0.75"
+    validate: (norm) => norm === "'^/flow_contro_1/pid1/cas_in.cv':=0.75*'^/flow_contro_1/pid_sp_hi_lim.cv'"
+      || norm === "'^/flow_contro_1/pid1/cas_in.cv':='^/flow_contro_1/pid_sp_hi_lim.cv'*0.75"
+      || norm === "'^/flow_contro_1/pid_cas_in.cv':=0.75*'^/flow_contro_1/pid_sp_hi_lim.cv'"
+      || norm === "'^/flow_contro_1/pid_cas_in.cv':='^/flow_contro_1/pid_sp_hi_lim.cv'*0.75"
   },
   {
     id: "b38",
@@ -1830,6 +1875,28 @@ const BUILD_DRILLS = [
       const s = norm.replace(/[()]/g, "");
       return s === "'^/request.cv'=0and'^/prompt_bool.cv'=1" || s === "'^/request.cv'=0and'^/prompt_bool.cv'=true";
     }
+  },
+  {
+    id: "b39",
+    level: "Forge 39 • Acquiring Shared Header Equipment ID 15 via Phase REQUEST (Ch. 15.2 & Batch Tutorial p. 104)",
+    kind: "assign",
+    title: "Post Batch Executive Arbitration Acquire Code 4015 for COLOR_HEADER",
+    prompt: "At the start of Unit Phase CHG_COLOR on UM_BLEND_500 (Batch Tutorial p. 104, Section 15.2), write the SFC Step Action requesting ownership of shared transfer header COLOR_HEADER (Equipment ID = 15) by stamping 4015 into '^/REQUEST.CV'.",
+    hint: "'^/REQUEST.CV' := 4015;",
+    chips: ["'^/REQUEST.CV'", ":=", "4015;", "4215;", "5201;", "="],
+    canon: "'^/REQUEST.CV' := 4015;",
+    validate: (norm) => norm === "'^/request.cv':=4015"
+  },
+  {
+    id: "b40",
+    level: "Forge 40 • Writing Ratio Controller Setpoint on RTO1 (Ch. 14.2 & FBR p. 261)",
+    kind: "assign",
+    title: "Stamp a 0.25 Additive-to-Wild Ratio Setpoint Into CM_RATIO/RTO1/SP",
+    prompt: "Inside an Equipment Module setup step configuring continuous in-line blender CM_RATIO (FBR p. 261, Section 14.2, where OUT = IN_1 * SP * GAIN), write the Action assignment stamping 0.25 into '//CM_RATIO/RTO1/SP.CV'.",
+    hint: "'//CM_RATIO/RTO1/SP.CV' := 0.25;",
+    chips: ["'//CM_RATIO/RTO1/SP.CV'", "'//CM_RATIO/RTO1/IN_1.CV'", ":=", "0.25;", "1.0;", "="],
+    canon: "'//CM_RATIO/RTO1/SP.CV' := 0.25;",
+    validate: (norm) => norm === "'//cm_ratio/rto1/sp.cv':=0.25"
   }
 ];
 
@@ -2272,6 +2339,30 @@ const DEBUG_DRILLS = [
       const s = norm.replace(/[()]/g, "");
       return s === "'^/request.cv'=0and'^/prompt_bool.cv'=1" || s === "'^/request.cv'=0and'^/prompt_bool.cv'=true";
     }
+  },
+  {
+    id: "x35",
+    level: "Bug Hunt 35 • Invalid LDLG1 Block Mnemonic Breaks Dynamic Feedforward Download (Ch. 14.2 & FBR p. 197)",
+    kind: "assign",
+    title: "Download Rejects '//TIC_301/LDLG1/FOLLOW.CV' With Unresolved Block Reference!",
+    symptom: "To activate dynamic lead/lag timing compensation (LEAD_TIME = Tm, LAG_TIME = Td, GAIN = -KL/KM) feeding PID1/FF_VAL, an engineer wrote FALSE to LDLG1/FOLLOW.CV — failing download because no LDLG block exists in DeltaV! Fix the block instance path to Emerson's official 2-letter Lead/Lag mnemonic LL1.",
+    buggy: "'//TIC_301/LDLG1/FOLLOW.CV' := FALSE;",
+    whyBug: "Per Official FBR p. 197 and Course 7017 p. 96 (Section 14.2), DeltaV's Lead/Lag function block mnemonic is strictly LL (default instance LL1), never LDLG! Setting LL1/FOLLOW.CV := FALSE activates full lead/lag dynamic phase compensation.",
+    chips: ["'//TIC_301/LL1/FOLLOW.CV'", ":=", "FALSE;", "TRUE;", "="],
+    canon: "'//TIC_301/LL1/FOLLOW.CV' := FALSE;",
+    validate: (norm) => norm === "'//tic_301/ll1/follow.cv':=false" || norm === "'//tic_301/ll1/follow.cv':=0"
+  },
+  {
+    id: "x36",
+    level: "Bug Hunt 36 • Writing 0 Directly to REQUEST.CV Locks Shared COLOR_HEADER Forever (Ch. 15.2 & Batch Tutorial p. 106)",
+    kind: "assign",
+    title: "UM_BLEND_600 Waits Forever at 4015 Because UM_BLEND_500 Cleared REQUEST.CV := 0 Manually!",
+    symptom: "At the end of CHG_COLOR (after confirming XV_COLOR_500 CLOSED), a programmer wrote '^/REQUEST.CV' := 0; thinking that released COLOR_HEADER (Equipment ID = 15). Instead, Batch Executive never received a release command and kept EqID 15 permanently locked! Fix the assignment to send official Release code 4215.",
+    buggy: "'^/REQUEST.CV' := 0;",
+    whyBug: "Per Batch Tutorial pp. 106–108 (Section 15.2), phase logic must NEVER write 0 to REQUEST.CV in a production environment! Write '^/REQUEST.CV' := 4215; to release Equipment ID 15 and let the Batch Executive clear REQUEST.CV back to 0.",
+    chips: ["'^/REQUEST.CV'", ":=", "4215;", "4015;", "0;", "="],
+    canon: "'^/REQUEST.CV' := 4215;",
+    validate: (norm) => norm === "'^/request.cv':=4215"
   }
 ];
 
@@ -2512,6 +2603,11 @@ function diagnoseDeltaVSyntax(raw, expectedKind) {
     return { ok: false, msg: "Verified Status Trap (CONFIG p. 81): '= GOOD' only matches GoodNonCascade (128..191) and misses GoodCascade (192..255)! Always write '>= GOOD'." };
   }
 
+  // Catch illegal manual write of 0 to Phase REQUEST.CV (Batch Tutorial p. 106 • Ch. 15.2)
+  if (expectedKind === "assign" && /request(\.cv)?'\s*:=\s*0\b/i.test(s)) {
+    return { ok: false, msg: "Batch Executive Protocol Error (Batch Tutorial p. 106 • Ch. 15.2): NEVER write 0 directly to REQUEST.CV in production! Only the Batch Executive clears REQUEST.CV to 0 — write the 4-digit release code (e.g., 4215 to release Equipment ID 15) instead!" };
+  }
+
   // Warn specifically on testing PROMPT_BOOL/INT/FLOAT/STRING in a condition without REQUEST.CV = 0 (Batch Tutorial p. 150)
   if (expectedKind === "cond" && /prompt_(bool|int|float|string)\b/i.test(s) && !/request(\.cv)?'/i.test(s)) {
     return { ok: false, msg: "Stale Prompt Engineering Trap (Batch Tutorial p. 150 • Ch. 15.2): PROMPT_BOOL/INT/FLOAT/STRING retains the prior batch's stale answer while REQUEST is pending! Always guard with ('^/REQUEST.CV' = 0) AND ...!" };
@@ -2564,7 +2660,13 @@ const app = {
     "//3WT-0001-AI001/PV.ST": "GOOD",
     "//3WT-0001-AI001/AI1/OUT.ST": "GOOD",
     "^/TP001_VALUE.CV": 50.0,
-    "//3WT-0001-NEUT/HOLD_REQ.CV": 1
+    "//3WT-0001-NEUT/HOLD_REQ.CV": 1,
+    "//CM_AGIT_403/EDC1/SENTINEL.CV": 0,
+    "//CM_AGIT_403/EDC1/CMD_D.CV": 10,
+    "^/TOTAL_FLOW_1/INT1/OUT.CV": 200.0,
+    "^/TOTAL_FLOW_1/INT1/OUT.ST": "GOOD",
+    "^/REQUEST.CV": 0,
+    "^/PROMPT_BOOL.CV": 1
   },
   sandboxExpr: "('//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS) AND ('//CM_TANK_WT/AI1/OUT.ST' >= GOOD) AND ('//CM_TANK_WT/AI1/OUT.CV' - '^/START_WT.CV' < '^/TARGET_WT.CV')"
 };
@@ -2938,7 +3040,10 @@ function renderSandboxMode(stage) {
     { name: "3WT-0001 Disch pH Trip (CND3)", expr: "('//3WT-0001-AI001/PV.CV' < 6.0) OR ('//3WT-0001-AI001/PV.CV' > 10.0) OR ('//3WT-0001-AI001/PV.ST' <= BAD)" },
     { name: "3WT-0001 Xfer Start & Lock", expr: "('//3WT-0001-LI001/PV.CV' >= '^/TP001_VALUE.CV') AND ('//3WT-0001-NEUT/HOLD_REQ.CV' = False)" },
     { name: "AI1 Field % vs MAN Override", expr: "('//CM_TANK_WT/AI1/OUT.CV' >= 300.0) AND ('//CM_TANK_WT/AI1/FIELD_VAL.CV' >= 25.0)" },
-    { name: "Cross-Ctrl (.CST) + AO1%", expr: "('//LIC_201/AI1/OUT.CST' >= GOOD) AND ('//CM_TANK_WT/AO1/OUT.CV' <= 75.0)" }
+    { name: "Cross-Ctrl (.CST) + AO1%", expr: "('//LIC_201/AI1/OUT.CST' >= GOOD) AND ('//CM_TANK_WT/AO1/OUT.CV' <= 75.0)" },
+    { name: "Ch.13 EDC1 Passive & Healthy", expr: "('//CM_AGIT_403/EDC1/SENTINEL.CV' = FALSE) AND ('//CM_AGIT_403/EDC1/CMD_D.CV' = 10)" },
+    { name: "Ch.14 INT1 200L Quality Gate", expr: "('^/TOTAL_FLOW_1/INT1/OUT.CV' >= 200.0) AND ('^/TOTAL_FLOW_1/INT1/OUT.ST' >= GOOD)" },
+    { name: "Ch.15 Prompt 3401 Safe Guard", expr: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)" }
   ];
 
   const ev = evalSandboxExpression(app.sandboxExpr);
@@ -3072,6 +3177,60 @@ function renderSandboxMode(stage) {
             <div class="tag-controls">
               <select data-strtag="//LIC_201/AI1/OUT.CST">
                 ${["GOOD", "GoodCascade", "BAD"].map(s => `<option value="${s}" ${app.tags["//LIC_201/AI1/OUT.CST"] === s ? "selected" : ""}>${s}${s === "BAD" ? " (Comms Lost ✗)" : ""}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'//CM_AGIT_403/EDC1/SENTINEL.CV'">'//CM_AGIT_403/EDC1/SENTINEL.CV'</span>
+            <div class="tag-controls">
+              <select data-numsel="//CM_AGIT_403/EDC1/SENTINEL.CV">
+                <option value="0" ${app.tags["//CM_AGIT_403/EDC1/SENTINEL.CV"] === 0 ? "selected" : ""}>0 (False / Healthy)</option>
+                <option value="1" ${app.tags["//CM_AGIT_403/EDC1/SENTINEL.CV"] === 1 ? "selected" : ""}>1 (TRUE / Fault!)</option>
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'//CM_AGIT_403/EDC1/CMD_D.CV'">'//CM_AGIT_403/EDC1/CMD_D.CV'</span>
+            <div class="tag-controls">
+              <select data-numsel="//CM_AGIT_403/EDC1/CMD_D.CV">
+                <option value="10" ${app.tags["//CM_AGIT_403/EDC1/CMD_D.CV"] === 10 ? "selected" : ""}>10 (STOP Passive 0+10)</option>
+                <option value="1" ${app.tags["//CM_AGIT_403/EDC1/CMD_D.CV"] === 1 ? "selected" : ""}>1 (SLOW Active)</option>
+                <option value="2" ${app.tags["//CM_AGIT_403/EDC1/CMD_D.CV"] === 2 ? "selected" : ""}>2 (FAST Active)</option>
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'^/TOTAL_FLOW_1/INT1/OUT.CV'">'^/TOTAL_FLOW_1/INT1/OUT.CV'</span>
+            <div class="tag-controls">
+              <input type="range" min="0" max="220" step="5" value="${app.tags["^/TOTAL_FLOW_1/INT1/OUT.CV"]}" data-numtag="^/TOTAL_FLOW_1/INT1/OUT.CV" />
+              <span>${app.tags["^/TOTAL_FLOW_1/INT1/OUT.CV"]} L</span>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'^/TOTAL_FLOW_1/INT1/OUT.ST'">'^/TOTAL_FLOW_1/INT1/OUT.ST'</span>
+            <div class="tag-controls">
+              <select data-strtag="^/TOTAL_FLOW_1/INT1/OUT.ST">
+                ${["GOOD", "UNC", "BAD"].map(s => `<option value="${s}" ${app.tags["^/TOTAL_FLOW_1/INT1/OUT.ST"] === s ? "selected" : ""}>${s}${s === "UNC" ? " (PCT_INCL 25-75% ?)" : s === "BAD" ? " (PCT_INCL <25% ✗)" : " (>75% ✓)"}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'^/REQUEST.CV'">'^/REQUEST.CV'</span>
+            <div class="tag-controls">
+              <select data-numsel="^/REQUEST.CV">
+                <option value="0" ${app.tags["^/REQUEST.CV"] === 0 ? "selected" : ""}>0 (Exec Cleared ✓)</option>
+                <option value="3401" ${app.tags["^/REQUEST.CV"] === 3401 ? "selected" : ""}>3401 (Prompt Pending!)</option>
+                <option value="4015" ${app.tags["^/REQUEST.CV"] === 4015 ? "selected" : ""}>4015 (Acquire EqID 15)</option>
+                <option value="5502" ${app.tags["^/REQUEST.CV"] === 5502 ? "selected" : ""}>5502 (Wait Sync 02)</option>
+              </select>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag-name" data-tag="'^/PROMPT_BOOL.CV'">'^/PROMPT_BOOL.CV'</span>
+            <div class="tag-controls">
+              <select data-numsel="^/PROMPT_BOOL.CV">
+                <option value="1" ${app.tags["^/PROMPT_BOOL.CV"] === 1 ? "selected" : ""}>1 (YES / Product)</option>
+                <option value="0" ${app.tags["^/PROMPT_BOOL.CV"] === 0 ? "selected" : ""}>0 (NO / Waste)</option>
               </select>
             </div>
           </div>
