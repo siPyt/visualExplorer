@@ -298,6 +298,7 @@
     background: var(--canvas-bg);
     overflow: hidden;
     cursor: grab;
+    min-height: 80px;
   }
   .canvas-wrap:active { cursor: grabbing; }
   svg#schematic {
@@ -380,6 +381,7 @@
   /* Right Inspector Drawer */
   aside.inspector {
     width: 350px;
+    min-width: 100px;
     background: var(--bg-panel);
     border-left: 1px solid var(--border-ui);
     display: flex;
@@ -646,12 +648,13 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    min-width: 120px;
     min-height: 0;
   }
   .param-view-dock {
     height: 196px;
     flex-shrink: 0;
+    max-height: calc(100% - 80px);
     background: #f8fafc;
     border-top: 2px solid #475569;
     display: none;
@@ -660,6 +663,25 @@
     font-family: Tahoma, "Segoe UI", Arial, sans-serif;
   }
   .param-view-dock.open { display: flex; }
+  .pane-divider {
+    flex: 0 0 8px;
+    background: #475569;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .pane-divider:hover, .pane-divider:focus-visible {
+    background: #38bdf8;
+    outline: none;
+  }
+  .pane-divider.horizontal {
+    height: 8px;
+    cursor: row-resize;
+  }
+  .lab-runner-pane:not(.open) + .pane-divider { display: none; }
+  [data-hierarchy-divider]:hover, [data-hierarchy-divider]:focus-visible {
+    fill: #38bdf8;
+    outline: none;
+  }
   .pv-titlebar {
     background: linear-gradient(90deg, #1e293b, #334155);
     color: #f8fafc;
@@ -725,7 +747,8 @@
   /* Interactive 15-Workshop Engineering Lab Runner Drawer */
   .lab-runner-pane {
     width: 374px;
-    flex-shrink: 0;
+    min-width: 100px;
+    flex-shrink: 1;
     background: #0f172a;
     border-right: 1px solid #334155;
     display: none;
@@ -1479,6 +1502,9 @@
     <div class="lr-body" id="labRunnerBody"></div>
   </aside>
 
+  <div class="pane-divider" id="labRunnerDivider" role="separator" tabindex="0"
+       aria-label="Resize Lab Runner" aria-controls="labRunnerPane" aria-orientation="vertical"
+       title="Drag to resize the Lab Runner"></div>
   <div class="workspace-center">
     <div class="canvas-wrap" id="canvasWrap">
       <svg id="schematic" xmlns="http://www.w3.org/2000/svg">
@@ -1523,6 +1549,9 @@
     </div>
 
     <section class="param-view-dock" id="paramViewDock">
+      <div class="pane-divider horizontal" id="paramViewDivider" role="separator" tabindex="0"
+           aria-label="Resize Parameter View" aria-controls="paramViewDock" aria-orientation="horizontal"
+           title="Drag to resize the Parameter View"></div>
       <div class="pv-titlebar">
         <span id="pvTitleLabel">📋 Official Control Studio Parameter View (View → ☑ Parameter View)</span>
         <div class="pv-tabs">
@@ -1550,6 +1579,9 @@
     </section>
   </div>
 
+  <div class="pane-divider" id="inspectorDivider" role="separator" tabindex="0"
+       aria-label="Resize Inspector" aria-controls="inspector" aria-orientation="vertical"
+       title="Drag to resize the Inspector"></div>
   <aside class="inspector" id="inspector">
     <div class="insp-header">
       <div class="insp-type" id="inspType">DELTAV INSPECTOR</div>
@@ -3719,6 +3751,93 @@ function renderPattern4(vp, d) {
 // =========================================================================
 // 4A-5. TAB 5 COMBO: UNIFIED CONTROL STUDIO WORKSTATION VIEW (ALL 4 PATTERNS)
 // =========================================================================
+let comboHierarchyDelta = 0;
+
+function makeComboPanes(root, hierarchyStart, originalWidth) {
+  const hierarchyNodes = Array.from(root.children).slice(hierarchyStart);
+  const hierarchyClipRect = el("rect", { x: 20, y: 50, height: 756 });
+  const diagramClipRect = el("rect", { y: 50, height: 756 });
+  const defs = el("defs");
+  const hierarchyClip = el("clipPath", { id: "comboHierarchyClip", clipPathUnits: "userSpaceOnUse" });
+  const diagramClip = el("clipPath", { id: "comboDiagramClip", clipPathUnits: "userSpaceOnUse" });
+  hierarchyClip.appendChild(hierarchyClipRect);
+  diagramClip.appendChild(diagramClipRect);
+  defs.append(hierarchyClip, diagramClip);
+  root.appendChild(defs);
+
+  const hierarchy = el("g", { "clip-path": "url(#comboHierarchyClip)" });
+  hierarchyNodes.forEach(node => hierarchy.appendChild(node));
+  root.appendChild(hierarchy);
+  const diagramClipGroup = el("g", { "clip-path": "url(#comboDiagramClip)" });
+  const diagram = el("g", { "data-combo-diagram": "" });
+  diagramClipGroup.appendChild(diagram);
+  root.appendChild(diagramClipGroup);
+
+  const handle = el("rect", {
+    y: 50, width: 8, height: 756, fill: "#64748b", cursor: "col-resize",
+    tabindex: 0, role: "separator", "aria-label": "Resize Hierarchy View",
+    "aria-orientation": "vertical", "aria-valuemin": 100, "aria-valuemax": 380,
+    "data-hierarchy-divider": "", style: "touch-action:none"
+  });
+  handle.appendChild(el("title", {}, "Drag to resize the Hierarchy View"));
+  root.appendChild(handle);
+  const rects = hierarchyNodes.filter(node => node.tagName.toLowerCase() === "rect");
+  const watchLine = hierarchyNodes.find(node => node.tagName.toLowerCase() === "line");
+  const rightValues = hierarchyNodes.filter(node => node.getAttribute("text-anchor") === "end")
+    .map(node => [node, Number(node.getAttribute("x"))]);
+  const initialDiagramX = 20 + originalWidth + 8;
+
+  function resize(width) {
+    width = Math.max(100, Math.min(380, width));
+    comboHierarchyDelta = width - originalWidth;
+    hierarchyClipRect.setAttribute("width", width);
+    rects[0].setAttribute("width", width);
+    rects[1].setAttribute("width", width - 2);
+    if (rects[2]) rects[2].setAttribute("width", width - 2);
+    if (watchLine) watchLine.setAttribute("x2", 20 + width);
+    rightValues.forEach(([node, x]) => node.setAttribute("x", x + comboHierarchyDelta));
+    const diagramX = 20 + width + 8;
+    const scale = Math.min(1, (1408 - diagramX) / (1408 - initialDiagramX));
+    diagramClipRect.setAttribute("x", diagramX);
+    diagramClipRect.setAttribute("width", 1408 - diagramX);
+    diagram.setAttribute("transform", `translate(${diagramX - initialDiagramX * scale}, ${50 * (1 - scale)}) scale(${scale})`);
+    handle.setAttribute("x", 20 + width);
+    handle.setAttribute("aria-valuenow", Math.round(width));
+  }
+
+  resize(originalWidth + comboHierarchyDelta);
+  handle.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    resize(originalWidth + comboHierarchyDelta + (event.key === "ArrowRight" ? 10 : -10));
+  });
+  handle.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const svg = document.getElementById("schematic");
+    const startX = event.clientX;
+    const startWidth = originalWidth + comboHierarchyDelta;
+    svg.setPointerCapture(event.pointerId);
+    function move(moveEvent) {
+      if (moveEvent.pointerId === event.pointerId) {
+        resize(startWidth + (moveEvent.clientX - startX) / state.zoom);
+      }
+    }
+    function finish(endEvent) {
+      if (endEvent.pointerId !== event.pointerId) return;
+      svg.removeEventListener("pointermove", move);
+      svg.removeEventListener("pointerup", finish);
+      svg.removeEventListener("pointercancel", finish);
+      svg.removeEventListener("lostpointercapture", finish);
+    }
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerup", finish);
+    svg.addEventListener("pointercancel", finish);
+    svg.addEventListener("lostpointercapture", finish);
+  });
+  return diagram;
+}
+
 function renderPattern5Combo(vp, d) {
   const showLens = Boolean(state.showComboLens);
 
@@ -3749,6 +3868,7 @@ function renderPattern5Combo(vp, d) {
   // -----------------------------------------------------------------------
   // PANE 1 (FAR LEFT): CONTROL STUDIO HIERARCHY EXPLORER TREE
   // -----------------------------------------------------------------------
+  const hierarchyStart = vp.children.length;
   vp.appendChild(el("rect", { x: 20, y: 50, width: 178, height: 756, rx: 3, fill: "#ffffff", stroke: "#64748b", "stroke-width": 1.4 }));
   vp.appendChild(el("rect", { x: 21, y: 51, width: 176, height: 24, fill: "#e2e8f0" }));
   vp.appendChild(el("text", { x: 28, y: 67, "font-size": 10.5, "font-weight": 800, fill: "#0f172a" }, "Explorer — EM_TANK_CHARGE"));
@@ -3802,6 +3922,8 @@ function renderPattern5Combo(vp, d) {
     vp.appendChild(el("text", { x: 26, y: wy, "font-size": 9.6, fill: "#334155", "font-family": "ui-monospace, monospace" }, k));
     vp.appendChild(el("text", { x: 191, y: wy, "text-anchor": "end", "font-size": 9.6, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, v));
   });
+
+  vp = makeComboPanes(vp, hierarchyStart, 178);
 
   // -----------------------------------------------------------------------
   // MDI WINDOW 1 (LEFT-CENTER): COMMAND SFC WINDOW [COMMAND_00001 = CHARGE]
@@ -4436,6 +4558,7 @@ function renderHeaderTab4Combo(vp, h) {
   vp.appendChild(lensBtn);
 
   // Far-Left Explorer Hierarchy Tree
+  const hierarchyStart = vp.children.length;
   vp.appendChild(el("rect", { x: 20, y: 50, width: 190, height: 756, rx: 3, fill: "#ffffff", stroke: "#64748b", "stroke-width": 1.4 }));
   vp.appendChild(el("rect", { x: 21, y: 51, width: 188, height: 24, fill: "#e2e8f0" }));
   vp.appendChild(el("text", { x: 28, y: 67, "font-size": 10.5, "font-weight": 800, fill: "#0f172a" }, "Explorer — EM_XFER_HDR"));
@@ -4483,6 +4606,8 @@ function renderHeaderTab4Combo(vp, h) {
     vp.appendChild(el("text", { x: 26, y: wy, "font-size": 9.5, fill: "#334155", "font-family": "ui-monospace, monospace" }, k));
     vp.appendChild(el("text", { x: 203, y: wy, "text-anchor": "end", "font-size": 9.5, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, v));
   });
+
+  vp = makeComboPanes(vp, hierarchyStart, 190);
 
   // Center-Left MDI Window: Compact State-Driven [Items | States] Table (7016 p140)
   vp.appendChild(el("rect", { x: 218, y: 50, width: 316, height: 756, rx: 3, fill: "#dfddd6", stroke: "#3b6ea5", "stroke-width": 1.8 }));
@@ -4863,6 +4988,7 @@ function renderTwoStageTab3Combo(vp, ts) {
   vp.appendChild(lensBtn);
 
   // Far-Left Explorer Hierarchy Tree
+  const hierarchyStart = vp.children.length;
   vp.appendChild(el("rect", { x: 20, y: 50, width: 196, height: 756, rx: 3, fill: "#ffffff", stroke: "#64748b", "stroke-width": 1.4 }));
   vp.appendChild(el("rect", { x: 21, y: 51, width: 194, height: 24, fill: "#e2e8f0" }));
   vp.appendChild(el("text", { x: 28, y: 67, "font-size": 10.5, "font-weight": 800, fill: "#0f172a" }, "Explorer — EM_2STAGE_VLV"));
@@ -4910,6 +5036,8 @@ function renderTwoStageTab3Combo(vp, ts) {
     vp.appendChild(el("text", { x: 26, y: wy, "font-size": 9.4, fill: "#334155", "font-family": "ui-monospace, monospace" }, k));
     vp.appendChild(el("text", { x: 208, y: wy, "text-anchor": "end", "font-size": 9.4, "font-weight": 800, fill: "#0f172a", "font-family": "ui-monospace, monospace" }, v));
   });
+
+  vp = makeComboPanes(vp, hierarchyStart, 196);
 
   // Center MDI Window: Items × States Table (Patterns 1, 3 & 4 collapsed into ONE grid!)
   vp.appendChild(el("rect", { x: 224, y: 50, width: 356, height: 756, rx: 3, fill: "#dfddd6", stroke: "#3b6ea5", "stroke-width": 1.8 }));
@@ -17194,12 +17322,80 @@ document.getElementById("btnLsReset").addEventListener("click", () => {
   render();
 });
 
+function bindPaneDivider(dividerId, paneId, axis, direction) {
+  const divider = document.getElementById(dividerId);
+  const pane = document.getElementById(paneId);
+  const isHorizontal = axis === "x";
+
+  function resize(size) {
+    const main = document.querySelector("main");
+    const center = document.querySelector(".workspace-center");
+    let max;
+    if (isHorizontal) {
+      const other = document.getElementById(paneId === "inspector" ? "labRunnerPane" : "inspector");
+      const dividerSpace = Array.from(main.querySelectorAll(":scope > .pane-divider"))
+        .reduce((sum, item) => sum + item.getBoundingClientRect().width, 0);
+      max = Math.max(100, main.clientWidth - other.getBoundingClientRect().width - dividerSpace - 120);
+    } else {
+      max = Math.max(0, center.clientHeight - 80);
+    }
+    const min = Math.min(isHorizontal ? 160 : 70, max);
+    const value = Math.max(min, Math.min(max, size));
+    pane.style[isHorizontal ? "width" : "height"] = `${value}px`;
+    divider.setAttribute("aria-valuemin", Math.round(min));
+    divider.setAttribute("aria-valuemax", Math.round(max));
+    divider.setAttribute("aria-valuenow", Math.round(value));
+  }
+
+  divider.addEventListener("keydown", event => {
+    const negative = isHorizontal ? "ArrowLeft" : "ArrowUp";
+    const positive = isHorizontal ? "ArrowRight" : "ArrowDown";
+    if (event.key !== negative && event.key !== positive) return;
+    event.preventDefault();
+    const size = pane.getBoundingClientRect()[isHorizontal ? "width" : "height"];
+    resize(size + (event.key === positive ? 10 : -10) * direction);
+  });
+  divider.addEventListener("focus", () => {
+    resize(pane.getBoundingClientRect()[isHorizontal ? "width" : "height"]);
+  });
+  divider.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const start = isHorizontal ? event.clientX : event.clientY;
+    const startSize = pane.getBoundingClientRect()[isHorizontal ? "width" : "height"];
+    const previousSelection = document.body.style.userSelect;
+    document.body.style.userSelect = "none";
+    divider.setPointerCapture(event.pointerId);
+    function move(moveEvent) {
+      if (moveEvent.pointerId !== event.pointerId) return;
+      const position = isHorizontal ? moveEvent.clientX : moveEvent.clientY;
+      resize(startSize + (position - start) * direction);
+    }
+    function finish(endEvent) {
+      if (endEvent.pointerId !== event.pointerId) return;
+      document.body.style.userSelect = previousSelection;
+      divider.removeEventListener("pointermove", move);
+      divider.removeEventListener("pointerup", finish);
+      divider.removeEventListener("pointercancel", finish);
+      divider.removeEventListener("lostpointercapture", finish);
+    }
+    divider.addEventListener("pointermove", move);
+    divider.addEventListener("pointerup", finish);
+    divider.addEventListener("pointercancel", finish);
+    divider.addEventListener("lostpointercapture", finish);
+  });
+}
+
+bindPaneDivider("labRunnerDivider", "labRunnerPane", "x", 1);
+bindPaneDivider("inspectorDivider", "inspector", "x", -1);
+bindPaneDivider("paramViewDivider", "paramViewDock", "y", -1);
+
 // Pan & Zoom
 const wrap = document.getElementById("canvasWrap");
 let dragging = false, dragStartX = 0, dragStartY = 0, startPanX = 0, startPanY = 0;
 
 wrap.addEventListener("mousedown", (e) => {
-  if (e.target.closest(".clickable") || e.target.closest(".zoom-controls")) return;
+  if (e.target.closest(".clickable") || e.target.closest(".zoom-controls") || e.target.closest("[data-hierarchy-divider]")) return;
   dragging = true;
   dragStartX = e.clientX; dragStartY = e.clientY;
   startPanX = state.panX; startPanY = state.panY;

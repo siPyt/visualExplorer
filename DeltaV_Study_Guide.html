@@ -36,6 +36,24 @@
 
   * { box-sizing: border-box; }
 
+  .print-icon-text { display: none; }
+
+  /* Text-style symbols avoid color-font rendering errors in older PDF viewers. */
+  @media print {
+    @font-face {
+      font-family: PrintSymbols;
+      src: local("Segoe UI Symbol");
+      font-weight: 100 900;
+      unicode-range: U+1F000-1FAFF, U+2300-23FF, U+2500-27BF, U+2B00-2BFF;
+    }
+    * { font-variant-emoji: text; }
+    body { font-family: PrintSymbols, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif !important; }
+    code { font-family: PrintSymbols, Consolas, "Cascadia Code", "Courier New", monospace !important; }
+    .code-box, .path-part .token, .path-sep { font-family: PrintSymbols, Consolas, "Courier New", monospace !important; }
+    .print-icon-original { display: none; }
+    .print-icon-text { display: inline; }
+  }
+
   body {
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
     color: var(--slate-900);
@@ -3931,7 +3949,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
       </li>
       <li><strong>Lab 2C3 — Case 2B &amp; Problem 1 Live: What Breaks If You Delete Unwired <code>MODE</code>! (<code>FIC_101</code> Tab 3 &amp; <code>EM_XFER_HDR</code>):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2C3 (opens <code>FIC_101</code> Tab 3 with X-Ray ON). Click <strong><code>🧪 Delete Unwired MODE!</code></strong> in the top purple bar of Tab 3: witness Problem 1 &amp; Case 2B live — deleting that "unused" box destroys CM front-door path <code>FIC_101/MODE</code> (<code>BadConfigError</code>), breaking State-Driven EM tables (<em>Course 7016</em> p. 140 forbids deep <code>/PID1/</code> paths!) and generic DeltaV Live GEMs (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>)!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 2C3 (opens <code>FIC_101</code> Tab 3 with X-Ray ON). Click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Delete Unwired MODE!</code></strong> in the top purple bar of Tab 3: witness Problem 1 &amp; Case 2B live — deleting that "unused" box destroys CM front-door path <code>FIC_101/MODE</code> (<code>BadConfigError</code>), breaking State-Driven EM tables (<em>Course 7016</em> p. 140 forbids deep <code>/PID1/</code> paths!) and generic DeltaV Live GEMs (<code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>)!</li>
           <li>Click <strong><code>↺ Restore MODE Int Ref ✓</code></strong> to restore the <code>Internal Reference</code> tunnel to <code>PID1/MODE</code>.</li>
           <li>Switch the top Module dropdown to <strong><code>EM_XFER_HDR (State-Driven)</code></strong> Tab 1 and click <strong><code>CM_HDR_XV102/MODE</code></strong> inside the State Table to verify bare CM-level <code>CM_HDR_XV102/MODE.TARGET = Cascade/</code>!</li>
         </ul>
@@ -4414,14 +4432,14 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
     <tr>
       <td><strong>Row 1 (DANGER!):</strong><br/><code>SP Track = OFF</code><br/><code>Reset Req = OFF</code></td>
       <td><code>MODE.ACTUAL = AUTO</code><br/><code>SP_D = START</code><br/><code>OUT_D = START</code></td>
-      <td><code>MODE.ACTUAL = LO</code><br/><code>SP_D = START</code> ⚠️<br/><code>OUT_D = STOP</code></td>
+      <td><code>MODE.ACTUAL = LO</code><br/><code>SP_D = START</code> <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span><br/><code>OUT_D = STOP</code></td>
       <td><strong style="color:#b91c1c;">AUTO-RESTART!!</strong><br/><code>MODE.ACTUAL = AUTO</code><br/><code>OUT_D = START</code>!</td>
       <td><em>(Not used — pump already restarted unattended!)</em></td>
     </tr>
     <tr>
       <td><strong>Row 2 (Half-Fix):</strong><br/><code>SP Track = OFF</code><br/><code>Reset Req = ON</code></td>
       <td><code>MODE.ACTUAL = AUTO</code><br/><code>SP_D = START</code><br/><code>OUT_D = START</code></td>
-      <td><code>MODE.ACTUAL = LO</code><br/><code>SP_D = START</code> ⚠️<br/><code>OUT_D = STOP</code></td>
+      <td><code>MODE.ACTUAL = LO</code><br/><code>SP_D = START</code> <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span><br/><code>OUT_D = STOP</code></td>
       <td><code>MODE.ACTUAL = LO</code><br/><code>DC_STATE = Locked</code><br/><code>OUT_D = STOP</code></td>
       <td><strong style="color:#b45309;">FBR p. 421 Catch!</strong><br/>Unlocks &amp; <strong>immediately starts</strong> (<code>SP_D</code> stayed <code>START</code>)!</td>
     </tr>
@@ -5450,7 +5468,7 @@ END_IF;</div>
     <ol style="margin:0 0 6px; padding-left:18px;">
       <li style="margin-bottom:1.5px;"><strong>Lab 3B-1 — Row 1 Instant Restart, Row 2 <code>RESET_D</code> Auto-Resume Trap (<em>FBR</em> p. 421) &amp; Row 4 Gold Standard:</strong>
         <ul style="margin:2px 0;">
-          <li><strong>Row 1 (<code>SP Track = OFF</code>, <code>Reset Req = OFF</code>):</strong> Click <strong><code>⚡ Load Lab</code></strong> on Lab 3B-1 (pump <code>RUNNING</code>). Click <strong><code>INTERLOCK_D: 1</code></strong> twice—first to trip (<code>INTERLOCK_D: 0 (TRIP!)</code>, purple <code>LO</code>, <code>SP_D</code> stays <code>START ⚠️</code>) and second to clear back to <code>1</code>: the pump restarts unattended!</li>
+          <li><strong>Row 1 (<code>SP Track = OFF</code>, <code>Reset Req = OFF</code>):</strong> Click <strong><code>⚡ Load Lab</code></strong> on Lab 3B-1 (pump <code>RUNNING</code>). Click <strong><code>INTERLOCK_D: 1</code></strong> twice—first to trip (<code>INTERLOCK_D: 0 (TRIP!)</code>, purple <code>LO</code>, <code>SP_D</code> stays <code>START <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span></code>) and second to clear back to <code>1</code>: the pump restarts unattended!</li>
           <li><strong>Row 2 (<code>SP Track = OFF</code>, <code>Reset Req = ON</code> — <em>FBR</em> p. 421 Trap!):</strong> Click <strong><code>Reset Req: OFF</code></strong> so it reads <strong><code>Reset Req: ON ✓</code></strong> (or click Row 2 on the matrix). Click <strong><code>INTERLOCK_D: 1</code></strong> twice (trip to <code>0</code>, clear to <code>1</code> so <code>DC_STATE = Locked</code>), then click <strong><code>⚡ Pulse RESET_D (UNLOCK!)</code></strong>: unlocking <code>LO</code> <strong>STILL auto-resumes the pump</strong> because <code>SP_D</code> stayed <code>START</code>!</li>
           <li><strong>Row 4 (<code>SP Track = ON ✓</code> + <code>Reset Req = ON ✓</code> — Gold Standard):</strong> Click <strong><code>SP Track: OFF</code></strong> so BOTH read <strong><code>ON ✓</code></strong>, trip and clear <strong><code>INTERLOCK_D: 1</code></strong> twice, and click <strong><code>⚡ Pulse RESET_D (UNLOCK!)</code></strong>: <code>SP Track</code> overwrote <code>SP_D := STOP</code>, so the pump unlocks cleanly and stays <strong>STOPPED</strong>!</li>
         </ul>
@@ -5492,7 +5510,7 @@ END_IF;</div>
         <tr>
           <td style="padding:2.5px 6px;"><strong>Row 2 Half-Fix</strong></td>
           <td style="padding:2.5px 6px;"><code>SP Track=OFF</code>, <code>Reset Req=ON</code></td>
-          <td style="padding:2.5px 6px;"><code>SP_D = START ⚠️</code> | <code>Locked (LO)</code></td>
+          <td style="padding:2.5px 6px;"><code>SP_D = START <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span></code> | <code>Locked (LO)</code></td>
           <td style="padding:2.5px 6px;">Pulsing <code>RESET_D := 1</code> <strong>auto-resumes pump!</strong></td>
         </tr>
         <tr>
@@ -6417,7 +6435,7 @@ END_IF;</div>
       </li>
       <li><strong>Lab 4B3 — Official <code>ACT</code> Status Rule: Proving <code>ACT1</code> Executes Even When <code>IN_D.ST</code> Is <code>BadNoComm</code> (<em>FBR</em> p. 401 &amp; Problem 4B):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4B3 (Tab 2 mid-charge at <code>340.0 kg</code> with healthy sensors). Click pill <strong><code>🧪 Test IN_D=1 (BadNoComm .ST)</code></strong> directly below <code>ACT1</code> and click block <strong><code>ACT1</code></strong>: verify <em>FBR</em> p. 401—<code>ACT</code> has no <code>DISABLE</code> parameter and ignores <code>IN_D.ST</code> whenever <code>IN_D.CV = 1</code>, slamming <code>CM_FEED_XV</code> closed and latching <code>^/FAIL_REQ.CV = 1</code>!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> on Lab 4B3 (Tab 2 mid-charge at <code>340.0 kg</code> with healthy sensors). Click pill <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Test IN_D=1 (BadNoComm .ST)</code></strong> directly below <code>ACT1</code> and click block <strong><code>ACT1</code></strong>: verify <em>FBR</em> p. 401—<code>ACT</code> has no <code>DISABLE</code> parameter and ignores <code>IN_D.ST</code> whenever <code>IN_D.CV = 1</code>, slamming <code>CM_FEED_XV</code> closed and latching <code>^/FAIL_REQ.CV = 1</code>!</li>
           <li>Click <strong><code>⚡ IN_D=1 (BadNoComm): RAN!</code></strong> to drop <code>IN_D</code> back to <code>0</code> and confirm <code>^/FAIL_REQ.CV</code> and <code>HELD</code> remain safely latched.</li>
         </ul>
       </li>
@@ -10206,7 +10224,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       </li>
       <li><strong>Lab 8B4 — Tab 3 Unwired CM Front-Door Boxes X-Ray (<code>MODE</code> Delete Test, <code>$</code> Shortcut, FBD Pull <code>.CST</code> &amp; Zero-Pin <code>CND</code>, Sec. 8.2.2):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>3. Unwired Boxes X-Ray</code></strong>). Click <strong><code>🔍 X-Ray: OFF</code></strong> to reveal all 5 hidden tunnels and click <strong><code>🧪 Delete Unwired MODE!</code></strong> to see why deleting <code>MODE</code> breaks State Tables and GEM faceplates, then click <strong><code>↺ Restore MODE Int Ref ✓</code></strong>.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab <strong><code>3. Unwired Boxes X-Ray</code></strong>). Click <strong><code>🔍 X-Ray: OFF</code></strong> to reveal all 5 hidden tunnels and click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Delete Unwired MODE!</code></strong> to see why deleting <code>MODE</code> breaks State Tables and GEM faceplates, then click <strong><code>↺ Restore MODE Int Ref ✓</code></strong>.</li>
           <li>Click <strong><code>📡 Link: OK</code></strong> (<strong><code>⚡ Link: DEAD</code></strong>) to verify FBD Pull flags <code>BadNoCommNUV</code> (<code>.CST = BAD</code>), restore <strong><code>⚡ Link: DEAD</code></strong> back to OK, click <strong><code>PID1$GAIN</code></strong>, then drag <strong><code>Flow PV</code></strong> above <strong><code>95 gpm</code></strong> and click zero-pin <strong><code>CND_HI_FLOW (#1)</code></strong>.</li>
         </ul>
       </li>
@@ -13158,7 +13176,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       </li>
       <li><strong>Lab 11A4 — Binary <code>OPR_CMD_MASK = 47</code> Environmental Lockout &amp; <code>HOLD_REQ</code> Subordinate <code>MODELOCK</code> (Tab <code>4</code>, Sec. 11.1.2 &amp; 11.4.1):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 4). Click <strong><code>🧪 Test Mask = 63 Bug</code></strong> on the <code>OPR_CMD_MASK</code> card to witness how setting Bit 4 (<code>16 = DISCHARGE</code>) = <code>1</code> exposes raw untreated waste to manual operator draining, then click <strong><code>⚠️ Restore Mask = 47 ✓</code></strong> (<code>1+2+4+8+0+32 = 47</code>).</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 4). Click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Test Mask = 63 Bug</code></strong> on the <code>OPR_CMD_MASK</code> card to witness how setting Bit 4 (<code>16 = DISCHARGE</code>) = <code>1</code> exposes raw untreated waste to manual operator draining, then click <strong><code><span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span> Restore Mask = 47 ✓</code></strong> (<code>1+2+4+8+0+32 = 47</code>).</li>
           <li>Click <strong><code>HOLD_REQ: Auto</code></strong> (<code>HOLD_REQ: Locked 🔒</code>) to prove how <code>HOLD_REQ = False</code> activates child Control Module <code>MODELOCK</code> (<code>'//3WT-0001-NEUT/HOLD_REQ.CV' = FALSE</code>)!</li>
         </ul>
       </li>
@@ -13316,7 +13334,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <li><strong>Lab 11B3 — <code>MONITOR</code> (<code>#1–#9</code>), <code>SM_AT1/2</code> (<code>16 + 3 = 19</code>) Counting Trick &amp; <code>SM_BYPASS</code> Commissioning Hazard (Tab <code>3</code>, Sec. 11.5):</strong>
         <ul>
           <li>Click <strong><code>⚡ Load Lab</code></strong> (opens Tab 3 <code>MONITOR</code> Parent). Click <strong><code>FAIL_EXPRESSION (#7)</code></strong> (<code>^ACTION_TIMER = 0.01665 min</code> formatting <code>Wait Time: 0.02 min</code>), then click <strong><code>2. 🔍 SENTINEL_MONITOR</code></strong> (<code>16 + 3 = 19</code> configured devices; <code>SM_18..19 = False</code>).</li>
-          <li>Click <strong><code>✓ SM_BYPASS = False (Armed)</code></strong> (<code>⚠️ SM_BYPASS = TRUE (Masked!)</code>), then click <strong><code>Sentinel: OK</code></strong> (<code>Sentinel: TRIP!</code>): prove <code>SM_BYPASS = TRUE</code> dangerously masks physical <code>P02/XV05</code> faults! Restore <strong><code>✓ SM_BYPASS = False (Armed)</code></strong> to watch <code>SENTINEL_MONITOR</code> immediately trip <code>HOLD</code>!</li>
+          <li>Click <strong><code>✓ SM_BYPASS = False (Armed)</code></strong> (<code><span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span> SM_BYPASS = TRUE (Masked!)</code>), then click <strong><code>Sentinel: OK</code></strong> (<code>Sentinel: TRIP!</code>): prove <code>SM_BYPASS = TRUE</code> dangerously masks physical <code>P02/XV05</code> faults! Restore <strong><code>✓ SM_BYPASS = False (Armed)</code></strong> to watch <code>SENTINEL_MONITOR</code> immediately trip <code>HOLD</code>!</li>
         </ul>
       </li>
       <li><strong>Lab 11B4 — <code>HOLD_MONITOR</code> (<code>HM_AT1</code>), <code>OAR</code> Exposed Wired <code>CND1/TIME_DURATION</code> Pin &amp; <code>TMR1</code> <code>00:01:30:00</code> (Tab <code>3</code>, Sec. 11.5):</strong>
@@ -13565,7 +13583,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <li><strong>Lab 11C3 — Official <em>FBR</em> p. 307 Slope-Aware Dual <code>BKCAL</code> Matrix (<code>LimHigh</code> vs. <code>IMan</code>) &amp; <code>BAL_TIME &gt;= 2×RESET</code> Re-Entry (Tab <code>2</code>, Sec. 11.6.1):</strong>
         <ul>
           <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 at <code>pH = 8.0</code>). Set <strong><code>AO_BASE:</code></strong> to <code>MAN</code>: prove <code>SPLTR1</code> stays in <code>CAS</code> while negative-slope <code>AO_ACID</code> at <code>0%</code> sends <strong><code>GoodCas(LimHigh)</code></strong> up <code>BKCAL_OUT</code>! Next set <strong><code>AO_ACID:</code></strong> to <code>MAN</code> too so BOTH AOs leave <code>CAS</code>—dropping both <code>SPLTR1</code> and <code>PID1</code> into <strong><code>IMan</code></strong>!</li>
-          <li>Click <strong><code>🧪 Test BAL_TIME Re-Entry</code></strong> twice until it reads <strong><code>✓ BAL_TIME = 60s (&gt;=2xRST)</code></strong> and return both <code>AO_ACID:</code> and <code>AO_BASE:</code> to <code>CAS</code> for smooth 2nd-AO bumpless ramping (<em>FBR</em> p. 306)!</li>
+          <li>Click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Test BAL_TIME Re-Entry</code></strong> twice until it reads <strong><code>✓ BAL_TIME = 60s (&gt;=2xRST)</code></strong> and return both <code>AO_ACID:</code> and <code>AO_BASE:</code> to <code>CAS</code> for smooth 2nd-AO bumpless ramping (<em>FBR</em> p. 306)!</li>
         </ul>
       </li>
       <li><strong>Lab 11C4 — Live 3-CM Ecosystem: <code>DEV18 AI02AVG</code> (<code>_ENABLE_AVG</code>) &amp; <code>DEV19 AI02RMP</code> Ramp Driving <code>DEV17 AIC002</code> <code>RCAS</code> (Tab <code>3</code>, Sec. 11.6.2):</strong>
@@ -13776,7 +13794,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <tbody>
     <tr>
       <td><strong><code>Preserve critical block values</code></strong></td>
-      <td>Mode = <code>AUTO</code><br/>SP = <code>500</code> ⚠️</td>
+      <td>Mode = <code>AUTO</code><br/>SP = <code>500</code> <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span></td>
       <td>Keeps live <code>Mode</code> (critical block param), but <strong>OVERWRITES user-defined <code>SP</code></strong> back to the offline database default!</td>
     </tr>
     <tr>
@@ -13786,7 +13804,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     </tr>
     <tr>
       <td><strong><code>Use configured values</code></strong></td>
-      <td>Mode = <code>CAS</code> ⚠️<br/>SP = <code>500</code> ⚠️</td>
+      <td>Mode = <code>CAS</code> <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span><br/>SP = <code>500</code> <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span></td>
       <td><strong>Wipes BOTH</strong> back to offline database defaults—can bump valves or force loops back into <code>CAS</code>!</td>
     </tr>
   </tbody>
@@ -13942,7 +13960,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <li><strong>Lab 12A4 — Auditing <code>DLSYS[...]</code> Data Paths &amp; Graphics Studio <code>Quick Online View</code> Live-Write Hazard (Tab <code>1</code> Strip A, Sec. 12.1.1):</strong>
         <ul>
           <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 with <code>Parameter View</code> open). Click <strong><code>GEM: CM_FEED_XV</code></strong> to audit <code>DLSYS["MTR-102/DC1/SP_D.CV"]</code>, <code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code>, and <code>DLSYS[Dsp.Tag + "/PID1/SP.CV"]</code>.</li>
-          <li>Click <strong><code>🧪 Quick Online View</code></strong> on Strip A's header (<code>⚠️ Quick Online: LIVE!</code>) to verify <em>LIVE</em> p. 22—Graphics Studio <code>Quick Online View</code> has <strong>zero</strong> simulation sandbox and writes live to running controllers! Click it again to exit safely.</li>
+          <li>Click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Quick Online View</code></strong> on Strip A's header (<code><span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span> Quick Online: LIVE!</code>) to verify <em>LIVE</em> p. 22—Graphics Studio <code>Quick Online View</code> has <strong>zero</strong> simulation sandbox and writes live to running controllers! Click it again to exit safely.</li>
         </ul>
       </li>
     </ol>
@@ -13975,13 +13993,13 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       <li><strong>Lab 12B2 — Tier 3 (<code>Priority 15..3</code>) &amp; Tier 4 (<code>Newer Controller Timestamp</code>) Critical Tie-Breaker (Tab <code>1</code> Strip B, Sec. 12.1.1):</strong>
         <ul>
           <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 Strip B with both <code>ALARM_X</code> and <code>ALARM_Y</code> Acknowledged). Click the Strip B <code>ALARMS[1]</code> card to confirm Active Critical <code>ALARM_Y (Pri 15)</code> leads via Tier 2 &amp; Tier 3.</li>
-          <li>Click <strong><code>🧪 Tier 4: Newer Pri-15 Z</code></strong> on Strip B's header (<code>⚡ Newer Pri-15 Z: ACTIVE</code>): prove <em>Course 7009</em> p. 279 Tier 4—when Ack state, Active state, and Priority <code>15</code> all tie, the <strong>newer timestamp (<code>ALARM_Z, t+4s</code>)</strong> wins <code>ALARMS[1]</code>! Click again to clear <code>ALARM_Z</code>.</li>
+          <li>Click <strong><code><span class="print-icon-original">🧪</span><span class="print-icon-text">[test tube]</span> Tier 4: Newer Pri-15 Z</code></strong> on Strip B's header (<code>⚡ Newer Pri-15 Z: ACTIVE</code>): prove <em>Course 7009</em> p. 279 Tier 4—when Ack state, Active state, and Priority <code>15</code> all tie, the <strong>newer timestamp (<code>ALARM_Z, t+4s</code>)</strong> wins <code>ALARMS[1]</code>! Click again to clear <code>ALARM_Z</code>.</li>
         </ul>
       </li>
       <li><strong>Lab 12B3 — <code>ALARMS.F_ENAB := 0</code> (<code>OPSUP = 1</code>) &amp; Unit <code>-NIU</code> Suppression Hazard on Active Vessels (Tab <code>1</code> Strip B, Sec. 12.1.1):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 Strip B with Critical <code>ALARM_Y</code> active). Click <strong><code>✓ F_ENAB = 1 (In Service)</code></strong> (<code>⚠️ F_ENAB = 0 (OPSUP=1!)</code>) to witness how leaving <code>ALARMS.F_ENAB = 0</code> (or an area <code>-NIU</code> suppression Control Module in <code>Not in Use</code>) blanks <code>ALARMS[1]</code> during an active Critical trip!</li>
-          <li>Click <strong><code>⚠️ F_ENAB = 0 (OPSUP=1!)</code></strong> back to <code>✓ F_ENAB = 1 (In Service)</code> so Critical <code>ALARM_Y</code> resurfaces, then click <strong><code>Ack ALARMS.F_MACK:=1</code></strong> once to verify <code>NALM</code> tracking.</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 1 Strip B with Critical <code>ALARM_Y</code> active). Click <strong><code>✓ F_ENAB = 1 (In Service)</code></strong> (<code><span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span> F_ENAB = 0 (OPSUP=1!)</code>) to witness how leaving <code>ALARMS.F_ENAB = 0</code> (or an area <code>-NIU</code> suppression Control Module in <code>Not in Use</code>) blanks <code>ALARMS[1]</code> during an active Critical trip!</li>
+          <li>Click <strong><code><span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span> F_ENAB = 0 (OPSUP=1!)</code></strong> back to <code>✓ F_ENAB = 1 (In Service)</code> so Critical <code>ALARM_Y</code> resurfaces, then click <strong><code>Ack ALARMS.F_MACK:=1</code></strong> once to verify <code>NALM</code> tracking.</li>
         </ul>
       </li>
       <li><strong>Lab 12B4 — Targeted Stopped-Pump <code>_DISC_ENAB = 0</code> Gating vs. 24/7 Overfill Probes (<code>3WT-0001-NEUT</code> Tab <code>2</code>, Sec. 11.3.1 &amp; 12.1.2):</strong>
@@ -15500,7 +15518,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
       </li>
       <li><strong>Lab 15C4 — <code>Download &gt; Unit Module and contained modules</code> &amp; <code>Phase Type = Controller</code> Pre-Flight Audit (Tab <code>2</code>):</strong>
         <ul>
-          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 with newly assigned <code>CHG_COLOR</code> phase left at <code>Phase Type = Disabled</code>). Click <strong><code>Phase Type: Disabled ⚠️</code></strong> (<code>Phase Type: Controller + Always in Memory ✓</code>, <code>data-ch15act="phasetype"</code>) on the Unit card so <code>Download &gt; Unit Module and contained modules</code> downloads the Unit, its Subordinate EMs/CMs, and its Controller Unit Phases together!</li>
+          <li>Click <strong><code>⚡ Load Lab</code></strong> (Tab 2 with newly assigned <code>CHG_COLOR</code> phase left at <code>Phase Type = Disabled</code>). Click <strong><code>Phase Type: Disabled <span class="print-icon-original">⚠️</span><span class="print-icon-text">⚠</span></code></strong> (<code>Phase Type: Controller + Always in Memory ✓</code>, <code>data-ch15act="phasetype"</code>) on the Unit card so <code>Download &gt; Unit Module and contained modules</code> downloads the Unit, its Subordinate EMs/CMs, and its Controller Unit Phases together!</li>
         </ul>
       </li>
     </ol>

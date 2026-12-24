@@ -2,6 +2,10 @@
 
 Interactive offline Control Studio trainer and running handbook for mastering **Emerson DeltaV Control Studio** using strictly native DeltaV terminology and plain-English mental models. Every file follows the **`pd` Prime Directive**: native DeltaV only, "Official DeltaV" vs. "AI Mental Model" always labeled, plain English before syntax, exact click paths, full parameter paths, and no arrow-chain shorthand.
 
+To resize Visual Explorer, drag the dividers beside the Lab Runner and Inspector,
+or above Parameter View. In the Full Control Studio views, drag the divider
+beside the Hierarchy View. Focus any divider and use the arrow keys to resize it.
+
 ## Files in This Repository
 
 - **`index.html` ("Visual Explorer")** — Standalone interactive Control Studio trainer (launch with `run`, or open directly in Chrome/Edge). Pick a module in the top-left dropdown (**12 modules, 38 views**):
@@ -35,3 +39,16 @@ Interactive offline Control Studio trainer and running handbook for mastering **
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-pdf.ps1
 ```
+
+The PDFs use print-safe symbols to avoid rendering errors in older PDF.js viewers.
+The on-screen HTML retains its original icons.
+
+## Running Locally
+
+Start the local static development server:
+
+```powershell
+npm run dev
+```
+
+Then open `http://127.0.0.1:5173`.

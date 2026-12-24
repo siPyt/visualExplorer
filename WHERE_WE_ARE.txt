@@ -497,9 +497,35 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
           * Companion Reference (reference.html / .pdf) & README.md: Added Chapter 0 (0.5),
             Section 3.4.3, Section 8.1.3, AI/AO rows in 9-Block Quick-Recall table, and 39-Drill counts.
 
+[DONE] 2026-12-24 — npm dev server added:
+       - Added package.json with npm run dev and npm start scripts.
+       - Added dev-server.js, a dependency-free static server for the Visual Explorer HTML
+         files. npm run dev now serves the app at http://127.0.0.1:5173.
+       - Updated README.md with the local startup command.
+
+[DONE] 2026-12-24 — PDF workshop rendering compatibility:
+       - Fixed color-emoji font rendering errors in the VS Code PDF.js viewer by
+         using print-safe symbols in the study guide and companion reference.
+       - Retained the original icons in the on-screen HTML; print uses a text label
+         for the test-tube icon. Rebuilt both PDFs.
+       - Rendered all 237 study guide pages and all 12 reference pages with the
+         installed PDF.js 2.10.377; Workshop 0A remains on guide page 9.
+
+[DONE] 2026-12-24 — Resizable Visual Explorer panes:
+       - Added draggable, keyboard-accessible dividers for the Lab Runner,
+         Inspector, and bottom Parameter View.
+       - Made the Hierarchy View resizable in all three Full Control Studio
+         views while keeping the remaining diagram and its controls interactive.
+
 ================================================================================
-2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-07)
+2. WHERE WE ARE RIGHT NOW (CLEAN STOPPING POINT — 2026-12-24)
 ================================================================================
+- Visual Explorer has resizable Lab Runner, Inspector, Parameter View, and
+  Full Control Studio Hierarchy View panes.
+- Both PDFs use print-safe symbols to render workshops in the VS Code PDF viewer.
+- npm run dev is fixed with a dependency-free local static server:
+  package.json provides dev/start scripts and dev-server.js serves the app at
+  http://127.0.0.1:5173.
 - Prime Directive file (pd) is active and governs all future work (Rules 1–7,
   including Official DeltaV vs. AI Mental Model labels, full parameter paths,
   zero guessed UI, and zero cryptic arrow chains).
