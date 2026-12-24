@@ -30,3 +30,7 @@ ai-ley.log
 
 # Copilot skills that convert-prompts-to-skills.ps1 builds from AI-Ley's prompt files (see COPILOT_SETUP.txt)
 .github/skills/
+
+# Share root onboarding instructions across PCs
+!/AGENTS.md
+!/.github/copilot-instructions.md

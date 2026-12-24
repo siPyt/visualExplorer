@@ -2,6 +2,15 @@
 
 Interactive offline Control Studio trainer and running handbook for mastering **Emerson DeltaV Control Studio** using strictly native DeltaV terminology and plain-English mental models. Every file follows the **`pd` Prime Directive**: native DeltaV only, "Official DeltaV" vs. "AI Mental Model" always labeled, plain English before syntax, exact click paths, full parameter paths, and no arrow-chain shorthand.
 
+## Set up Codex on a new PC
+
+1. Open the cloned visualExplorer folder in VS Code. If an assistant is already available, ask it to "Set up Codex for this project and help me resume work."
+2. Install [Codex by OpenAI](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt) from the workspace recommendations or run `code --install-extension openai.chatgpt` in a terminal with the VS Code CLI.
+3. Open Codex in the VS Code sidebar. Choose **Sign in with ChatGPT** if prompted and finish in your browser. GitHub access and ChatGPT sign-in are separate. Keep credentials on this PC.
+4. Start a Codex chat and ask it to read AGENTS.md, check Git status and summarize the latest commit. Compare WHERE_WE_ARE.txt with recent commits before resuming work.
+
+The extension recommendation requires your action. [OpenAI's IDE guide](https://developers.openai.com/codex/ide/) covers installation and sign-in.
+
 To resize Visual Explorer, drag the dividers beside the Lab Runner and Inspector,
 or above Parameter View. In the Full Control Studio views, drag the divider
 beside the Hierarchy View. Focus any divider and use the arrow keys to resize it.
