@@ -1,5 +1,17 @@
 # Change history
 
+## 2026.12.25-00005 · December 25, 2026
+
+Added Chapter 11.8 after the process waste workshops. Seven offline comparisons
+show the relationship between probe lag, the three PID terms, split-range demand
+and tank pH. Learners can inspect each second and save a CSV. The study guide now
+has 362 pages. Pages 283–285 include a worked trend and an oral handover exercise.
+Tests compare the printed curves with the model and exercise the controls.
+
+Parent revision `6c61221`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00004 · December 25, 2026
 
 Aligned the AI001 prediction with the block output path in the Inspector and

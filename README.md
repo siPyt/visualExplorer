@@ -15,6 +15,23 @@ To resize Visual Explorer, drag the dividers beside the Lab Runner and Inspector
 or above Parameter View. In the Full Control Studio views, drag the divider
 beside the Hierarchy View. Focus any divider and use the arrow keys to resize it.
 
+## Advanced PID and pH control
+
+[Chapter 11.8](ph-control.html) follows the process waste exercises on pages 283–285
+of the study guide. Open **§11.8 Advanced pH** from the neutralization or AIC002
+toolbar. The seven A/B experiments cover proportional and integral action, mixing
+delay, reset time, windup, setpoint ramps, gain reduction and derivative noise.
+
+Try [Mixing delay](ph-control.html?lesson=2). Choose **B · 13 s delay** and then
+**First crossing**. At second 23, compare the tank with the probe and look for
+the command that left the controller at second 10. Scrub either plot or use the
+time slider and arrow keys. A and B keep the same cursor time. **Save CSV** exports
+the selected run with all settings and 181 samples, including second zero.
+
+The model is a fictional batch exercise with a nonlinear tank response, a delayed
+command and a lagging probe. Its one-second samples, tuning values and settling
+band are for practice only. It has no controller connection or effect on lab scores.
+
 ## Try the Prediction Lab
 
 Open [Same pH, different outcome](predict.html?ch=11&lab=12a5) or select **Prediction Lab**

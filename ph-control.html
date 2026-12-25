@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Advanced pH control · Chapter 11.8</title>
+  <link rel="stylesheet" href="src/assets/css/ph-control.css">
+  <script defer src="src/assets/js/ph-model.js"></script>
+  <script defer src="src/assets/js/ph-control.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a href="index.html?mod=pwneut&amp;tab=pw5" class="brand"><span>VE</span> Visual Explorer</a>
+  <nav><a href="DeltaV_Study_Guide.html#ch11-advanced">§11.8 Study guide</a>
+    <a href="index.html?mod=splt&amp;tab=sp1">AIC002 diagram</a>
+    <a href="predict.html?ch=11&amp;lab=13c2">HOLD exercise</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="mast">
+    <div><div class="eyebrow">11.8 &nbsp; / &nbsp; Process waste &nbsp; / &nbsp; TREAT</div>
+      <h1>Advanced PID &amp; pH control</h1></div>
+    <div class="tag"><strong>AI Mental Model · Offline simulation</strong><br>Fictional tank and tuning values. For study only.</div>
+  </div>
+  <section class="lesson" aria-label="Guided experiments">
+    <div class="choose">
+      <label for="lesson" class="eyebrow">Experiment</label>
+      <div class="row"><select id="lesson"></select><button id="next" title="Next experiment" aria-label="Next experiment">→</button></div>
+    </div>
+    <div class="prompt"><strong id="question"></strong><span id="task"></span></div>
+    <div class="pair" role="group" aria-label="Load a run">
+      <button id="a" aria-pressed="true"></button><button id="b" aria-pressed="false"></button>
+    </div>
+  </section>
+  <div class="bench">
+    <section class="panel chartPanel" aria-labelledby="trendHead">
+      <div class="panelHead">
+        <h2 id="trendHead">Tank response</h2>
+        <label class="toggle"><input type="checkbox" id="overlay" checked>Compare with <span id="otherName">B</span></label>
+        <button id="download" class="small" title="Export the selected run with all settings and 181 samples">Save CSV</button>
+      </div>
+      <div id="chart" aria-label="Time plots of pH and split-range valve demand">
+        <div class="legend">
+          <span class="pv">Probe PV</span><span class="tank">Tank pH</span><span class="sp">Working SP</span><span class="other" id="ghostLabel"></span>
+        </div>
+        <svg id="phTrend" role="img" aria-label="pH over three minutes"></svg>
+        <div class="legend"><span class="out">PID output</span><span class="acid">Acid demand</span><span class="base">Base demand</span></div>
+        <svg id="valveTrend" role="img" aria-label="PID output and acid and base demands in percent"></svg>
+      </div>
+      <div class="play">
+        <button id="play">▶ Play</button>
+        <input id="time" aria-label="Inspect time in seconds" type="range" min="0" max="180" value="0">
+        <output id="clock" for="time"></output>
+        <button id="cross" class="small">First crossing</button>
+      </div>
+      <div class="readings" id="values"></div>
+    </section>
+    <section class="panel knobs" aria-labelledby="controlsHead">
+      <div class="panelHead"><h2 id="controlsHead">Loop settings</h2><button id="resetRun" class="small">Restore run</button></div>
+      <div id="controls"></div>
+      <label class="toggle"><input id="guard" type="checkbox">Pause reset at output limits</label>
+      <label class="toggle"><input id="notch" type="checkbox">Reduce P and new I near SP</label>
+      <div id="condition"></div>
+    </section>
+  </div>
+  <div class="columns">
+    <section class="panel">
+      <div class="panelHead"><h2>Compare the runs</h2><span class="caption">0–180 s</span></div>
+      <table><thead><tr><th scope="col">Measure</th><th id="currentHead" scope="col">A</th><th id="refHead" scope="col">B</th></tr></thead>
+        <tbody id="stats"></tbody></table>
+      <p class="hint">Settling requires tank pH to stay within 7.90–8.10 through the end for at least 15 s. Travel sums the absolute changes in PID output.</p>
+      <details id="explanation"><summary>Explain it aloud, then check</summary><p id="answer"></p><p id="oral"></p></details>
+    </section>
+    <section class="panel">
+      <div class="panelHead"><h2>Inside the PID</h2><span class="caption" id="instant"></span></div>
+      <div id="terms"></div>
+      <p id="effect"></p>
+      <details><summary>How the equations work</summary>
+        <p>Each step lasts one second. The error is working SP minus probe PV. P equals gain times error, multiplied by 0.35 inside ±1.2 pH if reduction is selected.</p>
+        <p>I starts at zero. Add P divided by reset time for the next second. Reset time zero turns I off here. The limit option freezes additions that would push an already limited output farther out.</p>
+        <p>D equals minus gain times rate times filtered PV slope. Each second the filter moves one third of the way toward the new slope. The reduction option leaves D alone.</p>
+        <p>Clamp 50 + P + I + D to 0–100%. Below 49%, acid demand is 100 × (49 − output) / 49. Above 51%, base demand is 100 × (output − 51) / 49. Both demands are zero in between.</p>
+      </details>
+    </section>
+    <section class="panel curve">
+      <div class="panelHead"><h2>Changing sensitivity</h2><span id="slope" class="caption"></span></div>
+      <svg id="curve" viewBox="0 0 310 144" role="img" aria-label="Illustrative titration curve showing the current tank reading"></svg>
+      <p id="curveText"></p>
+      <details><summary>What the model assumes</summary>
+        <p>The curve converts a fictional signed inventory x to 8 + 3 × tanh(x / 3). Its steepest point is deliberately at the training target. Real curves depend on the waste stream.</p>
+        <p>After the selected delay, the tank adds 0.22 × (base − acid) / 100 to x each second. The probe follows one third of the remaining pH gap per second. Optional noise repeats every four seconds. No liquid enters or leaves except the modeled corrections.</p>
+        <p>In the CSV, <code>arriving</code> is the delayed base demand minus acid demand. A negative value means acid. <code>slope</code> is the filtered probe change and <code>sensitivity</code> is the local slope of the tank curve.</p>
+        <p>The two outputs are ideal demands. Valve feedback, permissives, the AI001 discharge guard and real block internals are outside this model.</p>
+      </details>
+    </section>
+  </div>
+  <footer>Compare this model with <a href="index.html?math=split">the splitter calculator</a> and <a href="DeltaV_Study_Guide.html#ch11-advanced">the worked exercise</a>. Practice runs do not affect workshop scores.</footer>
+</main>
+<noscript>Enable JavaScript to run the offline model.</noscript>
+</body>
+</html>

@@ -174,6 +174,7 @@
     $("answer").textContent = current.answer;
     $("probe").hidden = current.id !== "probe";
     $("worksheet").hidden = current.ch !== 11;
+    $("phLab").hidden = current.ch !== 11;
     const calculator = calculators[current.lab];
     $("math").hidden = !calculator;
     if (calculator) {

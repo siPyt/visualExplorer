@@ -2428,6 +2428,7 @@
     <button class="sim-btn" id="btnPwTmr1" title="Trip TMR1 (90-min Excessive Treatment Timer) → HM_01 HOLD_MONITOR → HOLD">TMR1: 0/90m</button>
     <button class="sim-btn" id="btnPwComboLens" title="Ch. 2 &amp; Ch. 11: Toggle 4-Pattern Lens on Tab 2 Main FBD Sheet">4-Pattern Lens: OFF</button>
     <button class="sim-btn" id="btnPwReset">Reset EM</button>
+    <a class="sim-btn" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced pH</a>
   </div>
 </div>
 
@@ -2475,6 +2476,7 @@
     <button class="sim-btn" id="btnSpltAiSt" title="Simulate Bad status on AI02AVG redundant pH probes (sheds PID1 to MAN)">pH .ST: GOOD</button>
     <button class="sim-btn" id="btnSpltArrBug" title="Ch. 11.6 / Case 11B (FBR p. 305): Swap IN_ARRAY to [49, 0, 51, 100] (violates X12 > X11) — locks SPLTR1 in OOS ConfigErr!">IN_ARRAY: Valid</button>
     <button class="sim-btn" id="btnSpltReset">Reset Loop</button>
+    <a class="sim-btn" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced pH</a>
   </div>
 </div>
 
@@ -19691,6 +19693,7 @@ function renderDeepDiveModal(ch) {
         🎓 Launch Ch. ${idx} Guided Workshop (${meta.ws.toUpperCase()})
       </button>
       <a class="dd-act-btn sg" href="predict.html?ch=${idx}" target="_blank">Predict the outcome</a>
+      ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced PID &amp; pH control</a>' : ""}
       <a class="dd-act-btn sg" href="DeltaV_Study_Guide.html#study-ch${idx}-deep" target="_blank">
         📘 Open Ch. ${idx} Deep-Dive in Full Study Guide ↗
       </a>

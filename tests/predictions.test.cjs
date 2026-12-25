@@ -159,6 +159,7 @@ function exercisePredictions(check) {
     submit();
     check(!get("#result").hidden && !get(".miss"), "Incorrect grade " + item.lab);
     check(get("#pathNote").hidden === !item.pathNote, "Stale note " + item.lab);
+    check(get("#phLab").hidden === (item.ch !== 11), "Chapter 11 trend link " + item.lab);
     check(get("#worked strong").textContent.includes(item.change[first + 1]), "Reading order " + item.lab);
     get("summary").click();
     check(get("#transfer").open && fits(), "Transfer " + item.lab);
@@ -195,6 +196,54 @@ for (const width of [390, 1366]) {
   test("grade all pairs and review mistakes at width " + width, () => {
     browserTest("predict.html", exercisePredictions, width);
   });
+  test("compare all seven advanced pH runs and inspect the loop at width " + width, () => {
+    browserTest("ph-control.html", exercisePh, width);
+  });
+}
+
+function exercisePh(check) {
+  const get = id => document.getElementById(id);
+  const shown = id => get(id).textContent;
+  const change = (id, value) => {
+    const slider = get(id);
+    slider.value = value;
+    slider.dispatchEvent(new Event("input"));
+    check(slider.isConnected, "Preserve slider " + id);
+  };
+  check(get("lesson").length === 7 && shown("values").includes("43.7%"), "First sample");
+  for (let n = 1; n <= 7; n++) {
+    check(get("lesson").value === String(n), "Select " + n);
+    const sliders = [...document.querySelectorAll(".knobs input")];
+    const settings = () => sliders.map(el => el.type === "checkbox" ? el.checked : el.value);
+    const a = settings();
+    get("b").click();
+    check(settings().filter((v, i) => a[i] !== v).length === 1, "One change " + n);
+    check(document.documentElement.scrollWidth <= innerWidth, "Page overflow " + n);
+    check(get("phTrend").innerHTML.indexOf("NaN") < 0 && get("curve").querySelector("circle"), "Valid SVG");
+    if (n === 2) {
+      get("cross").click();
+      check(get("time").value === "23" && shown("values").includes("7.79") &&
+        shown("values").includes("8.19") && shown("effect").includes("10 s"), "Delayed correction");
+    }
+    if (n === 4) {
+      change("time", 10);
+      check(shown("effect").includes("paused"), "Integral limit pause");
+    }
+    if (n === 7) {
+      change("time", 1);
+      check(shown("terms").includes("-1.49"), "Measurement derivative");
+    }
+    const count = get("phTrend").querySelectorAll("polyline").length;
+    get("overlay").click();
+    check(get("phTrend").querySelectorAll("polyline").length === count - 1, "Hide reference");
+    change("time", 34);
+    change("gain", 7);
+    check(shown("currentHead").includes("Edited"), "Edited run");
+    get("resetRun").click();
+    check(get("gain").value !== "7" && get("time").value === "34", "Restore at same sample");
+    get("next").click();
+  }
+  check(get("lesson").value === "1" && get("time").value === "0", "Wrap to first experiment");
 }
 
 test("calculator sliders retain focus and match both plotted demands and flow totals", () => {
