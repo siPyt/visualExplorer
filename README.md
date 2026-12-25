@@ -32,6 +32,26 @@ The model is a fictional batch exercise with a nonlinear tank response, a delaye
 command and a lagging probe. Its one-second samples, tuning values and settling
 band are for practice only. It has no controller connection or effect on lab scores.
 
+### Chapter 11.9 · From pH chemistry to PID tuning
+
+Open [the engineering exercises](ph-mastery.html) or select **§11.9 PID tuning**
+on either process waste toolbar. Follow pages **286–295** in the study guide.
+
+1. [Buffer capacity](ph-mastery.html#balance) compares equal pH readings with different
+   buffer concentrations. Check the exact equilibrium against a tangent estimate.
+2. [Identify the process](ph-mastery.html#fit) gives you a step record. Estimate the
+   gain, delay and time scale, then try the integrating record.
+3. [Test the tuning](ph-mastery.html#challenge) compares two controllers on the same
+   fictional local process. Choose **Increase gain and delay** followed by **Try λ = 24 s**.
+   Compare phase margin, absolute error and commanded output travel.
+4. [Diagnose a fault](ph-mastery.html#faults) asks which evidence would distinguish
+   competing explanations in five shift reports. Finish with the worked oral exam
+   on page 295.
+
+These are separate idealized models. The trim experiment assumes one active branch.
+Its output points and time scales are specific to that model. The guide explains
+the assumptions and gives the derivations and references.
+
 ## Try the Prediction Lab
 
 Open [Same pH, different outcome](predict.html?ch=11&lab=12a5) or select **Prediction Lab**

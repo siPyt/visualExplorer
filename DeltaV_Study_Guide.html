@@ -147,6 +147,20 @@
     .ph-lesson h2 { font-size: 15pt; }
   }
   /* PH_PRINT_END */
+  /* PH_DEPTH_STYLE */
+  .ph-equation { background: #eff6ff; color: #173b61; font: 600 10pt/1.55 Consolas, monospace; padding: 7px 10px; }
+  [id^="ph-"].ph-lesson { font-size: 11.25pt; line-height: 1.52; }
+  [id^="ph-"].ph-lesson .ph-equation { font-size: 10.5pt; }
+  @media print {
+    [id^="ph-"].ph-lesson td, [id^="ph-"].ph-lesson th { font-size: 10.25pt; }
+    [id^="ph-"].ph-lesson h3 { font-size: 12pt; }
+  }
+  [id^="ph-"].ph-lesson svg { margin-bottom: 8px; }
+  @media screen {
+    [id^="ph-"].ph-lesson { font-size: 15.5px; }
+    .ph-equation { font-size: 15px; overflow-wrap: anywhere; }
+  }
+  /* PH_DEPTH_STYLE_END */
   /* Typography */
   h2 {
     font-size: 13.8pt;
@@ -1105,7 +1119,7 @@
       <tr><td><a href="#ch8">Ch. 8</a></td><td><a href="#ch8" style="font-weight:600; color:#0f172a;">Analog Loop FIC_101 (AI1 Sqrt/LOW_CUT, 2-DOF PID1, AO1 & 5-Step BKCAL)</a></td><td><a class="toc-dd-pill" href="#study-ch8-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-9a1">WS 8A-8C (12 Labs)</a></td></tr>
       <tr><td><a href="#ch9">Ch. 9</a></td><td><a href="#ch9" style="font-weight:600; color:#0f172a;">Master-Slave Cascade Shedding, Anti-Windup & CTLSL1 Override Control</a></td><td><a class="toc-dd-pill" href="#study-ch9-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-10a1">WS 9A-9C (12 Labs)</a></td></tr>
       <tr><td><a href="#ch10">Ch. 10</a></td><td><a href="#ch10" style="font-weight:600; color:#0f172a;">Forced LO Output Tracking, TRACK_OPT, ISEL1 2oo3 Voting & Composites</a></td><td><a class="toc-dd-pill" href="#study-ch10-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-11a1">WS 10A-10C (12 Labs)</a></td></tr>
-      <tr><td><a href="#ch11">Ch. 11</a></td><td><a href="#ch11" style="font-weight:600; color:#0f172a;">Real Plant PCSD 3WT-0001-NEUT (OPR_CMD_MASK=47, MONITOR & SPLTR1 pH)</a> · <a href="#ch11-advanced">§11.8 PID trends</a></td><td><a class="toc-dd-pill" href="#study-ch11-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-12a1">WS 11A-11C (13 Labs)</a></td></tr>
+      <tr><td><a href="#ch11">Ch. 11</a></td><td><a href="#ch11" style="font-weight:600; color:#0f172a;">Real Plant PCSD 3WT-0001-NEUT (OPR_CMD_MASK=47, MONITOR & SPLTR1 pH)</a> · <a href="#ch11-advanced">§11.8 PID trends</a> · <a href="#ph-depth">§11.9 Tuning</a></td><td><a class="toc-dd-pill" href="#study-ch11-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-12a1">WS 11A-11C (13 Labs)</a></td></tr>
       <tr><td><a href="#ch12">Ch. 12</a></td><td><a href="#ch12" style="font-weight:600; color:#0f172a;">DeltaV Live GEM Masking, 4-Tier ALARMS[1], Hot Download & 2-Box NVM</a></td><td><a class="toc-dd-pill" href="#study-ch12-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-14a1">WS 12A-12C (12 Labs)</a></td></tr>
       <tr><td><a href="#ch13">Ch. 13</a></td><td><a href="#ch13" style="font-weight:600; color:#0f172a;">Multistate EDC1 (CMD_D=+10, FAILURE_STATE 0-18), DCC1 & AT1 Priority</a></td><td><a class="toc-dd-pill" href="#study-ch13-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-15a1">WS 13A-13C (12 Labs)</a></td></tr>
       <tr><td><a href="#ch14">Ch. 14</a></td><td><a href="#ch14" style="font-weight:600; color:#0f172a;">TOTALIZER EM, INT1 Calculus (TIME_UNIT1 & PCT_INCL), RTO1 & LL1 FF_VAL</a></td><td><a class="toc-dd-pill" href="#study-ch14-deep">Deep-Dive &amp; Trace</a></td><td><a class="toc-ws-pill" href="#lab-16a1">WS 14A-14C (12 Labs)</a></td></tr>
@@ -19610,6 +19624,284 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
 </section>
 <!-- ADVANCED_PH_END -->
 
+<!-- PH_DEPTH_BEGIN -->
+<section id="ph-depth" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; ADVANCED CONTROL &nbsp; / &nbsp; 01 OF 10 &nbsp; · &nbsp; AI MENTAL MODEL</div>
+  <h2>What information does a pH reading leave out?</h2>
+  <p><strong>Two tanks read 8.00. One barely moves under a disturbance. The other crosses 7 before the controller can react.</strong> To explain why, follow four quantities separately. The chemistry sets the pH response to a change in inventory. Flow and mixing determine how inventory changes. The sensor reports a delayed observation. The controller decides what to request next.</p>
+  <p class="ph-callout">Open <a href="ph-mastery.html#balance">§11.9 · Buffer capacity</a>. Work the arithmetic first. Then compare the curves, identify a process from its response, challenge the tuning and defend a diagnosis. The exercises use ideal chemistry and fictional signals. Keep all experiments in the trainer.</p>
+  <h3>1. Translate pH back into a quantity you can balance</h3>
+  <p>The formal definition uses hydrogen ion activity. For this ideal dilute model we use concentrations at 25 °C with pK<sub>w</sub> = 14. Write H and OH in µmol/L. Scaling mol/L by a million gives <strong>H = 10<sup>6 − pH</sup></strong> and <strong>OH = 10<sup>pH − 8</sup></strong>. A one-unit increase in pH divides H by ten.</p>
+  <p>For water containing fully dissociated strong ions, define q as the excess of strong cation charge over strong anion charge. Electrical neutrality requires q + H = OH. Thus <strong>q = OH − H</strong> in µeq/L. Positive q denotes excess base in this water-only example. The complete solution remains electrically neutral.</p>
+  <h3>2. Mix two equal volumes on paper</h3>
+  <table>
+    <thead><tr><th>Stream</th><th>pH</th><th>H · µmol/L</th><th>OH · µmol/L</th><th>q · µeq/L</th></tr></thead>
+    <tbody>
+      <tr><td>Lower pH</td><td>6.00</td><td>1.0000</td><td>0.0100</td><td>−0.9900</td></tr>
+      <tr><td>Higher pH</td><td>10.00</td><td>0.0001</td><td>100.0000</td><td>+99.9999</td></tr>
+      <tr><td>Equal volumes</td><td><strong>9.69465</strong></td><td>≈ 0.000202</td><td>≈ 49.50515</td><td>49.50495</td></tr>
+    </tbody>
+  </table>
+  <p>Assume additive volumes, no other acid systems and constant temperature. Conserve the strong ions, so q<sub>mix</sub> = (−0.9900 + 99.9999) / 2. Water equilibrates again. In these units H × OH = 0.01. Substitute H = 0.01 / OH and solve the quadratic.</p>
+  <p class="ph-equation">OH = (q + √(q² + 0.04)) / 2 &nbsp; &nbsp; &nbsp; pH = 8 + log<sub>10</sub>(OH)</p>
+  <p><strong>Explain the trap.</strong> Averaging the two pH numbers gives 8.00. The higher-pH stream carries far more excess equivalents in this example. Its contribution dominates. The same-sample probe average in <code>AI02AVG</code> is an estimate from instruments observing one tank. Mixing two physical streams requires a material balance.</p>
+  <p class="ph-note">The smooth curve in §11.8 was a teaching function. This equilibrium exercise uses a separate charge balance. The local control records later in §11.9 are independent examples. None is a site titration curve.</p>
+</section>
+<section id="ph-buffer" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; ACID–BASE EQUILIBRIUM &nbsp; / &nbsp; 02 OF 10</div>
+  <h2>Calculate the local sensitivity, then find its limit</h2>
+  <p>Add a weak acid HA and its conjugate base A<sup>−</sup> at fixed total concentration C. The dissociated fraction α follows from K<sub>a</sub> = [H<sup>+</sup>][A<sup>−</sup>] / [HA] in the ideal model. Since A<sup>−</sup> carries one negative charge, neutrality now gives q + H = OH + Cα.</p>
+  <p class="ph-equation">α = 1 / (1 + 10<sup>pKa − pH</sup>) &nbsp; &nbsp; q = OH − H + Cα<br>β = dq / d(pH) = ln(10) [OH + H + Cα(1 − α)]</p>
+  <p>Differentiate each term. OH increases with pH, H decreases, and dα/d(pH) = ln(10) α(1 − α). β is the differential buffer capacity in µeq/L per pH. Its reciprocal is local chemical sensitivity. The contribution from this acid pair peaks at α = 0.5. The water terms also vary with pH.</p>
+  <!-- FIG_CHEM -->
+<svg viewBox="0 0 720 196" role="img" aria-label="pH vs. Δq (µeq/L) · initial pH 8" style="display:block;width:100%;font:12px Segoe UI, sans-serif">
+<rect width="720" height="196" rx="8" fill="#f3f7fc"/>
+<path d="M45.00 39V166" stroke="#d8e3ef"/><text x="45.00" y="184" text-anchor="middle">-2</text>
+<path d="M205.00 39V166" stroke="#d8e3ef"/><text x="205.00" y="184" text-anchor="middle">-1</text>
+<path d="M365.00 39V166" stroke="#d8e3ef"/><text x="365.00" y="184" text-anchor="middle">0</text>
+<path d="M525.00 39V166" stroke="#d8e3ef"/><text x="525.00" y="184" text-anchor="middle">1</text>
+<path d="M685.00 39V166" stroke="#d8e3ef"/><text x="685.00" y="184" text-anchor="middle">2</text>
+<path d="M45 157.09H685" stroke="#cedce9"/><text x="39" y="161.09" text-anchor="end">6</text>
+<path d="M45 112.53H685" stroke="#cedce9"/><text x="39" y="116.53" text-anchor="end">7</text>
+<path d="M45 67.96H685" stroke="#cedce9"/><text x="39" y="71.96" text-anchor="end">8</text>
+<path d="M45 45.68H685" stroke="#cedce9"/><text x="39" y="49.68" text-anchor="end">8.5</text>
+<text x="45" y="21" fill="#0f2942" font-weight="700">pH vs. Δq (µeq/L) · initial pH 8</text>
+<text x="356" y="21" fill="#ae460e" font-weight="700">Water</text>
+<polyline stroke="#ae460e" fill="none" stroke-width="2.5" stroke-dasharray="6 3" points="45.00,157.47 49.00,156.99 53.00,156.50 57.00,156.00 61.00,155.49 65.00,154.97 69.00,154.43 73.00,153.87 77.00,153.30 81.00,152.71 85.00,152.10 89.00,151.48 93.00,150.83 97.00,150.17 101.00,149.48 105.00,148.76 109.00,148.02 113.00,147.25 117.00,146.46 121.00,145.63 125.00,144.76 129.00,143.86 133.00,142.92 137.00,141.93 141.00,140.89 145.00,139.81 149.00,138.66 153.00,137.45 157.00,136.18 161.00,134.83 165.00,133.40 169.00,131.88 173.00,130.26 177.00,128.54 181.00,126.71 185.00,124.76 189.00,122.70 193.00,120.52 197.00,118.25 201.00,115.90 205.00,113.49 209.00,111.08 213.00,108.68 217.00,106.34 221.00,104.09 225.00,101.94 229.00,99.90 233.00,97.97 237.00,96.16 241.00,94.46 245.00,92.86 249.00,91.36 253.00,89.95 257.00,88.61 261.00,87.35 265.00,86.16 269.00,85.03 273.00,83.95 277.00,82.92 281.00,81.95 285.00,81.01 289.00,80.12 293.00,79.26 297.00,78.43 301.00,77.64 305.00,76.88 309.00,76.15 313.00,75.44 317.00,74.75 321.00,74.09 325.00,73.45 329.00,72.83 333.00,72.22 337.00,71.64 341.00,71.07 345.00,70.52 349.00,69.98 353.00,69.46 357.00,68.95 361.00,68.45 365.00,67.96 369.00,67.49 373.00,67.03 377.00,66.58 381.00,66.14 385.00,65.70 389.00,65.28 393.00,64.87 397.00,64.46 401.00,64.07 405.00,63.68 409.00,63.30 413.00,62.92 417.00,62.55 421.00,62.19 425.00,61.84 429.00,61.49 433.00,61.15 437.00,60.82 441.00,60.49 445.00,60.16 449.00,59.84 453.00,59.53 457.00,59.22 461.00,58.91 465.00,58.61 469.00,58.32 473.00,58.03 477.00,57.74 481.00,57.46 485.00,57.18 489.00,56.91 493.00,56.64 497.00,56.37 501.00,56.11 505.00,55.85 509.00,55.59 513.00,55.34 517.00,55.09 521.00,54.84 525.00,54.60 529.00,54.36 533.00,54.12 537.00,53.89 541.00,53.65 545.00,53.43 549.00,53.20 553.00,52.98 557.00,52.75 561.00,52.54 565.00,52.32 569.00,52.10 573.00,51.89 577.00,51.68 581.00,51.48 585.00,51.27 589.00,51.07 593.00,50.87 597.00,50.67 601.00,50.47 605.00,50.28 609.00,50.09 613.00,49.90 617.00,49.71 621.00,49.52 625.00,49.33 629.00,49.15 633.00,48.97 637.00,48.79 641.00,48.61 645.00,48.43 649.00,48.26 653.00,48.08 657.00,47.91 661.00,47.74 665.00,47.57 669.00,47.40 673.00,47.24 677.00,47.07 681.00,46.91 685.00,46.75"/>
+<text x="524" y="21" fill="#007669" font-weight="700">C = 40 µmol/L</text>
+<polyline stroke="#007669" fill="none" stroke-width="2.5" stroke-dasharray="none" points="45.00,71.52 49.00,71.47 53.00,71.43 57.00,71.38 61.00,71.34 65.00,71.29 69.00,71.25 73.00,71.20 77.00,71.16 81.00,71.11 85.00,71.07 89.00,71.02 93.00,70.98 97.00,70.93 101.00,70.89 105.00,70.84 109.00,70.80 113.00,70.75 117.00,70.71 121.00,70.67 125.00,70.62 129.00,70.58 133.00,70.53 137.00,70.49 141.00,70.44 145.00,70.40 149.00,70.35 153.00,70.31 157.00,70.26 161.00,70.22 165.00,70.18 169.00,70.13 173.00,70.09 177.00,70.04 181.00,70.00 185.00,69.95 189.00,69.91 193.00,69.86 197.00,69.82 201.00,69.78 205.00,69.73 209.00,69.69 213.00,69.64 217.00,69.60 221.00,69.55 225.00,69.51 229.00,69.46 233.00,69.42 237.00,69.38 241.00,69.33 245.00,69.29 249.00,69.24 253.00,69.20 257.00,69.15 261.00,69.11 265.00,69.07 269.00,69.02 273.00,68.98 277.00,68.93 281.00,68.89 285.00,68.85 289.00,68.80 293.00,68.76 297.00,68.71 301.00,68.67 305.00,68.63 309.00,68.58 313.00,68.54 317.00,68.49 321.00,68.45 325.00,68.40 329.00,68.36 333.00,68.32 337.00,68.27 341.00,68.23 345.00,68.18 349.00,68.14 353.00,68.10 357.00,68.05 361.00,68.01 365.00,67.96 369.00,67.92 373.00,67.88 377.00,67.83 381.00,67.79 385.00,67.75 389.00,67.70 393.00,67.66 397.00,67.61 401.00,67.57 405.00,67.53 409.00,67.48 413.00,67.44 417.00,67.39 421.00,67.35 425.00,67.31 429.00,67.26 433.00,67.22 437.00,67.18 441.00,67.13 445.00,67.09 449.00,67.04 453.00,67.00 457.00,66.96 461.00,66.91 465.00,66.87 469.00,66.83 473.00,66.78 477.00,66.74 481.00,66.69 485.00,66.65 489.00,66.61 493.00,66.56 497.00,66.52 501.00,66.48 505.00,66.43 509.00,66.39 513.00,66.34 517.00,66.30 521.00,66.26 525.00,66.21 529.00,66.17 533.00,66.13 537.00,66.08 541.00,66.04 545.00,66.00 549.00,65.95 553.00,65.91 557.00,65.86 561.00,65.82 565.00,65.78 569.00,65.73 573.00,65.69 577.00,65.65 581.00,65.60 585.00,65.56 589.00,65.52 593.00,65.47 597.00,65.43 601.00,65.38 605.00,65.34 609.00,65.30 613.00,65.25 617.00,65.21 621.00,65.17 625.00,65.12 629.00,65.08 633.00,65.04 637.00,64.99 641.00,64.95 645.00,64.91 649.00,64.86 653.00,64.82 657.00,64.78 661.00,64.73 665.00,64.69 669.00,64.64 673.00,64.60 677.00,64.56 681.00,64.51 685.00,64.47"/>
+<path d="M205.00 39V166" stroke="#61758a" stroke-dasharray="3 3"/>
+<circle cx="205.00" cy="113.49" r="4.5" fill="#ae460e"/>
+<circle cx="205.00" cy="69.73" r="4.5" fill="#007669"/>
+</svg>
+<!-- END_FIG_CHEM -->
+  <p><strong>At pH 8.00 and pKₐ 8.00</strong>, H = 0.01 and OH = 1.00. Water alone gives β = 2.326. With C = 40 µmol/L the pair adds ln(10) × 40 × 0.25 = 23.026. Total β becomes 25.352. The instantaneous sensitivity falls by a factor of 10.90.</p>
+  <table>
+    <thead><tr><th>Apply Δq = −1</th><th>Initial q</th><th>New q</th><th>Local estimate</th><th>Exact pH</th></tr></thead>
+    <tbody>
+      <tr><td>Water</td><td>0.99</td><td>−0.01</td><td>8 − 1 / 2.326 = 7.570</td><td>6.978</td></tr>
+      <tr><td>With buffer</td><td>20.99</td><td>19.99</td><td>8 − 1 / 25.352 = 7.961</td><td>7.960</td></tr>
+    </tbody>
+  </table>
+  <p>The tangent estimate assumes constant slope. The water case crosses a steep region. The lab instead solves q(pH) = q<sub>new</sub> by repeatedly halving an interval around the root. The positive derivative guarantees a unique solution on this curve.</p>
+  <p class="ph-callout"><strong>Try it.</strong> Select <strong>Reverse the change</strong>. Water reaches 8.300. Explain the unequal movement in opposite directions. Then set C to 20. What happens to the gain a controller sees if flow, volume and the valve response all stay fixed?</p>
+</section>
+<section id="ph-fit" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; SYSTEM IDENTIFICATION &nbsp; / &nbsp; 03 OF 10</div>
+  <h2>Identify the process before choosing a controller</h2>
+  <p>Open <a href="ph-mastery.html#fit">Identify the process</a>. Read the supplied records. A positive five-point change in the signed trim raises pH. The trim represents a local change around an active operating point. It is separate from an absolute 0–100% splitter command. Both traces start at 8.00.</p>
+  <!-- FIG_FIT -->
+<svg viewBox="0 0 720 196" role="img" aria-label="pH vs. elapsed time (s) · +5 points" style="display:block;width:100%;font:12px Segoe UI, sans-serif">
+<rect width="720" height="196" rx="8" fill="#f3f7fc"/>
+<path d="M45.00 39V166" stroke="#d8e3ef"/><text x="45.00" y="184" text-anchor="middle">0</text>
+<path d="M77.00 39V166" stroke="#d8e3ef"/><text x="77.00" y="184" text-anchor="middle">6</text>
+<path d="M183.67 39V166" stroke="#d8e3ef"/><text x="183.67" y="184" text-anchor="middle">26</text>
+<path d="M269.00 39V166" stroke="#d8e3ef"/><text x="269.00" y="184" text-anchor="middle">42</text>
+<path d="M397.00 39V166" stroke="#d8e3ef"/><text x="397.00" y="184" text-anchor="middle">66</text>
+<path d="M525.00 39V166" stroke="#d8e3ef"/><text x="525.00" y="184" text-anchor="middle">90</text>
+<path d="M685.00 39V166" stroke="#d8e3ef"/><text x="685.00" y="184" text-anchor="middle">120</text>
+<path d="M45 160.60H685" stroke="#cedce9"/><text x="39" y="164.6" text-anchor="end">8</text>
+<path d="M45 133.57H685" stroke="#cedce9"/><text x="39" y="137.57" text-anchor="end">8.2</text>
+<path d="M45 106.55H685" stroke="#cedce9"/><text x="39" y="110.55" text-anchor="end">8.4</text>
+<path d="M45 79.53H685" stroke="#cedce9"/><text x="39" y="83.53" text-anchor="end">8.6</text>
+<path d="M45 52.51H685" stroke="#cedce9"/><text x="39" y="56.51" text-anchor="end">8.8</text>
+<text x="45" y="21" fill="#0f2942" font-weight="700">pH vs. elapsed time (s) · +5 points</text>
+<text x="356" y="21" fill="#007669" font-weight="700">A · Vessel</text>
+<polyline stroke="#007669" fill="none" stroke-width="2.5" stroke-dasharray="none" points="45.00,160.60 50.33,160.60 55.67,160.60 61.00,160.60 66.33,160.60 71.67,160.60 77.00,160.60 82.33,159.12 87.67,157.68 93.00,156.27 98.33,154.91 103.67,153.59 109.00,152.30 114.33,151.05 119.67,149.83 125.00,148.64 130.33,147.49 135.67,146.37 141.00,145.28 146.33,144.22 151.67,143.18 157.00,142.18 162.33,141.20 167.67,140.25 173.00,139.33 178.33,138.43 183.67,137.56 189.00,136.71 194.33,135.88 199.67,135.08 205.00,134.30 210.33,133.54 215.67,132.80 221.00,132.08 226.33,131.38 231.67,130.70 237.00,130.04 242.33,129.40 247.67,128.77 253.00,128.16 258.33,127.57 263.67,126.99 269.00,126.43 274.33,125.89 279.67,125.36 285.00,124.84 290.33,124.34 295.67,123.86 301.00,123.38 306.33,122.92 311.67,122.47 317.00,122.04 322.33,121.61 327.67,121.20 333.00,120.80 338.33,120.41 343.67,120.03 349.00,119.66 354.33,119.30 359.67,118.95 365.00,118.61 370.33,118.28 375.67,117.96 381.00,117.65 386.33,117.34 391.67,117.05 397.00,116.76 402.33,116.48 407.67,116.21 413.00,115.94 418.33,115.69 423.67,115.44 429.00,115.19 434.33,114.96 439.67,114.73 445.00,114.50 450.33,114.28 455.67,114.07 461.00,113.87 466.33,113.67 471.67,113.47 477.00,113.28 482.33,113.10 487.67,112.92 493.00,112.74 498.33,112.57 503.67,112.41 509.00,112.25 514.33,112.09 519.67,111.94 525.00,111.79 530.33,111.65 535.67,111.51 541.00,111.37 546.33,111.24 551.67,111.11 557.00,110.99 562.33,110.87 567.67,110.75 573.00,110.63 578.33,110.52 583.67,110.41 589.00,110.31 594.33,110.21 599.67,110.11 605.00,110.01 610.33,109.91 615.67,109.82 621.00,109.73 626.33,109.64 631.67,109.56 637.00,109.48 642.33,109.40 647.67,109.32 653.00,109.24 658.33,109.17 663.67,109.10 669.00,109.03 674.33,108.96 679.67,108.89 685.00,108.83"/>
+<text x="524" y="21" fill="#ae460e" font-weight="700">B · Batch</text>
+<polyline stroke="#ae460e" fill="none" stroke-width="2.5" stroke-dasharray="6 3" points="45.00,160.60 50.33,160.60 55.67,160.60 61.00,160.60 66.33,160.60 71.67,160.60 77.00,160.60 82.33,159.58 87.67,158.57 93.00,157.56 98.33,156.54 103.67,155.53 109.00,154.52 114.33,153.50 119.67,152.49 125.00,151.48 130.33,150.46 135.67,149.45 141.00,148.44 146.33,147.42 151.67,146.41 157.00,145.40 162.33,144.38 167.67,143.37 173.00,142.36 178.33,141.34 183.67,140.33 189.00,139.32 194.33,138.30 199.67,137.29 205.00,136.28 210.33,135.26 215.67,134.25 221.00,133.24 226.33,132.22 231.67,131.21 237.00,130.20 242.33,129.18 247.67,128.17 253.00,127.16 258.33,126.14 263.67,125.13 269.00,124.12 274.33,123.10 279.67,122.09 285.00,121.08 290.33,120.06 295.67,119.05 301.00,118.04 306.33,117.02 311.67,116.01 317.00,115.00 322.33,113.98 327.67,112.97 333.00,111.96 338.33,110.94 343.67,109.93 349.00,108.92 354.33,107.90 359.67,106.89 365.00,105.88 370.33,104.86 375.67,103.85 381.00,102.84 386.33,101.82 391.67,100.81 397.00,99.80 402.33,98.78 407.67,97.77 413.00,96.76 418.33,95.74 423.67,94.73 429.00,93.72 434.33,92.70 439.67,91.69 445.00,90.68 450.33,89.66 455.67,88.65 461.00,87.64 466.33,86.63 471.67,85.61 477.00,84.60 482.33,83.59 487.67,82.57 493.00,81.56 498.33,80.55 503.67,79.53 509.00,78.52 514.33,77.51 519.67,76.49 525.00,75.48 530.33,74.47 535.67,73.45 541.00,72.44 546.33,71.43 551.67,70.41 557.00,69.40 562.33,68.39 567.67,67.37 573.00,66.36 578.33,65.35 583.67,64.33 589.00,63.32 594.33,62.31 599.67,61.29 605.00,60.28 610.33,59.27 615.67,58.25 621.00,57.24 626.33,56.23 631.67,55.21 637.00,54.20 642.33,53.19 647.67,52.17 653.00,51.16 658.33,50.15 663.67,49.13 669.00,48.12 674.33,47.11 679.67,46.09 685.00,45.08"/>
+<path d="M269.00 39V166" stroke="#61758a" stroke-dasharray="3 3"/>
+<circle cx="269.00" cy="126.43" r="4.5" fill="#007669"/>
+<circle cx="269.00" cy="124.12" r="4.5" fill="#ae460e"/>
+</svg>
+<!-- END_FIG_FIT -->
+  <h3>Record A · First order plus dead time</h3>
+  <p>After the observed delay θ, the trace approaches a finite plateau. For t ≥ θ, use Δy(t) = KΔu [1 − exp(−(t − θ)/τ)]. The effect of the step is zero before θ. K is the steady pH change per point. The time constant τ describes the bend toward the plateau.</p>
+  <table><tbody>
+    <tr><td>Steady gain</td><td>The asymptote is 8.4000. K = (8.40 − 8.00) / 5 = <strong>0.080 pH/point</strong>. The last displayed point still falls slightly short of that limit.</td></tr>
+    <tr><td>Delay and lag</td><td>Response begins after 6 s. One time constant later the change reaches 1 − e<sup>−1</sup> = 63.21%. At 42 s the trace reads 8.2528. Therefore <strong>τ = 42 − 6 = 36 s</strong>.</td></tr>
+  </tbody></table>
+  <h3>Record B · Integrating process plus dead time</h3>
+  <p>A sustained imbalance can keep changing a batch inventory. With a locally constant chemical slope, Δy(t) = k′Δu(t − θ) after the delay. Measure the rate of change. A ratio of final pH change to input step would depend on the arbitrary stop time.</p>
+  <table><tbody>
+    <tr><td>Rate gain</td><td>The trace rises from 8.15 at 26 s to 8.45 at 66 s. Slope = 0.30 / 40 = 0.0075 pH/s. Divide by 5 to get <strong>k′ = 0.0015 pH/(point·s)</strong>.</td></tr>
+    <tr><td>Delay</td><td>Extrapolate the straight segment back to the original pH. θ = 26 − 0.15 / 0.0075 = <strong>6 s</strong>. There is no finite steady gain in this model.</td></tr>
+  </tbody></table>
+  <p class="ph-callout"><strong>Defend your classification.</strong> A short piece of a slow exponential can resemble a ramp. Look for a changing slope over a longer record, verify the input actually moved and identify any other disturbances. These clean traces deliberately remove that ambiguity.</p>
+</section>
+<section id="ph-pid" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; CONTROLLER STRUCTURE &nbsp; / &nbsp; 04 OF 10</div>
+  <h2>Reconstruct the command, including the hidden state</h2>
+  <p>Define r = SP − 8 and y = measured PV − 8. Both are deviations. Positive trim raises pH. A positive measured deviation therefore reduces the controller command at fixed SP. Trace this sign before interpreting a gain number.</p>
+  <p class="ph-equation">e[n] = r[n] − y[n] &nbsp; &nbsp; P[n] = Kc(w r[n] − y[n])<br>I[n+1] = I[n] + (Kc Δt / Ti) e[n] &nbsp; &nbsp; D[n] = −Kc Td v[n]<br>v[n] = (2/3)v[n−1] + (1/3)(y[n] − y[n−1]) / Δt<br>u[n] = limit(P[n] + I[n] + D[n], −10, +10)</p>
+  <p>This is a two-degree-of-freedom controller with Δt = 1 s. The integral update above applies when the limit guard permits it. The command uses the stored I before the new increment. The filter v follows a third of the remaining slope change each sample.</p>
+  <h3>Change the setpoint path without changing the feedback path</h3>
+  <table>
+    <thead><tr><th>Term</th><th>At a setpoint step of +0.20 pH with Kc = 25 and Ti = 36 s</th></tr></thead>
+    <tbody>
+      <tr><td>P weight w</td><td>When the probe is still at 8, w = 1 requests +5 points immediately. With w = 0 the immediate P change is zero. In both cases a positive PV change still subtracts Kc times that change.</td></tr>
+      <tr><td>Integral memory</td><td>Both accumulate +25 × 0.20 / 36 = +0.1389 points for the next sample. Weighting the setpoint in P leaves the full error in I.</td></tr>
+      <tr><td>Derivative on PV</td><td>The SP step causes no direct derivative kick. If PV alone rises 0.015 pH in one second from rest, v = 0.005 pH/s. With Td = 4 s the D term is −0.50 points.</td></tr>
+    </tbody>
+  </table>
+  <h3>Translate the units before comparing gains</h3>
+  <p>In ideal form, Kc multiplies the whole controller. In a parallel form with the same signals and filter, Kp = Kc, Ki = Kc / Ti and Kd = Kc Td. Here Ki = 0.6944 points/(pH·s). A reset time of 36 s corresponds to 60 / 36 = 1.667 repeats/minute for this convention.</p>
+  <p>A hypothetical 0–14 pH scale converts one pH unit to 100 / 14 percent of span. A controller giving 25 output points per pH therefore has a normalized gain of 25 × 14 / 100 = <strong>3.5</strong> if both variables use percent of span. Confirm the equation, scaling and time units before comparing implementations.</p>
+  <h3>Compare conditional integration with tracking</h3>
+  <p>The lab pauses a positive I increment at the upper trim limit and a negative increment at the lower limit. An inward increment can unwind the stored value. Another design feeds an output mismatch into I. A correction Δt(u<sub>accepted</sub> − u<sub>raw</sub>) / T<sub>track</sub> pulls the sum toward the accepted output. This illustrative equation requires consistent units, sign and timing.</p>
+  <p class="ph-callout"><strong>Transfer question.</strong> Suppose accepted trim is +2.0, P is +4.0 and D is −0.5. To reproduce that output without a jump in this zero-bias equation, initialize I to 2 − 4 − (−0.5) = −1.5. Merely freezing the old I may leave a mismatch.</p>
+</section>
+<section id="ph-simc" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; MODEL-BASED PI &nbsp; / &nbsp; 05 OF 10</div>
+  <h2>Derive two candidate controllers from the records</h2>
+  <p>Use the simple internal model control (SIMC) PI rules for the two ideal records. The response parameter λ, often written τ<sub>c</sub>, represents the chosen speed of the nominal closed loop. For these paper exercises begin at λ = 12 s. Every coefficient below belongs to the fictional local trim model.</p>
+  <h3>First-order case · Where the gain expression comes from</h3>
+  <p>With plant G(s) = K exp(−θs) / (τs + 1), a PI controller C(s) = Kc(1 + 1/(Ti s)) puts a zero at −1/Ti. If Ti = τ, the nominal zero cancels the first-order pole. The loop becomes L(s) = (Kc K / τ) exp(−θs) / s.</p>
+  <p>Set g = Kc K / τ. The closed-loop denominator is s + g exp(−θs). At low frequency, substitute 1 − θs for the exponential in that denominator. Divide by g. The coefficient on s becomes 1/g − θ. Matching this coefficient to λ gives <strong>Kc = τ / [K(λ + θ)]</strong>. This approximation motivates the rule. Exact delay dynamics remain in the simulator.</p>
+  <p class="ph-equation">First order &nbsp; Kc = τ / [K(λ + θ)] &nbsp; &nbsp; Ti = min(τ, 4(λ + θ))<br>Integrating &nbsp; Kc = 1 / [k′(λ + θ)] &nbsp; &nbsp; Ti = 4(λ + θ)</p>
+  <p>The SIMC reset cap keeps integral action useful as τ becomes large. In the integrating limit K and τ increase together with K / τ approaching k′. Substitute that ratio into the first gain rule. The reset cap now sets Ti.</p>
+  <table>
+    <thead><tr><th>Record</th><th>At λ = 12 s</th><th>At λ = 24 s</th></tr></thead>
+    <tbody>
+      <tr><td>A · Vessel</td><td>Kc = 36 / (0.08 × 18) = <strong>25</strong><br>Ti = min(36, 72) = <strong>36 s</strong></td><td>Kc = 36 / (0.08 × 30) = <strong>15</strong><br>Ti = min(36, 120) = <strong>36 s</strong></td></tr>
+      <tr><td>B · Batch</td><td>Kc = 1 / (0.0015 × 18) = <strong>37.04</strong><br>Ti = <strong>72 s</strong></td><td>Kc = 1 / (0.0015 × 30) = <strong>22.22</strong><br>Ti = <strong>120 s</strong></td></tr>
+    </tbody>
+  </table>
+  <h3>Spot the dimensional mistake</h3>
+  <p>Both expressions produce <strong>output points per pH</strong>. Substituting the integrating rate gain into the first-order expression introduces an extra second. A number that looks plausible can still have the wrong units.</p>
+  <p class="ph-callout"><strong>Before opening the next page</strong>, predict the effect of a plant that responds 60% more strongly and eight seconds later than the identified vessel. Keep the fitted K and θ fixed in the controller calculation. Does the nominal pole cancellation alone protect you against the extra delay?</p>
+  <p class="ph-note">Rule source · Skogestad and Grimholt, <a href="https://skoge.folk.ntnu.no/publications/2012/skogestad-improved-simc-pid/PIDbook-chapter5.pdf">The SIMC Method for Smooth PID Controller Tuning</a>, equations 5.27–5.28. The lab adds derivative action separately for comparison.</p>
+</section>
+<section id="ph-robust" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; ROBUSTNESS &nbsp; / &nbsp; 06 OF 10</div>
+  <h2>Test the same controller against a changed process</h2>
+  <p>Open <a href="ph-mastery.html#challenge">Test the tuning</a>. Choose <strong>A · Vessel</strong>, then <strong>Reset comparison</strong>. At 10 s the SP rises from 8.00 to 8.20. At 110 s a load of −2 points enters at the plant input, subject to the same delay as the trim. Candidate and reference start with identical coefficients.</p>
+  <p><strong>Choose Increase gain and delay.</strong> The actual K becomes 1.6 × 0.08 = 0.128 pH/point and θ becomes 14 s. Both controllers still use the original fit. Next choose <strong>Try λ = 24 s</strong>. This changes only the candidate tuning. Now both curves face exactly the same harder plant.</p>
+  <!-- FIG_ROBUST -->
+<svg viewBox="0 0 720 196" role="img" aria-label="Changed vessel · pH vs. time (s)" style="display:block;width:100%;font:12px Segoe UI, sans-serif">
+<rect width="720" height="196" rx="8" fill="#f3f7fc"/>
+<path d="M45.00 39V166" stroke="#d8e3ef"/><text x="45.00" y="184" text-anchor="middle">0</text>
+<path d="M71.67 39V166" stroke="#d8e3ef"/><text x="71.67" y="184" text-anchor="middle">10</text>
+<path d="M151.67 39V166" stroke="#d8e3ef"/><text x="151.67" y="184" text-anchor="middle">40</text>
+<path d="M258.33 39V166" stroke="#d8e3ef"/><text x="258.33" y="184" text-anchor="middle">80</text>
+<path d="M338.33 39V166" stroke="#d8e3ef"/><text x="338.33" y="184" text-anchor="middle">110</text>
+<path d="M445.00 39V166" stroke="#d8e3ef"/><text x="445.00" y="184" text-anchor="middle">150</text>
+<path d="M525.00 39V166" stroke="#d8e3ef"/><text x="525.00" y="184" text-anchor="middle">180</text>
+<path d="M605.00 39V166" stroke="#d8e3ef"/><text x="605.00" y="184" text-anchor="middle">210</text>
+<path d="M685.00 39V166" stroke="#d8e3ef"/><text x="685.00" y="184" text-anchor="middle">240</text>
+<path d="M45 159.65H685" stroke="#cedce9"/><text x="39" y="163.65" text-anchor="end">8</text>
+<path d="M45 127.90H685" stroke="#cedce9"/><text x="39" y="131.9" text-anchor="end">8.1</text>
+<path d="M45 96.15H685" stroke="#cedce9"/><text x="39" y="100.15" text-anchor="end">8.2</text>
+<path d="M45 64.40H685" stroke="#cedce9"/><text x="39" y="68.4" text-anchor="end">8.3</text>
+<text x="45" y="21" fill="#0f2942" font-weight="700">Changed vessel · pH vs. time (s)</text>
+<text x="356" y="21" fill="#ae460e" font-weight="700">Reference · λ = 12 s</text>
+<polyline stroke="#ae460e" fill="none" stroke-width="2.5" stroke-dasharray="6 3" points="45.00,159.65 47.67,159.65 50.33,159.65 53.00,159.65 55.67,159.65 58.33,159.65 61.00,159.65 63.67,159.65 66.33,159.65 69.00,159.65 71.67,159.65 74.33,159.65 77.00,159.65 79.67,159.65 82.33,159.65 85.00,159.65 87.67,159.65 90.33,159.65 93.00,159.65 95.67,159.65 98.33,159.65 101.00,159.65 103.67,159.65 106.33,159.65 109.00,159.65 111.67,154.08 114.33,148.51 117.00,142.94 119.67,137.37 122.33,131.80 125.00,126.22 127.67,120.64 130.33,115.06 133.00,109.48 135.67,103.89 138.33,98.31 141.00,92.72 143.67,87.13 146.33,81.54 149.00,75.95 151.67,70.84 154.33,66.23 157.00,62.10 159.67,58.45 162.33,55.30 165.00,52.63 167.67,50.45 170.33,48.77 173.00,47.57 175.67,46.86 178.33,46.64 181.00,46.91 183.67,47.67 186.33,48.93 189.00,50.67 191.67,52.87 194.33,55.47 197.00,58.43 199.67,61.72 202.33,65.28 205.00,69.08 207.67,73.07 210.33,77.22 213.00,81.47 215.67,85.78 218.33,90.11 221.00,94.42 223.67,98.67 226.33,102.81 229.00,106.80 231.67,110.60 234.33,114.17 237.00,117.48 239.67,120.50 242.33,123.21 245.00,125.60 247.67,127.63 250.33,129.30 253.00,130.59 255.67,131.51 258.33,132.05 261.00,132.21 263.67,132.00 266.33,131.42 269.00,130.50 271.67,129.24 274.33,127.67 277.00,125.81 279.67,123.68 282.33,121.31 285.00,118.73 287.67,115.98 290.33,113.07 293.00,110.05 295.67,106.95 298.33,103.80 301.00,100.64 303.67,97.49 306.33,94.39 309.00,91.38 311.67,88.47 314.33,85.70 317.00,83.09 319.67,80.66 322.33,78.45 325.00,76.46 327.67,74.71 330.33,73.21 333.00,71.98 335.67,71.02 338.33,70.34 341.00,69.93 343.67,69.80 346.33,69.95 349.00,70.35 351.67,71.02 354.33,71.92 357.00,73.06 359.67,74.41 362.33,75.95 365.00,77.67 367.67,79.54 370.33,81.55 373.00,83.66 375.67,85.86 378.33,90.35 381.00,94.81 383.67,99.22 386.33,103.57 389.00,107.83 391.67,111.97 394.33,115.98 397.00,119.84 399.67,123.53 402.33,127.04 405.00,130.36 407.67,133.46 410.33,136.34 413.00,138.99 415.67,141.41 418.33,143.39 421.00,144.94 423.67,146.07 426.33,146.78 429.00,147.07 431.67,146.97 434.33,146.48 437.00,145.61 439.67,144.39 442.33,142.83 445.00,140.94 447.67,138.75 450.33,136.28 453.00,133.54 455.67,130.57 458.33,127.39 461.00,124.04 463.67,120.57 466.33,117.02 469.00,113.41 471.67,109.78 474.33,106.17 477.00,102.62 479.67,99.15 482.33,95.79 485.00,92.58 487.67,89.54 490.33,86.69 493.00,84.07 495.67,81.68 498.33,79.56 501.00,77.71 503.67,76.15 506.33,74.89 509.00,73.92 511.67,73.26 514.33,72.89 517.00,72.83 519.67,73.05 522.33,73.56 525.00,74.34 527.67,75.36 530.33,76.63 533.00,78.11 535.67,79.80 538.33,81.65 541.00,83.66 543.67,85.80 546.33,88.04 549.00,90.35 551.67,92.71 554.33,95.09 557.00,97.47 559.67,99.83 562.33,102.13 565.00,104.35 567.67,106.48 570.33,108.49 573.00,110.36 575.67,112.07 578.33,113.62 581.00,114.98 583.67,116.15 586.33,117.11 589.00,117.87 591.67,118.41 594.33,118.74 597.00,118.85 599.67,118.75 602.33,118.44 605.00,117.93 607.67,117.22 610.33,116.34 613.00,115.29 615.67,114.08 618.33,112.73 621.00,111.25 623.67,109.67 626.33,107.99 629.00,106.25 631.67,104.45 634.33,102.62 637.00,100.77 639.67,98.93 642.33,97.11 645.00,95.33 647.67,93.61 650.33,91.96 653.00,90.40 655.67,88.94 658.33,87.60 661.00,86.38 663.67,85.30 666.33,84.36 669.00,83.57 671.67,82.94 674.33,82.46 677.00,82.15 679.67,81.99 682.33,81.99 685.00,82.14"/>
+<text x="524" y="21" fill="#007669" font-weight="700">Candidate · λ = 24 s</text>
+<polyline stroke="#007669" fill="none" stroke-width="2.5" stroke-dasharray="none" points="45.00,159.65 47.67,159.65 50.33,159.65 53.00,159.65 55.67,159.65 58.33,159.65 61.00,159.65 63.67,159.65 66.33,159.65 69.00,159.65 71.67,159.65 74.33,159.65 77.00,159.65 79.67,159.65 82.33,159.65 85.00,159.65 87.67,159.65 90.33,159.65 93.00,159.65 95.67,159.65 98.33,159.65 101.00,159.65 103.67,159.65 106.33,159.65 109.00,159.65 111.67,156.31 114.33,152.97 117.00,149.63 119.67,146.28 122.33,142.94 125.00,139.59 127.67,136.24 130.33,132.90 133.00,129.55 135.67,126.20 138.33,122.84 141.00,119.49 143.67,116.14 146.33,112.78 149.00,109.43 151.67,106.25 154.33,103.24 157.00,100.41 159.67,97.76 162.33,95.28 165.00,92.98 167.67,90.85 170.33,88.90 173.00,87.12 175.67,85.52 178.33,84.09 181.00,82.85 183.67,81.78 186.33,80.88 189.00,80.16 191.67,79.61 194.33,79.22 197.00,78.98 199.67,78.88 202.33,78.90 205.00,79.05 207.67,79.32 210.33,79.68 213.00,80.14 215.67,80.68 218.33,81.30 221.00,81.99 223.67,82.73 226.33,83.52 229.00,84.35 231.67,85.21 234.33,86.09 237.00,86.99 239.67,87.89 242.33,88.78 245.00,89.68 247.67,90.55 250.33,91.41 253.00,92.25 255.67,93.06 258.33,93.83 261.00,94.57 263.67,95.27 266.33,95.93 269.00,96.55 271.67,97.12 274.33,97.65 277.00,98.13 279.67,98.56 282.33,98.94 285.00,99.28 287.67,99.57 290.33,99.82 293.00,100.03 295.67,100.19 298.33,100.31 301.00,100.39 303.67,100.43 306.33,100.44 309.00,100.42 311.67,100.37 314.33,100.29 317.00,100.18 319.67,100.06 322.33,99.91 325.00,99.74 327.67,99.56 330.33,99.37 333.00,99.16 335.67,98.95 338.33,98.73 341.00,98.50 343.67,98.28 346.33,98.05 349.00,97.82 351.67,97.60 354.33,97.38 357.00,97.17 359.67,96.96 362.33,96.76 365.00,96.57 367.67,96.39 370.33,96.22 373.00,96.06 375.67,95.91 378.33,98.00 381.00,100.04 383.67,102.03 386.33,103.98 389.00,105.88 391.67,107.74 394.33,109.56 397.00,111.34 399.67,113.07 402.33,114.77 405.00,116.44 407.67,118.06 410.33,119.65 413.00,121.21 415.67,122.73 418.33,124.10 421.00,125.32 423.67,126.40 426.33,127.34 429.00,128.14 431.67,128.80 434.33,129.34 437.00,129.75 439.67,130.03 442.33,130.19 445.00,130.23 447.67,130.16 450.33,129.97 453.00,129.67 455.67,129.26 458.33,128.75 461.00,128.16 463.67,127.47 466.33,126.72 469.00,125.89 471.67,125.01 474.33,124.08 477.00,123.10 479.67,122.08 482.33,121.04 485.00,119.97 487.67,118.88 490.33,117.79 493.00,116.69 495.67,115.59 498.33,114.50 501.00,113.43 503.67,112.37 506.33,111.34 509.00,110.33 511.67,109.36 514.33,108.42 517.00,107.51 519.67,106.64 522.33,105.82 525.00,105.03 527.67,104.29 530.33,103.60 533.00,102.95 535.67,102.35 538.33,101.79 541.00,101.27 543.67,100.80 546.33,100.38 549.00,99.99 551.67,99.65 554.33,99.35 557.00,99.08 559.67,98.86 562.33,98.66 565.00,98.50 567.67,98.37 570.33,98.26 573.00,98.19 575.67,98.13 578.33,98.10 581.00,98.09 583.67,98.10 586.33,98.12 589.00,98.15 591.67,98.20 594.33,98.26 597.00,98.32 599.67,98.39 602.33,98.46 605.00,98.54 607.67,98.62 610.33,98.69 613.00,98.77 615.67,98.85 618.33,98.92 621.00,98.98 623.67,99.05 626.33,99.10 629.00,99.15 631.67,99.20 634.33,99.23 637.00,99.26 639.67,99.28 642.33,99.30 645.00,99.30 647.67,99.30 650.33,99.29 653.00,99.27 655.67,99.25 658.33,99.22 661.00,99.18 663.67,99.14 666.33,99.09 669.00,99.03 671.67,98.97 674.33,98.90 677.00,98.83 679.67,98.76 682.33,98.68 685.00,98.60"/>
+<path d="M338.33 39V166" stroke="#61758a" stroke-dasharray="3 3"/>
+<circle cx="338.33" cy="70.34" r="4.5" fill="#ae460e"/>
+<circle cx="338.33" cy="98.73" r="4.5" fill="#007669"/>
+</svg>
+<!-- END_FIG_ROBUST -->
+  <table>
+    <thead><tr><th>Vessel case</th><th>Kc</th><th>IAE · pH·s</th><th>Travel · pts</th><th>Phase margin</th></tr></thead>
+    <tbody>
+      <tr><td>Nominal · λ 12</td><td>25</td><td>6.38</td><td>11.2</td><td>69.2°</td></tr>
+      <tr><td>Changed · λ 12</td><td>25</td><td>17.94</td><td>45.9</td><td>16.8°</td></tr>
+      <tr><td>Changed · λ 24</td><td>15</td><td>10.97</td><td>11.7</td><td>45.8°</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Account for the score.</strong> IAE is the sum of |SP − true pH| × 1 s over 240 intervals. Travel sums |u[n] − u[n−1]|. A swing from +3 to −2 costs 5 points. Actual stem travel needs independent feedback. Both are finite-horizon measures, so compare identical disturbances and durations.</p>
+  <h3>Make a falsifiable prediction</h3>
+  <p>Choose <strong>Weight on a load change</strong>. The commanded SP stays at 8.00. The deviation r is zero, so multiplying it by either weight leaves P unchanged. The two traces coincide. Switch the test input to Step only. The P contributions now separate.</p>
+  <p class="ph-callout"><strong>Try D with noise.</strong> In the vessel preset a four-second D time changes commanded travel from 91.3 to 220.2 points under identical probe noise. The phase margin increases, yet the command moves much more. Explain why one metric cannot decide the tuning.</p>
+</section>
+<section id="ph-margin" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; SAMPLED FEEDBACK &nbsp; / &nbsp; 07 OF 10</div>
+  <h2>Work the stability calculation from a single update</h2>
+  <p><strong>Why does extra delay hurt?</strong> A delayed sinusoid retains its amplitude but arrives later in the cycle. At a frequency where the loop returns the same amplitude, enough phase lag can turn a correction into reinforcement. The lab calculates the margin for its own sampled linear equations.</p>
+  <h3>1. Reproduce the first response by hand</h3>
+  <p>Let x be the true pH deviation, u the commanded trim, d the input disturbance and N the integer delay in one-second samples. Between samples the input is held constant. For the vessel, a = exp(−1/τ) and b = K(1 − a). For the integrator, a = 1 and b = k′ × 1 s.</p>
+  <p class="ph-equation">x[n+1] = a x[n] + b (u[n−N] + d[n−N])<br>G(z) = b z<sup>−N</sup> / (z − a) &nbsp; &nbsp; &nbsp; z = exp(jωΔt)</p>
+  <p>In nominal A, a = 0.972604, b = 0.002192 and N = 6. A +5 point trim at 10 s first acts during the 16–17 s interval. The sample at 17 s becomes 8 + 5 × 0.002192 ≈ 8.011. The denominator z − a already contains the update timing.</p>
+  <h3>2. Reconstruct the feedback path</h3>
+  <p>The stored integral uses the previous update. Its transfer factor is Δt / (z − 1). The filtered derivative is the difference of consecutive PV samples followed by a filter with coefficient 1/3. For a one-second step, the negative-feedback path uses the following positive controller factor.</p>
+  <p class="ph-equation">C(z) = Kc [1 + 1 / (Ti (z − 1)) + Td (1 − z<sup>−1</sup>) / (3 − 2z<sup>−1</sup>)]<br>L(z) = C(z) G(z) &nbsp; &nbsp; magnitude in dB = 20 log<sub>10</sub>|L|</p>
+  <p>At unity crossover ωc, |L| = 1 or 0 dB. The phase margin is 180° plus the continuous phase of L there. Setpoint weight w is absent because it acts on the reference path. The lab suppresses a single-number result when it detects multiple crossings.</p>
+  <h3>3. Convert phase into a delay reserve</h3>
+  <p>Changed A at λ = 12 gives ωc = 0.08779 rad/s and phase ≈ −163.17°. The remaining angle is 16.83°, or 0.2938 rad. At the same crossover, the equivalent extra pure delay is <strong>0.2938 / 0.08779 ≈ 3.35 s</strong>. At λ = 24 the same calculation gives about 15.16 s.</p>
+  <p><strong>Prove it on screen.</strong> Reset the vessel comparison. With only eight extra seconds of delay, the magnitude still crosses at about 0.05495 rad/s. The added lag is 8 × 0.05495 × 180 / π ≈ 25.2°. The displayed margin falls from 69.2° to 44.0°. Now increase the actual gain multiplier to 1.6. The crossover itself moves and the margin falls again.</p>
+  <p class="ph-callout"><strong>Check the assumptions.</strong> This is a local, linear, unsaturated calculation. Changing gain also moves the crossover. A split-range gap, actuator limits, mode changes, noise or a different operating point can invalidate the interpretation. A positive margin alone cannot certify a real loop.</p>
+</section>
+<section id="ph-architecture" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; CONTROL ARCHITECTURE &nbsp; / &nbsp; 08 OF 10</div>
+  <h2>Follow a command all the way back to the tank</h2>
+  <p>Return to the <a href="index.html?mod=splt&amp;tab=sp1">AIC002 split-range diagram</a>. The signed trim on the previous pages isolated the feedback calculation. This diagram brings back two chemical paths and a gap in which neither has demand.</p>
+  <h3>Differentiate the splitter one branch at a time</h3>
+  <table>
+    <thead><tr><th>PID output u</th><th>Demand in the trainer</th><th>Local implication</th></tr></thead>
+    <tbody>
+      <tr><td>u below 49%</td><td>Acid = 100(49 − u)/49. Its slope is −2.041 demand points per output point.</td><td>Increasing u reduces acid demand. If delivery follows, this raises pH relative to the previous trajectory.</td></tr>
+      <tr><td>49% to 51%</td><td>Both demands are zero. The slope is zero inside the band. At either corner use one-sided slopes.</td><td>There is no small-signal authority inside the gap. Stored correction or material already in transit can still move pH.</td></tr>
+      <tr><td>u above 51%</td><td>Base = 100(u − 51)/49. Its slope is +2.041.</td><td>Increasing u raises base demand. The chemistry and installed flow gains may differ from the acid branch.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Link to β.</strong> On one active branch, the local response includes the product of the splitter slope, change in delivered flow per demand point, change in inventory per unit of flow, and 1/β. Time lags belong in the dynamic part of the model. Equal splitter slopes in magnitude cannot guarantee symmetric pH response.</p>
+  <h3>What a more elaborate architecture can and cannot correct</h3>
+  <p>For a well-mixed volume V with constant throughflow F, a simplified inventory balance is V dq/dt = F(q<sub>in</sub> − q) + J. Here J is a signed source in µeq/s. Locally, d(pH)/dt = (dq/dt) / β at fixed buffer concentration. Throughflow adds a restoring term. In a closed batch F = 0, so a persistent source integrates.</p>
+  <table><tbody>
+    <tr><td>Flow cascade</td><td>A faster inner flow loop can respond to supply changes before a slow pH measurement moves. Verify that the inner loop has authority and follows its setpoint. Compare requested versus accepted demand and feedback when an inner loop reaches a limit.</td></tr>
+    <tr><td>Feedforward</td><td>A measured incoming flow can anticipate a load change only to the extent that concentration and timing are known. Equal flow can carry different chemical loads. Feedback must account for model mismatch and unmeasured load.</td></tr>
+    <tr><td>Gain scheduling</td><td>A local schedule needs an identified operating region and a repeatable relationship. pH alone can hide changes in buffering. Switching coefficients can move P immediately. Reconcile the stored I with the accepted output to avoid an artificial step.</td></tr>
+  </tbody></table>
+  <p class="ph-callout"><strong>Read the return path.</strong> Compare AO actual modes and feedback with the two SPLTR1 branches, then inspect the upstream return to PID1. A controller output limit is local information. Downstream availability and independently measured flow answer different questions.</p>
+</section>
+<section id="ph-authority" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; TROUBLESHOOTING &nbsp; / &nbsp; 09 OF 10</div>
+  <h2>Build a diagnosis from evidence</h2>
+  <p>Open <a href="ph-mastery.html#faults">Diagnose a fault</a>. Each report hides one decisive observation. Choose the check that separates competing explanations. Then read the new evidence, make a limited claim and explain what would change your mind.</p>
+  <h3>Five traces to collect in the training diagram</h3>
+  <table>
+    <thead><tr><th>Trace</th><th>Question to answer before discussing tuning</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Authority</td><td>Compare PID1 target and actual mode. Is tracking active? Compare TRK_VAL, downstream AO modes and the return status through SPLTR1. In this trainer LO at 50% and IMan at 50% can look identical if you only watch output.</td></tr>
+      <tr><td>2 · Reference</td><td>Compare the requested destination, AI02RMP, remote input and working SP. If SP is 8.80 and PV is 8.93, error is −0.13. Using the final destination of 8.00 invents a much larger error.</td></tr>
+      <tr><td>3 · Measurement</td><td>Compare quality, timestamps, probe location and independent observations. A Good status alone cannot establish numerical accuracy. Treatment and discharge measurements can describe different material at different times.</td></tr>
+      <tr><td>4 · Delivery</td><td>Compare requested opening, accepted command, independent position and measured flow. A rising request with flat travel raises a different question from rising travel with flat flow. Neither pattern identifies a unique failed component by itself.</td></tr>
+      <tr><td>5 · Memory</td><td>Align current error, stored I, output limits and earlier corrections. Negative stored I can be ordinary memory. Establish whether the controller kept integrating farther into an unavailable direction before calling it windup.</td></tr>
+    </tbody>
+  </table>
+  <h3>Distinguish a gap, delayed response and friction</h3>
+  <p><strong>Gap in the command map.</strong> With output moving from 49.4% to 50.6%, both calculated demands stay zero by construction. A stationary stem adds little evidence here.</p>
+  <p><strong>Transport or sensor delay.</strong> A command may be followed promptly by position and flow, then later by the probe. Compare the time between each pair. Use the 23 s crossing in <a href="#ch11-delay">§11.8</a> to practice the alignment.</p>
+  <p><strong>Possible stick–slip.</strong> A changing accepted command, a nearly stationary measured stem and then a jump make friction one hypothesis. Feedback quality, mechanical linkage and the actuator path still need independent evidence.</p>
+  <p class="ph-callout"><strong>Handover format.</strong> “I see __ at time __. That supports __ because __. It also fits __. The next observation that would separate them is __.” Keep the proposed check within the supplied training records.</p>
+</section>
+<section id="ph-reading" class="ph-lesson page-break">
+  <div class="ph-kicker">11.9 &nbsp; / &nbsp; PROMOTION BOARD &nbsp; / &nbsp; 10 OF 10</div>
+  <h2>Defend a controller choice without the answer key</h2>
+  <p>Cover the lower half. Work in engineering units. Then say the conclusion aloud in under a minute. Award yourself one point for each correct result and one for the reasoning. A numerical answer without a defensible assumption earns only the first point.</p>
+  <table>
+    <thead><tr><th>Problem</th><th>New evidence</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Buffer</td><td>At pH 8.00 and pKₐ 8.00, C falls from 40 to 20 µmol/L. Estimate the ratio of new to old chemical sensitivity. Does that determine total loop gain?</td></tr>
+      <tr><td>2 · Rate</td><td>A separate batch record has a +4 point step. At 18 s the pH is 8.08. At 58 s it is 8.40. The extrapolated initial pH is 8.00. Find k′ and θ.</td></tr>
+      <tr><td>3 · Design</td><td>Use the batch fit from problem 2 with λ = 17 s. Calculate Kc, Ti and the first I increment for +0.20 pH error with a one-second sample and an available output.</td></tr>
+      <tr><td>4 · Transfer</td><td>In a zero-bias trim model, accepted output is −3 points, P = −5 and D = +0.5. What initial I reproduces the accepted output?</td></tr>
+      <tr><td>5 · Margin</td><td>At one unity crossing the phase is −150° and ωc = 0.10 rad/s. What extra pure delay consumes that margin? State a limitation of the calculation.</td></tr>
+    </tbody>
+  </table>
+  <h3>Worked key · 10 available points</h3>
+  <p><strong>1.</strong> β falls from 25.352 to 13.839. Sensitivity rises by 25.352 / 13.839 ≈ <strong>1.83×</strong>. Valve gain, mixing, flow and the operating branch still matter.</p>
+  <p><strong>2.</strong> Slope = (8.40 − 8.08) / 40 = 0.008 pH/s. Divide by 4 to obtain <strong>0.002 pH/(point·s)</strong>. The first 0.08 takes 10 s after the delay, so <strong>θ = 8 s</strong>.</p>
+  <p><strong>3.</strong> λ + θ = 25 s. Kc = 1 / (0.002 × 25) = <strong>20 points/pH</strong>. Ti = <strong>100 s</strong>. Add 20 × 0.20 / 100 = <strong>0.04 points</strong> to I for the next sample.</p>
+  <p><strong>4.</strong> I = −3 − (−5) − 0.5 = <strong>+1.5 points</strong>. Confirm that −5 + 1.5 + 0.5 = −3.</p>
+  <p><strong>5.</strong> 30° = π / 6 radians. Divide by 0.10 to obtain <strong>5.24 s</strong>. This assumes a pure delay change with unchanged magnitude in the local linear model.</p>
+  <h3>Further reading and model boundaries</h3>
+  <p class="ph-note">Chemistry · <a href="https://goldbook.iupac.org/terms/view/P04524">IUPAC definition of pH</a> and Chiriac &amp; Balea on <a href="https://lateqs.iqsc.usp.br/files/2012/10/Buffer-Capacity.pdf">buffer capacity</a>. Control · <a href="https://skoge.folk.ntnu.no/publications/2012/skogestad-improved-simc-pid/PIDbook-chapter5.pdf">SIMC tuning</a>, <a href="https://www.mathworks.com/help/control/ug/two-degree-of-freedom-2-dof-pid-controllers.html">setpoint weighting</a>, <a href="https://www.mathworks.com/help/control/ref/dynamicsystem.margin.html">gain and phase margins</a> and <a href="https://www.controlglobal.com/control/loop-control/article/11300584/ways-to-improve-split-range-control">split-range behavior</a>. The equations and synthetic records here are teaching examples. These exercises do not validate a site configuration, operating limit, chemical dose or tuning change.</p>
+</section>
+<!-- PH_DEPTH_END -->
+
 <!-- =====================================================================
      CHAPTER 12: CONTROL STUDIO LIVE SAFETY — HMI-TO-LOGIC TRIAGE & EM/CM TRAPS
      ===================================================================== -->
@@ -24160,7 +24452,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
     <div class="sg-nav-grp" data-navch="ch8" data-search="ch. 8 analog loop fic_101 (ai1 sqrt/low_cut, 2-dof pid1, ao1 & 5-step bkcal) ws 8a-8c (12 labs)"><a class="sg-nav-ch" href="#ch8">Ch. 8 · Analog Loop FIC_101 (AI1 Sqrt/LOW_CUT, 2-DOF PID1, AO1 & 5-Step BKCAL)</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch8-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-9a1">🎓 WS 8A-8C</a><a class="sg-nav-chip ve" href="index.html?dd=8" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch9" data-search="ch. 9 master-slave cascade shedding, anti-windup & ctlsl1 override control ws 9a-9c (12 labs)"><a class="sg-nav-ch" href="#ch9">Ch. 9 · Master-Slave Cascade Shedding, Anti-Windup & CTLSL1 Override Control</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch9-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-10a1">🎓 WS 9A-9C</a><a class="sg-nav-chip ve" href="index.html?dd=9" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch10" data-search="ch. 10 forced lo output tracking, track_opt, isel1 2oo3 voting & composites ws 10a-10c (12 labs)"><a class="sg-nav-ch" href="#ch10">Ch. 10 · Forced LO Output Tracking, TRACK_OPT, ISEL1 2oo3 Voting & Composites</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch10-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-11a1">🎓 WS 10A-10C</a><a class="sg-nav-chip ve" href="index.html?dd=10" target="_blank">⚡ Sim</a></div></div>
-    <div class="sg-nav-grp" data-navch="ch11" data-search="ch. 11 real plant pcsd 3wt-0001-neut (opr_cmd_mask=47, monitor & spltr1 ph) ws 11a-11c (13 labs)"><a class="sg-nav-ch" href="#ch11">Ch. 11 · Real Plant PCSD 3WT-0001-NEUT (OPR_CMD_MASK=47, MONITOR & SPLTR1 pH)</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch11-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-12a1">🎓 WS 11A-11C</a><a class="sg-nav-chip dd" href="#ch11-advanced">§11.8 PID trends</a><a class="sg-nav-chip ve" href="index.html?dd=11" target="_blank">⚡ Sim</a></div></div>
+    <div class="sg-nav-grp" data-navch="ch11" data-search="ch. 11 real plant pcsd 3wt-0001-neut (opr_cmd_mask=47, monitor & spltr1 ph) ws 11a-11c (13 labs)"><a class="sg-nav-ch" href="#ch11">Ch. 11 · Real Plant PCSD 3WT-0001-NEUT (OPR_CMD_MASK=47, MONITOR & SPLTR1 pH)</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch11-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-12a1">🎓 WS 11A-11C</a><a class="sg-nav-chip dd" href="#ch11-advanced">§11.8 PID trends</a><a class="sg-nav-chip dd" href="#ph-depth">§11.9 Tuning</a><a class="sg-nav-chip ve" href="index.html?dd=11" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch12" data-search="ch. 12 deltav live gem masking, 4-tier alarms[1], hot download & 2-box nvm ws 12a-12c (12 labs)"><a class="sg-nav-ch" href="#ch12">Ch. 12 · DeltaV Live GEM Masking, 4-Tier ALARMS[1], Hot Download & 2-Box NVM</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch12-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-14a1">🎓 WS 12A-12C</a><a class="sg-nav-chip ve" href="index.html?dd=12" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch13" data-search="ch. 13 multistate edc1 (cmd_d=+10, failure_state 0-18), dcc1 & at1 priority ws 13a-13c (12 labs)"><a class="sg-nav-ch" href="#ch13">Ch. 13 · Multistate EDC1 (CMD_D=+10, FAILURE_STATE 0-18), DCC1 & AT1 Priority</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch13-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-15a1">🎓 WS 13A-13C</a><a class="sg-nav-chip ve" href="index.html?dd=13" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch14" data-search="ch. 14 totalizer em, int1 calculus (time_unit1 & pct_incl), rto1 & ll1 ff_val ws 14a-14c (12 labs)"><a class="sg-nav-ch" href="#ch14">Ch. 14 · TOTALIZER EM, INT1 Calculus (TIME_UNIT1 & PCT_INCL), RTO1 & LL1 FF_VAL</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch14-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-16a1">🎓 WS 14A-14C</a><a class="sg-nav-chip ve" href="index.html?dd=14" target="_blank">⚡ Sim</a></div></div>

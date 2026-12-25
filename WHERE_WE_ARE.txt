@@ -1,3 +1,8 @@
+2026-12-25 — Engineering deep dive
+Open ph-mastery.html or §11.9 PID tuning on the process waste toolbars. Study
+pages 286–295 for buffer capacity, model identification, SIMC PI calculations,
+two-degree-of-freedom control, phase margin and five diagnostic reports.
+
 2026-12-25 — Advanced PID and pH control
 Open ph-control.html for seven paired Chapter 11.8 experiments. Start with the
 mixing delay comparison in experiment 2, select B and jump to First crossing.
@@ -7,7 +12,7 @@ The three printed pages follow the wastewater case on pages 283–285.
 Open predict.html for 19 comparisons across Chapters 0–15. Start with Chapter 11 and
 change AI001 status at a fixed pH. The guide and simulator now count all 536 checks
 and both clinic answers per chapter. Current materials include 197 labs, 130 Forge
-drills, a 362-page guide and a 13-page reference. Try the shift handover on page 280
+drills, a 372-page guide and a 13-page reference. Try the shift handover on page 280
 and the live split-range plot at index.html?math=split. Older edition notes follow.
 
 ================================================================================

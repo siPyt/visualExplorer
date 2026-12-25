@@ -14,5 +14,12 @@ pause, derivative response and slider extremes. The browser suite also changes
 all seven pairs at two screen widths. If the model changes, update the SVG
 and worked values in §11.8 and inspect the rebuilt PDF.
 
+The §11.9 engineering tests verify the charge balance, capacity derivative,
+identification, SIMC coefficients, limit behavior and numerical robustness
+examples. A separate sinusoidal simulation checks the frequency calculation.
+The browser tests complete the identification forms and all five diagnoses.
+Use `node tests/ph-figures.cjs --write` to refresh the three §11.9 SVG figures
+after changing the model. Check the nearby numerical explanations and PDF.
+
 When editing a lab, quiz or drill, check its chapter assignment, answer
 or length in `src/assets/js/study-progress.js` against the corresponding browser test.

@@ -199,6 +199,72 @@ for (const width of [390, 1366]) {
   test("compare all seven advanced pH runs and inspect the loop at width " + width, () => {
     browserTest("ph-control.html", exercisePh, width);
   });
+  test("complete the pH engineering workbench and five diagnostic reports at width " + width, () => {
+    browserTest("ph-mastery.html", exerciseMastery, width);
+  });
+}
+
+function exerciseMastery(check) {
+  const get = id => document.getElementById(id);
+  const fits = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+  const go = id => {
+    location.hash = id;
+    window.dispatchEvent(new Event("hashchange"));
+    check(!get(id).hidden && fits(), "Layout " + id);
+  };
+  const change = (id, value, event = "input") => {
+    get(id).value = value;
+    get(id).dispatchEvent(new Event(event, { bubbles: true }));
+  };
+  check(get("chem-data").innerText.includes("6.978") && get("mix-result").innerText.includes("9.695"), "Chemistry");
+  change("control-capacity", 20);
+  check(get("transfer").innerText.includes("1.83"), "Capacity");
+  get("opposite").click();
+  check(get("chem-data").innerText.includes("8.300") && fits(), "Reverse");
+  go("fit");
+  for (const key of ["vessel","batch"]) {
+    get("fit-" + key).click();
+    change("kind", key, "change");
+    change("gain-fit", 1);
+    change("delay-fit", 6);
+    if (key === "vessel") change("tau-fit", 36);
+    get("estimates").requestSubmit();
+    check(get("fit-result").innerText.includes("Divide"), "Feedback " + key);
+    change("gain-fit", key === "batch" ? 0.0015 : 0.08);
+    get("estimates").requestSubmit();
+    check(get("fit-result").innerText.includes("match") && fits(), "Good identification " + key);
+  }
+  get("send-model").click();
+  window.dispatchEvent(new Event("hashchange"));
+  check(get("process").value === "batch" && get("tuning").innerText.includes("37.04"), "Carry fit");
+  change("process", "vessel", "change");
+  get("stress").click();
+  check(get("scores").innerText.includes("17.94"), "Stress");
+  get("slower").click();
+  check(get("scores").innerText.includes("10.97") && get("stability").innerText.includes("45.8"), "Margin");
+  get("weight-test").click();
+  check([...get("scores").rows].every(row => row.cells[1].textContent === row.cells[2].textContent), "Load");
+  get("d-test").click();
+  check(get("scores").innerText.includes("220.2") && fits(), "Derivative travel");
+  change("control-multiplier",3);
+  change("control-extra",30);
+  change("control-lambda",6);
+  check(!get("limit-warning").hidden && fits(), "Warn on extrapolation");
+  go("faults");
+  const pick = n => get("options").children[n].click();
+  pick(0);
+  check(get("options").children[0].dataset.result === "miss", "Report feedback");
+  get("retry").click();
+  for (const [i,[first,second]] of [[1,0],[2,1],[0,2],[1,1],[2,0]].entries()) {
+    check(get("fault-list").selectedIndex === i && get("evidence").hidden, "New report " + i);
+    pick(first);
+    get("continue").click();
+    check(!get("evidence").hidden, "Reveal evidence");
+    pick(second);
+    check(!get("handover").hidden && get("fault-progress").innerText.startsWith((i+1)+" of") &&
+      fits(), "Handover " + i);
+    get("continue").click();
+  }
 }
 
 function exercisePh(check) {

@@ -1,5 +1,16 @@
 # Change history
 
+## 2026.12.25-00006 · December 25, 2026
+
+Added §11.9 on pages 286–295. The companion exercises cover acid–base equilibrium,
+step response identification, sampled PI and PID control, robustness and five
+diagnostic reports. Added a reproducible chart generator and independent checks
+of frequency response, equilibrium, tuning and browser interactions.
+
+Parent revision `d8dc0c5`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00005 · December 25, 2026
 
 Added Chapter 11.8 after the process waste workshops. Seven offline comparisons

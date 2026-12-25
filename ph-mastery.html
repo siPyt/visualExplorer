@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pH control · Engineering study | Chapter 11.9</title>
+  <link rel="stylesheet" href="src/assets/css/ph-control.css">
+  <link rel="stylesheet" href="src/assets/css/ph-mastery.css">
+  <script defer src="src/assets/js/ph-analysis.js"></script>
+  <script defer src="src/assets/js/ph-diagnosis.js"></script>
+  <script defer src="src/assets/js/ph-mastery.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a href="index.html?mod=pwneut&amp;tab=pw5" class="brand"><span>VE</span> Visual Explorer</a>
+  <nav><a href="ph-control.html">§11.8 Tank trends</a><a href="DeltaV_Study_Guide.html#ph-depth">§11.9 Study guide</a><a href="index.html?mod=splt&amp;tab=sp1">AIC002 diagram</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="mast">
+    <div><div class="eyebrow">11.9 &nbsp; / &nbsp; Process waste &nbsp; / &nbsp; Advanced control</div>
+    <h1>From pH chemistry to PID tuning</h1></div>
+    <div class="tag"><strong>AI Mental Model · Offline study</strong><br>Ideal solutions and synthetic records. No plant settings.</div>
+  </div>
+  <nav class="chapters" aria-label="Investigations">
+    <a href="#balance"><small>01</small> Buffer capacity</a>
+    <a href="#fit"><small>02</small> Identify the process</a>
+    <a href="#challenge"><small>03</small> Test the tuning</a>
+    <a href="#faults"><small>04</small> Diagnose a fault</a>
+  </nav>
+
+  <section id="balance" class="station" aria-labelledby="balance-title">
+    <div class="intro"><div><h2 id="balance-title" tabindex="-1">Two tanks read 8.00. Will they respond alike?</h2>
+      <p>Apply the same change in strong-ion balance to unbuffered water and to a solution containing a weak acid and its conjugate base. Compare the new pH values.</p></div>
+      <button id="balance-reset">Reset example</button></div>
+    <div class="split">
+      <article class="panel">
+        <div class="panelHead"><h3>Equilibrium curves</h3><span class="caption">25 °C · Ideal solution</span></div>
+        <div class="legend"><span class="tank">Water</span><span class="pv">Buffered</span><span class="sp">Initial pH</span></div>
+        <svg class="graph" id="equilibrium" role="img" aria-label="pH versus charge change around the same starting pH"></svg>
+        <p class="caption">Each curve starts at its own strong-ion balance q. The vertical dashed line marks the same change on both curves. The circles mark the new equilibria.</p>
+        <table><thead><tr><th>Compare</th><th>Water</th><th>Buffered</th></tr></thead><tbody id="chem-data"></tbody></table>
+      </article>
+      <article class="panel">
+        <h3>Change the chemistry</h3>
+        <div id="chem-inputs"></div>
+        <p class="note" id="beta-read"></p>
+        <div class="buttons"><button id="opposite">Reverse the change</button><button id="at-pka">Start at pKₐ</button></div>
+        <details open><summary>Where the numbers come from</summary>
+          <div class="eq">α = 1 / (1 + 10<sup>pKa − pH</sup>)<br>q = OH − H + Cα<br>β = ln(10) [OH + H + Cα(1 − α)]</div>
+          <p id="balance-proof"></p>
+          <p>H and OH are ideal concentrations in µmol/L. Each ion carries one charge. The local estimate uses ΔpH ≈ Δq / β. The exact result solves the charge balance again at the new q.</p>
+        </details>
+      </article>
+    </div>
+    <div class="split bottom">
+      <article class="panel">
+        <h3>Why an average pH can mislead</h3>
+        <p>Mix two ideal unbuffered streams at pH 6.00 and 10.00. What fraction comes from the higher-pH stream?</p>
+        <div id="mix-inputs"></div><div class="metrics" id="mix-result"></div>
+        <p id="mix-proof"></p>
+        <p class="caption">Here the volumes add, temperature stays fixed and only water and strong ions matter. A redundant-probe average on one tank answers a different question.</p>
+      </article>
+      <article class="panel">
+        <h3>Connect the slope to the loop</h3>
+        <p>Keep the operating point fixed and move the buffer concentration from 40 to 20. The instantaneous chemical sensitivity is 1/β. Flow, volume, mixing and the final element still determine the complete response.</p>
+        <p id="transfer"></p>
+        <a href="#fit" class="advance">Measure dynamic gain next →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="fit" class="station" hidden aria-labelledby="fit-title">
+    <div class="intro"><div><h2 id="fit-title" tabindex="-1">Does the trace bend toward a limit or keep climbing?</h2>
+      <p>At 0 s a recorded trim input increases by 5 points. The fictional rig stays on one active branch. Use the shape and units to distinguish a finite process gain from a rate gain.</p></div>
+      <div class="pair"><button id="fit-vessel">Record A</button><button id="fit-batch">Record B</button></div></div>
+    <div class="split">
+      <article class="panel">
+        <div class="panelHead"><h3>Open-loop record</h3><span class="caption">Δu = +5 points · pH starts at 8.00</span></div>
+        <svg class="graph" id="step-graph" role="img" aria-label="Response to an input step"></svg>
+        <div class="seek"><label for="sample">Time</label><input type="range" id="sample" min="0" max="180" value="42"><output for="sample" id="sample-read"></output></div>
+        <div id="landmarks" class="buttons"></div>
+        <div class="note" id="step-evidence"></div>
+      </article>
+      <article class="panel">
+        <h3>Estimate the model</h3>
+        <p>Use the cursor and the record notes. Enter your estimates, then compare them with the derivation.</p>
+        <form id="estimates">
+          <label for="kind">Model family</label>
+          <select id="kind" required>
+            <option value="">Choose a model</option><option value="batch">Integrating plus delay</option>
+            <option value="vessel">First order plus delay</option>
+          </select>
+          <label for="gain-fit" id="units">Process gain or rate gain</label><input id="gain-fit" type="number" step="any" required>
+          <div class="twins">
+            <div><label for="delay-fit">Delay θ (s)</label><input id="delay-fit" type="number" step="any" required></div>
+            <div id="tau-box"><label for="tau-fit">Time constant τ (s)</label><input id="tau-fit" type="number" step="any" required></div>
+          </div>
+          <button class="primary">Check estimates</button>
+        </form>
+        <p role="status" id="fit-result"></p>
+        <details id="fit-solution"><summary>Show the derivation</summary><div id="fit-proof"></div></details>
+      </article>
+    </div>
+    <article class="panel bridge">
+      <h3>What changes in the PI equation?</h3>
+      <p>Use the verified fit for the selected record. The next exercise keeps these model estimates fixed while you change the simulated plant.</p>
+      <p id="fit-tuning"></p>
+      <div class="buttons"><button class="primary" id="send-model">Test this model →</button><a href="DeltaV_Study_Guide.html#ph-fit">Read the full calculation</a></div>
+    </article>
+  </section>
+
+  <section id="challenge" class="station" hidden aria-labelledby="challenge-title">
+    <div class="intro"><div><h2 id="challenge-title" tabindex="-1">Can you defend the controller when the process changes?</h2>
+      <p>Both controllers face the same simulated process. The gold reference always uses λ = 12 s, proportional weight 1 and derivative off. Change the candidate and compare error, travel and margin.</p></div>
+      <button id="test-reset">Reset comparison</button></div>
+    <div class="presets">
+      <button id="stress">Increase gain and delay</button><button id="slower">Try λ = 24 s</button>
+      <button id="weight-test">Weight on a load change</button><button id="d-test">D with noise</button>
+    </div>
+    <div class="split">
+      <article class="panel">
+        <div class="panelHead"><h3>Closed-loop response</h3><span class="caption" id="scenario"></span></div>
+        <div class="legend"><span class="pv">Candidate</span><span class="tank">Reference</span><span class="sp">Setpoint</span></div>
+        <svg class="graph" id="loop-graph" role="img" aria-label="Candidate and reference pH against the working setpoint"></svg>
+        <div class="panelHead"><h3>Controller trim</h3><span class="caption">Output points · limited to ±10</span></div>
+        <svg class="graph short" id="trim-graph" role="img" aria-label="Candidate and reference controller output deviations"></svg>
+        <div class="seek"><label for="instant-time">Inspect</label><input id="instant-time" type="range" min="0" max="240" value="10"><output id="instant-read" for="instant-time"></output></div>
+        <div class="metrics" id="snapshot"></div><p id="sample-proof" class="caption"></p>
+        <p id="limit-warning" class="warning" hidden></p>
+      </article>
+      <article class="panel">
+        <h3>Which assumptions changed?</h3>
+        <div class="twins">
+          <div><label for="process">Nominal fit</label><select id="process"><option value="vessel">A · Vessel</option><option value="batch">B · Batch</option></select></div>
+          <div><label for="event">Test input</label><select id="event"><option value="both">Step + load</option><option value="step">Step only</option><option value="load">Load only</option></select></div>
+        </div>
+        <div id="plant-inputs"></div><label class="toggle"><input type="checkbox" id="noise-test">Repeating ±0.015 pH probe noise</label>
+        <h3 class="divider">Candidate controller</h3>
+        <div id="tune-inputs"></div>
+        <div class="eq" id="tuning"></div>
+        <p class="caption">These are ideal-form classroom coefficients. The derivative uses filtered measurement slope. The PI rule supplies Kc and Ti only.</p>
+      </article>
+    </div>
+    <div class="equal">
+      <article class="panel">
+        <h3>Performance over 240 s</h3>
+        <table><thead><tr><th>Measure</th><th>Candidate</th><th>Reference</th></tr></thead><tbody id="scores"></tbody></table>
+        <p>IAE sums absolute setpoint error against the simulated true pH, one second at a time. Travel sums absolute changes in commanded trim. A smaller error can cost more movement.</p>
+        <details><summary>Trace one controller update</summary><p id="update-proof"></p>
+          <p>r and y are deviations from 8 pH. P = Kc(wr − y). I accumulates the full error and pauses at a limit if the next increment pushes outward. D uses the filtered PV change. Only the new P term uses w.</p>
+          <p>The model updates the true deviation using the delayed sum of controller trim and load. The sensor noise enters the controller measurement only.</p>
+        </details>
+      </article>
+      <article class="panel">
+        <h3>What remains at unity gain?</h3>
+        <p class="caption">Candidate magnitude in dB. The dot marks the 0 dB crossing.</p>
+        <svg class="graph short" id="frequency" role="img" aria-label="Feedback loop gain in decibels versus logarithmic angular frequency"></svg>
+        <p class="caption" id="phase-caption">Phase in degrees near crossover. The dashed line marks −180°.</p>
+        <svg class="graph short" id="phase" role="img" aria-label="Candidate phase in degrees near the crossover compared with minus 180 degrees"></svg>
+        <div class="metrics" id="stability"></div>
+        <p id="margin-text"></p>
+        <p class="caption">Linear, unsaturated model only. The margin describes the modeled feedback path. It cannot establish performance or stability at a site.</p>
+        <a class="advance" href="DeltaV_Study_Guide.html#ph-margin">Derive this frequency response →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="faults" class="station" hidden aria-labelledby="faults-title">
+    <div class="intro"><div><h2 id="faults-title" tabindex="-1">Which observation would change your diagnosis?</h2>
+      <p>Read the shift report. Decide what evidence to request before you see the answer. These independent training records carry no exam credit.</p></div>
+      <select id="fault-list" aria-label="Select a shift report"></select></div>
+    <div class="split">
+      <article class="panel">
+        <div class="panelHead"><h3 id="report"></h3><span class="caption">Illustrative observations</span></div>
+        <p id="symptom"></p>
+        <div id="log"></div>
+        <div id="evidence" class="note" hidden></div>
+        <div id="handover" hidden></div>
+      </article>
+      <article class="panel">
+        <h3 id="decision" tabindex="-1"></h3>
+        <div id="options"></div>
+        <p id="explain" role="status"></p>
+        <div class="buttons"><button id="retry" class="small">Restart case</button><button id="continue" class="primary" hidden></button></div>
+        <p class="caption" id="fault-progress"></p>
+      </article>
+    </div>
+  </section>
+  <footer>Study only · No control system connection · <a href="DeltaV_Study_Guide.html#ph-reading">Equations, assumptions and further reading</a></footer>
+</main>
+<noscript>Enable JavaScript to interact with these offline exercises.</noscript>
+</body>
+</html>
