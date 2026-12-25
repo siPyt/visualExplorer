@@ -1629,11 +1629,11 @@ const DECODE_DRILLS = [
     question: "Why does checking '^/TOTAL_FLOW_1/INT1/N_RESET.CV' = 1 alongside 'INT1/OUT.ST' >= GOOD catch two of the worst batch metering bugs before a bad batch moves downstream?",
     options: [
       { text: "If HOLD_LOGIC accidentally pulsed RESET_IN mid-batch, N_RESET increments to 2+ (catching the +140 L double-charge bug!), and if flowmeter .ST dropped Bad below PCT_INCL threshold during the fill, INT1/OUT.ST drops below GOOD!", ok: true },
-      { text: "N_RESET = 1 sets INT1/TIME_UNIT to Minutes automatically.", ok: false },
+      { text: "N_RESET = 1 sets INT1/TIME_UNIT1 to Minutes automatically.", ok: false },
       { text: "N_RESET counts how many minutes the dribble valve stayed open.", ok: false },
       { text: "OUT.ST >= GOOD resets RTOTAL back to 0.0 L at the end of every scan.", ok: false }
     ],
-    takeaway: "Verify INT1/TIME_UNIT matches flowmeter engineering units, gate batch completion on INT1/OUT.ST >= GOOD, and audit INT1/N_RESET.CV to guarantee zero mid-batch totalizer resets!"
+    takeaway: "Verify INT1/TIME_UNIT1 matches flowmeter engineering units, gate batch completion on INT1/OUT.ST >= GOOD, and audit INT1/N_RESET.CV to guarantee zero mid-batch totalizer resets!"
   }
   /* END_V75_DECODE_DRILLS */
 ];

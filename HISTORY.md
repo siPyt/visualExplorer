@@ -1,5 +1,18 @@
 # Change history
 
+## 2026.12.25-00003 · December 25, 2026
+
+Fixed interrupted mouse drags and keyboard focus on the five Math & Coach sliders.
+Added a live plot of both split-range demands and a one-second flow comparison.
+Matched TIME_UNIT1 to the trainer control throughout the lessons and rebuilt the
+359-page guide. Added practice links to the calculators and handover worksheet.
+The review list keeps the current result visible until the learner advances.
+All 12 tests passed, including both prediction layouts and the full workshop replay.
+
+Parent revision `df94285`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00002 · December 25, 2026
 
 Aligned the live weight and split-range examples with the scan debugger. Added the

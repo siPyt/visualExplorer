@@ -28,6 +28,12 @@ change **AI001 status** to **Bad** and inspect the three conditions in the right
 Compare the highlighted HOLD branch with **Lab 11A5**, where pH itself changes. This
 exercise models the training example. It cannot establish a site's configuration or limits.
 
+Practice the [shift handover](DeltaV_Study_Guide.html#study-11-predict) on page 280 of
+the PDF. Then try the [live split-range plot](index.html?math=split). Compare 0% and
+50% at the splitter input, then select **27.6%** to reproduce the Chapter 11 scan.
+In the adjacent flow exercise, change the time unit and explain how INT1 can count
+120 L when only 2 L passed the meter.
+
 The guide and **Math & Coach** count four milestones per chapter. Mark the chapter read
 and solve both clinic questions, complete every workshop check, solve the Forge drills
 and pass the exam. Older partial scores may now show as unfinished. The first unfinished

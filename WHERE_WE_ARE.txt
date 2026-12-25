@@ -2,7 +2,8 @@
 Open predict.html for 19 comparisons across Chapters 0–15. Start with Chapter 11 and
 change AI001 status at a fixed pH. The guide and simulator now count all 536 checks
 and both clinic answers per chapter. Current materials include 197 labs, 130 Forge
-drills, a 359-page guide and a 13-page reference. Older edition notes follow.
+drills, a 359-page guide and a 13-page reference. Try the shift handover on page 280
+and the live split-range plot at index.html?math=split. Older edition notes follow.
 
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER

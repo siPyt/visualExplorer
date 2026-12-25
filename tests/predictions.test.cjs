@@ -35,6 +35,9 @@ test("the printed source and in-app lessons match across all 16 chapters", () =>
   assert.ok(!guide.includes("AI02AVG/OUT.CV&#x27; &lt; 6.0"));
   assert.ok(!guide.includes("TIME_DURATION = 23.001"));
   assert.ok(guide.includes("131 = 0b10000011"));
+  for (const source of [guide, explorer, read("ex.html")]) {
+    assert.ok(!/\bTIME_UNIT\b/.test(source), "Match the simulator's TIME_UNIT1 parameter");
+  }
 });
 
 test("the coach counts actual checks, handles bad storage and targets the first gap", () => {
@@ -136,6 +139,7 @@ function exercisePredictions(check) {
   submit();
   check(get(".miss") && get("#review").textContent === "Review (1)", "Missed pair");
   check(!get("#probe").hidden && get("#code").textContent.includes("/PV.ST"), "Probe trace");
+  check(!get("#worksheet").hidden && get("#worksheet").hash === "#study-11-predict", "Handover");
   get("#review").click();
   check(get("#catalog").childElementCount === 1, "Filter");
   get("#all").click();
@@ -153,10 +157,24 @@ function exercisePredictions(check) {
     get("summary").click();
     check(get("#transfer").open && fits(), "Transfer " + item.lab);
     check(get("#lab").href.endsWith("&lab=" + item.lab), "Lab route " + item.lab);
+    if (item.lab === "13c2" || item.lab === "16a3") {
+      check(!get("#math").hidden && get("#math").search === "?math=split", "Split and flow");
+    }
   }
-  solve(predictionCases.find(item => item.id === "probe"), true);
+  const probe = predictionCases.find(item => item.id === "probe");
+  solve(probe, true);
   check(get("#review").textContent === "Review (1)", "Guessed pair");
-  get("#again").click();
+  get('#catalog [data-lab="0a3"]').click();
+  solve(predictionCases[0], true);
+  get("#review").click();
+  solve(predictionCases[0], false);
+  check(get("#selector").value === "0a3" && get("#next").textContent === "Next review", "Review selection");
+  get("#next").click();
+  check(get("#selector").value === probe.lab, "Advance to outstanding review");
+  solve(probe, true);
+  check(get("#next").hidden, "Avoid duplicate retry");
+  get("#all").click();
+  check(!get("#next").hidden && get("#next").textContent === "Next case", "Leave review");
   for (const item of predictionCases) {
     get('#catalog [data-lab="' + item.lab + '"]').click();
     solve(item, false);
@@ -172,6 +190,60 @@ for (const width of [390, 1366]) {
     browserTest("predict.html", exercisePredictions, width);
   });
 }
+
+test("calculator sliders retain focus and match both plotted demands and flow totals", () => {
+  browserTest("index.html", check => {
+    const get = id => document.getElementById(id);
+    function slider(id) {
+      const input = get(id);
+      input.focus();
+      return value => {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        check(get(id) === input && document.activeElement === input, "Interrupted drag " + id);
+        check(input.valueAsNumber === value, "Slider step " + id);
+      };
+    }
+    openMathCoachModalV77("signal");
+    const ma = slider("mcSliderMa");
+    for (const value of [4.0064, 8, 12, 20]) {
+      ma(value);
+      check(get("aiResult").textContent.includes(value.toFixed(4)), "Signal " + value);
+    }
+    const ao = slider("mcSliderAo");
+    for (const value of [0, 30, 100]) {
+      ao(value);
+      check(get("aoResult").textContent.includes((100 - value).toFixed(1) + "%"), "AO " + value);
+    }
+    openMathCoachModalV77("splt");
+    const split = slider("mcSliderSplt");
+    for (const [value, acid, base] of [
+      [0,100,0], [24.5,50,0], [27.6,43.7,0], [49,0,0],
+      [50,0,0], [51,0,0], [75.5,0,50], [100,0,100],
+    ]) {
+      split(value);
+      check(Math.abs(134 - get("mcAcidPoint").getAttribute("cy") - acid) < 0.05, "Acid " + value);
+      check(Math.abs(131 - get("mcBasePoint").getAttribute("y") - base) < 0.05, "Base " + value);
+      check(get("mcPlotTitle").textContent.includes("acid demand is " + acid.toFixed(1) +
+        "% and base demand is " + base.toFixed(1) + "%"), "Plot description " + value);
+      check(get("splitResult").textContent.includes("deadband") === (acid + base === 0), "Band " + value);
+    }
+    const totals = () => [...get("volumeResult").querySelectorAll("strong")]
+      .filter(el => el.textContent.endsWith(" L")).map(el => el.textContent).join("/");
+    check(totals() === "2.00 L/2.00 L", "Initial volume");
+    get("mcChkSecBug").click();
+    check(totals() === "120.00 L/2.00 L", "Time unit");
+    const flow = slider("mcSliderLpm");
+    flow(0);
+    check(totals() === "0.00 L/0.00 L", "Stopped meter");
+    flow(60);
+    const duration = slider("mcSliderDt");
+    duration(3.08);
+    check(totals() === "184.80 L/3.08 L", "Fractional seconds");
+    duration(60);
+    check(totals() === "3600.00 L/60.00 L", "One minute");
+  });
+});
 
 test("coach matches all lab and clinic definitions, including reset and replay", () => {
   browserTest("index.html", check => {

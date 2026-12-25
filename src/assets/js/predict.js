@@ -3,7 +3,13 @@
   const $ = id => document.getElementById(id);
   const storageKey = "ve_prediction_review_v1";
   const cases = predictionCases;
-  const marks = StudyProgress.read(storageKey);
+  let marks = StudyProgress.read(storageKey);
+  const calculators = {
+    "0a3": ["1", "Test the transmitter"],
+    "9b3": ["1", "Compare CAS and MAN"],
+    "13c2": ["split", "Plot both demands"],
+    "16a3": ["split", "Compare flow totals"],
+  };
   const params = new URLSearchParams(location.search);
   const review = item => marks[item.lab] === "review";
   const passed = item => marks[item.lab] === "clear";
@@ -23,6 +29,9 @@
   function renderList() {
     const count = cases.filter(passed).length;
     const due = cases.filter(review).length;
+    if (!due) reviewing = false;
+    $("next").hidden = reviewing && due === 1 && review(current);
+    $("next").textContent = reviewing ? "Next review" : count === cases.length ? "Practice again" : "Next case";
     $("score").textContent = count + " / " + cases.length + " clear";
     $("progress").max = cases.length;
     $("progress").value = count;
@@ -33,7 +42,8 @@
     $("catalog").replaceChildren();
     $("selector").replaceChildren();
     for (const item of cases) {
-      if (reviewing && !review(item)) continue;
+      // Keep the result being read selected until the learner advances.
+      if (reviewing && item !== current && !review(item)) continue;
       const label = review(item) ? "Review" : passed(item) ? "Clear" : "New";
       const btn = element("button", "");
       btn.dataset.lab = item.lab;
@@ -46,6 +56,7 @@
       $("selector").add(new Option(`${item.ch} · ${item.title} · ${label}`, item.lab));
     }
     $("selector").value = current.lab;
+    $("storage").classList.toggle("issue", localOnly);
     $("storage").textContent = localOnly ? "Storage unavailable. Results last for this tab."
       : "Misses and guesses go to Review. Results are saved in this browser.";
     const active = $("catalog").querySelector('[aria-current="true"]');
@@ -142,6 +153,7 @@
       latest[current.lab] = marks[current.lab];
       localStorage.setItem(storageKey, JSON.stringify(latest));
       Object.assign(marks, latest);
+      localOnly = false;
     } catch {
       localOnly = true;
     }
@@ -157,12 +169,17 @@
     $("follow").textContent = current.follow;
     $("answer").textContent = current.answer;
     $("probe").hidden = current.id !== "probe";
+    $("worksheet").hidden = current.ch !== 11;
+    const calculator = calculators[current.lab];
+    $("math").hidden = !calculator;
+    if (calculator) {
+      $("math").href = "index.html?math=" + calculator[0];
+      $("math").textContent = calculator[1];
+    }
     const lab = StudyProgress.labList(current.ch).find(l => l.id === current.lab);
     $("lab").href = lab.href;
     $("guide").href = "DeltaV_Study_Guide.html#lab-" + lab.id;
-    if (!cases.some(review)) reviewing = false;
     renderList();
-    $("next").textContent = reviewing ? "Next review" : "Next case";
     $("verdict").focus();
   }
 
@@ -190,7 +207,7 @@
   $("again").onclick = () => start(current);
   $("next").onclick = () => {
     const i = cases.indexOf(current);
-    const rest = cases.slice(i + 1).concat(cases.slice(0, i + 1));
+    const rest = cases.slice(i + 1).concat(cases.slice(0, i));
     start(reviewing ? rest.find(review) : rest.find(item => !passed(item)) || rest[0]);
   };
   $("catalog").onclick = event => {
@@ -206,6 +223,13 @@
     reviewing = true;
     start(cases.find(review));
   };
+
+  window.addEventListener("storage", event => {
+    if ((event.key === storageKey || event.key === null) && !localOnly) {
+      marks = StudyProgress.read(storageKey);
+      renderList();
+    }
+  });
 
   const ch = params.get("ch");
   const chapter = cases.filter(item => String(item.ch) === ch);
