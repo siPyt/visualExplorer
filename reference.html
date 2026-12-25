@@ -992,7 +992,7 @@
     <tbody>
       <tr>
         <td><strong>8-Bit <code>.ST</code> Status Byte (<code>0..255</code>)</strong><br/><span class="pill pill-off">Ch. 0 &amp; 3</span></td>
-        <td>Top-2 Quality Bits <code>(ST &gt;&gt; 6) &amp; 3</code>: <code>00</code> (<code>0..63</code>) = <code>Bad</code>, <code>01</code> (<code>64..127</code>) = <code>Uncertain</code>, <code>10</code> (<code>128..191</code>) = <code>GoodNonCascade</code>, <code>11</code> (<code>192..255</code>) = <code>GoodCascade</code>. Low-2 Limit Bits <code>ST &amp; 3</code>: <code>01 (+1)</code> LowLim, <code>10 (+2)</code> HighLim/Constant (<code>130 = 128 + 2</code> proves <code>AI1</code> in <code>MAN</code>!).</td>
+        <td>Top-2 Quality Bits <code>(ST &gt;&gt; 6) &amp; 3</code>: <code>00</code> (<code>0..63</code>) = <code>Bad</code>, <code>01</code> (<code>64..127</code>) = <code>Uncertain</code>, <code>10</code> (<code>128..191</code>) = <code>GoodNonCascade</code>, <code>11</code> (<code>192..255</code>) = <code>GoodCascade</code>. Low-2 Limit Bits <code>ST &amp; 3</code>: <code>01 (+1)</code> LowLim, <code>10 (+2)</code> HighLim, <code>11 (+3)</code> Constant (131). Check <code>MODE.ACTUAL</code>.</td>
         <td>Always test <strong><code>'...' &gt;= GOOD</code></strong> (<code>&gt;= 128</code>); naive <code>= GOOD</code> (<code>= 128</code>) falsely rejects <code>129..255</code>! Inside <code>CALC</code>, copy <code>'OUT1.ST' := 'IN2.ST';</code>.</td>
       </tr>
       <tr>
@@ -1012,7 +1012,7 @@
       </tr>
       <tr>
         <td><strong><code>SPLTR1</code> V-Curve &amp; <code>OPR_CMD_MASK</code></strong><br/><span class="pill pill-off">Ch. 11</span></td>
-        <td>• Acid <code>[49..0]</code> / Base <code>[51..100]</code>: <code>OUT_1 = clamp(100*(49 - IN)/49)</code>, <code>OUT_2 = clamp(100*(IN - 51)/49)</code>. At <code>IN = 50.0%</code>, <strong>both = <code>0.0%</code></strong>!<br/>• <code>OPR_CMD_MASK</code>: <code>1(OFF)+2(IDLE)+4(XFER)+8(TREAT)+32(HOLD) = 47 (0b101111)</code> locks Bit 4 (<code>16 = DISCHARGE = 0</code>) until <code>CND2</code> passes (<code>63</code>).</td>
+        <td>• Acid <code>[49..0]</code> / Base <code>[51..100]</code>: <code>OUT_1 = clamp(100*(49 - IN)/49)</code>, <code>OUT_2 = clamp(100*(IN - 51)/49)</code>. At <code>IN = 50.0%</code>, <strong>both = <code>0.0%</code></strong>!<br/>• <code>OPR_CMD_MASK</code>: <code>1(HOLD)+2(IDLE)+4(XFER)+8(TREAT)+32(OFF) = 47 (0b101111)</code> locks Bit 4 (<code>16 = DISCHARGE = 0</code>) for manual selection. Mask <code>63</code> exposes it.</td>
         <td>Set split-range pH <code>PID1/TRK_VAL = 50.0%</code> (<code>0.0%</code> dumps <code>100%</code> Acid in <code>HOLD</code>!). Keep <code>X12 &gt; X11</code> in <code>SPLTR</code> arrays (<code>FBR</code> p. 305).</td>
       </tr>
       <tr>

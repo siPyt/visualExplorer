@@ -2591,12 +2591,12 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
 <div class="check-box">
   <div class="box-head"><span class="box-tag tag-check">Hardcore Engineering Clinic — Ch. 0</span> Test Your Controller Memory &amp; Byte-Level Diagnosis</div>
   <ol>
-    <li><strong>Clinic 0A (The Frozen Weight Mystery):</strong> Load cells on a <code>0..5000 kg</code> tank (<code>4..20 mA</code> linear <code>Indirect</code>) physically push <code>16.00 mA</code> into <code>CM_TANK_WT/AI1</code>, yet operator graphics bound to <code>'//CM_TANK_WT/AI1/OUT.CV'</code> display <code>1250.0 kg</code> with status byte <code>130</code>. Calculate the exact values sitting right now in <code>FIELD_VAL.CV</code> and <code>PV.CV</code>, decode status byte <code>130</code> in binary, and name the exact parameter causing the mismatch.</li>
+    <li><strong>Clinic 0A (The Frozen Weight Mystery):</strong> Load cells on a <code>0..5000 kg</code> tank (<code>4..20 mA</code> linear <code>Indirect</code>) physically push <code>16.00 mA</code> into <code>CM_TANK_WT/AI1</code>, yet operator graphics bound to <code>'//CM_TANK_WT/AI1/OUT.CV'</code> display <code>1250.0 kg</code> with status byte <code>131</code>. Calculate the exact values sitting right now in <code>FIELD_VAL.CV</code> and <code>PV.CV</code>, decode status byte <code>131</code> in binary, and name the exact parameter causing the mismatch.</li>
     <li><strong>Clinic 0B (Where Did the Valve Command Die?):</strong> Your EM executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>, yet field readback <code>'//CM_FEED_XV/PV.CV'</code> remains <code>'vlvnc-pv:CLOSED'</code>. You open <code>CM_FEED_XV</code> On-Line and read: Slot 1 <code>CAS_SP = OPEN</code>, Slot 2 <code>DC1/CAS_IN_D = OPEN</code>, Slot 3 <code>DC1/SP_D = CLOSE</code>, Slot 4 <code>DC1/OUT_D = 0</code>. Why did the baton stop between Slot 2 and Slot 3?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Engineering Solutions:</strong><br/>
-    <strong>0A:</strong> First compute wire percentage: <code>((16.00 - 4.00) / (20.00 - 4.00)) <em> 100 = (12.0 / 16.0) </em> 100 = 75.0%</code>, so <code>'//CM_TANK_WT/AI1/FIELD_VAL.CV' = 75.0</code>. Next scale to <code>OUT_SCALE</code>: <code>0.75 * 5000.0 = 3750.0 kg</code>, so <code>'//CM_TANK_WT/AI1/PV.CV' = 3750.0</code>. Now decode <code>OUT.ST = 130 = 0b10000010</code>: top 2 bits <code>10</code> (<code>128</code>) = <code>GoodNonCascade</code>, and low 2 limit bits <code>10</code> (<code>+2</code>) = <code>Constant</code>! An operator left <code>'//CM_TANK_WT/AI1/MODE.ACTUAL' = MAN</code> holding <code>1250.0 kg</code> (hence the <code>Constant</code> sub-bits <code>+2</code>!).<br/>
+    <strong>0A:</strong> First compute wire percentage: <code>((16.00 - 4.00) / (20.00 - 4.00)) × 100 = (12.0 / 16.0) × 100 = 75.0%</code>, so <code>'//CM_TANK_WT/AI1/FIELD_VAL.CV' = 75.0</code>. Next scale to <code>OUT_SCALE</code>: <code>0.75 * 5000.0 = 3750.0 kg</code>, so <code>'//CM_TANK_WT/AI1/PV.CV' = 3750.0</code>. Now decode <code>OUT.ST = 131 = 0b10000011</code>: top 2 bits <code>10</code> (<code>128</code>) = <code>GoodNonCascade</code>, and low 2 limit bits <code>11</code> (<code>+3</code>) = <code>Constant</code>. Confirm the cause in Parameter View by checking <code>'//CM_TANK_WT/AI1/MODE.ACTUAL' = MAN</code> holding <code>1250.0 kg</code>.<br/>
     <strong>0B:</strong> <code>DC1</code> only copies <code>CAS_IN_D</code> into working setpoint <code>SP_D</code> when <code>'//CM_FEED_XV/DC1/MODE.ACTUAL' = CAS</code>! Because Slot 2 is <code>OPEN</code> while Slot 3 is still <code>CLOSE</code>, <code>DC1</code> is currently in <code>AUTO</code> (operator manual control) or <code>LO</code> (interlocked)—check <code>DC1/MODE.TARGET</code> and <code>DC1/MODE.ACTUAL</code> in <code>Parameter View</code>!
   </div>
 </div>
@@ -17851,11 +17851,11 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   <rect x="10" y="32" width="224" height="86" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
   <rect x="11" y="33" width="222" height="17" rx="3" fill="#e9d5ff"/>
   <text x="122.0" y="44.3" text-anchor="middle" fill="#4c1d95" font-size="6.75" font-weight="800" font-family="Consolas, monospace">3WT-0001-NEUT (6 Command SFCs) [PCSD EM SUPERVISOR]</text>
-  <text x="17" y="61.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">OFF(1), IDLE(2), XFER(3), TREAT(4),</text>
-  <text x="17" y="72.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">DISCH(5), HOLD(6 + H3000R branch!)</text>
+  <text x="17" y="61.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">CMD 0 HOLD, 1 IDLE, 2 TRANSFER,</text>
+  <text x="17" y="72.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">3 TREAT, 4 DISCHARGE, 5 OFF</text>
   <text x="17" y="84.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">OPR_CMD_MASK = 47 (0b101111):</text>
   <text x="17" y="95.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  Bit 4 (16=DISCHARGE) LOCKED=0</text>
-  <text x="17" y="107.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  until CND2 proves pH 6..10 &gt;=23s!</text>
+  <text x="17" y="107.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  Manual selection masked</text>
   <rect x="209" y="103" width="21" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
   <text x="219.5" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">EM</text>
 </g>
@@ -17864,11 +17864,11 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   <rect x="258" y="32" width="198" height="86" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
   <rect x="259" y="33" width="196" height="17" rx="3" fill="#fecaca"/>
   <text x="357.0" y="44.3" text-anchor="middle" fill="#7f1d1d" font-size="6.70" font-weight="800" font-family="Consolas, monospace">SENTINEL + HOLD_MON + OAR [MONITOR COMPOSITE]</text>
-  <text x="265" y="61.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">SM_AT1: Watches 19 DEV feedbacks</text>
+  <text x="265" y="61.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">SM_AT1/2: 19 device slots</text>
   <text x="265" y="72.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  (Trap: SM_BYPASS=1 hides trips!)</text>
   <text x="265" y="84.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">TMR1: 90-min excessive treat into HOLD</text>
-  <text x="265" y="95.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">CND3 (#44): Out-of-spec pH &gt;23.001s</text>
-  <text x="265" y="107.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  during DISCHARGE slams XV05 shut!</text>
+  <text x="265" y="95.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">CND3 (#44) checks pH and status</text>
+  <text x="265" y="107.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">  DISCHARGE fault parks XV05 in RECIRC</text>
   <rect x="431" y="103" width="21" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
   <text x="441.5" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">MON</text>
 </g>
@@ -18819,7 +18819,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
           <ol>
             <li><span class="where">Diagram · bottom left</span> Click “TP001–008 (+32 TP &amp; 20 OP Stubs)”</li>
             <li><span class="where">Control bar</span> Click “4-Pattern Lens: OFF”</li>
-            <li><span class="where">Control bar</span> Open “Tree: CND3 (#44 pH Out)” and choose “Tree: HOLD_REQ Mode Lock”</li>
+            <li><span class="where">Control bar</span> Open “Tree: CND3 (#44 pH or status)” and choose “Tree: HOLD_REQ Mode Lock”</li>
             <li><span class="where">Control bar</span> Open “Tree: HOLD_REQ Mode Lock” and choose “Tree: S0020 Acquire &amp; SM”</li>
           </ol>
           <div class="finding"><strong>Why it matters</strong> · <a href="#study-11.3.2">§11.3.2</a> The same sheet carries thresholds, mode checks and acquisition logic. Reading the selected expression shows which of those values actually decides the step.</div>
@@ -19255,10 +19255,10 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
 <span class="cmt">(* 2. TRANSFER Completion Condition (Stops filling Neut Tank at TP002 = 80.0% OR if EQ Tank drops to TP006 = 15.0%!) *)</span>
 (<span class="str">'//3WT-0001-LI002/PV.CV'</span> &gt;= <span class="str">'^/TP002_VALUE.CV'</span>) <span class="kw">OR</span> (<span class="str">'//3WT-0001-LI001/PV.CV'</span> &lt;= <span class="str">'^/TP006_VALUE.CV'</span>)
 
-<span class="cmt">(* 3. CND3 (#44) Sewer Discharge pH Emergency Cutout (Trips HOLD_MONITOR into H4000 if pH leaves 6.0..10.0 OR Bad .ST!) *)</span>
-(<span class="str">'//3WT-0001-AI02AVG/OUT.ST'</span> &lt;= BAD) <span class="kw">OR</span>
-(<span class="str">'//3WT-0001-AI02AVG/OUT.CV'</span> &lt; 6.0) <span class="kw">OR</span>
-(<span class="str">'//3WT-0001-AI02AVG/OUT.CV'</span> &gt; 10.0)</div>
+<span class="cmt">(* 3. AI Mental Model · CND3 (#44) in the simulator. During DISCHARGE a true result triggers HOLD via H4000. *)</span>
+(<span class="str">'//3WT-0001-AI001/PV.ST'</span> &lt;= BAD) <span class="kw">OR</span>
+(<span class="str">'//3WT-0001-AI001/PV.CV'</span> &lt; 6.0) <span class="kw">OR</span>
+(<span class="str">'//3WT-0001-AI001/PV.CV'</span> &gt; 10.0)</div>
 
 <h4>3. Complete 7-Stage <code>3WT-0001-NEUT</code> + <code>3WT-0001-AIC002</code> Plant Lifecycle Trace</h4>
 <table class="ch4-tbl">
@@ -19342,8 +19342,8 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
 <span class="str">'^/OPR_CMD_MASK.CV'</span> <span class="kw">:=</span> 47; <span class="cmt">(* 1+2+4+8+32 = 0b101111 *)</span>
 <span class="cmt">(* 2. Park split-range pH PID1 in 49..51% neutral deadband: *)</span>
 <span class="str">'//3WT-0001-AIC002/PID1/TRK_VAL.CV'</span> <span class="kw">:=</span> 50.0;
-<span class="cmt">(* 3. Unlock 63 ONLY after CND2 proves pH 6..10 &gt;= 23.001 s! *)</span></div>
-      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Holds both <code>AO_ACID = 0.0%</code> and <code>AO_BASE = 0.0%</code> whenever <code>TRK_IN_D = 1</code> (<code>OFF</code>/<code>IDLE</code>/<code>HOLD</code>), and physically prevents sewer discharge until <code>CND2</code> proves EPA compliance.</p>
+<span class="cmt">(* 3. Bit 4 governs manual selection. Check discharge pH separately. *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Holds both <code>AO_ACID = 0.0%</code> and <code>AO_BASE = 0.0%</code> whenever <code>TRK_IN_D = 1</code> (<code>OFF</code>/<code>IDLE</code>/<code>HOLD</code>), and masks manual <code>DISCHARGE</code>. The simulator checks treatment stability with <code>CND2</code> and discharge pH with <code>CND3</code>.</p>
     </div>
   </div>
 </div>
@@ -19372,10 +19372,10 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
         <td>Leaving <code>TRK_VAL</code> at factory default <code>0.0%</code> drives <code>SPLTR1</code> input to <code>0.0%</code>, opening the Sulfuric Acid valve <strong><code>100.0%</code> wide open</strong> every time the tank enters <code>OFF</code> or <code>HOLD</code>!</td>
       </tr>
       <tr>
-        <td><strong><code>CND3 (#44)</code> <code>23.001 s</code> Debounce During <code>DISCHARGE</code></strong></td>
-        <td>On <code>3WT-0001-NEUT</code> Main FBD sheet, double-click <code>CND3 (#44)</code> in <code>TIMED CONDITIONS</code> &gt; check <code>TIME_DURATION = 23.001</code>.</td>
-        <td>Continuous <code>pH &lt; 6.0 OR pH &gt; 10.0</code> watchdog during discharge</td>
-        <td>Deleting <code>CND3</code> allows stratified acid/caustic pockets at the bottom of the tank to violate EPA sewer discharge limits without tripping <code>HOLD</code> and slamming <code>XV05</code> shut!</td>
+        <td><strong><code>CND3 (#44)</code> discharge guard</strong></td>
+        <td>On <code>3WT-0001-NEUT</code> Main FBD sheet, double-click <code>CND3 (#44)</code> in <code>TIMED CONDITIONS</code> &gt; inspect <code>TIME_DURATION</code>. The recorded <code>23.001 s</code> is the OFF sequence duration.</td>
+        <td>The example tests discharge pH below 6.0, above 10.0 or Bad measurement status.</td>
+        <td>Without this check the example loses the discharge fault that selects <code>H4000</code> and returns <code>XV05</code> to recirculation.</td>
       </tr>
       <tr>
         <td><strong><code>AI02RMP</code> Setpoint Ramp Into <code>AIC002/PID1</code> (<code>RCAS</code>)</strong></td>
@@ -19390,12 +19390,12 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   <div class="box-head"><span class="box-tag tag-check">Hardcore Engineering Clinic — Ch. 11</span> <code>SPLTR1</code> Piecewise Linear Math &amp; <code>OPR_CMD_MASK</code> Bitwise Proof</div>
   <ol>
     <li><strong>Clinic 11A (Exact Acid &amp; Base Valve Percentages Across 3 <code>PID1</code> Outputs):</strong> Given <code>3WT-0001-AIC002/SPLTR1</code> configured with V-curve Acid range <code>49.0%</code> (<code>0%</code> open) down to <code>0.0%</code> (<code>100%</code> open), neutral deadband <code>49.0%..51.0%</code>, and Base range <code>51.0%</code> (<code>0%</code> open) up to <code>100.0%</code> (<code>100%</code> open), calculate exact <code>OUT_1</code> (<code>AO_ACID</code>) and <code>OUT_2</code> (<code>AO_BASE</code>) to 2 decimal places when <code>PID1/OUT</code> equals: <strong>(a)</strong> <code>24.50%</code>, <strong>(b)</strong> <code>50.00%</code>, and <strong>(c)</strong> <code>87.75%</code>.</li>
-    <li><strong>Clinic 11B (Decoding <code>OPR_CMD_MASK = 47</code> vs. <code>63</code> in Binary):</strong> The 6 operator commands on <code>3WT-0001-NEUT</code> occupy bit weights <code>Bit 0 (1) = OFF</code>, <code>Bit 1 (2) = IDLE</code>, <code>Bit 2 (4) = TRANSFER</code>, <code>Bit 3 (8) = TREAT</code>, <code>Bit 4 (16) = DISCHARGE</code>, and <code>Bit 5 (32) = HOLD</code>. Prove in binary why <code>OPR_CMD_MASK</code> equals <code>47</code> at the end of <code>TRANSFER</code> and changes to <code>63</code> only after <code>TREAT</code> confirms <code>CND2</code> (<code>pH</code> stable <code>6.0..10.0</code> for <code>&gt;= 23.001 s</code>).</li>
+    <li><strong>Clinic 11B (Decoding <code>OPR_CMD_MASK = 47</code> vs. <code>63</code> in Binary):</strong> The 6 operator commands on <code>3WT-0001-NEUT</code> occupy bit weights <code>Bit 0 (1) = HOLD</code>, <code>Bit 1 (2) = IDLE</code>, <code>Bit 2 (4) = TRANSFER</code>, <code>Bit 3 (8) = TREAT</code>, <code>Bit 4 (16) = DISCHARGE</code>, and <code>Bit 5 (32) = OFF</code>. Compare masks <code>47</code> and <code>63</code> in binary. Which manual command changes? What can you infer about the measured pH?</li>
   </ol>
   <div class="worked-ans">
     <strong>Worked Engineering Solutions:</strong><br/>
-    <strong>11A:</strong> <strong>(a) <code>IN = 24.50%</code> (Acid dosing for high-pH waste):</strong> <code>OUT_1 (Acid) = 100.0 <em> ((49.0 - 24.50) / 49.0) = 100.0 </em> 0.50 =</code> <strong><code>50.00%</code></strong>, and <code>OUT_2 (Base) =</code> <strong><code>0.00%</code></strong>. <strong>(b) <code>IN = 50.00%</code> (Neutral deadband / <code>LO</code> park):</strong> Both <code>49.0 - 50.0 &lt; 0</code> and <code>50.0 - 51.0 &lt; 0</code> clamp to <strong><code>OUT_1 = 0.00%</code>, <code>OUT_2 = 0.00%</code></strong>! <strong>(c) <code>IN = 87.75%</code> (Base dosing for low-pH acidic waste):</strong> <code>OUT_1 (Acid) =</code> <strong><code>0.00%</code></strong>, and <code>OUT_2 (Base) = 100.0 <em> ((87.75 - 51.0) / 49.0) = 100.0 </em> (36.75 / 49.0) =</code> <strong><code>75.00%</code></strong>!<br/>
-    <strong>11B:</strong> Sum all permitted commands except <code>DISCHARGE (16)</code>: <code>1 (OFF) + 2 (IDLE) + 4 (TRANSFER) + 8 (TREAT) + 32 (HOLD) =</code> <strong><code>47</code> (<code>0b101111</code> — notice Bit 4 is <code>0</code>!)</strong>. Once <code>TREAT</code> passes <code>CND2</code> (<code>pH</code> verified inside <code>6.0..10.0</code> EPA window), adding <code>Bit 4 (+16)</code> produces <code>47 + 16 =</code> <strong><code>63</code> (<code>0b111111</code>)</strong>, unlocking <code>DISCHARGE</code>!
+    <strong>11A:</strong> <strong>(a) <code>IN = 24.50%</code> (Acid dosing for high-pH waste):</strong> <code>OUT_1 (Acid) = 100.0 × ((49.0 - 24.50) / 49.0) = 100.0 × 0.50 =</code> <strong><code>50.00%</code></strong>, and <code>OUT_2 (Base) =</code> <strong><code>0.00%</code></strong>. <strong>(b) <code>IN = 50.00%</code> (Neutral deadband / <code>LO</code> park):</strong> Both <code>49.0 - 50.0 &lt; 0</code> and <code>50.0 - 51.0 &lt; 0</code> clamp to <strong><code>OUT_1 = 0.00%</code>, <code>OUT_2 = 0.00%</code></strong>! <strong>(c) <code>IN = 87.75%</code> (Base dosing for low-pH acidic waste):</strong> <code>OUT_1 (Acid) =</code> <strong><code>0.00%</code></strong>, and <code>OUT_2 (Base) = 100.0 × ((87.75 - 51.0) / 49.0) = 100.0 × (36.75 / 49.0) =</code> <strong><code>75.00%</code></strong>!<br/>
+    <strong>11B:</strong> Sum all permitted commands except <code>DISCHARGE (16)</code>: <code>1 (HOLD) + 2 (IDLE) + 4 (TRANSFER) + 8 (TREAT) + 32 (OFF) =</code> <strong><code>47</code> (<code>0b101111</code> — notice Bit 4 is <code>0</code>!)</strong>. Adding bit 4 gives <code>47 + 16 = 63</code> (<code>0b111111</code>). That exposes manual <code>DISCHARGE</code>. Neither mask measures pH. Compare the discharge probe and its status at <code>CND3</code>.
   </div>
 </div>
 <!-- END_HARDCORE_DEEPDIVE_v72 -->
@@ -19433,11 +19433,11 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
     <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Real Plant Process Waste Neutralization EM <code>3WT-0001-NEUT</code> (<code>_EM_CMD32_140</code>) Discharge pH Guard (<code>CND3</code>) + <code>3WT-0001-AIC002</code> Split-Range pH Loop</div>
-    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* 3WT-0001-NEUT CND3 — Continuous Discharge pH Excursion Trip *)
-(&#x27;^/A_PV.CV&#x27; = &#x27;em_neut:DISCHARGE&#x27;)
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* AI Mental Model · Discharge fault in Visual Explorer *)
+(DISCHARGE)
 AND ((&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0)
   OR (&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &gt; 10.0)
-  OR (&#x27;//3WT-0001-AIC002/AI02AVG/OUT.ST&#x27; &lt; GOOD))</code></pre>
+  OR (&#x27;//3WT-0001-AI001/PV.ST&#x27; &lt;= BAD))</code></pre>
     <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
     <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
       <thead>
@@ -19449,14 +19449,14 @@ AND ((&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0)
         </tr>
       </thead>
       <tbody>
-        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/A_PV.CV&#x27; = &#x27;em_neut:DISCHARGE&#x27;</code></td><td><strong>Active Discharge State Scope</strong></td><td>Arms the EPA outfall excursion trip strictly when the neutralization EM is actively discharging to sewer/outfall</td><td style="color:#7f1d1d;background:#fffafa;">Using A_COMMAND instead of A_PV would disarm CND3 one scan after DISCHARGE starts because A_COMMAND clears to &#x27;Undefined&#x27;!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0 OR &gt; 10.0</code></td><td><strong>EPA pH Compliance Window (6.0–10.0 pH)</strong></td><td>Reads the averaged dual-probe pH output from subordinate CM 3WT-0001-AIC002 (note: ENABLE_AVG must be 1 so AI02AVG is live, not frozen!)</td><td style="color:#7f1d1d;background:#fffafa;">If ENABLE_AVG is left 0 during DISCHARGE, AI02AVG holds a stale 7.8 pH snapshot while actual tank pH drifts to 11.4!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AIC002/AI02AVG/OUT.ST&#x27; &lt; GOOD</code></td><td><strong>Fail-Safe Probe Quality Trip</strong></td><td>Treats Uncertain or Bad pH analyzer quality identically to an out-of-spec pH excursion, routing immediately into HOLD (H4000)</td><td style="color:#7f1d1d;background:#fffafa;">Never allow sewer discharge on an unverified or failed pH electrode.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>OPR_CMD_MASK := 47 (Binary 101111)</code></td><td><strong>Faceplate Command Bitmask Guard</strong></td><td>Enables bits 0(OFF=1), 1(IDLE=2), 2(TRANSFER=4), 3(TREAT=8), 5(HOLD=32) = 47 while locking out bit 4 (DISCHARGE=16) from unguarded manual clicks!</td><td style="color:#7f1d1d;background:#fffafa;">Setting OPR_CMD_MASK = 63 (111111) exposes a raw manual DISCHARGE button on the operator faceplate, risking an un-neutralized sewer release!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AIC002 PID1 TRK_VAL = 50.0% into SPLTR1 [0..49 Acid, 51..100 Base]</code></td><td><strong>Split-Range Neutral Deadband Physics</strong></td><td>In 3WT-0001-AIC002, 0% PID output = 100% Acid valve OPEN, 50% = BOTH Acid &amp; Base CLOSED (49–51% deadband), 100% = 100% Caustic Base OPEN</td><td style="color:#7f1d1d;background:#fffafa;">A rookie setting PID1/TRK_VAL = 0.0% thinking &#x27;0% means off&#x27; actually drives SPLTR1 to 0% input, opening the concentrated Acid valve 100% wide during OFF/HOLD!</td></tr>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>DISCHARGE</code></td><td><strong>Active Discharge State Scope</strong></td><td>The simulator evaluates CND3 continuously. The monitor acts on it during DISCHARGE.</td><td style="color:#7f1d1d;background:#fffafa;">Confusing treatment with discharge selects the wrong HOLD branch.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AI001/PV.CV&#x27;</code></td><td><strong>Discharge window in this exercise (6.0–10.0 pH)</strong></td><td>The discharge probe is DEV1. AI02AVG supplies the treatment loop.</td><td style="color:#7f1d1d;background:#fffafa;">A treatment average alone cannot tell you what the discharge probe reads.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AI001/PV.ST&#x27; &lt;= BAD</code></td><td><strong>Fail-Safe Probe Quality Trip</strong></td><td>Bad status makes the third clause true even at pH 8.0. During discharge the simulator selects H4000.</td><td style="color:#7f1d1d;background:#fffafa;">Testing only the number misses a failed probe. The example uses the same Bad test as Expression Forge.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>OPR_CMD_MASK := 47 (Binary 101111)</code></td><td><strong>Faceplate Command Bitmask Guard</strong></td><td>Enables bits 0(HOLD=1), 1(IDLE=2), 2(TRANSFER=4), 3(TREAT=8), 5(OFF=32) = 47 while locking out bit 4 (DISCHARGE=16) from unguarded manual clicks!</td><td style="color:#7f1d1d;background:#fffafa;">Setting OPR_CMD_MASK = 63 (111111) exposes a raw manual DISCHARGE button on the operator faceplate, risking an un-neutralized sewer release!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AIC002 PID1 TRK_VAL = 50.0% into SPLTR1 [0..49 Acid, 51..100 Base]</code></td><td><strong>Split-Range Neutral Deadband Physics</strong></td><td>In 3WT-0001-AIC002, 0% PID output = 100% Acid valve OPEN, 50% = BOTH Acid &amp; Base CLOSED (49–51% deadband), 100% = 100% Caustic Base OPEN</td><td style="color:#7f1d1d;background:#fffafa;">A rookie setting PID1/TRK_VAL = 0.0% thinking &#x27;0% means off&#x27; actually drives SPLTR1 to 0% input, opening the concentrated Acid valve 100% wide during OFF/HOLD!</td></tr>
       </tbody>
     </table>
     <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
       <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
       <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;In our real plant wastewater neutralization system (<code>3WT-0001-NEUT</code> and <code>3WT-0001-AIC002</code>), explain why <code>PID1/TRK_VAL</code> MUST be <code>50.0%</code> instead of <code>0.0%</code>, why <code>OPR_CMD_MASK</code> is <code>47</code> instead of <code>63</code>, and how <code>HOLD</code> knows whether to jump to <code>H3000</code> vs. <code>H3000R</code> vs. <code>H4000</code>.&rdquo;</div>
       <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
-      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>On split-range controller <code>3WT-0001-AIC002</code>, <code>SPLTR1</code> maps <code>50%</code> down to <code>0%</code> as <code>0–100%</code> Acid (<code>IN_ARRAY = [49, 0, 51, 100]</code> monotonic trap: must be strictly ascending <code>[0, 49, 51, 100]</code> with inverted <code>OUT_ARRAY_1 = [100, 0]</code>) and <code>51–100%</code> as <code>0–100%</code> Base—so <code>50.0%</code> is the <strong>both-valves-closed deadband</strong>, whereas <code>TRK_VAL = 0.0%</code> dumps 100% pure acid into the tank! <code>OPR_CMD_MASK = 47</code> (<code>1+2+4+8+32</code>) blocks bit 4 (<code>16 = DISCHARGE</code>) so operators cannot manually discharge bypassing automated pH proof. And <code>HOLD</code> branches (<code>H1000..H5000</code> / <code>H3000R</code>) route dynamically based on the interrupted command/recovery register so each state isolates its exact pumps/valves safely.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Also remember two FBR rules on <code>SPLTR1</code> (<em>Function Block Reference</em> pp. 303–306): (1) <code>MAN</code> mode is NOT permitted on <code>SPLTR</code> (operators place downstream <code>AO_ACID</code>/<code>AO_BASE</code> in <code>MAN</code>, which propagates <code>BKCAL</code> back through <code>SPLTR1</code>), and (2) <code>SPLTR1/BAL_TIME</code> should be set to ~<code>2 x PID1/RESET</code> (e.g., <code>60 s</code>) rather than <code>0 s</code> so releasing a manual chemical valve does not step-slam <code>PID1</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect <code>3WT-0001-AIC002/PID1/TRK_VAL.CV</code> (<code>50.0%</code>), <code>SPLTR1/IN_ARRAY</code> (<code>[0, 49, 51, 100]</code>), <code>OUT_ARRAY_1</code> (<code>[100, 0]</code>), <code>OUT_ARRAY_2</code> (<code>[0, 100]</code>), <code>BAL_TIME</code> (<code>60.0 s</code>), and on <code>3WT-0001-NEUT</code> check <code>OPR_CMD_MASK.CV = 47</code> and <code>MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV = FALSE</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Never leave <code>SM_BYPASS = TRUE</code> after loop checkout, always audit split-range <code>TRK_VAL</code> against the physical zero-flow center point (<code>50.0%</code>), and enforce monotonic ascending <code>IN_ARRAY</code> breakpoints to prevent <code>SPLTR1</code> <code>OOS / ConfigErr</code>.</span></div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>On split-range controller <code>3WT-0001-AIC002</code>, <code>SPLTR1</code> maps <code>49%</code> down to <code>0%</code> as <code>0–100%</code> Acid (<code>IN_ARRAY = [49, 0, 51, 100]</code> monotonic trap: must be strictly ascending <code>[0, 49, 51, 100]</code> with inverted <code>OUT_ARRAY_1 = [100, 0]</code>) and <code>51–100%</code> as <code>0–100%</code> Base—so <code>50.0%</code> is the <strong>both-valves-closed deadband</strong>, whereas <code>TRK_VAL = 0.0%</code> dumps 100% pure acid into the tank! <code>OPR_CMD_MASK = 47</code> (<code>1+2+4+8+32</code>) blocks bit 4 (<code>16 = DISCHARGE</code>) so operators cannot manually discharge bypassing automated pH proof. And <code>HOLD</code> branches (<code>H1000..H5000</code> / <code>H3000R</code>) route dynamically based on the interrupted command/recovery register so each state isolates its exact pumps/valves safely.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Also remember two FBR rules on <code>SPLTR1</code> (<em>Function Block Reference</em> pp. 303–306): (1) <code>MAN</code> mode is NOT permitted on <code>SPLTR</code> (operators place downstream <code>AO_ACID</code>/<code>AO_BASE</code> in <code>MAN</code>, which propagates <code>BKCAL</code> back through <code>SPLTR1</code>), and (2) <code>SPLTR1/BAL_TIME</code> should be set to ~<code>2 x PID1/RESET</code> (e.g., <code>60 s</code>) rather than <code>0 s</code> so releasing a manual chemical valve does not step-slam <code>PID1</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect <code>3WT-0001-AIC002/PID1/TRK_VAL.CV</code> (<code>50.0%</code>), <code>SPLTR1/IN_ARRAY</code> (<code>[0, 49, 51, 100]</code>), <code>OUT_ARRAY_1</code> (<code>[100, 0]</code>), <code>OUT_ARRAY_2</code> (<code>[0, 100]</code>), <code>BAL_TIME</code> (<code>60.0 s</code>), and on <code>3WT-0001-NEUT</code> check <code>OPR_CMD_MASK.CV = 47</code> and <code>MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV = FALSE</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Never leave <code>SM_BYPASS = TRUE</code> after loop checkout, always audit split-range <code>TRK_VAL</code> against the physical zero-flow center point (<code>50.0%</code>), and enforce monotonic ascending <code>IN_ARRAY</code> breakpoints to prevent <code>SPLTR1</code> <code>OOS / ConfigErr</code>.</span></div>
     </div>
   </div>
 </div>
@@ -24096,35 +24096,9 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 <!-- END_V76_SG_POLISH_JS -->
 
 <!-- BEGIN_V77_SG_COACH_JS -->
+<script src="src/assets/js/study-progress.js"></script>
 <script>
 (function() {
-  var WS_BY_CH = [
-    ["ws0a","ws0b","ws0c"], ["ws1","ws1b","ws1c"], ["ws2","ws2b","ws2c"], ["ws3","ws3b","ws3c"],
-    ["ws4","ws4b","ws4c"], ["ws5","ws5b","ws5c"], ["ws6","ws6b","ws6c"], ["ws7","ws7b","ws8"],
-    ["ws9","ws9b","ws9c"], ["ws10","ws10b","ws10c"], ["ws11","ws11b","ws11c"], ["ws12","ws12b","ws13"],
-    ["ws14","ws14b","ws14c"], ["ws15","ws15b","ws15c"], ["ws16","ws16b","ws16c"], ["ws17","ws17b","ws17c"]
-  ];
-  var EX_DRILLS_BY_CH = [
-    ["d1","d21","b1","b3","b5","b7","b14","b23","x2","x3","x19","x37"],
-    ["d22","b24","x6","x20"],
-    ["d3","d23","d41","b4","b25","x21"],
-    ["d4","d13","d24","b2","b6","b8","b15","b26","x4","x9","x10","x22"],
-    ["d2","d14","d25","d40","b16","b27","b41","x1","x12","x23","x38"],
-    ["d15","d26","d39","b17","b28","b42","x13","x24","x39"],
-    ["d9","d16","d27","b18","b29","x14","x25"],
-    ["d5","d17","d28","b19","b30","x7","x15","x26"],
-    ["d11","d12","d18","d29","b13","b20","b31","x11","x16","x27"],
-    ["d19","d30","b21","b32","x17","x28"],
-    ["d20","d31","b22","b33","x18","x29"],
-    ["d6","d7","d8","d10","d32","d42","b9","b10","b11","b12","b34","b43","x5","x8","x30"],
-    ["d33","b35","b44","x31","x40"],
-    ["d34","d37","d43","b36","x32"],
-    ["d35","d44","b37","b40","x33","x35"],
-    ["d36","d38","b38","b39","b45","x34","x36","x41"]
-  ];
-  function safeJson(k) {
-    try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : {}; } catch (_) { return {}; }
-  }
   function renderSgCoach() {
     var toc = document.getElementById("master-toc");
     if (!toc) return;
@@ -24135,12 +24109,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
       banner.className = "sg-coach-banner no-print";
       toc.parentNode.insertBefore(banner, toc.nextSibling);
     }
-    var readMap = safeJson("dv_sg_read_v77");
-    var wsMap = safeJson("dv_ve_ws_checks_v65");
-    var exObj = safeJson("deltav_expression_forge_v1");
-    var exSolved = (exObj && exObj.solved) ? exObj.solved : {};
-    var examMap = safeJson("dv_ve_exam_cleared_v75");
-
+    const chapters = StudyProgress.snapshot();
     var totalPillars = 64;
     var donePillars = 0;
     var nextAction = { label: "All 16 Chapters Cleared — Rehearse Promotion Capstone!", href: "#career-capstone" };
@@ -24148,26 +24117,12 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
     var cells = [];
 
     for (var ch = 0; ch < 16; ch++) {
-      var rOk = Boolean(readMap[String(ch)]);
-      var wsPrefixes = WS_BY_CH[ch];
-      var wsHits = Object.keys(wsMap).filter(function(k) {
-        return wsMap[k] && wsPrefixes.some(function(p) { return k.indexOf(p + ":") === 0; });
-      }).length;
-      var wOk = wsHits >= 6;
-      var drList = EX_DRILLS_BY_CH[ch];
-      var drDone = drList.filter(function(id) { return Boolean(exSolved[id]); }).length;
-      var fOk = drDone === drList.length;
-      var eOk = Boolean(examMap[String(ch)]);
-
-      var pCount = (rOk ? 1 : 0) + (wOk ? 1 : 0) + (fOk ? 1 : 0) + (eOk ? 1 : 0);
+      const row = chapters[ch];
+      const { read: rOk, correct, hits, total, solved, drillCount, exam, pillars: pCount } = row;
       donePillars += pCount;
-
-      if (!foundNext && pCount < 4) {
+      if (!foundNext && row.next) {
         foundNext = true;
-        if (!rOk) nextAction = { label: "Next Step: Read Ch. " + ch + " & Full-Stack Trace", href: "#ch" + ch };
-        else if (!wOk) nextAction = { label: "Next Step: Complete Ch. " + ch + " Guided Workshops", href: "index.html?dd=" + ch };
-        else if (!fOk) nextAction = { label: "Next Step: Finish Ch. " + ch + " Expression Drills (" + drDone + "/" + drList.length + ")", href: "ex.html?ch=" + ch };
-        else nextAction = { label: "Next Step: Pass Ch. " + ch + " 2:00 AM Promotion Exam", href: "index.html?exam=" + ch };
+        nextAction = { ...row.next, href: row.next.href.replace("DeltaV_Study_Guide.html", "") };
       }
 
       cells.push(
@@ -24179,9 +24134,11 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
             '</label>' +
           '</div>' +
           '<div style="color:#475569;line-height:1.45;">' +
-            (wOk ? "✅" : "⬜") + ' Labs (' + wsHits + ' chk) · ' +
-            '<a href="ex.html?ch=' + ch + '" target="_blank" style="color:inherit;">' + (fOk ? "✅" : "⬜") + ' Forge (' + drDone + '/' + drList.length + ')</a><br/>' +
-            '<a href="index.html?exam=' + ch + '" target="_blank" style="color:inherit;">' + (eOk ? "✅" : "⬜") + ' 2AM Exam M' + ch + '</a> · ' +
+            '<a href="' + row.clinicHref + '" target="_blank">Clinic ' + correct + '/2</a> · ' +
+            '<a href="' + row.lab.href + '" target="_blank">Labs ' + hits + '/' + total + '</a><br/>' +
+            '<a href="' + row.forgeHref + '" target="_blank">Forge ' + solved + '/' + drillCount + '</a> · ' +
+            '<a href="' + row.examHref + '" target="_blank">' + (exam ? "✅ " : "") + 'Exam</a><br/>' +
+            '<a href="predict.html?ch=' + ch + '" target="_blank">Predict</a> · ' +
             '<a href="#study-ch' + ch + '-oral" style="color:#1e3a8a;">Oral</a>' +
           '</div>' +
         '</div>'
@@ -24197,6 +24154,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
         '</div>' +
         '<a class="sg-coach-next-btn" href="' + nextAction.href + '" ' + (nextAction.href.indexOf(".html") !== -1 ? 'target="_blank"' : '') + '>👉 ' + nextAction.label + '</a>' +
       '</div>' +
+      '<p>Each chapter counts four milestones. Mark it read and solve both clinic questions, earn every lab check, finish the Forge drills and clear the exam. Select Labs to open the first unfinished lab.</p>' +
       '<div class="sg-coach-grid">' + cells.join("") + '</div>';
   }
 
@@ -24217,13 +24175,14 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
   document.addEventListener("change", function(e) {
     var cb = e.target && e.target.getAttribute ? e.target.getAttribute("data-sgread") : null;
     if (cb !== null) {
-      var m = safeJson("dv_sg_read_v77");
+      var m = StudyProgress.read("dv_sg_read_v77");
       m[String(cb)] = Boolean(e.target.checked);
       try { localStorage.setItem("dv_sg_read_v77", JSON.stringify(m)); } catch (_) {}
       renderSgCoach();
     }
   });
   window.addEventListener("focus", renderSgCoach);
+  window.addEventListener("storage", renderSgCoach);
 })();
 </script>
 <!-- END_V77_SG_COACH_JS -->

@@ -1,6 +1,12 @@
+2026-12-25 — Prediction Lab and coach update
+Open predict.html for 19 comparisons across Chapters 0–15. Start with Chapter 11 and
+change AI001 status at a fixed pH. The guide and simulator now count all 536 checks
+and both clinic answers per chapter. Current materials include 197 labs, 130 Forge
+drills, a 359-page guide and a 13-page reference. Older edition notes follow.
+
 ================================================================================
 DELTAV CONTROL STUDIO MASTERY — PROGRESS & MISSION TRACKER
-Last Updated: 2026-12-20 (Edition v7.1 — ALL 16 CHAPTERS [Ch. 0–15] Deeply Upgraded & Verified vs. Course 7017 / FBR / Batch Tutorial!
+Previous update: 2026-12-20 (Edition v7.1 — ALL 16 CHAPTERS [Ch. 0–15] Deeply Upgraded & Verified vs. Course 7017 / FBR / Batch Tutorial!
                           Chapters 13, 14 & 15 Upgraded w/ Verbatim DCC1/AT1 Pinouts, 4-Bug Clinics, 6-Case 2AM Dispatches & 6-Problem Drills;
                           Visual Explorer 12 Modules / 38 Views • 48 Workshops / 197 Labs / 536 Checkpoints + Smart Auto-Tab Switching;
                           Expression Forge 114 Drills + Mode 4 Ch. 13–15 Live Tags; reference.pdf 12-Page Ch. 0–15 Sync)

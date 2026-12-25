@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediction Lab · Visual Explorer</title>
+  <link rel="stylesheet" href="src/assets/css/predict.css">
+  <script defer src="src/assets/js/study-progress.js"></script>
+  <script defer src="src/assets/js/prediction-cases.js"></script>
+  <script defer src="src/assets/js/predict.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#66ead3"/>
+          <path d="M6 20h6l4-12 5 20 4-12h5" stroke="#0c2332" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Visual Explorer
+      </a>
+      <span class="page">Prediction Lab</span>
+      <a class="coach" href="index.html?coach=1">Math &amp; Coach</a>
+    </div>
+  </header>
+  <main>
+    <aside aria-label="Case list">
+      <div class="summary">
+        <strong>Practice set</strong>
+        <span id="score"></span>
+      </div>
+      <progress id="progress" aria-label="Cases correct without guessing"></progress>
+      <div class="filters">
+        <button id="all" aria-pressed="true">All cases</button>
+        <button id="review" aria-pressed="false">Review</button>
+      </div>
+      <nav id="catalog" aria-label="Select a case"></nav>
+      <select aria-label="Select a case" id="selector"></select>
+      <p id="storage"></p>
+    </aside>
+    <article>
+      <div class="eyebrow"><span id="chapter"></span><span>AI Mental Model · Simulation only</span></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="context"></p>
+      <section class="sheet" aria-label="Input comparison">
+        <div class="shared">
+          <span class="tag">Same in both</span>
+          <span id="fixed"></span>
+        </div>
+        <div class="variable">
+          <span class="tag">One change</span>
+          <code id="parameter"></code>
+        </div>
+        <div id="readings" class="grid"></div>
+      </section>
+      <form>
+        <section id="prediction">
+          <h2 id="question"></h2>
+          <div class="grid" id="outcomes"></div>
+          <div class="actions">
+            <span id="hint" role="status">Choose one outcome for each case.</span>
+            <button class="primary" id="continue">Explain why</button>
+          </div>
+        </section>
+        <section id="reason" hidden>
+          <h2 id="reason-title" tabindex="-1">Which rule explains both results?</h2>
+          <fieldset id="rules" aria-labelledby="reason-title"></fieldset>
+          <label class="guess"><input type="checkbox" id="guess">
+            I’m unsure. Save this pair for review even if I’m right.
+          </label>
+          <div class="actions">
+            <button type="button" id="back">Edit predictions</button>
+            <button class="primary">Check my reasoning</button>
+          </div>
+        </section>
+      </form>
+      <section id="result" hidden>
+        <h2 id="verdict" tabindex="-1"></h2>
+        <p id="feedback"></p>
+        <div id="worked" class="grid"></div>
+        <pre id="code"></pre>
+        <details id="transfer">
+          <summary><span class="tag">Try it aloud</span><span id="follow"></span></summary>
+          <p id="answer"></p>
+        </details>
+        <div id="links">
+          <a id="probe" href="index.html?mod=pwneut&amp;tab=pw1&amp;case=probe"
+             target="_blank" rel="noopener">Test AI001 status</a>
+          <a id="lab" target="_blank" rel="noopener">Open guided lab</a>
+          <a id="guide" target="_blank" rel="noopener">Read worked example</a>
+        </div>
+        <div class="actions">
+          <button id="again">Try again</button>
+          <button id="next" class="primary">Next case</button>
+        </div>
+      </section>
+      <footer>Practice results stay separate from workshop and exam credit.</footer>
+    </article>
+  </main>
+  <noscript>Enable JavaScript to use these offline exercises.</noscript>
+</body>
+</html>

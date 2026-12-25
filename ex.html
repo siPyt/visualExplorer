@@ -1585,7 +1585,7 @@ const DECODE_DRILLS = [
     title: "Verifying Operator Manual DISCHARGE Lockout (Bit 4 = 0) and Active Device Sentinel Monitoring on 3WT-0001-NEUT",
     context: "Supervisory environmental compliance check on real plant Process Waste Neutralization EM 3WT-0001-NEUT (Sections 11.1.2 & 11.5)",
     tokens: [
-      { t: "('//3WT-0001-NEUT/OPR_CMD_MASK.CV' = 47)", cls: "tok-num", tip: "Binary 101111 = 1(OFF) + 2(IDLE) + 4(TRANSFER) + 8(TREAT) + 32(HOLD) = 47 — deliberately omits bit 4 (16 = DISCHARGE) so operators cannot manually click DISCHARGE bypassing automated EPA pH proof!" },
+      { t: "('//3WT-0001-NEUT/OPR_CMD_MASK.CV' = 47)", cls: "tok-num", tip: "Binary 101111 = 1(HOLD) + 2(IDLE) + 4(TRANSFER) + 8(TREAT) + 32(OFF) = 47 — deliberately omits bit 4 (16 = DISCHARGE) so operators cannot manually click DISCHARGE bypassing automated EPA pH proof!" },
       { t: "AND ('//3WT-0001-NEUT/MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV' = FALSE)", cls: "tok-path", tip: "Confirms the master Sentinel Monitor bypass inside the PCSD MONITOR composite is FALSE so pump P02 and valve XV05 readback faults actively trigger HOLD!" }
     ],
     question: "What immediate plant hazard is created if someone changes 3WT-0001-NEUT/OPR_CMD_MASK.CV from 47 to 63 while leaving SM_BYPASS.CV = TRUE after maintenance?",
@@ -2167,7 +2167,7 @@ const BUILD_DRILLS = [
     level: "Forge 43 • Locking Out Raw Manual DISCHARGE With OPR_CMD_MASK = 47 (Ch. 11.1.2)",
     kind: "assign",
     title: "Configure 3WT-0001-NEUT Faceplate Bitmask to Hide Manual DISCHARGE (Bit 4 = 16)",
-    prompt: "Inside initialization logic of 3WT-0001-NEUT, write the assignment stamping decimal 47 (binary 101111: OFF=1 + IDLE=2 + TRANSFER=4 + TREAT=8 + HOLD=32, omitting DISCHARGE=16) into '^/OPR_CMD_MASK.CV'.",
+    prompt: "Inside initialization logic of 3WT-0001-NEUT, write the assignment stamping decimal 47 (binary 101111: HOLD=1 + IDLE=2 + TRANSFER=4 + TREAT=8 + OFF=32, omitting DISCHARGE=16) into '^/OPR_CMD_MASK.CV'.",
     hint: "'^/OPR_CMD_MASK.CV' := 47;",
     chips: ["'^/OPR_CMD_MASK.CV'", "'^/A_COMMAND.CV'", ":=", "47;", "63;", "="],
     canon: "'^/OPR_CMD_MASK.CV' := 47;",
