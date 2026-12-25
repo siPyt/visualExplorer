@@ -17,6 +17,26 @@ const api = vm.runInNewContext(progress + "\nStudyProgress", {
   localStorage: { getItem: key => storage.get(key) },
 });
 
+test("the printed source and in-app lessons match across all 16 chapters", () => {
+  const normalize = html => html.replace(/(<[^>]*>|\s)+/g, " ").trim();
+  const guide = normalize(read("DeltaV_Study_Guide.html"));
+  const embedded = name => JSON.parse(explorer.match(new RegExp(name + " = (.*);"))[1]);
+  const lessons = embedded("CHAPTER_DEEP_DIVES");
+  const practice = embedded("CHAPTER_MASTERY_V73");
+  const examples = embedded("AUTOPSY_HTML_BY_CH_V74");
+  const oral = embedded("ORAL_DISSECTION_HTML_V75");
+  for (let ch = 0; ch < 16; ch++) {
+    const { clinicHtml, deleteTestHtml, svgHtml, caption } = practice[ch];
+    for (const section of [lessons[ch].openHtml, lessons[ch].deepHtml, clinicHtml,
+      deleteTestHtml, svgHtml, caption, examples[ch], oral[ch]]) {
+      assert.ok(guide.includes(normalize(section)), "Chapter " + ch + " " + section.slice(0, 65));
+    }
+  }
+  assert.ok(!guide.includes("AI02AVG/OUT.CV&#x27; &lt; 6.0"));
+  assert.ok(!guide.includes("TIME_DURATION = 23.001"));
+  assert.ok(guide.includes("131 = 0b10000011"));
+});
+
 test("the coach counts actual checks, handles bad storage and targets the first gap", () => {
   storage.set("dv_ve_ws_checks_v65", "bad json");
   assert.equal(api.snapshot()[11].hits, 0);
@@ -210,6 +230,15 @@ test("Forge and the coach agree on all 130 drill assignments", () => {
   const exercise = function (check) {
     const drills = DECODE_DRILLS.concat(BUILD_DRILLS, DEBUG_DRILLS);
     check(drills.length === 130, "Expected 130 drills");
+    const guard = "('//3WT-0001-AI001/PV.CV' < 6.0) OR " +
+      "('//3WT-0001-AI001/PV.CV' > 10.0) OR ('//3WT-0001-AI001/PV.ST' <= BAD)";
+    for (const [ph, status, trip] of [[6, "GOOD", false], [10, "GOOD", false],
+      [10.8, "GOOD", true], [5.8, "GOOD", true], [8, "BAD", true], [8, "GOOD", false]]) {
+      app.tags["//3WT-0001-AI001/PV.CV"] = ph;
+      app.tags["//3WT-0001-AI001/PV.ST"] = status;
+      const result = evalSandboxExpression(guard);
+      check(result.ok && result.overall === trip, "Forge guard " + ph + " " + status);
+    }
     const solved = {};
     for (const drill of drills) {
       const ch = inferDrillChapter(drill);
@@ -222,6 +251,45 @@ test("Forge and the coach agree on all 130 drill assignments", () => {
     check(StudyProgress.snapshot().every(row => row.pillars === 1), "Unsolved chapter");
   };
   browserTest("ex.html", "function(check) {" + coach + "\n(" + exercise + ")(check)}");
+});
+
+test("all 96 presets load and Chapters 0 and 11 reproduce the worked examples", () => {
+  browserTest("index.html", check => {
+    let count = 0;
+    for (const [ch, chapter] of CHAPTER_MASTERY_V73.entries()) {
+      for (const [idx, scan] of chapter.scans.entries()) {
+        applyDeepDivePreset(scan.preset, ch);
+        count++;
+        if (ch === 0 && [0, 3, 4].includes(idx)) {
+          const modal = document.querySelector("#mathCoachModal");
+          const status = [128, 0, 0, 131, 16][idx];
+          check(modal.classList.contains("open"), "Signal bench");
+          check(modal.innerText.includes(status + " (0x"), "Status " + status);
+          check(mcStateV77.ma === (idx === 4 ? 0 : 8), "Current");
+          if (idx === 3) check(modal.innerText.includes("3000.00 kg"), "Manual output");
+          closeMathCoachModalV77();
+        } else if (ch === 0) {
+          const loop = computeChargeDerived();
+          check(loop.wireMa === (idx === 5 ? 12 : 8), "Wire current");
+          check(loop.feedCmdText === "OPEN", "Request");
+          check(loop.valvePvText === (idx === 2 ? "CLOSED" : "OPEN"), "Valve confirmation");
+          check(Number(document.querySelector("#wtSlider").value) === state.currentWt, "Slider");
+        } else if (ch === 11) {
+          const pw = computePwNeutDerived(), sp = computeSpltDerived();
+          const results = [
+            pw.p01Run && pw.oprMaskVal === 47,
+            sp.pidActual === "RCAS" && sp.pidOut === 27.6 && sp.acidOut === 43.7,
+            sp.pidActual === "LO" && sp.acidOut === 100 && sp.baseOut === 0,
+            pw.activeCmd === "HOLD" && pw.holdBranch === "H4000" && state.pwPh === 10.8,
+            sp.pidActual === "IMan" && state.spAcidMode === "MAN" && state.spBaseMode === "MAN",
+            pw.activeCmd === "DISCHARGE" && pw.oprMaskVal === 47 && pw.p02Run,
+          ];
+          check(results[idx], scan.preset);
+        }
+      }
+    }
+    check(count === 96, "Preset count");
+  });
 });
 
 test("the Study Guide suggests clinic, unfinished lab and drills in order", () => {

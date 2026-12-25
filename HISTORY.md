@@ -1,5 +1,16 @@
 # Change history
 
+## 2026.12.25-00002 · December 25, 2026
+
+Aligned the live weight and split-range examples with the scan debugger. Added the
+four-reading handover worksheet to Chapter 11 on PDF page 280. Updated the reference
+status table. Browser tests now load 96 scan presets, check the worked outcomes in
+Chapters 0 and 11, and compare embedded lesson text to the book in all 16 chapters.
+
+Parent revision `2ae76db`. Applied the Universal Project Coding & Management Guide,
+HTML and JavaScript guidance and the Expert Prompt Engineer, UI/UX Designer and
+Frontend Engineer personas.
+
 ## 2026.12.25-00001 · December 25, 2026
 
 Added 19 paired predictions and a review queue. The coach uses all workshop checks,

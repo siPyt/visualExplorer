@@ -1026,7 +1026,7 @@
     <span class="meta-pill">Edition: v7.1 (Complete 16-Chapter Engineering Textbook — Worked Math, ST Clinics, Full 41-Photo PW Neutralization Dissection &amp; 48 Deep Lab Worksheets / 197 Guided Labs Matched Click-for-Click to Visual Explorer)</span>
     <span class="meta-pill">Control Studio Logic Mastery (EM • CM • EPH)</span>
     <span class="meta-pill">12 Lab EMs &amp; CMs / 38 Views: EM_TANK_CHARGE • EM_XFER_HDR • EM_2STAGE_VLV • FIC_101 • CASCADE_201 • 3WT-0001-NEUT • 3WT-0001-AIC002 • CM_PMP_101 • LIVE_SAFETY_12 • CM_AGIT_403 • EM_FLOW_TOT • ARB_SYNC_15</span>
-    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (114-Drill Expression Forge)</span>
+    <span class="meta-pill">Launch Lab Apps: "run" (Visual Explorer) • "run ex" (130-Drill Expression Forge)</span>
   </div>
 </div>
 
@@ -19399,6 +19399,43 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
 </div>
 <!-- END_HARDCORE_DEEPDIVE_v72 -->
+<section class="check-box" id="study-11-predict">
+  <div class="box-head"><span class="box-tag tag-check">AI Mental Model</span>
+    Four readings from the same discharge line</div>
+  <p>The level is 46%, above the 20% heel. The simulator is running DISCHARGE with
+    no other faults. Predict the guard, pump command and diverter position
+    for each independent reading. Cover the worked answers while you do this.</p>
+  <table class="ch4-tbl">
+    <thead><tr><th>Case</th><th>Probe pH</th><th>Probe status</th><th>CND3</th>
+      <th>P02 pump</th><th>XV05 route</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>8.0</td><td>Good</td><td></td><td></td><td></td></tr>
+      <tr><td>B</td><td>8.0</td><td>Bad</td><td></td><td></td><td></td></tr>
+      <tr><td>C</td><td>10.0</td><td>Good</td><td></td><td></td><td></td></tr>
+      <tr><td>D</td><td>10.8</td><td>Good</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Say it as a shift handover.</strong> Which two cases end in the same
+    HOLD branch for different reasons? Name the measurement and status you would
+    compare to tell them apart. Explain what the number 47 can tell you here.</p>
+  <p><strong>Check it on screen.</strong> In Visual Explorer, open
+    <a href="predict.html?ch=11&amp;lab=12a5" target="_blank" rel="noopener">Prediction Lab</a>
+    and select <strong>Same pH, different outcome</strong>. Check your reasoning,
+    then select <strong>Test AI001 status</strong>. Leave the pH slider at 8.0 and
+    switch <strong>AI001 status</strong> to Bad. Read the three comparisons in the
+    Inspector. Restore Good and try 10.0 and 10.8.</p>
+  <div class="worked-ans">
+    <strong>A and C</strong> give <code>0</code>, <code>RUN</code> and <code>DRAIN</code>.
+    The upper test uses <code>'//3WT-0001-AI001/PV.CV' &gt; 10.0</code>. Exactly 10.0
+    leaves that test false.<br>
+    <strong>B and D</strong> give <code>1</code>, <code>STOP</code> and <code>RECIRC</code>.
+    In B, <code>'//3WT-0001-AI001/PV.ST' &lt;= BAD</code> is true even though the number
+    looks reasonable. In D, the high comparison is true and the probe status is Good.
+    Either condition interrupts DISCHARGE, so both select <code>H4000</code>.<br>
+    <strong>The mask stays at 47 in all four cases.</strong> It hides the manual
+    DISCHARGE selection. It gives no evidence about the effluent or the active sequence.
+  </div>
+</section>
 <div class="check-box">
   <div class="box-head"><span class="box-tag tag-check">Chapter 11 Mastery Drill</span> 8 Applied Neutralization Tank Problems — Solve Before Reading the Solutions!</div>
   <ol style="margin:4px 0 4px;">
@@ -19434,10 +19471,9 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
     <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Real Plant Process Waste Neutralization EM <code>3WT-0001-NEUT</code> (<code>_EM_CMD32_140</code>) Discharge pH Guard (<code>CND3</code>) + <code>3WT-0001-AIC002</code> Split-Range pH Loop</div>
     <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* AI Mental Model · Discharge fault in Visual Explorer *)
-(DISCHARGE)
-AND ((&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0)
-  OR (&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &gt; 10.0)
-  OR (&#x27;//3WT-0001-AI001/PV.ST&#x27; &lt;= BAD))</code></pre>
+(&#x27;//3WT-0001-AI001/PV.CV&#x27; &lt; 6.0)
+  OR (&#x27;//3WT-0001-AI001/PV.CV&#x27; &gt; 10.0)
+  OR (&#x27;//3WT-0001-AI001/PV.ST&#x27; &lt;= BAD)</code></pre>
     <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
     <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
       <thead>
@@ -23977,7 +24013,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
-  <span>Edition v7.1 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, EDC/DCC/AT, TOTALIZER/INT/RTO/LL &amp; 40nn/52nn/34nn Multi-Unit Arbitration Labs • Ch. 0–15 + 48 Deep Lab Worksheets / 197 Guided Labs • 12 Lab EMs &amp; CMs / 38 Views + 114-Drill Expression Forge)</span>
+  <span>Edition v7.1 (Verified vs. Emerson Docs + Complete 41-Photo 3WT-0001-NEUT &amp; 3WT-0001-AIC002 Dissection, EDC/DCC/AT, TOTALIZER/INT/RTO/LL &amp; 40nn/52nn/34nn Multi-Unit Arbitration Labs • Ch. 0–15 + 48 Deep Lab Worksheets / 197 Guided Labs • 12 Lab EMs &amp; CMs / 38 Views + 130-Drill Expression Forge)</span>
 </div>
 
 
