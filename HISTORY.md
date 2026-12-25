@@ -1,5 +1,16 @@
 # Change history
 
+## 2026.12.25-00008 · December 25, 2026
+
+Added seven self-paced pharmaceutical automation lessons, a Line 3 record
+review, 21 checks with feedback for every choice and a 12-page workbook.
+Connected the lessons to Math & Coach, Chapters 4, 11, 12 and 15 and the batch
+review. Browser tests cover navigation, feedback, review and the printed key.
+
+Parent revision `7352a82`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00007 · December 25, 2026
 
 Added 72 PID and pH practice variants across 16 skills with worked feedback,

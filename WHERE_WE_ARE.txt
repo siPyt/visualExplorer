@@ -1,3 +1,9 @@
+2026-12-25 — Pharmaceutical automation lessons
+Open pharma-study.html or choose Pharma automation in Math & Coach. Seven
+worked examples lead to a shared Line 3 investigation. The 21 checks store
+outcomes in ve_pharma_study_v1. Pharma_Automation.pdf contains the same
+questions and a separate key. Use the case pages 8 and 9 side by side.
+
 2026-12-25 — Shift practice and pharmaceutical batch record review
 Open practice.html for a four-calculation PID round and a self-scored spoken
 handover. Open pharma.html for six fictional packaging reports. The separate

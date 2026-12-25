@@ -27,5 +27,12 @@ the draft handover. Both browser suites use `tests/browser.cjs`. After editing
 practice content, print the first mixed round in a fresh browser profile and
 the full batch casebook. Check the two-page and six-page PDFs respectively.
 
+The pharmaceutical automation tests exercise 63 choices across 21 checks at
+two widths. They verify topic links, review order, outcome flags, numerical
+answers and the worked explanations in the print layout. After content changes,
+print `pharma-study.html` to `Pharma_Automation.pdf` with the CSS Letter size
+and browser headers and footers disabled. Verify seven lesson sheets, the
+two-page Line 3 case and three pages of solutions.
+
 When editing a lab, quiz or drill, check its chapter assignment, answer
 or length in `src/assets/js/study-progress.js` against the corresponding browser test.

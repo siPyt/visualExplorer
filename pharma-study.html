@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pharma automation · Visual Explorer</title>
+  <link rel="stylesheet" href="src/assets/css/practice.css">
+  <link rel="stylesheet" href="src/assets/css/pharma-study.css">
+  <script defer src="src/assets/js/study-progress.js"></script>
+  <script defer src="src/assets/js/pharma-topics.js"></script>
+  <script defer src="src/assets/js/pharma-workbook.js"></script>
+  <script defer src="src/assets/js/pharma-study.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span>VE</span> Visual Explorer</a>
+    <nav aria-label="Study tools">
+      <a href="pharma.html">Batch review</a>
+      <a href="practice.html">PID practice</a>
+      <a href="index.html?coach=1">Math &amp; Coach</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <div class="tag">Study guide &nbsp; / &nbsp; Pharmaceutical automation</div>
+      <h1>Follow the record</h1>
+      <p>Explore seven worked examples, then investigate a missing pressure reading on Line 3.</p>
+      <p class="mobile-note">AI Mental Model · Fictional training records. This browser saves
+        only check results.</p>
+    </div>
+    <div class="row">
+      <a href="Pharma_Automation.pdf">Open PDF</a>
+      <button id="print">Print workbook &amp; key</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript for the interactive lessons or open the PDF above.</noscript>
+  <p id="alert" role="status" hidden></p>
+  <div class="study">
+    <aside>
+      <section>
+        <div class="top"><strong>Your progress</strong><span id="total"></span></div>
+        <progress id="meter" aria-label="Correct knowledge checks" value="0" max="21"></progress>
+        <div id="menu"></div>
+        <div class="compact">
+          <label for="picker">Topic</label><select id="picker"></select>
+        </div>
+        <button id="review" disabled>Review misses</button>
+      </section>
+      <section class="tip">
+        <div class="tag">AI Mental Model</div>
+        <p>Fictional records and site rules for study. For actual work, follow approved
+          procedures and consult the responsible quality unit.</p>
+        <p>Only check results are saved in this browser.</p>
+      </section>
+    </aside>
+    <div class="content">
+      <article>
+        <div class="top">
+          <span class="tag" id="section"></span>
+          <a id="jump" href="#exercise">Go to checks</a>
+        </div>
+        <h2 id="title" tabindex="-1"></h2>
+        <p id="lead"></p>
+        <section class="record">
+          <div class="top">
+            <h3 id="example"></h3>
+            <button id="expand">Expand all</button>
+          </div>
+          <div id="evidence"></div>
+        </section>
+        <p id="official" hidden></p>
+        <p id="lesson"></p>
+        <div class="links">
+          <a id="related"></a>
+          <details id="sources">
+            <summary>Sources and scope</summary>
+            <p>U.S. rules and FDA guidance are identified separately. UK, EU, WHO and ISA
+              materials provide additional context. Applicability depends on the site and use.
+              Source links require internet access.</p>
+            <div id="reading"></div>
+          </details>
+        </div>
+      </article>
+      <article id="exercise">
+        <div class="top">
+          <span id="step" class="tag"></span>
+          <div id="tabs" class="row" role="group" aria-label="Choose a check"></div>
+        </div>
+        <h3 id="question" tabindex="-1"></h3>
+        <div id="options" role="group" aria-labelledby="question"></div>
+        <div id="feedback" hidden>
+          <h3 id="verdict" tabindex="-1"></h3>
+          <p id="why"></p>
+          <a id="revisit" hidden></a>
+        </div>
+        <div class="row" id="actions">
+          <button id="retry" hidden>Try again</button>
+          <button id="next" class="primary" hidden></button>
+        </div>
+      </article>
+    </div>
+  </div>
+  <footer>Visual Explorer · Self-study only. These exercises cannot qualify equipment,
+    certify compliance or authorize a change or product release.</footer>
+</main>
+<div id="paper" hidden></div>
+</body>
+</html>

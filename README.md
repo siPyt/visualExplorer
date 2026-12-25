@@ -15,6 +15,34 @@ To resize Visual Explorer, drag the dividers beside the Lab Runner and Inspector
 or above Parameter View. In the Full Control Studio views, drag the divider
 beside the Hierarchy View. Focus any divider and use the arrow keys to resize it.
 
+## Study pharmaceutical automation
+
+Open **Pharma automation** in Math & Coach or [start with the carton count](pharma-study.html?topic=gmp).
+Select each record entry to see what it establishes. Answer both checks in each
+lesson. Use **Review misses** to revisit the questions that still need work.
+The lessons and feedback work offline with the accompanying `src` folder.
+
+| Lesson | Evidence to examine |
+| --- | --- |
+| [GMP and ALCOA+](pharma-study.html?topic=gmp) | A corrected count and its history |
+| [System validation](pharma-study.html?topic=validation) | A requirement, IQ, OQ, PQ and a failed test |
+| [21 CFR Part 11](pharma-study.html?topic=part11) | The meaning of a signature on a previous revision |
+| [ISA-88 batch control](pharma-study.html?topic=isa88) | The task, assigned unit and recipe for one job |
+| [Deviations and CAPA](pharma-study.html?topic=capa) | A proposed cause and an effectiveness check |
+| [Pharma utilities](pharma-study.html?topic=utilities) | Sensor locations, timestamps, units and missing readings |
+| [Change control](pharma-study.html?topic=change) | A pressure conversion in a shared display and export |
+
+Finish with [Line 3](pharma-study.html?topic=line). Make seven decisions about
+the same report, then follow a review link to revisit any topic. Your browser
+keeps the latest outcome for each of the 21 checks separately from exam scores.
+Use the [printable workbook](Pharma_Automation.pdf) for the seven lessons on
+pages 1–7, the case on pages 8–9 and the removable answer key on pages 10–12.
+
+All records, test criteria and site processes are fictional. Each lesson lists
+its sources under **Sources and scope**. External reading requires a connection.
+The U.S., UK, EU, WHO and ISA references have distinct scopes. For actual work,
+use the applicable requirements and approved site procedures.
+
 ## Practice a shift handover
 
 Open **Math & Coach** and select the coach tab, or open either exercise directly.
