@@ -973,6 +973,7 @@
       <tr><td><a href="#app-a">Appendix A</a></td><td colspan="3"><a href="#app-a" style="font-weight:600; color:#0f172a;">Complete Plain-English Native DeltaV Master Dictionary</a></td></tr>
       <tr><td><a href="#app-b">Appendix B</a></td><td colspan="3"><a href="#app-b" style="font-weight:600; color:#0f172a;">Control Studio 16-Chapter Mastery Check &amp; Worked Answers</a></td></tr>
       <tr><td><a href="#app-c">Appendix C</a></td><td colspan="3"><a href="#app-c" style="font-weight:600; color:#0f172a;">Downward Boundary Reference — How CMs Connect to Modern DeltaV Field I/O</a></td></tr>
+      <tr><td><a href="#career-capstone">Capstone</a></td><td colspan="3"><a href="#career-capstone" style="font-weight:700; color:#5b21b6;">Senior DeltaV Engineer Job-Advancement Capstone — 6 End-to-End Practical Competencies</a></td></tr>
     </tbody>
   </table>
 </div>
@@ -2399,6 +2400,28 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH0 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 0</span> Unquoted Paths, <code>= GOOD</code> Status Trap &amp; Writing <code>AI1/OUT</code> vs. <code>CAS_SP</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ 3 Classic Beginner Syntax &amp; Status Mistakes</h4>
+      <div class="code-box"><span class="cmt">(* 1. Unquoted path + '=' inside Action + naive '= GOOD' *)</span>
+//CM_FEED_XV/CAS_SP.CV = vlvnc-sp:OPEN
+<span class="cmt">(* 2. Condition rejects healthy GoodCascade = 200! *)</span>
+<span class="str">'//CM_TANK_WT/AI1/OUT.ST'</span> = GOOD</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> Without single quotes, <code>/</code> divides and <code>-</code> subtracts (compile error). Inside an Action, <code>=</code> is comparison rather than <code>:=</code> assignment. And <code>= GOOD</code> checks only exact integer <code>128</code>, falsely rejecting <code>GoodCascade (192..255)</code> and <code>GoodNonCascade</code> with limit bits (<code>129..131</code>)!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Verified Quoted Paths, <code>:=</code> Stamp &amp; <code>&gt;= GOOD</code> Guard</h4>
+      <div class="code-box"><span class="cmt">(* 1. SFC Action / ACT Block: single quotes + ':=' + ';' *)</span>
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:OPEN'</span>;
+<span class="cmt">(* 2. SFC Transition / CND Block: '&gt;= GOOD' (&gt;= 128) *)</span>
+<span class="str">'//CM_TANK_WT/AI1/OUT.ST'</span> &gt;= GOOD</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Single quotes lock the entire tag address as one identifier, <code>:=</code> with <code>;</code> stamps the Named-Set state into <code>CAS_SP.CV</code>, and <code>&gt;= GOOD</code> accepts every healthy status byte from <code>128</code> through <code>255</code>!</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> How to Verify Every Ch. 0 Link in Control Studio (and What Breaks If Omitted)</div>
   <table class="ch4-tbl">
@@ -3368,6 +3391,29 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH1 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 1</span> Tier-Bypass Valve Contention &amp; Looping Around <code>═╧═</code> Termination</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Unit Phase Bypassing EM + Infinite SFC Loop</h4>
+      <div class="code-box"><span class="cmt">(* Inside Unit Phase RUN_LOGIC — WRONG tier bypass! *)</span>
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:OPEN'</span>;
+<span class="cmt">(* Inside EM COMMAND_00001: T30 jumps back to S0_IDLE *)</span>
+<span class="cmt">(* Result: A_PV stays 'Idle' (255) forever! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> Having the Unit Phase write directly to child <code>CM_FEED_XV/CAS_SP.CV</code> creates two simultaneous writers when the EM tries to close the valve! And jumping back to <code>S0_IDLE</code> instead of hitting <code>═╧═</code> prevents the Command-Driven shell from ever setting <code>A_PV := A_TARGET</code>!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Strict Single-Writer 3-Tier Chain + Official <code>═╧═</code> Bar</h4>
+      <div class="code-box"><span class="cmt">(* Inside Unit Phase [P] Action: command EM front door ONLY *)</span>
+<span class="str">'//EM_TANK_CHARGE/RECIPE_WT.CV'</span> <span class="kw">:=</span> 500.0;
+<span class="str">'//EM_TANK_CHARGE/A_COMMAND.CV'</span> <span class="kw">:=</span> <span class="str">'em_charge:CHARGE'</span>;
+<span class="cmt">(* Phase Transition waits for EM Termination (═╧═) A_PV: *)</span>
+<span class="str">'//EM_TANK_CHARGE/A_PV.CV'</span> = <span class="str">'em_charge:CHARGE'</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Every parameter has exactly ONE writer: Phase commands EM (<code>A_COMMAND</code>), EM commands CM (<code>CAS_SP</code>), and crossing <code>T30</code> into official <code>═╧═</code> stamps <code>A_PV := 'em_charge:CHARGE'</code> cleanly.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing the 3-Tier Handshake &amp; Scan Order in Control Studio</div>
   <table class="ch4-tbl">
@@ -5398,6 +5444,29 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
 <span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:CLOSE'</span>;
 <span class="str">'//CM_AGIT_MTR/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'mtr2-sp:STOP'</span>;</div>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH2 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 2</span> Same-Scan SFC <code>[N]</code> vs. FBD <code>ACT1</code> Collision Without Latching <code>FAIL_REQ</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Unguarded <code>S10 [N]</code> Fighting Safety <code>ACT1</code> Every Scan</h4>
+      <div class="code-box"><span class="cmt">(* Step S10 [N] Action (runs 1st each scan): *)</span>
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:OPEN'</span>;
+<span class="cmt">(* Main FBD ACT1 on HI_HI trip (runs 2nd, NO latch!): *)</span>
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:CLOSE'</span>;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> On every single scan during a <code>HI_HI</code> trip, <code>S10</code> writes <code>'OPEN'</code> and milliseconds later <code>ACT1</code> overwrites <code>'CLOSE'</code> (chattering fast-scanning CMs)—and the instant <code>HI_HI</code> flickers clear, <code>S10</code> is still active and blasts the valve wide open!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Coordinated Latch (<code>'^/FAIL_REQ.CV' := TRUE</code>) Stopping <code>S10</code></h4>
+      <div class="code-box"><span class="cmt">(* Main FBD ACT1: close valve AND latch FAIL_REQ *)</span>
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:CLOSE'</span>;
+<span class="str">'^/FAIL_REQ.CV'</span> <span class="kw">:=</span> TRUE;
+<span class="cmt">(* S10 [N] Guard + T20 ('... OR ^/FAIL_REQ.CV') exits S10: *)</span>
+<span class="kw">IF NOT</span> <span class="str">'^/FAIL_REQ.CV'</span> <span class="kw">THEN</span> <span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:OPEN'</span>; <span class="kw">END_IF</span>;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Latching <code>'^/FAIL_REQ.CV' := TRUE</code> simultaneously halts <code>S10</code>'s <code>[N]</code> open command and advances <code>T20</code> into <code>S20_TRIM_CLOSE</code>, eliminating all same-scan write contention!</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing All 4 Patterns &amp; Unwired Boxes on Any Plant Sheet</div>
   <table class="ch4-tbl">
@@ -7390,6 +7459,29 @@ END_IF;</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH3 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 3</span> Writing <code>Out of Service</code> Mode Keyword &amp; Tier-2 Read-Only Block Outputs</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ <code>OOS</code> vs. <code>OS</code> Trap + Writing <code>AI1/OUT</code> in <code>AUTO</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Checking Out-of-Service with wrong spelling / quotes *)</span>
+<span class="str">'//CM_TANK_WT/AI1/MODE.ACTUAL'</span> = <span class="str">'OOS'</span>
+<span class="cmt">(* 2. Writing calculated AI1/OUT while AI1 is in AUTO! *)</span>
+<span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span> <span class="kw">:=</span> 2500.0;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> Mode keywords in DeltaV Structured Text are <strong>unquoted</strong> (<code>OOS</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>LO</code>, <code>IMAN</code>), and while <code>AI1/MODE.ACTUAL = AUTO</code>, <code>AI1</code> recalculates <code>OUT.CV := PV.CV</code> every scan—instantly overwriting your <code>2500.0</code> write!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Unquoted Mode Constants &amp; Valid Setpoint / Mode Write Targets</h4>
+      <div class="code-box"><span class="cmt">(* 1. Unquoted mode keyword check in CND / Transition *)</span>
+<span class="str">'//CM_FEED_XV/DC1/MODE.ACTUAL'</span> = CAS
+<span class="cmt">(* 2. Valid writes: MODE.TARGET, SP/CAS_SP, or MAN override *)</span>
+<span class="str">'//CM_FEED_XV/DC1/MODE.TARGET'</span> <span class="kw">:=</span> CAS;
+<span class="str">'//CM_FEED_XV/CAS_SP.CV'</span> <span class="kw">:=</span> <span class="str">'vlvnc-sp:CLOSE'</span>;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Unquoted <code>CAS</code> / <code>AUTO</code> / <code>MAN</code> / <code>OOS</code> compile cleanly against <code>MODE.ACTUAL</code> and <code>MODE.TARGET</code>, while <code>CAS_SP.CV</code> is an unconstrained input parameter designed to accept external writes.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing <code>DC1</code> Safety Options, <code>BFI1</code> &amp; Cross-Controller References</div>
   <table class="ch4-tbl">
@@ -9038,6 +9130,32 @@ NET_DELIVERED <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <sp
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH4 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 4</span> <code>[N]</code> Tare Overflow + <code>CALC1</code> Status-Laundering Bug in <code>EM_TANK_CHARGE</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ <code>[N]</code> Non-Stored Tare &amp; Omitted <code>OUT1.ST</code> Propagation</h4>
+      <div class="code-box"><span class="cmt">(* S10 Action 1 mistakenly left as [N] Non-Stored! *)</span>
+<span class="str">'^/START_WT.CV'</span> <span class="kw">:=</span> <span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span>;
+<span class="cmt">(* CALC1 expression omitting status copy: *)</span>
+<span class="str">'OUT1.CV'</span> <span class="kw">:=</span> <span class="str">'IN1.CV'</span> - (<span class="str">'IN2.CV'</span> - <span class="str">'^/START_WT.CV'</span>);</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>[N]</code> overwrites <code>START_WT</code> with live gross weight on every scan (<code>IN2 - START_WT = 0.0 kg</code> forever, overflowing the vessel!). And <code>CALC1/OUT1.ST</code> defaults to <code>Good (128)</code> even when scale <code>IN2.ST</code> fails <code>Bad</code>!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ <code>[P]</code> Pulse Tare + <code>TARE_CAPTURED</code> Guard + Explicit <code>OUT1.ST</code> Copy</h4>
+      <div class="code-box"><span class="cmt">(* S10 Action 1 [P] Pulse — guarded once per batch! *)</span>
+<span class="kw">IF NOT</span> <span class="str">'^/TARE_CAPTURED.CV'</span> <span class="kw">THEN</span>
+  <span class="str">'^/START_WT.CV'</span> <span class="kw">:=</span> <span class="str">'//CM_TANK_WT/AI1/OUT.CV'</span>;
+  <span class="str">'^/TARE_CAPTURED.CV'</span> <span class="kw">:=</span> TRUE;
+<span class="kw">END_IF</span>;
+<span class="cmt">(* Inside CALC1: propagate scale status to OUT1.ST! *)</span>
+<span class="str">'OUT1.CV'</span> <span class="kw">:=</span> <span class="str">'IN1.CV'</span> - (<span class="str">'IN2.CV'</span> - <span class="str">'^/START_WT.CV'</span>);
+<span class="str">'OUT1.ST'</span> <span class="kw">:=</span> <span class="str">'IN2.ST'</span>;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> <code>[P]</code> + <code>TARE_CAPTURED</code> locks initial heel weight once per batch, and <code>'OUT1.ST' := 'IN2.ST';</code> forwards any <code>Bad</code> scale fault immediately to downstream logic.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Pin-by-Pin <code>EM_TANK_CHARGE</code> Failure Audit</div>
   <table class="ch4-tbl">
@@ -9139,8 +9257,8 @@ NET_DELIVERED <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <sp
   <rect width="720" height="212" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
   <rect x="2" y="26" width="716" height="184" fill="url(#grid_ch5)"/>
   <rect x="1" y="1" width="718" height="24" rx="5" fill="#0f2942"/>
-  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Control Studio Architecture Map — Ch. 5: Unit Phase Multi-Composite State Machine &amp; Golden Tare</text>
-  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">FAIL_MONITOR into HOLD_LOGIC (Keep 4001!) into RESTART_LOGIC (No Re-Tare!)</text>
+  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Architecture Map — Ch. 5: Unit Phase Composites &amp; Golden Tare</text>
+  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">FAIL_MONITOR to HOLD (Keep 4001) to RESTART (No Re-Tare)</text>
   <g class="dd-svg-node" data-ddnode="n1">
   <rect x="10" y="34" width="166" height="82" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
   <rect x="11" y="35" width="164" height="17" rx="3" fill="#fecaca"/>
@@ -10163,6 +10281,34 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH5 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 5</span> Unit Phase <code>HOLD_LOGIC</code> &amp; <code>RESTART_LOGIC</code>: <code>4201</code> Hijack, Re-Tare &amp; <code>#ALIAS#.IGN</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Releasing EM in Hold + Re-Taring on Restart + Bad <code>.IGN</code></h4>
+      <div class="code-box"><span class="cmt">(* Inside HOLD_LOGIC — WRONG: gives away shared EM! *)</span>
+<span class="str">'^/REQUEST.CV'</span> <span class="kw">:=</span> 4201;
+<span class="cmt">(* Inside RESTART_LOGIC — WRONG: +200 kg overfill! *)</span>
+<span class="str">'//#CHARGE_EM#/START_WT.CV'</span> <span class="kw">:=</span> <span class="str">'//#WT_CM#/AI1/OUT.CV'</span>;
+<span class="cmt">(* Illegal # delimiters on local .IGN property: *)</span>
+<span class="str">'//#CHARGE_EM#.IGN'</span> <span class="kw">:=</span> TRUE;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>4201</code> releases equipment arbitration during <code>HELD</code> so rival reactors steal your header; re-capturing <code>START_WT</code> erases already-delivered mass; and <code>'//#CHARGE_EM#.IGN'</code> fails syntax compilation!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Retain EM in Hold + Clear 3 Latches Only + Valid <code>'/ALIAS.IGN'</code></h4>
+      <div class="code-box"><span class="cmt">(* HOLD_LOGIC: close feed valve, KEEP 4001 ownership! *)</span>
+<span class="str">'//#CHARGE_EM#/A_COMMAND.CV'</span> <span class="kw">:=</span> <span class="str">'em_charge:Idle'</span>;
+<span class="cmt">(* RESTART_LOGIC: clear 3 latches, DO NOT touch START_WT! *)</span>
+<span class="str">'//#CHARGE_EM#/FAIL_REQ.CV'</span> <span class="kw">:=</span> FALSE;
+<span class="str">'^/HOLD_REQ.CV'</span> <span class="kw">:=</span> FALSE;
+<span class="str">'^/FAIL_MONITOR/BFI1/RESET_IN.CV'</span> <span class="kw">:=</span> TRUE;
+<span class="cmt">(* Local alias property uses '/ALIAS.IGN' without '#': *)</span>
+<span class="str">'/CHARGE_EM.IGN'</span> <span class="kw">:=</span> TRUE;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Preserves ownership across <code>HELD</code>, clears all 3 latches so <code>RUNNING</code> never bounces back to <code>HELD</code>, keeps original <code>100.0 kg</code> tare intact, and uses official <code>'/CHARGE_EM.IGN'</code> syntax (Course 7016 p. 74).</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing Unit Phase Composites (<code>RUN</code>, <code>HOLD</code>, <code>RESTART</code>, <code>STOP</code>, <code>ABORT</code>, <code>FAIL_MONITOR</code>)</div>
   <table class="ch4-tbl">
@@ -11067,6 +11213,28 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   <li><strong><code>00:22 s</code> — Follow Gray Dotted <code>BKCAL_IN</code> Wire Downstream to <code>#3 AO1</code>:</strong> Click <code>AO1</code> and inspect <code>Parameter View</code>: <code>AO1/MODE.TARGET = CAS</code>, yet <strong><code>AO1/MODE.ACTUAL = OOS</code></strong> (or <code>AUTO</code> with Yellow <code>?</code> <code>BLOCK_ERR = Device Fault / ConfigErr</code> after a mechanic swapped a Fisher DVC6200 positioner left in <code>4–20 mA</code> units instead of <code>%</code>!). Fix DVC units to <code>%</code> in AMS and return <code>AO1</code> to <code>CAS</code>; <code>AO1/BKCAL_OUT</code> completes the Init Request/Ack handshake and <code>PID1</code> resumes <code>AUTO</code> bumplessly from <code>38.0%</code>!</li>
 </ul>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH6 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 6</span> 2:00 AM Triage Traps: Forcing <code>OUT_D</code> vs. Inspecting <code>MODE.ACTUAL</code> &amp; <code>DISABLE</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Blindly Editing Logic Before Checking the 4 Triage Gates</h4>
+      <div class="code-box"><span class="cmt">(* Guessing at 2 AM: rewriting SFC action because valve didn't open *)</span>
+<span class="str">'//CM_FEED_XV/DC1/OUT_D.CV'</span> <span class="kw">:=</span> 1;
+<span class="cmt">(* Or bypassing CND5 watchdog via DISABLE := TRUE and forgetting! *)</span>
+<span class="str">'^/CND5/DISABLE.CV'</span> <span class="kw">:=</span> TRUE;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>DC1/OUT_D.CV</code> is a read-only calculated block output (overwritten by <code>DC1</code> every scan!), and leaving <code>CND5/DISABLE.CV = TRUE</code> permanently blinds the valve-mismatch alarm (<code>PRE_OUT_D = 1</code> while <code>OUT_D = 0</code>)!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Fix the Root Gate (<code>MODE.TARGET := CAS</code>) &amp; Track Any Bypass!</h4>
+      <div class="code-box"><span class="cmt">(* Gate 2 Fix: restore child CM front-door mode to CAS *)</span>
+<span class="str">'//CM_FEED_XV/MODE.TARGET'</span> <span class="kw">:=</span> CAS;
+<span class="cmt">(* Always expose any CND DISABLE pin into a Bypass Alarm: *)</span>
+<span class="str">'^/BYPASS_ACTIVE.CV'</span> <span class="kw">:=</span> <span class="str">'^/CND4/DISABLE.CV'</span> <span class="kw">OR</span> <span class="str">'^/CND5/DISABLE.CV'</span>;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Restores the actual mode front door (<code>MODE.ACTUAL = CAS</code>) and ensures any active <code>CND/DISABLE</code> flag illuminates an operator bypass banner.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Exact 60-Second Control Room Click-Paths for All 4 Triage Gates</div>
   <table class="ch4-tbl">
@@ -12403,6 +12571,29 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH7 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 7</span> State-Driven Table Syntax, <code>Auto_Mode</code> Slam Bug &amp; Hardcoded Class Tags</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Structured-Text Quotes Inside State Table + Hardcoded <code>//</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. WRONG inside State-Driven Items | States Table: *)</span>
+Path: <span class="str">'//CM_BULK_XV/DC1/CAS_IN_D.CV'</span>  |  Auto_Mode Cell: <span class="kw">:=</span> CLOSE;
+<span class="cmt">(* 2. WRONG inside reusable EM Class CND_VLV_HEALTH: *)</span>
+<span class="str">'//BL_500_DRIB_XV/PV.ST'</span> &lt; GOOD</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> State Tables forbid deep <code>/DC1/</code> block paths, single quotes, and <code>:=</code>! Putting <code>= CLOSE</code> in <code>Auto_Mode</code> slams valves shut and breaks <code>A_PV</code> when stroked manually! And <code>'//BL_500_...'</code> makes Unit 600 monitor Unit 500!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Bare Front-Door Table Paths, <code>(not written)</code> &amp; Portable <code>'^/'</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Official State-Driven Items | States Grid Entries: *)</span>
+Write: CM_BULK_XV/MODE.TARGET  |  Read: CM_BULK_XV/MODE.ACTUAL  |  Cell: = Auto/
+Write: CM_BULK_XV/CAS_SP       |  Read: CM_BULK_XV/PV           |  Auto_Mode: (not written)
+<span class="cmt">(* 2. Portable Subordinate CM check inside EM Class FBD: *)</span>
+<span class="str">'^/CM_DRIB_XV/PV.ST'</span> &lt; GOOD</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Uses front-door CM parameters, leaves <code>CAS_SP</code> <code>(not written)</code> in <code>Auto_Mode</code> and <code>Idle (255)</code>, and uses <code>'^/'</code> so every instantiated unit checks its own subordinate valve!</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> State-Driven EM (<code>EM_XFER_HDR</code> &amp; <code>EM_2STAGE_VLV</code>) Failure Audit</div>
   <table class="ch4-tbl">
@@ -14257,6 +14448,29 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH8 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 8</span> Unwired <code>BKCAL</code>, Leftover <code>PID1/IO_IN</code> &amp; <code>AI1</code> <code>Direct</code> vs. <code>Indirect</code> Scaling</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Missing Reverse <code>BKCAL</code> + Populated <code>PID1/IO_IN</code> + <code>L_TYPE = Direct</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. AI1 L_TYPE = Direct into outputs raw 0..100% instead of 0..150 gpm! *)</span>
+<span class="cmt">(* 2. PID1/IO_IN = 'FT_101_OLD' into silently ignores wired PID1/IN pin! *)</span>
+<span class="cmt">(* 3. Forward wire PID1/OUT into AO1/CAS_IN ONLY (BKCAL unwired!): *)</span>
+<span class="cmt">(*    Result: AO1 stuck in TGT:CAS / ACT:AUTO &amp; PID1 winds to +400%! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> Three of the costliest Commissioning traps in <code>Course 7009/7017</code>: <code>Direct</code> skips <code>OUT_SCALE</code>, <code>PID1/IO_IN</code> overrides the visible <code>IN</code> wire (<code>FBR</code> p. 232), and missing <code>BKCAL</code> blocks <code>InitAck</code> (<code>FBR</code> p. 266)!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Complete Bidirectional <code>FIC_101</code> Configuration Checklist</h4>
+      <div class="code-box"><span class="cmt">(* 1. AI1 (#1): L_TYPE = 'Indirect' (or 'Indirect Sqrt' + LOW_CUT) *)</span>
+<span class="cmt">(* 2. PID1 (#2): IO_IN = &lt;blank&gt; | STRUCTURE = 'I on Err, PD on PV' *)</span>
+<span class="cmt">(*               STATUS_OPTS = 'Target to Manual if Bad IN' *)</span>
+<span class="cmt">(* 3. Wires: Solid PID1/OUT (#2) into AO1/CAS_IN (#3) *)</span>
+<span class="cmt">(*           Dotted AO1/BKCAL_OUT (#3) back into PID1/BKCAL_IN (#2)! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Scales 4–20 mA into true engineering <code>gpm</code>, eliminates setpoint proportional kick (<code>BETA=0</code>), completes 5-step <code>CAS</code> initialization in 1 scan, and freezes upward integral reset on <code>LimHigh</code>!</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing <code>AI1</code>, <code>PID1</code>, <code>AO1</code> &amp; <code>BKCAL</code> in Control Studio</div>
   <table class="ch4-tbl">
@@ -15562,6 +15776,29 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH9 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 9</span> Replacing <code>CTLSL1</code> Override With <code>CALC MIN</code> &amp; Forgetting Slave <code>Obey SP lim</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ <code>CALC</code> Override Without <code>BKCAL_SEL</code> + Unclamped Slave <code>CAS</code> SP</h4>
+      <div class="code-box"><span class="cmt">(* Inside CALC_OVR replacing CTLSL1 — WINDUP DISASTER! *)</span>
+<span class="kw">IF</span> <span class="str">'IN1.CV'</span> &lt; <span class="str">'IN2.CV'</span> <span class="kw">THEN</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> <span class="str">'IN1.CV'</span>;
+<span class="kw">ELSE</span> <span class="str">'OUT1.CV'</span> <span class="kw">:=</span> <span class="str">'IN2.CV'</span>; <span class="kw">END_IF</span>;
+<span class="cmt">(* Zero BKCAL_SEL2 back to PID_HI_PRESS/BKCAL_IN! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>CALC</code> has no <code>BKCAL_SEL1</code>/<code>BKCAL_SEL2</code> pins! While pressure is normal (<code>6.5 &lt; 8.5 bar</code>), unselected <code>PID_HI_PRESS</code> integrates blind up to <code>100.0%</code>—failing to throttle fast enough when discharge pressure spikes to <code>9.5 bar</code>!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Official <code>CTLSL1</code> (<code>AUTO</code>) + Dual <code>BKCAL_SEL</code> + Slave <code>Obey SP lim</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Drop official CTLSL1 (MODE.TARGET := AUTO; NO Cas mode!) *)</span>
+<span class="cmt">(* 2. Wire PID_FLOW/OUT into CTLSL1/IN_1 &amp; BKCAL_SEL1 into PID_FLOW/BKCAL_IN *)</span>
+<span class="cmt">(* 3. Wire PID_PRESS/OUT into CTLSL1/IN_2 &amp; BKCAL_SEL2 into PID_PRESS/BKCAL_IN *)</span>
+<span class="cmt">(* 4. On Cascade Slave PID_FIC: check CONTROL_OPTS 'Obey SP lim if Cas' *)</span>
+<span class="cmt">(*    and on Master PID_TIC: check FRSIPID_OPTS 'Dynamic Reset Limiting' *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> <code>CTLSL1</code> sends <code>NotSelected, Limited High</code> on <code>BKCAL_SEL2</code>, keeping <code>PID_HI_PRESS</code> poised right at the active valve position so it catches pressure spikes on the very first scan!</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Cascade (<code>CASCADE_201</code>) &amp; <code>CTLSL1</code> Override Failure Audit</div>
   <table class="ch4-tbl">
@@ -16853,6 +17090,28 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH10 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 10</span> Defeating Safety <code>LO</code> via Operator <code>MAN</code> or Redundant Switchover (<code>TRACK_OPT</code>)</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Default <code>PID1</code> Tracking Options on a Safety-Interlocked Valve</h4>
+      <div class="code-box"><span class="cmt">(* CND_INTERLOCK drives PID1/TRK_IN_D := 1 (TRK_VAL = 0.0%) *)</span>
+<span class="cmt">(* BUG 1: CONTROL_OPTS 'Track in Manual' left UNCHECKED! *)</span>
+<span class="cmt">(* BUG 2: TRACK_OPT left at 'Use Last Good Value'! *)</span>
+<span class="cmt">(* BUG 3: ISEL1/OP_SELECT left at 2 after instrument checkout! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> An operator in <code>MAN</code> (<code>60%</code>) completely defeats <code>TRK_IN_D = 1</code>; a redundant controller switchover on a <code>Bad</code> <code>TRK_IN_D</code> link drops <code>LO</code>; and <code>OP_SELECT = 2</code> bypasses 2oo3 <code>Middle</code> voting forever!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Hardened Safety <code>PID1</code> + Verified Auto-Voting <code>ISEL1</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. PID1 CONTROL_OPTS: ☑ Track in Manual (LO overrides MAN!) *)</span>
+<span class="cmt">(* 2. PID1 TRACK_OPT: 'Track if Bad' (Bad TRK_IN_D forces LO!) *)</span>
+<span class="cmt">(* 3. ISEL1: SELECT_TYPE = 'Middle', MIN_GOOD = 2, OP_SELECT = 0 *)</span>
+<span class="cmt">(* 4. Pump Composite BFI1: wire Motor_Running into ARM_TRAP! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Guarantees <code>TRK_IN_D</code> forces fail-safe <code>LO</code> regardless of operator <code>MAN</code> mode or redundant failover, maintains 2oo3 median-to-average sensor voting, and suppresses stopped-pump false first-outs.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Auditing <code>PID1</code> Safety Tracking, <code>ISEL1</code> Voting &amp; Linked Composites</div>
   <table class="ch4-tbl">
@@ -18433,6 +18692,29 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH11 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 11</span> <code>3WT-0001-NEUT</code> &amp; <code>AIC002</code>: <code>TRK_VAL = 0%</code> Acid Dump &amp; <code>OPR_CMD_MASK = 63</code> Hazard</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Single-Valve <code>0%</code> Habit Applied to Split-Range pH + Unlocked Discharge</h4>
+      <div class="code-box"><span class="cmt">(* 1. Inside TRANSFER SFC — WRONG mask unlocks DISCHARGE early! *)</span>
+<span class="str">'^/OPR_CMD_MASK.CV'</span> <span class="kw">:=</span> 63; <span class="cmt">(* Bit 4 = 16 ENABLED! *)</span>
+<span class="cmt">(* 2. Inside 3WT-0001-AIC002/PID1 — FATAL 0.0% tracking value! *)</span>
+<span class="str">'//3WT-0001-AIC002/PID1/TRK_VAL.CV'</span> <span class="kw">:=</span> 0.0;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>OPR_CMD_MASK = 63</code> lets an operator discharge untreated <code>pH 11.5</code> waste to city sewer! And on V-curve <code>SPLTR1</code> (<code>49..0% = 0..100% Acid</code>), <code>TRK_VAL = 0.0%</code> opens <code>AO_ACID</code> <strong><code>100%</code> wide open</strong> during <code>OFF</code> and <code>HOLD</code>!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Bit-4 Locked <code>OPR_CMD_MASK = 47</code> + <code>50.0%</code> Neutral Deadband Track</h4>
+      <div class="code-box"><span class="cmt">(* 1. Lock out DISCHARGE (16) during TRANSFER / initial TREAT: *)</span>
+<span class="str">'^/OPR_CMD_MASK.CV'</span> <span class="kw">:=</span> 47; <span class="cmt">(* 1+2+4+8+32 = 0b101111 *)</span>
+<span class="cmt">(* 2. Park split-range pH PID1 in 49..51% neutral deadband: *)</span>
+<span class="str">'//3WT-0001-AIC002/PID1/TRK_VAL.CV'</span> <span class="kw">:=</span> 50.0;
+<span class="cmt">(* 3. Unlock 63 ONLY after CND2 proves pH 6..10 &gt;= 23.001 s! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Holds both <code>AO_ACID = 0.0%</code> and <code>AO_BASE = 0.0%</code> whenever <code>TRK_IN_D = 1</code> (<code>OFF</code>/<code>IDLE</code>/<code>HOLD</code>), and physically prevents sewer discharge until <code>CND2</code> proves EPA compliance.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> <code>3WT-0001-NEUT</code> &amp; <code>3WT-0001-AIC002</code> Real-Plant Audit</div>
   <table class="ch4-tbl">
@@ -18537,8 +18819,8 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   <rect width="720" height="212" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
   <rect x="2" y="26" width="716" height="184" fill="url(#grid_ch12)"/>
   <rect x="1" y="1" width="718" height="24" rx="5" fill="#0f2942"/>
-  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Control Studio Architecture Map — Ch. 12: GEM Priority Masking, ALARMS[1] &amp; 2-Box Cold-Restart NVM</text>
-  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">HMI Masking Stack + Hot Download Survival + Non-Volatile Memory Gate</text>
+  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Architecture Map — Ch. 12: GEM Masking, ALARMS[1] &amp; 2-Box NVM</text>
+  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">HMI Priority Stack + Hot Download + Cold-Restart NVM</text>
   <g class="dd-svg-node" data-ddnode="n1">
   <rect x="10" y="32" width="218" height="86" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
   <rect x="11" y="33" width="216" height="17" rx="3" fill="#fde68a"/>
@@ -19241,6 +19523,29 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH12 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 12</span> Hot-Download Setpoint Wipe, 1-Checkbox NVM Wipe &amp; Unacknowledged <code>ALARMS[1]</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Default <code>Select None</code> Upload + <code>Critical Only</code> Policy + 1-Box NVM</h4>
+      <div class="code-box"><span class="cmt">(* 1. Module Properties: 'Preserve critical block values' ONLY *)</span>
+<span class="cmt">(* 2. File &gt; Download Upload dialog left at default 'Select None' *)</span>
+<span class="cmt">(* 3. Checked TARGET_WT 'Restore after restart', forgot Module box! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> Downloading a minor comment edit keeps <code>MODE = AUTO</code> while <strong>silently wiping live operator <code>SP = 555.0 kg</code> back to <code>500.0 kg</code></strong>—and any 24 VDC power cycle wipes RAM back to DB defaults because Module-level NVM Restore was OFF!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Dual-Protected Hot Download + 2-Checkbox Cold-Restart NVM + <code>F_MACK</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Main &gt; Module &gt; Properties: *)</span>
+<span class="cmt">(*    • Partial Download: 'Preserve user-defined and critical values' *)</span>
+<span class="cmt">(*    • Cold Restart: ☑ 'Restore parameter values after restart' *)</span>
+<span class="cmt">(* 2. Parameter Properties: ☑ 'Restore parameter value after restart' *)</span>
+<span class="cmt">(* 3. Acknowledge stale top banner alarm via Structured Text: *)</span>
+<span class="str">'//CM_FEED_XV/ALARMS.F_MACK'</span> <span class="kw">:=</span> 1;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Preserves live operator setpoints across both online partial downloads and full Cold Restarts, while <code>ALARMS.F_MACK := 1</code> clears stale unacknowledged banners hiding active critical alarms.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> DeltaV Live Masking, <code>ALARMS[1]</code>, Hot Downloads &amp; Cold-Restart NVM</div>
   <table class="ch4-tbl">
@@ -19811,6 +20116,28 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH13 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 13</span> <code>EDC1</code> <code>Permissive to Any State</code> Trap, <code>OUT_D</code> vs. <code>CMD_D (+10)</code> &amp; <code>AT1</code> Row Order</div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Wiring <code>OUT_D</code> to <code>DCC1</code>, Checking <code>PermToAny</code> &amp; Inverted <code>AT1</code> Rows</h4>
+      <div class="code-box"><span class="cmt">(* 1. Wiring EDC1/OUT_D (0..2) instead of CMD_D (10..12) to DCC1! *)</span>
+<span class="cmt">(* 2. Checking DEVICE_OPTS 'Permissive to Any State' = ON! *)</span>
+<span class="cmt">(* 3. AT1 Row 1 = '35% Warmup', Row 3 = '0% Emergency Stop'! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>DCC1/CMD_IN_D</code> expects <code>+10</code> offset <code>CMD_D</code> (<code>10..15</code>); <code>Permissive to Any State</code> blocks operator <code>STOP (0)</code> commands whenever <code>PERMISSIVE_D = 0</code>; and <code>AT1</code> Row 1 (<code>35%</code>) beats Row 3 (<code>0%</code>) during an E-Stop!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Official <code>CMD_D</code> Feedback, Safe <code>EDC1</code> Options &amp; Top-Row <code>0%</code> <code>AT1</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Wire dotted feedback: #2 EDC1/CMD_D (10..12) into #1 DCC1/CMD_IN_D *)</span>
+<span class="cmt">(* 2. EDC1: PermToAny = OFF | INTERLOCK_OPT = 'Passive if Bad' *)</span>
+<span class="cmt">(* 3. AT1 Row 1 (Top Priority via Move Up): 0.0% Emergency Stop! *)</span>
+<span class="cmt">(* 4. Reset latched EDC1 + DCC1 together from HMI / Phase: *)</span>
+<span class="str">'//CM_AGIT_403/EDC1/RESET_D.CV'</span> <span class="kw">:=</span> TRUE;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Ensures Passive <code>STOP (0)</code> is never blocked by a lost start permit, fails safe if remote interlock comms go <code>Bad</code>, and guarantees <code>0.0%</code> E-Stop always wins <code>AT1</code> Row 1.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> <code>EDC1</code>, <code>DCC1</code> &amp; <code>AT1</code> PCSD Failure Audit</div>
   <table class="ch4-tbl">
@@ -20676,6 +21003,31 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH14 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 14</span> Wrong Block Mnemonics (<code>INTG</code>/<code>LDLG</code>), <code>TIME_UNIT1 = Seconds</code> &amp; Unchecked <code>PCT_INCL</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Non-DeltaV Mnemonics + <code>60x</code> Time-Base Error + Blind Volume Cutoff</h4>
+      <div class="code-box"><span class="cmt">(* 1. WRONG mnemonics (do NOT exist in Emerson DeltaV!): INTG1, LDLG1 *)</span>
+<span class="cmt">(* 2. INT1/TIME_UNIT1 = Seconds on a L/min meter (60x undercharge!) *)</span>
+<span class="cmt">(* 3. Transition checks volume ONLY, ignoring Bad PCT_INCL quality: *)</span>
+<span class="str">'^/TOTAL_FLOW_1/INT1/OUT.CV'</span> &gt;= 200.0</div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> <code>INT1</code> with <code>TIME_UNIT1 = Seconds</code> hits <code>200.0</code> in <code>1.67 s</code> when only <code>3.33 L</code> entered the vessel! And ignoring <code>INT1/OUT.ST</code> signs off a batch even when <code>85%</code> of the flow occurred during a dead-meter fault (<code>RTOTAL</code>)!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Official <code>INT1</code> (<code>Minutes</code>), Quality-Guarded Sign-Off &amp; <code>LL1</code> Into <code>FF_VAL</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. INT1: TIME_UNIT1 = Minutes (60) | UNIT_CONV = volume ratio ONLY *)</span>
+<span class="cmt">(* 2. Require BOTH target liters AND PCT_INCL &gt;= GOOD_LIM (.ST&gt;=GOOD): *)</span>
+(<span class="str">'^/TOTAL_FLOW_1/INT1/OUT.CV'</span> &gt;= 200.0) <span class="kw">AND</span>
+(<span class="str">'^/TOTAL_FLOW_1/INT1/OUT.ST'</span> &gt;= GOOD)
+<span class="cmt">(* 3. Dynamic Feedforward (LL1 + DT1 into PID1/FF_VAL): *)</span>
+<span class="str">'//TIC_301/LL1/FOLLOW.CV'</span> <span class="kw">:=</span> FALSE;
+<span class="str">'//TIC_301/PID1/FF_ENABLE.CV'</span> <span class="kw">:=</span> TRUE;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Integrates exact physical liters (<code>120 L/min / 60 = 2.0 L/s</code>), halts batch sign-off if <code>PCT_INCL</code> drops below <code>GOOD_LIM</code>, and enables dynamic <code>LL1</code> feedforward cancellation.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> <code>INT1</code>, <code>RTO1</code>, <code>BG1</code> &amp; <code>LL1</code> Continuous Math Failure Audit</div>
   <table class="ch4-tbl">
@@ -21453,6 +21805,30 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 CH15 -->
+<div class="story-box">
+  <div class="box-head"><span class="box-tag tag-story">Wrong vs. Right Code Autopsy — Ch. 15</span> Single-Clause <code>3401</code> Prompt Race, Orphaned <code>4015</code> Header Lock &amp; <code>LOGEVENT</code></div>
+  <div class="two-col" style="margin-top:6px;">
+    <div class="card" style="background:#fff1f2; border-color:#fecdd3;">
+      <h4 style="color:#9f1239;">✗ Omitting <code>REQUEST = 0</code> on Prompt Transition + Missing <code>4215</code> in <code>ABORT</code></h4>
+      <div class="code-box"><span class="cmt">(* Step S40 [P]: '^/REQUEST.CV' := 3401; *)</span>
+<span class="cmt">(* WRONG Transition below S40 — fires in 0 ms on stale Batch #1 RAM! *)</span>
+<span class="str">'^/PROMPT_BOOL.CV'</span> = 1
+<span class="cmt">(* WRONG ABORT_LOGIC: exits phase without releasing EqID 15 (4215)! *)</span></div>
+      <p style="margin:4px 0 0;"><strong>Why It Fails in Controller RAM:</strong> On Scan 1 of <code>S40</code>, <code>REQUEST</code> is still <code>3401</code> while <code>PROMPT_BOOL</code> still holds <code>1</code> from the last batch—blowing straight past the operator prompt! And aborting without <code>4215</code> deadlocks all sister units waiting for <code>COLOR_HEADER</code>!</p>
+    </div>
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
+      <h4 style="color:#166534;">✓ Two-Clause <code>REQUEST = 0</code> Prompt Guard + Safe <code>ABORT</code> <code>4215</code> + <code>LOGEVENT</code></h4>
+      <div class="code-box"><span class="cmt">(* 1. Mandatory Two-Clause 3401 Operator Prompt Transitions: *)</span>
+(<span class="str">'^/REQUEST.CV'</span> = 0) <span class="kw">AND</span> (<span class="str">'^/PROMPT_BOOL.CV'</span> = 1)
+<span class="cmt">(* 2. Stamp Batch Historian Desc2 via STRING param + LOGEVENT: *)</span>
+<span class="str">'^/EVT_MSG.CV'</span> <span class="kw">:=</span> LOGEVENT(<span class="str">"Operator confirmed Product route"</span>);
+<span class="cmt">(* 3. Inside STOP_LOGIC &amp; ABORT_LOGIC: close valve, then release 4215! *)</span>
+<span class="str">'^/REQUEST.CV'</span> <span class="kw">:=</span> 4215;</div>
+      <p style="margin:4px 0 0;"><strong>Why It Works Every Scan:</strong> Waits until Batch Executive clears <code>REQUEST</code> from <code>3401</code> to <code>0</code> (proving a brand-new human response arrived), logs an immutable Event Chronicle record, and guarantees <code>EqID 15</code> is never orphaned on abort.</p>
+    </div>
+  </div>
+</div>
 <div class="click-box">
   <div class="box-head"><span class="box-tag tag-click">Workstation Click-Paths &amp; Piece-by-Piece Delete-Tests</span> Multi-Unit Batch <code>REQUEST</code> Codes, <code>LOGEVENT</code> &amp; Class Inheritance Audit</div>
   <table class="ch4-tbl">
@@ -22082,6 +22458,47 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </tbody>
 </table>
 
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 FIELD-GUIDE -->
+<h3>Copy-Ready Production Structured Text &amp; Pin Wiring Recipes (Desk Reference)</h3>
+<p>Whenever you build or audit a block in Control Studio, compare its expression and <code>Parameter View</code> setup against these verified native DeltaV production templates:</p>
+<div class="two-col">
+  <div class="card">
+    <h4>1. Safe <code>CALC</code> Subtraction + Status Propagation (<code>FBR</code> p. 179)</h4>
+    <div class="code-box"><span class="cmt">(<em> IN1 = Target, IN2 = Live Scale AI1/OUT, '^/START_WT' = Tare </em>)</span>
+NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span class="str">'^/START_WT.CV'</span>;
+<span class="str">'OUT1.CV'</span> <span class="kw">:=</span> <span class="str">'IN1.CV'</span> - NET_DELIV;
+<span class="cmt">(<em> Mandatory: CALC defaults OUT1.ST to Good unless copied! </em>)</span>
+<span class="str">'OUT1.ST'</span> <span class="kw">:=</span> <span class="str">'IN2.ST'</span>;</div>
+    <p style="margin:4px 0 0;"><strong>Pin Rule:</strong> <code>CALC</code> pins have <strong>NO underscores</strong> (<code>IN1..IN16</code>, <code>OUT1..OUT16</code>), whereas <code>XFR</code>, <code>ISEL</code>, <code>SPLTR</code>, <code>INT</code>, and <code>RTO</code> use underscores (<code>IN_1</code>, <code>IN_2</code>, <code>OUT_1</code>, <code>OUT_2</code>).</p>
+  </div>
+  <div class="card">
+    <h4>2. Multi-Clause <code>CND</code> / SFC Transition With Quality &amp; Mode Gate</h4>
+    <div class="code-box"><span class="cmt">(<em> Returns TRUE/FALSE only — NEVER ':=' or trailing ';' </em>)</span>
+(<span class="str">'//CM_FEED_XV/DC1/MODE.ACTUAL'</span> = CAS) <span class="kw">AND</span>
+(<span class="str">'//CM_TANK_WT/AI1/OUT.ST'</span> &gt;= GOOD) <span class="kw">AND</span>
+(<span class="str">'//CM_TANK_WT/AI1/HI_HI_ACT.CV'</span> = 0) <span class="kw">AND</span>
+(<span class="str">'^/TARGET_WT.CV'</span> &gt; 10.0)</div>
+    <p style="margin:4px 0 0;"><strong>Watchdog Check:</strong> In <code>Parameter View</code>, verify <code>DISABLE = False</code> so <code>PRE_OUT_D = 1</code> actually reaches <code>OUT_D = 1</code> after <code>TIME_DURATION</code>!</p>
+  </div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h4>3. Regulatory &amp; Cascade <code>PID</code> + <code>AO</code> Commissioning Checklist</h4>
+    <ul>
+      <li><strong><code>AI1</code>:</strong> <code>L_TYPE = Indirect</code> (or <code>Indirect Sqrt</code> + <code>IO_OPTS: Low Cutoff</code> for DP flow); <code>OUT_SCALE</code> matches <code>PID1/PV_SCALE</code>.</li>
+      <li><strong><code>PID1</code>:</strong> <code>IO_IN = unassigned</code>; <code>STRUCTURE = I on Error, PD on PV</code> (<code>BETA = 0</code>); <code>STATUS_OPTS: ☑ Target to Manual if Bad IN</code>; <code>CONTROL_OPTS: ☑ Track in Manual</code> + <code>☑ Obey SP lim if Cas or RCas</code> (on Slaves); <code>TRACK_OPT = Track if Bad</code>.</li>
+      <li><strong><code>AO1</code>:</strong> Wire <code>AO1/BKCAL_OUT</code> back to <code>PID1/BKCAL_IN</code>; match Fisher DVC units (<code>%</code> vs <code>mA</code>); remember <code>Increase to Close</code> skips inversion in <code>MAN</code>!</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>4. Discrete <code>DC1</code> vs. Multistate <code>EDC1</code> + <code>DCC1</code> Safety Checklist</h4>
+    <ul>
+      <li><strong><code>DC1</code> (<code>2-State</code>):</strong> Modes <code>AUTO</code> and <code>CAS</code> only (<code>NO MAN</code>!). Enable <strong>both</strong> <code>DEVICE_OPTS: ☑ SP Track</code> and <code>☑ Reset Required</code> to prevent 2:00 AM unattended auto-restarts!</li>
+      <li><strong><code>EDC1</code> (<code>Multistate</code>):</strong> Wire <code>#2 EDC1/CMD_D</code> (<code>OUT_D + 10</code>) back to <code>#1 DCC1/CMD_IN_D</code>; keep <code>Permissive to Any State = OFF</code>; set <code>INTERLOCK_OPT = Passive if Bad</code>; decode <code>FAILURE_STATE</code> via <code>1+s</code> (travel), <code>7+s</code> (timeout), <code>13+s</code> (confirm lost).</li>
+    </ul>
+  </div>
+</div>
+
 <!-- =====================================================================
      APPENDIX A: MASTER PLAIN-ENGLISH DELTAV DICTIONARY
      ===================================================================== -->
@@ -22233,6 +22650,219 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     </tr>
   </tbody>
 </table>
+<!-- WRONG-VS-RIGHT-AUTOPSY-V74 APP-C -->
+<div class="diagram-box">
+  <svg class="dd-arch-svg" viewBox="0 0 720 212" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid_appc" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+    </pattern>
+    <marker id="ars_appc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1e293b"/></marker>
+    <marker id="ard_appc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/></marker>
+    <marker id="art_appc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/></marker>
+    <marker id="aro_appc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#15803d"/></marker>
+  </defs>
+  <rect width="720" height="212" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <rect x="2" y="26" width="716" height="184" fill="url(#grid_appc)"/>
+  <rect x="1" y="1" width="718" height="24" rx="5" fill="#0f2942"/>
+  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Hardware Boundary Map — App. C: 4-20 mA CHARM to AI1 to AO1 CHARM</text>
+  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">Field Copper to CIOC (50ms) to IO_IN (FTAG) to IO_OUT</text>
+  <g class="dd-svg-node" data-ddnode="n1">
+  <rect x="10" y="34" width="162" height="84" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <rect x="11" y="35" width="160" height="17" rx="3" fill="#bbf7d0"/>
+  <text x="91.0" y="46.3" text-anchor="middle" fill="#14532d" font-size="6.00" font-weight="800" font-family="Consolas, monospace">CIOC1/Slot2/CH01 (50ms) [FIELD + AI CHARM]</text>
+  <text x="17" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Load Cell 4..20 mA loop</text>
+  <text x="17" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">8.00 mA lands on AI CHARM</text>
+  <text x="17" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">24-bit ADC + HART health:</text>
+  <text x="17" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">• 8.00 mA into 25.0% span</text>
+  <text x="17" y="109.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">• 0.00 mA into Bad:SensorFail</text>
+  <rect x="138" y="103" width="30" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="153.0" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">1 DST</text>
+</g>
+  <path class="dd-svg-node" data-ddnode="n2" d="M 172,74 L 198,74" fill="none" stroke="#1e293b" stroke-width="1.8"  marker-end="url(#ars_appc)"/>
+  <g class="dd-svg-node" data-ddnode="n2">
+  <rect x="198" y="34" width="182" height="84" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+  <rect x="199" y="35" width="180" height="17" rx="3" fill="#dbeafe"/>
+  <text x="289.0" y="46.3" text-anchor="middle" fill="#1e3a8a" font-size="7.87" font-weight="800" font-family="Consolas, monospace">CM_TANK_WT/AI1 (#1) [IO_IN BINDING]</text>
+  <text x="205" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">IO_IN = FT_101/FIELD_VAL_PCT</text>
+  <text x="205" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">FIELD_VAL.CV = 25.0% (0..100)</text>
+  <text x="205" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">L_TYPE=Indirect (0..5000 kg)</text>
+  <text x="205" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">PV.CV = 1250.0 into OUT.CV</text>
+  <text x="205" y="109.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">5 EMs read OUT = 0 extra DST!</text>
+  <rect x="355" y="103" width="21" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="365.5" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">AI1</text>
+</g>
+  <path class="dd-svg-node" data-ddnode="n3" d="M 380,74 L 406,74" fill="none" stroke="#1e293b" stroke-width="1.8"  marker-end="url(#ars_appc)"/>
+  <g class="dd-svg-node" data-ddnode="n3">
+  <rect x="406" y="34" width="146" height="84" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="407" y="35" width="144" height="17" rx="3" fill="#e9d5ff"/>
+  <text x="479.0" y="46.3" text-anchor="middle" fill="#4c1d95" font-size="6.18" font-weight="800" font-family="Consolas, monospace">S-Series / MQ Ctrl [CONTROLLER CPU]</text>
+  <text x="413" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Scans EM/CM (100..1000ms)</text>
+  <text x="413" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Runs DC, PID, EDC, SFC</text>
+  <text x="413" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">(Note: EIOC runs PID/EDC/DCC</text>
+  <text x="413" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace"> locally, NEVER std DC!)</text>
+  <rect x="527" y="103" width="21" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="537.5" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">CPU</text>
+</g>
+  <path class="dd-svg-node" data-ddnode="n4" d="M 552,74 L 576,74" fill="none" stroke="#1e293b" stroke-width="1.8"  marker-end="url(#ars_appc)"/>
+  <g class="dd-svg-node" data-ddnode="n4">
+  <rect x="576" y="34" width="134" height="84" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="577" y="35" width="132" height="17" rx="3" fill="#fde68a"/>
+  <text x="643.0" y="46.3" text-anchor="middle" fill="#78350f" font-size="6.00" font-weight="800" font-family="Consolas, monospace">AO1/IO_OUT into Valve [AO CHARM / DVC]</text>
+  <text x="583" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">AO1/OUT (0..100%)</text>
+  <text x="583" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">drives AO CHARM 4..20mA</text>
+  <text x="583" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">or HART Fisher DVC6200</text>
+  <text x="583" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">(READBACK into BKCAL_OUT)</text>
+  <rect x="676" y="103" width="30" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="691.0" y="111.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">1 DST</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="n2">
+  <rect x="10" y="130" width="700" height="70" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <rect x="11" y="131" width="698" height="17" rx="3" fill="#fecaca"/>
+  <text x="360.0" y="142.3" text-anchor="middle" fill="#7f1d1d" font-size="7.50" font-weight="800" font-family="Consolas, monospace">WHY EXTERNAL MODBUS / ETHERNET-IP FLOATS SHIFT BY 1 REGISTER OR READ &#x27;1.4e-42&#x27; GARBAGE! [VIMNET 16-BIT REGISTER &amp; FLOAT BYTE-SWAP MATH (VIM PP. 1-22)]</text>
+  <text x="17" y="159.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">1. OFF-BY-ONE: DeltaV VIM datasets index registers 1-based (R1..R100), whereas Modbus devices index 0-based (40001 / Offset 0)!</text>
+  <text x="17" y="170.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">2. 50-FLOAT LIMIT: One 32-bit IEEE-754 float occupies TWO consecutive 16-bit registers (R1+R2), so 100 registers = max 50 floats!</text>
+  <text x="17" y="182.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">3. WORD SWAP: If 1250.0 kg reads as gibberish (e.g. -3.8e28), adjust Dataset &#x27;Special Data 1&#x27; (0..3) 16-bit word/byte order!</text>
+  <rect x="671" y="185" width="35" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="688.5" y="193.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">MODBUS</text>
+</g>
+</svg>
+  <div class="diagram-caption">Figure C.1: Complete Downward Hardware-to-Software Signal Chain — From 2-Wire 4–20 mA Field Transmitter &amp; Electronic Marshalling CHARM (<code>CIOC</code>) Into <code>AI1/IO_IN</code>, Across the S-Series Controller Scan, and Out Through <code>AO1/IO_OUT</code> (Plus <code>EIOC</code> &amp; <code>VIMNet</code> Rules).</div>
+</div>
+
+<h3>C.1 Step-by-Step Walkthrough: How Physical Copper Becomes <code>'//CM_TANK_WT/AI1/OUT.CV'</code></h3>
+<p>Follow one physical milliamp signal from the junction box outside the tank all the way into your Equipment Module's Structured Text expression so there is zero mystery at the bottom boundary of Control Studio:</p>
+<ol>
+  <li><strong>Step 1 — Physical CHARM Terminal Block &amp; <code>CIOC</code> (<code>50 ms</code> Electronic Marshalling):</strong> Two copper wires carrying <code>8.00 mA</code> from the tank load-cell transmitter land directly on a snap-in <strong>AI 4–20 mA HART CHARM</strong> seated on a <code>CIOC</code> (<code>CHARM I/O Card</code>) baseplate. Every <code>50 ms</code>, the CHARM's A/D converter digitizes loop current (<code>4.00 mA = 0.0%</code>, <code>20.00 mA = 100.0%</code>, so <code>8.00 mA = 25.0%</code>) and checks hardware open-circuit / short-circuit thresholds (<code>&lt; 3.6 mA</code> or <code>0.0 mA</code> flags <code>Bad: SensorFailure</code>).</li>
+  <li><strong>Step 2 — Device Signal Tag (<code>DST</code>) &amp; <code>AI1/IO_IN</code> Binding in Control Studio:</strong> In <strong>DeltaV Explorer</strong>, the commissioning engineer assigns a <strong>Device Tag (<code>FTAG</code>)</strong> such as <code>WT_101</code> to that specific CHARM channel (consuming <strong>1 AI <code>DST</code> license</strong>). Next, inside Control Studio on <code>CM_TANK_WT</code>, you click <code>AI1</code>, open <code>View &gt; ☑ Parameter View</code>, double-click <strong><code>IO_IN</code></strong>, and browse to <strong><code>WT_101/FIELD_VAL_PCT</code></strong>. Notice an official Emerson scaling rule: when <code>IO_IN</code> references a conventional CHARM's <code>FIELD_VAL_PCT</code> (<code>0..100%</code>), you set <code>AI1/XD_SCALE = 0 to 100%</code>, <code>AI1/OUT_SCALE = 0 to 5000 kg</code>, and <code>AI1/L_TYPE = Indirect</code>!</li>
+  <li><strong>Step 3 — Inside <code>AI1</code> (<code>FIELD_VAL</code> to <code>PV</code> to <code>MODE</code> Switch to <code>OUT</code>):</strong> On every <code>CM_TANK_WT</code> scan (<code>500 ms</code>), <code>AI1</code> copies the CHARM's <code>25.0%</code> into <code>AI1/FIELD_VAL.CV</code>, scales <code>0.25 * 5000 = 1250.0 kg</code> (with <code>PV_FTIME</code> damping) into <code>AI1/PV.CV</code>, checks <code>AI1/SIMULATE</code> and <code>AI1/MODE.ACTUAL</code> (<code>AUTO</code> passes <code>PV</code> through; <code>MAN</code> holds operator value with <code>+2 Constant</code> status sub-bits!), and publishes the composite <code>.CV = 1250.0, .ST = 128</code> record onto <code>AI1/OUT</code>.</li>
+  <li><strong>Step 4 — Zero Extra <code>DST</code> Cost Across EMs, Phases, Historian &amp; Graphics:</strong> Once <code>CM_TANK_WT/AI1/OUT</code> sits in controller RAM, five different Equipment Modules, two Unit Phases, Continuous Historian, and ten DeltaV Live graphics can all read <code>'//CM_TANK_WT/AI1/OUT.CV'</code> and <code>'//CM_TANK_WT/AI1/OUT.ST'</code> simultaneously for <strong>zero additional <code>DST</code> licenses</strong>!</li>
+  <li><strong>Step 5 — Outbound Through <code>AO1/IO_OUT</code> or <code>DC1/IO_OUT_D</code>:</strong> Going back out to the plant, <code>AO1</code> converts working setpoint <code>SP_WRK</code> (<code>0..100%</code> open, inverted to <code>100 - SP_WRK</code> if <code>IO_OPTS: Increase to Close</code> is enabled in <code>CAS</code>/<code>AUTO</code>) into <code>AO1/OUT.CV</code>, which drives bound <strong>AO CHARM</strong> channel <code>IO_OUT</code> (<code>4..20 mA</code> + HART digital readback from a Fisher <code>DVC6200</code> positioner). Discrete <code>DC1</code> drives bound <strong>DO 24 VDC CHARM</strong> <code>IO_OUT_D</code> while reading limit-switch <strong>DI CHARMs</strong> <code>IO_IN_D1</code> / <code>IO_IN_D2</code> against <code>STATE_MASKS</code>!</li>
+</ol>
+
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">2:00 AM Field-to-Control-Studio I/O Triage</span> Four Instant Checks When <code>BLOCK_ERR = Bad IO</code> Appears</div>
+  <ol>
+    <li><strong>Check 1 — Control Studio <code>Parameter View</code> on <code>AI1</code>/<code>AO1</code>/<code>DC1</code>:</strong> Compare <code>IO_IN</code> / <code>IO_OUT</code> tag path, <code>BLOCK_ERR</code> bit text (<code>Input Failure</code> vs. <code>Out of Service</code> vs. <code>Configuration Error</code>), and <code>OUT.ST</code> integer (<code>16 = SensorFailure</code>, <code>24 = BadNoComm</code>, <code>28 = OutOfService</code>, <code>4 = ConfigError</code>).</li>
+    <li><strong>Check 2 — DeltaV Diagnostics Explorer:</strong> Drill into <code>Physical Network &gt; Control Network &gt; Controller &gt; I/O &gt; CIOC &gt; Baseplate &gt; CHARM Slot</code> to see whether the physical CHARM LED is blinking red (open wire / blown fuse / unseated CHARM) versus a configuration mismatch (such as a replacement HART Fisher DVC left in <code>mA</code> units instead of <code>%</code>, locking <code>AO1</code> in <code>Bad: ConfigError</code>!).</li>
+    <li><strong>Check 3 — <code>EIOC</code> Assignment Check:</strong> If a newly copied discrete valve CM refuses to download to an <strong>Ethernet I/O Card (<code>EIOC</code>)</strong>, check whether it uses a legacy <code>DC</code> block—<code>EIOC</code> natively executes <code>EDC</code>, <code>DCC</code>, and <code>PID</code> blocks locally, <strong>never</strong> standard <code>DC</code> blocks!</li>
+    <li><strong>Check 4 — <code>VIMNet</code> Modbus Register Offset &amp; Float Word Swap:</strong> If a packaged third-party skid meter over Modbus TCP reads shifted by 1 tag or displays exponential garbage (<code>1.42e-42</code>), shift the 1-based DeltaV <code>R1..R100</code> start index by <code>1</code> and cycle Dataset <code>Special Data 1 (0..3)</code> word-swap!</li>
+  </ol>
+</div>
+
+
+<!-- =====================================================================
+     SENIOR DELTAV ENGINEER JOB-ADVANCEMENT & WORKSTATION MASTERY CAPSTONE
+     ===================================================================== -->
+<h2 id="career-capstone" class="page-break">Senior DeltaV Engineer Job-Advancement Capstone: Six End-to-End Practical Competencies</h2>
+<p>When you interview for a Senior / Lead DeltaV Automation Engineer role—or take full on-call ownership of a live production unit—you are evaluated on whether you can trace, build, commission, and troubleshoot complete end-to-end control loops from physical CHARM copper all the way up to Multi-Unit Batch Executive without guessing. Study and rehearse these <strong>six complete practical walkthroughs</strong> aloud while clicking through the matching live sheets in <strong>Visual Explorer</strong>.</p>
+
+<div class="anatomy-box">
+  <div class="box-head"><span class="box-tag tag-anatomy">How Senior Engineers Explain DeltaV</span> The 4-Layer Answer Structure That Wins Technical Promotions</div>
+  <strong>Official DeltaV vs. AI Mental Model:</strong> Every module, block, pin, mode, and status byte below is <em>Official DeltaV</em>; organizing any technical explanation into four vertical layers is an <em>AI Mental Model</em> communication framework:<br/>
+  1. <strong>Hardware &amp; CM Boundary Layer:</strong> Name the physical <code>CHARM</code> / <code>FTAG</code> channel (<code>IO_IN</code>, <code>IO_OUT</code>), scaling (<code>XD_SCALE</code>, <code>OUT_SCALE</code>, <code>L_TYPE</code>), and composite <code>{'.CV', '.ST'}</code> wire output.<br/>
+  2. <strong>Block Mode &amp; Internal State-Machine Layer:</strong> Distinguish <code>MODE.TARGET</code> (requested wish) from <code>MODE.ACTUAL</code> (enforced law: <code>OOS</code>, <code>IMan</code>, <code>LO</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>RCAS</code>), plus reverse <code>BKCAL</code> initialization and anti-windup.<br/>
+  3. <strong>Execution Cadence &amp; Scan-Order Layer:</strong> State exact scan period (<code>100 ms</code> / <code>500 ms</code> / <code>1000 ms</code>), FBD execution badges (<code>#1</code> before <code>#2</code> before <code>#3</code>), and same-scan SFC-before-FBD write priority.<br/>
+  4. <strong>Operational Safety &amp; Persistence Layer:</strong> State how your design survives mid-batch <code>HOLD</code>/<code>RESTART</code>, inter-controller comm loss (<code>.CST</code>), redundant controller switchover (<code>TRACK_OPT</code>), online <code>Partial Download</code>, and <code>2-Checkbox Cold-Restart NVM</code>!
+</div>
+
+<h3>Competency 1: Complete Command-Driven Batch Charge Build &amp; Commissioning (<code>PH_CHARGE</code> to <code>EM_TANK_CHARGE</code> to <code>CM</code>s)</h3>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:18%;">Design Stage</th>
+      <th style="width:44%;">Exact Configuration &amp; Verified Native DeltaV Syntax</th>
+      <th style="width:38%;">Why Every Detail Exists (Senior Promotion Proof)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Child Scale CM (<code>CM_TANK_WT</code>)</strong></td>
+      <td>Bind <code>AI1/IO_IN</code> to <code>WT_101/FIELD_VAL_PCT</code> (<code>XD_SCALE = 0..100%</code>, <code>OUT_SCALE = 0..5000 kg</code>, <code>L_TYPE = Indirect</code>). Keep <code>AI1/MODE.TARGET = AUTO</code>.</td>
+      <td>Separates raw wire <code>%</code> (<code>FIELD_VAL.CV</code>) from scaled live mass (<code>PV.CV</code>) and mode-gated output (<code>OUT.CV</code> + 8-bit <code>OUT.ST</code>). <code>1 AI DST</code> serves unlimited readers.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Child Valve CM (<code>CM_FEED_XV</code>)</strong></td>
+      <td>Create Internal Ref <code>MODE</code> aliasing <code>DC1/MODE</code>; check <code>☑ Cas</code> in <code>DC1</code> Permitted Modes; wire CM input <code>CAS_SP</code> to <code>DC1/CAS_IN_D</code>; wire <code>DC1/PV_D</code> to CM output <code>PV</code>.</td>
+      <td>Without all 4 pieces, parent EMs and faceplates cannot command <code>CAS</code> or confirm physical limit-switch closure (<code>'vlvnc-pv:CLOSED'</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>3. EM Continuous Math (<code>#1 XFR1</code>, <code>#2 CALC1</code>, <code>#3 CND3</code>)</strong></td>
+      <td>Set <code>XFR1 (#1)</code> <code>BAL_TIME = 0.0 s</code>; inside <code>CALC1 (#2)</code> write <code>'OUT1.CV' := 'IN1.CV' - ('IN2.CV' - '^/START_WT.CV'); 'OUT1.ST' := 'IN2.ST';</code>; number <code>CND3</code> as <code>#3</code>.</td>
+      <td>Strict <code>#1</code>, <code>#2</code>, <code>#3</code> forward order gives <code>0-scan</code> cutoff latency; explicit <code>'OUT1.ST' := 'IN2.ST';</code> prevents laundering a failed scale into fake <code>Good (128)</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>4. EM Command SFC (<code>COMMAND_00001</code>)</strong></td>
+      <td><code>S10 [P]</code>: <code>IF NOT '^/TARE_CAPTURED.CV' THEN '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; '^/TARE_CAPTURED.CV' := TRUE; END_IF;</code><br/><code>S10 [N]</code>: <code>IF NOT '^/FAIL_REQ.CV' THEN '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN'; END_IF;</code><br/><code>S20</code>: close valve + wait <code>PV = 'vlvnc-pv:CLOSED' AND '^/S20_TRIM_CLOSE/TIME.CV' &gt;= 5.0</code>; end <code>S30</code> at official <code>═╧═</code>.</td>
+      <td><code>[P]</code> + <code>TARE_CAPTURED</code> blocks both direct and indirect <code>+200 kg</code> re-tare overfills; <code>FAIL_REQ</code> guard prevents same-scan contention against FBD <code>ACT1</code>; <code>5.0 s</code> drains in-flight pipe tail; <code>═╧═</code> stamps <code>A_PV := A_TARGET</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Unit Phase (<code>HOLD</code> / <code>RESTART</code> / <code>STOP</code>)</strong></td>
+      <td><code>HOLD_LOGIC</code>: park EM safely, <strong>never</strong> write <code>4201</code>!<br/><code>RESTART_LOGIC</code>: clear <code>FAIL_REQ := FALSE</code>, <code>HOLD_REQ := FALSE</code>, pulse <code>BFI1/RESET_IN := TRUE</code>, <strong>never</strong> touch <code>START_WT</code>!<br/><code>COMPLETE</code> / <code>STOP</code> / <code>ABORT</code>: close valves, reset <code>TARE_CAPTURED := FALSE</code>, release <code>REQUEST := 4201</code>.</td>
+      <td>Retains exclusive equipment ownership during <code>HELD</code>, prevents instant <code>RUNNING</code>-to-<code>HELD</code> bounce on Restart, and prevents orphaning shared equipment locks on Abort.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Competency 2: State-Driven Equipment Modules (<code>Items x States</code> Table, <code>(not written)</code> &amp; Anti-Deadhead Sequencing)</h3>
+<ul>
+  <li><strong>When to Choose <code>State-Driven</code> Over <code>Command-Driven</code>:</strong> Choose <code>State-Driven</code> (<code>Main &gt; Module &gt; Properties</code>) whenever an EM defines fixed static alignments (such as manifold routing header <code>EM_XFER_HDR</code> or 2-stage bulk/dribble valve <code>EM_2STAGE_VLV</code>) rather than multi-step timed procedures. A State-Driven EM contains <strong>zero SFCs</strong>.</li>
+  <li><strong>Three Non-Negotiable State Table Rules:</strong> (1) Mandatory Named Set state <code>255 = Idle</code> with every row <code>(not written)</code>; (2) Table rows address child CM <strong>front-door parameters only</strong> (<code>CM_XV101/MODE.TARGET</code> paired with <code>CM_XV101/MODE.ACTUAL</code>, and <code>CM_XV101/CAS_SP</code> paired with <code>CM_XV101/PV</code>—no quotes, no <code>//</code>, no <code>:=</code>, no deep <code>/DC1/</code> paths!); (3) <code>Auto_Mode</code> columns set <code>MODE.TARGET = Auto/</code> and leave <code>CAS_SP</code> <code>(not written)</code> so transitioning to operator control never slams valves and manual operator strokes never break <code>A_PV</code> confirmation!</li>
+  <li><strong>Anti-Deadhead FBD Companion Logic:</strong> Because a State Table stamps all cells in a column simultaneously on Scan 1, always gate transfer-pump <code>START</code> through an FBD <code>CND_PATH_OK</code> block confirming destination block valves reached <code>'vlvnc-pv:OPEN'</code>, and monitor unconfirmed alignment duration with an <code>8.0 s</code> <code>CND_ALIGN_ALM</code> watchdog.</li>
+</ul>
+
+<h3>Competency 3: Analog Regulatory, Cascade, Split-Range &amp; Override Control (<code>FIC_101</code>, <code>CASCADE_201</code>, <code>AIC002</code>)</h3>
+<table class="ch4-tbl">
+  <thead>
+    <tr>
+      <th style="width:20%;">Loop Architecture</th>
+      <th style="width:42%;">Mandatory Parameters &amp; Wires</th>
+      <th style="width:38%;">Exact Failure Proof Under Upset</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Single-Loop Flow (<code>AI1</code> to <code>PID1</code> to <code>AO1</code>)</strong></td>
+      <td>Orifice DP: <code>L_TYPE = Indirect Sqrt</code> + <code>LOW_CUT</code>. <code>PID1</code>: <code>IO_IN = blank</code>, <code>STRUCTURE = I on Err, PD on PV</code> (<code>BETA=0</code>), <code>STATUS_OPTS: Target to Man if Bad IN</code>. Wire <code>AO1/BKCAL_OUT</code> to <code>PID1/BKCAL_IN</code>.</td>
+      <td><code>LOW_CUT</code> kills zero-flow <code>sqrt</code> phantom drift; <code>BETA=0</code> eliminates setpoint P-kick; <code>BKCAL</code> completes 5-step <code>InitAck</code> so <code>AO1</code> enters <code>CAS</code> and freezes <code>+I</code> on <code>LimHigh</code>. On fail-open <code>Increase to Close</code>, remember <code>MAN</code> writes raw electrical <code>%</code> (<code>0% = 4 mA = 100% Open</code>)!</td>
+    </tr>
+    <tr>
+      <td><strong>2-Loop Cascade (<code>PID_TIC</code> to <code>PID_FIC</code> to <code>AO_VLV</code>)</strong></td>
+      <td>Inner loop <code>3x..5x</code> faster than outer loop; tune Slave first. Wire Hop-1 and Hop-2 <code>BKCAL</code>. Check Slave <code>CONTROL_OPTS: Obey SP lim if Cas or RCas</code> and Master <code>FRSIPID_OPTS: Dynamic Reset Limiting</code>.</td>
+      <td>Slave rejects <code>-20%</code> steam header pressure sags before reactor Temp moves. Bad Master <code>AI_TT</code> sheds Master to <code>MAN</code> (Slave stays <code>CAS</code>), whereas Master <code>OOS</code> puts <code>Bad</code> on <code>CAS_IN</code> and sheds Slave to <code>AUTO</code>. Dynamic Reset Limiting prevents windup on pinched headers below <code>100%</code> valve travel!</td>
+    </tr>
+    <tr>
+      <td><strong>Override (<code>CTLSL1</code>) vs. Split-Range (<code>SPLTR1</code>)</strong></td>
+      <td><code>CTLSL1</code>: <code>MODE = AUTO</code> (only 4 modes—no <code>Cas</code>!), wire <code>BKCAL_SEL1</code> &amp; <code>BKCAL_SEL2</code> back to competing PIDs (never use <code>CALC MIN</code>!).<br/><code>SPLTR1</code> (<code>AIC002</code>): Acid <code>[49..0]</code>, Base <code>[51..100]</code>, <code>PID1/TRK_VAL = 50.0%</code>, <code>BAL_TIME &gt;= 2 * RESET</code>.</td>
+      <td><code>CTLSL1</code> sends <code>NotSelected, LimHigh</code> to clamp unselected override PID integral so it catches spikes on Scan 1. <code>SPLTR1</code> <code>TRK_VAL = 50.0%</code> parks inside the <code>49..51%</code> deadband (<code>Acid=0%</code>, <code>Base=0%</code>), preventing <code>0.0%</code> <code>100%</code> sulfuric acid dumps during <code>HOLD</code>!</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Competency 4: Discrete &amp; Multistate Safety Layers (<code>DC1</code>, <code>ISEL1</code>, <code>BFI1</code>, <code>EDC1</code>, <code>DCC1</code>, <code>AT1</code>)</h3>
+<ul>
+  <li><strong>2-State <code>DC1</code> vs. Multistate <code>EDC1</code>:</strong> <code>DC1</code> (<code>AUTO</code>/<code>CAS</code> only, no <code>MAN</code>!) requires <strong>both</strong> <code>DEVICE_OPTS: ☑ SP Track</code> and <code>☑ Reset Required</code> so an <code>INTERLOCK_D = 0</code> (fail-safe low) or <code>SHUTDOWN_D = 1</code> (active-high) <code>LO</code> trip resets <code>SP_D := 'STOP'</code> and holds <code>Locked</code> until <code>RESET_D</code> rises <code>0</code> to <code>1</code>. <code>EDC1</code> handles up to 6 states (<code>0..5</code>), adds <code>+10</code> on <code>CMD_D</code> (<code>10..15</code> wired back to <code>DCC1/CMD_IN_D</code>), requires <code>Permissive to Any State = OFF</code> (so <code>STOP</code> is never blocked!) and <code>INTERLOCK_OPT = Passive if Bad</code>, and reports <code>FAILURE_STATE</code> across three exact bands: <code>1 + s</code> (traveling), <code>7 + s</code> (confirm timeout), and <code>13 + s</code> (confirm lost <code>&gt; TRIP_TIME</code>).</li>
+  <li><strong>Redundant Sensor Voting (<code>ISEL1</code>) &amp; Forced <code>PID</code> Safety Tracking:</strong> Configure 2oo3 <code>ISEL1</code> with <code>SELECT_TYPE = Middle</code>, <code>MIN_GOOD = 2</code>, and <code>OP_SELECT = 0</code> (rejects upscale drift, degrades <code>3</code> to <code>2</code>-sensor <code>Average</code> on <code>1 Bad</code>, and outputs <code>Bad</code> if <code>&lt; 2 Good</code>). On downstream safety <code>PID1</code>, enable <strong>both</strong> <code>CONTROL_OPTS: ☑ Track in Manual</code> and <code>TRACK_OPT = Track if Bad</code> so neither operator <code>MAN</code> nor a redundant controller switchover can defeat <code>LO</code>!</li>
+  <li><strong>Top-Down Priority Tables (<code>DCC1</code> &amp; <code>AT1</code>):</strong> Both <code>DCC1</code> and <code>AT1</code> have <strong>zero <code>IN_1</code> wires</strong> and evaluate Row 1 down to Row 16 where the <strong>first TRUE row wins</strong>—always place <code>0.0%</code> E-Stop / Passive <code>STOP</code> at <strong>Row 1</strong> (<code>Move Up</code>)!</li>
+</ul>
+
+<h3>Competency 5: Flow Integration (<code>INT1</code>), Ratio/Feedforward (<code>RTO1</code>/<code>LL1</code>) &amp; Multi-Unit Batch (<code>40nn</code>/<code>52nn</code>/<code>34nn</code>)</h3>
+<ul>
+  <li><strong>Continuous Calculus (<code>INT1</code>, <code>RTO1</code>, <code>BG1</code>, <code>LL1</code>):</strong> Use official mnemonics <strong><code>INT</code></strong> and <strong><code>LL</code></strong>. Match <code>INT1/TIME_UNIT1</code> to flowmeter rate base (<code>Minutes = 60</code> for <code>L/min</code>; leaving <code>Seconds</code> causes a <code>60x</code> undercharge!), keep <code>UNIT_CONV</code> strictly a volume/mass ratio (<code>3.785 L/gal</code>, zero time factors!), never pulse <code>RESET_IN</code> during <code>HOLD</code>/<code>RESTART</code>, and require <code>('.../INT1/OUT.CV' &gt;= Target) AND ('.../INT1/OUT.ST' &gt;= GOOD)</code> so low <code>PCT_INCL</code> halts sign-off. On <code>RTO1</code>, <code>Bad</code> primary wild-flow <code>IN_1.ST</code> sheds <code>RTO1</code> automatically to <code>MAN</code>. Size feedforward <code>LL1</code> as <code>GAIN = -(KL / KM)</code>, <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>FOLLOW = False</code>, plus <code>DT1 = max(0, DT_dist - DT_manip)</code> into <code>PID/FF_VAL</code> (<code>FF_ENABLE = True</code>).</li>
+  <li><strong>Multi-Unit Batch Executive <code>REQUEST</code> Protocol:</strong> <code>40nn</code> acquires shared <code>EqID nn</code>, <code>42nn</code> releases <code>EqID nn</code> (must also be placed in <code>STOP_LOGIC</code> &amp; <code>ABORT_LOGIC</code> after confirming isolation valve closed!), <code>52nn</code> sends partner sync <code>nn</code>, <code>55nn</code> waits for partner sync <code>nn</code>, and <code>32nn..35nn</code> post operator prompts. <strong>Only Batch Executive clears <code>'^/REQUEST.CV'</code> back to <code>0</code></strong>, so every prompt transition MUST test <code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code> to defeat stale Batch #1 RAM races!</li>
+</ul>
+
+<h3>Competency 6: Zero-Incident Online Downloads, Cold-Restart NVM &amp; 60-Second Live Triage</h3>
+<div class="click-box">
+  <div class="box-head"><span class="box-tag tag-click">Pre-Download &amp; On-Call Sign-Off Protocol</span> Run These 5 Checks Before Every Live Plant Download</div>
+  <ol>
+    <li><strong>Module Properties Check (<code>Main &gt; Module &gt; Properties</code>):</strong> Verify Partial Download behavior is set to <strong><code>Preserve user-defined and critical block values</code></strong> AND Cold-Restart master box <strong><code>☑ Restore parameter values after restart</code></strong> is checked (paired with parameter-level <code>☑ Restore parameter value after restart</code> on recipe/tuning tags).</li>
+    <li><strong>Upload-Before-Download Dialog Check:</strong> Remember <code>File &gt; Download</code>'s Upload prompt defaults to <strong><code>Select None</code></strong>! Upload operator-tuned setpoints and tuning constants into the offline database so DB defaults never drift behind the live plant.</li>
+    <li><strong>Controller Health Check:</strong> Confirm Controller <code>CPU Free Time &gt;= 25%</code> in DeltaV Diagnostics and verify new Unit Phases are <code>Phase Type = Controller</code> + <code>Always in memory</code>.</li>
+    <li><strong>Post-Repair GEM &amp; <code>ALARMS[1]</code> Check:</strong> After clearing <code>MSTATUS Not Running</code> or <code>Bad IO</code>, re-inspect the DeltaV Live GEM badge to ensure no hidden <code>SIMULATE = Active</code> badge pops out underneath, and clear stale unacknowledged <code>ALARMS[1]</code> winners (<code>ALARMS.F_MACK := 1</code>) so active Critical alarms surface.</li>
+    <li><strong>Never Treat Graphics Studio <code>Quick Online View</code> as a Sandbox:</strong> Every click inside <code>Quick Online View</code> writes <strong>live</strong> to the running controller!</li>
+  </ol>
+</div>
 
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio — Complete Study Textbook &amp; Workshop Manual</span>
@@ -22280,6 +22910,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     <div class="sg-nav-grp" data-navch="app-a" data-search="appendix a complete plain-english native deltav master dictionary"><a class="sg-nav-ch" href="#app-a">Appendix A · Complete Plain-English Native DeltaV Master Dictionary</a></div>
     <div class="sg-nav-grp" data-navch="app-b" data-search="appendix b control studio 16-chapter mastery check &amp; worked answers"><a class="sg-nav-ch" href="#app-b">Appendix B · Control Studio 16-Chapter Mastery Check &amp; Worked Answers</a></div>
     <div class="sg-nav-grp" data-navch="app-c" data-search="appendix c downward boundary reference — how cms connect to modern deltav field i/o"><a class="sg-nav-ch" href="#app-c">Appendix C · Downward Boundary Reference — How CMs Connect to Modern DeltaV Field I/O</a></div>
+    <div class="sg-nav-grp" data-navch="career-capstone" data-search="senior career job advancement promotion capstone interview practical competencies"><a class="sg-nav-ch" href="#career-capstone" style="color:#c4b5fd;">🏆 Career Capstone · 6 Senior DeltaV Engineer Competencies</a></div>
   </div>
 </aside>
 <script>

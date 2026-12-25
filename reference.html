@@ -947,6 +947,65 @@
   </table>
 </div>
 
+<!-- MASTER-EQUATION-FORMULARY-V74 -->
+<div class="ch-block" style="margin-top:10px; margin-bottom:4px;">
+  <div class="ch-head">
+    <span>Senior Engineer Worked Equation, Bitmask &amp; Register Pocket Formulary (Chapters 0–15)</span>
+    <span class="ch-sub">Exact Controller Math &amp; Promotion-Exam Proofs</span>
+  </div>
+  <table style="font-size:8.05pt; line-height:1.34;">
+    <thead>
+      <tr>
+        <th style="width:22%;">System / Block Mechanism</th>
+        <th style="width:48%;">Exact Controller Equation / Bitwise Rule &amp; Worked Numbers</th>
+        <th style="width:30%;">Critical On-Call Verification</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>8-Bit <code>.ST</code> Status Byte (<code>0..255</code>)</strong><br/><span class="pill pill-off">Ch. 0 &amp; 3</span></td>
+        <td>Top-2 Quality Bits <code>(ST &gt;&gt; 6) &amp; 3</code>: <code>00</code> (<code>0..63</code>) = <code>Bad</code>, <code>01</code> (<code>64..127</code>) = <code>Uncertain</code>, <code>10</code> (<code>128..191</code>) = <code>GoodNonCascade</code>, <code>11</code> (<code>192..255</code>) = <code>GoodCascade</code>. Low-2 Limit Bits <code>ST &amp; 3</code>: <code>01 (+1)</code> LowLim, <code>10 (+2)</code> HighLim/Constant (<code>130 = 128 + 2</code> proves <code>AI1</code> in <code>MAN</code>!).</td>
+        <td>Always test <strong><code>'...' &gt;= GOOD</code></strong> (<code>&gt;= 128</code>); naive <code>= GOOD</code> (<code>= 128</code>) falsely rejects <code>129..255</code>! Inside <code>CALC</code>, copy <code>'OUT1.ST' := 'IN2.ST';</code>.</td>
+      </tr>
+      <tr>
+        <td><strong><code>AI1</code> <code>4–20 mA</code> &amp; <code>Indirect Sqrt</code> Scaling</strong><br/><span class="pill pill-off">Ch. 0 &amp; 8</span></td>
+        <td><code>FIELD_VAL (%) = ((mA - 4.0) / 16.0) * 100</code>.<br/>• Linear (<code>Indirect</code>, <code>0..5000 kg</code> @ <code>8.0 mA</code>): <code>FIELD_VAL = 25.0%</code>, <code>PV = 0.25 * 5000 = 1250.0 kg</code>.<br/>• Orifice DP (<code>Indirect Sqrt</code>, <code>0..200 gpm</code> @ <code>6.56 mA</code>): <code>FIELD_VAL = 16.0%</code>, <code>PV = sqrt(0.16) * 200 = 80.0 gpm</code>.</td>
+        <td>Never pick <code>L_TYPE = Direct</code> (outputs raw <code>%</code>)! Always enable <code>LOW_CUT</code> with <code>Indirect Sqrt</code> to kill zero-flow <code>sqrt</code> phantom drift.</td>
+      </tr>
+      <tr>
+        <td><strong>Fail-Open <code>AO1</code> (<code>Increase to Close</code>)</strong><br/><span class="pill pill-off">Ch. 8</span></td>
+        <td>• In <code>CAS</code>/<code>AUTO</code>: <code>AO1</code> inverts <code>OUT (%) = 100.0 - SP_WRK</code> (<code>30%</code> desired open drives <code>OUT = 70% = 15.20 mA</code>).<br/>• <strong>In <code>MAN</code> (<code>FBR</code> p. 108):</strong> Inversion is <strong>SKIPPED</strong>—operator types raw electrical <code>OUT</code> (<code>0% = 4.0 mA = 100% WIDE OPEN</code>!).</td>
+        <td>Verify <code>AO1/BKCAL_OUT</code> wired to <code>PID1/BKCAL_IN</code> (unwired stalls <code>AO1</code> in <code>TGT:CAS / ACT:AUTO</code> and allows <code>+400%</code> windup!).</td>
+      </tr>
+      <tr>
+        <td><strong>Scan-Order Lag &amp; Re-Tare Overfill Math</strong><br/><span class="pill pill-off">Ch. 1, 4 &amp; 5</span></td>
+        <td>• Reversed FBD badges (<code>CND3 #2</code> before <code>CALC1 #3</code>): <code>Overshoot (kg) = FillRate (kg/s) * ScanPeriod (s)</code>.<br/>• Mid-batch Hold Re-Tare (<code>START_WT</code> overwritten at <code>Gross_Hold</code>): <code>FinalGross = Gross_Hold + TargetNet</code> (<code>Overfill = Gross_Hold - OrigHeel</code>).</td>
+        <td>Keep forward <code>#1</code> to <code>#N</code> solid wires; guard <code>S10 [P]</code> tare with <code>IF NOT '^/TARE_CAPTURED.CV'</code>; <strong>never</strong> release <code>4201</code> in <code>HOLD_LOGIC</code>!</td>
+      </tr>
+      <tr>
+        <td><strong><code>SPLTR1</code> V-Curve &amp; <code>OPR_CMD_MASK</code></strong><br/><span class="pill pill-off">Ch. 11</span></td>
+        <td>• Acid <code>[49..0]</code> / Base <code>[51..100]</code>: <code>OUT_1 = clamp(100*(49 - IN)/49)</code>, <code>OUT_2 = clamp(100*(IN - 51)/49)</code>. At <code>IN = 50.0%</code>, <strong>both = <code>0.0%</code></strong>!<br/>• <code>OPR_CMD_MASK</code>: <code>1(OFF)+2(IDLE)+4(XFER)+8(TREAT)+32(HOLD) = 47 (0b101111)</code> locks Bit 4 (<code>16 = DISCHARGE = 0</code>) until <code>CND2</code> passes (<code>63</code>).</td>
+        <td>Set split-range pH <code>PID1/TRK_VAL = 50.0%</code> (<code>0.0%</code> dumps <code>100%</code> Acid in <code>HOLD</code>!). Keep <code>X12 &gt; X11</code> in <code>SPLTR</code> arrays (<code>FBR</code> p. 305).</td>
+      </tr>
+      <tr>
+        <td><strong><code>EDC1</code> <code>+10</code> <code>CMD_D</code> &amp; <code>FAILURE_STATE (0–18)</code></strong><br/><span class="pill pill-off">Ch. 13</span></td>
+        <td>• Feedback to <code>DCC1/CMD_IN_D</code>: <strong><code>CMD_D = OUT_D + 10</code></strong> (<code>State 0 STOP = 10</code>, <code>State 1 SLOW = 11</code>, <code>State 2 FAST = 12</code>).<br/>• Exact <code>FAILURE_STATE</code> for state <code>s (0..5)</code>: <strong><code>1 + s</code></strong> (traveling), <strong><code>7 + s</code></strong> (confirm timeout), <strong><code>13 + s</code></strong> (confirm lost <code>&gt; TRIP_TIME</code> while running!).</td>
+        <td>Keep <code>Permissive to Any State = OFF</code> (or <code>PERM=0</code> blocks <code>STOP</code>!); set <code>INTERLOCK_OPT = Passive if Bad</code>; put <code>0%</code> E-Stop at <code>AT1</code> <strong>Row 1</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong><code>INT1</code> Calculus, <code>PCT_INCL</code> &amp; <code>LL1</code> Feedforward</strong><br/><span class="pill pill-off">Ch. 14</span></td>
+        <td>• <code>dOUT = [(s1*IN_1/TIME_UNIT1) + (s2*IN_2*UNIT_CONV/TIME_UNIT2)] * dt</code> (<code>UNIT_CONV</code> = volume ratio <code>3.785 L/gal</code> <strong>only</strong>!).<br/>• <code>PCT_INCL = 100 * OUT / (OUT + RTOTAL)</code> sets <code>OUT.ST</code> vs <code>GOOD_LIM</code> / <code>BAD_LIM</code>.<br/>• <code>LL1</code> (<code>LL</code>, never <code>LDLG</code>!): <code>GAIN = -(KL / KM)</code>, <code>LEAD_TIME = Tm</code>, <code>LAG_TIME = Td</code>, <code>DT1 = max(0, DT_dist - DT_manip)</code> into <code>PID/FF_VAL</code>.</td>
+        <td>Match <code>TIME_UNIT1 = Minutes (60)</code> to <code>L/min</code> (<code>Seconds</code> undercharges <code>60x</code>!); gate batch sign-off on <code>OUT.CV &gt;= Target AND OUT.ST &gt;= GOOD</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Batch <code>REQUEST</code> Codes, <code>ALARMS[1]</code> &amp; 2-Box NVM</strong><br/><span class="pill pill-off">Ch. 12 &amp; 15</span></td>
+        <td>• <code>40nn</code> Acquire, <code>42nn</code> Release (include in <code>STOP</code>/<code>ABORT</code>!), <code>52nn</code> Send Sync, <code>55nn</code> Wait Sync, <code>32nn..35nn</code> Prompts (<strong>only Batch Exec clears <code>REQUEST</code> to <code>0</code></strong>!).<br/>• <code>ALARMS[1]</code> 4-Tier Sort: <code>1. Unack &gt; Ack</code>, <code>2. Active &gt; Inact</code>, <code>3. Pri 15 &gt; 7</code>, <code>4. Newest</code>.<br/>• Cold-Restart NVM = <code>(Param ☑ Restore) AND (Module ☑ Restore)</code>.</td>
+        <td>Prompt transition MUST test <strong><code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code></strong>! Set Partial DL to <code>Preserve user-defined + critical</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 <div class="footer-note">
   <span>Emerson DeltaV Control Studio Memorization Reference • 100% Native DeltaV • Verified vs. Emerson FBR, CONFIG, Batch Tutorial, 7009, 7016, 7017, Live Training &amp; 41 PW_Neutralization Photos</span>
   <span>Companion to DeltaV_Study_Guide.pdf (v7.1) &amp; Visual Explorer (12 Lab EMs &amp; CMs / 38 Views • 48 Workshops / 197 Labs + 114-Drill Expression Forge)</span>
