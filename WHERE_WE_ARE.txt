@@ -100,10 +100,12 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
      = Controller pre-flight, & UMC_fp/UMC_dt Consolidated Unit Alarms)
    Guided Lab Runner (top-right '🎓 Lab Runner'): 48 workshops, 197 labs, 536
    auto-checked checkpoints (3 themed workshops per chapter across all 16
-   chapters Ch. 0 through Ch. 15 = 12 to 14 deep labs per chapter). Click
-   '⚡ Load Lab' before each lab: checkpoints only count for the loaded lab,
-   inspection checkpoints need a click on the named block, and '↺ Reset Checks'
-   clears saved progress. Deep links:
+   chapters Ch. 0 through Ch. 15 = 12 to 14 deep labs per chapter). Select a lab
+   from the second menu or its Open lab link in the Study Guide. Follow each
+   orange outline. Find control focuses the toolbar and Zoom to target centers
+   the diagram item. Why it matters links each result to its study section.
+   Reload Lab repeats a lab. Reset Checks clears the selected workshop.
+   Example lab link: index.html?ws=ws0a&lab=0a3. Workshop links:
    index.html?ws=ws0a, ws0b, ws0c, ws1, ws1b, ws1c, ws2, ws2b, ws2c, ws3, ws3b, ws3c, ws4, ws4b, ws4c, ws5, ws5b, ws5c, ws6, ws6b, ws6c, ws7, ws7b, ws8, ws9, ws9b, ws9c, ws10, ws10b, ws10c, ws11, ws11b, ws11c, ws12, ws12b, ws13, ws14, ws14b, ws14c, ws15, ws15b, ws15c, ws16, ws16b, ws16c, ws17, ws17b, ws17c.
    Wire Color Convention (Locked):
    - Solid/Bold Black (tinted Green/Red On-Line study aid) = real FBD wires
