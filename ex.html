@@ -589,6 +589,76 @@
       width: 100%;
     }
   }
+
+  /* First-Principles Controller Memory & Path Dissector + Chapter Deep-Dive Bridge */
+  .ex-dissect-card {
+    margin-top: 14px;
+    background: linear-gradient(180deg, #141833 0%, #0f172a 100%);
+    border: 1.5px solid #6d28d9;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .ex-dissect-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #334155;
+  }
+  .ex-dissect-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ddd6fe;
+  }
+  .ex-dissect-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ex-dd-link {
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 5px;
+    color: #ffffff;
+    background: #5b21b6;
+    border: 1px solid #a78bfa;
+  }
+  .ex-dd-link.sg {
+    background: #0f766e;
+    border-color: #2dd4bf;
+  }
+  .ex-dd-link:hover { filter: brightness(1.14); }
+  .ex-dissect-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .ex-dissect-item {
+    background: #09101f;
+    border: 1px solid #263449;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+  }
+  .ex-dissect-item.op { border-left-color: #f59e0b; }
+  .ex-dissect-item.ns { border-left-color: #22c55e; }
+  .ex-dissect-item code {
+    font-family: var(--mono);
+    color: #fde68a;
+    background: #1e293b;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
 </style>
 </head>
 <body>
@@ -3327,6 +3397,7 @@ function renderStage() {
   else if (app.mode === "build") renderBuildOrDebugMode(stage, false);
   else if (app.mode === "debug") renderBuildOrDebugMode(stage, true);
   else renderSandboxMode(stage);
+  if (typeof mountExMemoryDissector === "function") mountExMemoryDissector();
 }
 
 document.querySelectorAll("#modeNav .mode-btn").forEach(btn => {
@@ -3340,8 +3411,133 @@ document.querySelectorAll("#modeNav .mode-btn").forEach(btn => {
   });
 });
 
+
+function inferDrillChapter(drill) {
+  if (!drill || !drill.level) return 0;
+  const m = String(drill.level).match(/Ch\.\s*(\d+)/i);
+  if (m) return Math.max(0, Math.min(15, parseInt(m[1], 10)));
+  return 0;
+}
+
+function dissectDeltaVExpressionForStudy(rawExpr, kindHint) {
+  const txt = String(rawExpr || "").trim();
+  const items = [];
+  if (!txt) return items;
+
+  const quoted = [...txt.matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const seen = new Set();
+  quoted.forEach(q => {
+    if (seen.has(q)) return;
+    seen.add(q);
+    if (q.includes(":") && !q.startsWith("/") && !q.startsWith("^")) {
+      const [setName, stateName] = q.split(":");
+      items.push({
+        cls: "ns",
+        html: `<strong>Named-Set Constant:</strong> <code>'${q}'</code> — Set <code>${setName}</code>, State <code>${stateName}</code> (case-sensitive integer lookup in <code>DeltaV Explorer &gt; Setup &gt; Named Sets</code>).`
+      });
+      return;
+    }
+    let scopeDesc = "Block/Step-local parameter inside current container";
+    let body = q;
+    if (q.startsWith("//")) {
+      scopeDesc = "External System Tag (<code>//</code> searches top-level EM/CM/Phase namespace)";
+      body = q.slice(2);
+    } else if (q.startsWith("^/")) {
+      scopeDesc = "Enclosing Module-Relative Tag (<code>^/</code> stays inside THIS EM/CM or Subordinate CM)";
+      body = q.slice(2);
+    } else if (q.startsWith("/")) {
+      scopeDesc = "Container-Relative Tag (<code>/</code>)";
+      body = q.slice(1);
+    }
+    const dotIdx = body.lastIndexOf(".");
+    const pathPart = dotIdx > 0 ? body.slice(0, dotIdx) : body;
+    const extPart = dotIdx > 0 ? body.slice(dotIdx) : "(no field ext)";
+    const segs = pathPart.split("/").filter(Boolean);
+    const extExplain =
+      extPart === ".CV" ? "<code>.CV</code> = Current Value (32-bit float / int / enum)" :
+      extPart === ".ST" ? "<code>.ST</code> = 8-bit Quality Status integer (<code>0..63 Bad</code>, <code>64..127 Unc</code>, <code>128..255 Good</code>)" :
+      extPart === ".TARGET" ? "<code>.TARGET</code> = Requested operating mode (writable wish)" :
+      extPart === ".ACTUAL" ? "<code>.ACTUAL</code> = Active enforced mode (read-only law)" :
+      extPart === ".CST" ? "<code>.CST</code> = Cross-controller reference communication status" :
+      extPart === ".IGN" ? "<code>.IGN</code> = Batch Unit Phase alias ignore flag" :
+      `Field extension <code>${extPart}</code>`;
+    items.push({
+      cls: "path",
+      html: `<strong>Memory Address:</strong> <code>'${q}'</code><br/>• <strong>Scope:</strong> ${scopeDesc}<br/>• <strong>Hierarchy Slots:</strong> ${segs.map(s => "<code>" + s + "</code>").join(" / ")}<br/>• <strong>Field:</strong> ${extExplain}`
+    });
+  });
+
+  if (txt.includes(":=")) {
+    items.push({
+      cls: "op",
+      html: `<strong>Assignment Stamp (<code>:=</code>):</strong> Writes a new value into controller RAM (valid ONLY inside SFC Actions, <code>ACT</code> blocks, and <code>CALC</code> blocks — always terminated with <code>;</code>).`
+    });
+  }
+  if (/(?<![:<>!])=(?!=)/.test(txt)) {
+    items.push({
+      cls: "op",
+      html: `<strong>Equality Question (<code>=</code>):</strong> Compares two values and returns <code>TRUE</code> or <code>FALSE</code> without modifying memory (used in SFC Transitions and <code>CND</code> blocks; NO trailing semicolon).`
+    });
+  }
+  if (/\bGOOD\b/.test(txt)) {
+    const hasGe = />=\s*GOOD\b/.test(txt);
+    items.push({
+      cls: "ns",
+      html: hasGe
+        ? `<strong>Quality Guard (<code>&gt;= GOOD</code>):</strong> Tests status byte <code>&gt;= 128</code> so BOTH <code>GoodNonCascade (128..191)</code> and <code>GoodCascade (192..255)</code> pass!`
+        : `<strong>Quality Constant (<code>GOOD = 128</code>):</strong> Watch out — bare <code>= GOOD</code> rejects healthy <code>GoodCascade (192..255)</code> signals! Prefer <code>&gt;= GOOD</code>.`
+    });
+  }
+  return items;
+}
+
+function mountExMemoryDissector() {
+  const stage = document.getElementById("stageArea");
+  if (!stage) return;
+  let ch = 0;
+  let exprToInspect = "";
+  if (app.mode === "decode") {
+    const d = DECODE_DRILLS[app.idx.decode];
+    ch = inferDrillChapter(d);
+    exprToInspect = (d.tokens || []).map(t => t.t).join(" ");
+  } else if (app.mode === "build") {
+    const d = BUILD_DRILLS[app.idx.build];
+    ch = inferDrillChapter(d);
+    exprToInspect = app.draft && app.draft.trim() ? app.draft : (d.canonical || "");
+  } else if (app.mode === "debug") {
+    const d = DEBUG_DRILLS[app.idx.debug];
+    ch = inferDrillChapter(d);
+    exprToInspect = app.draft && app.draft.trim() ? app.draft : (d.buggy || "");
+  } else {
+    ch = 11;
+    exprToInspect = app.sandboxExpr || "";
+  }
+
+  const items = dissectDeltaVExpressionForStudy(exprToInspect);
+  let card = document.getElementById("exMemoryDissector");
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "exMemoryDissector";
+    card.className = "ex-dissect-card";
+    stage.appendChild(card);
+  }
+  card.innerHTML = `
+    <div class="ex-dissect-head">
+      <span class="ex-dissect-title">🔬 First-Principles Controller Memory Dissector (Chapter ${ch})</span>
+      <div class="ex-dissect-links">
+        <a class="ex-dd-link" href="index.html?dd=${ch}" target="_blank">🎬 Open Ch. ${ch} Scan Debugger in Simulator ↗</a>
+        <a class="ex-dd-link sg" href="DeltaV_Study_Guide.html#study-ch${ch}-deep" target="_blank">📘 Open Ch. ${ch} Deep-Dive in Study Guide ↗</a>
+      </div>
+    </div>
+    <div class="ex-dissect-grid">
+      ${items.length ? items.map(it => `<div class="ex-dissect-item ${it.cls}">${it.html}</div>`).join("") : '<div class="ex-dissect-item">Type or select a DeltaV expression above to dissect its controller memory structs, scope prefix, field extension, and operator physics live.</div>'}
+    </div>
+  `;
+}
+
 updateHeaderStats();
 renderStage();
+document.getElementById("stageArea").addEventListener("input", () => { if (typeof mountExMemoryDissector === "function") mountExMemoryDissector(); });
 </script>
 </body>
 </html>
