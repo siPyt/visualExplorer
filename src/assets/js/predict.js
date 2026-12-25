@@ -138,12 +138,14 @@
     $("worked").replaceChildren();
     order.forEach((source, i) => {
       const expected = current.key[source];
-      const correct = Number(data.get("case" + i)) === expected;
+      const picked = Number(data.get("case" + i));
+      const correct = picked === expected;
       if (correct) hits++;
       const block = element("div", "", correct ? "match" : "miss");
       const name = i ? "B" : "A";
-      block.append(element("strong", `${correct ? "✓" : "Recheck"} ${name} · ${current.choices[expected]}`),
-        element("p", current.trace[source]));
+      block.append(element("strong", `${correct ? "✓" : "Recheck"} ${name} · ${current.change[source + 1]}`));
+      if (!correct) block.append(element("p", "You chose “" + current.choices[picked] + "”"));
+      block.append(element("p", "Result · " + current.choices[expected]), element("p", current.trace[source]));
       $("worked").append(block);
     });
     const clear = rightRule && hits === 2 && !$("guess").checked;
@@ -166,6 +168,8 @@
       + (clear ? "" : " Saved for review.");
     $("code").hidden = !current.code;
     $("code").textContent = current.code || "";
+    $("pathNote").hidden = !current.pathNote;
+    $("pathNote").textContent = current.pathNote || "";
     $("follow").textContent = current.follow;
     $("answer").textContent = current.answer;
     $("probe").hidden = current.id !== "probe";

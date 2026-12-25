@@ -1,5 +1,16 @@
 # Change history
 
+## 2026.12.25-00004 · December 25, 2026
+
+Aligned the AI001 prediction with the block output path in the Inspector and
+explained the module path in the handover worksheet. Show each reading, missed
+choice and actual result together. Preserved tenths on all three tank controls.
+Verified all nine presets, the four worksheet readings, and a two-tab review retry.
+
+Parent revision `d4f6fe7`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00003 · December 25, 2026
 
 Fixed interrupted mouse drags and keyboard focus on the five Math & Coach sliders.

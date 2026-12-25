@@ -235,6 +235,10 @@
     accent-color: #38bdf8;
     cursor: pointer;
   }
+  /* Keep the status selector in place when DISCHARGE changes to HOLD. */
+  #pwStatusPill { min-width: 102px; text-align: center; }
+  #pwEqLvlSlider, #pwTrtLvlSlider { width: 90px; }
+  #pwPhLbl { min-width: 4ch; }
   .state-pill {
     padding: 3px 8px;
     border-radius: 999px;
@@ -2392,14 +2396,14 @@
   </div>
 
   <div class="sim-group">
-    <span class="sim-label">LI001 (EQ)</span>
-    <input type="range" id="pwEqLvlSlider" class="wt-slider" min="5" max="95" step="1" value="36" />
-    <span id="pwEqLvlLbl" style="font-family:monospace;font-weight:700;">36%</span>
-    <span class="sim-label" style="margin-left:5px;">LI002 (Neut)</span>
-    <input type="range" id="pwTrtLvlSlider" class="wt-slider" min="5" max="95" step="1" value="85" />
-    <span id="pwTrtLvlLbl" style="font-family:monospace;font-weight:700;">85%</span>
-    <span class="sim-label" style="margin-left:5px;">pH (SP=8)</span>
-    <input type="range" id="pwPhSlider" class="wt-slider" min="3.0" max="12.5" step="0.2" value="7.8" />
+    <label for="pwEqLvlSlider" class="sim-label">LI001 (EQ)</label>
+    <input type="range" id="pwEqLvlSlider" class="wt-slider" min="5" max="95" step="0.1" value="35.6" />
+    <span id="pwEqLvlLbl" style="font-family:monospace;font-weight:700;">35.6%</span>
+    <label for="pwTrtLvlSlider" class="sim-label" style="margin-left:5px;">LI002 (Neut)</label>
+    <input type="range" id="pwTrtLvlSlider" class="wt-slider" min="5" max="95" step="0.1" value="85.3" />
+    <span id="pwTrtLvlLbl" style="font-family:monospace;font-weight:700;">85.3%</span>
+    <label for="pwPhSlider" class="sim-label" style="margin-left:5px;">pH (SP=8)</label>
+    <input type="range" id="pwPhSlider" class="wt-slider" min="3.0" max="12.5" step="0.1" value="7.8" />
     <span id="pwPhLbl" style="font-family:monospace;font-weight:700;">7.8</span>
     <label for="pwProbeQuality" class="sim-label">AI001 status</label>
     <select id="pwProbeQuality" class="sim-select" title="Change only the discharge probe status. The treatment average is independent.">
@@ -17126,9 +17130,9 @@ function render() {
       b.classList.toggle("selected-cmd", b.dataset.pwcmd === pw.activeCmd);
     });
     document.getElementById("pwEqLvlSlider").value = state.pwEqLvl;
-    document.getElementById("pwEqLvlLbl").textContent = `${state.pwEqLvl.toFixed(0)}%`;
+    document.getElementById("pwEqLvlLbl").textContent = `${state.pwEqLvl.toFixed(1)}%`;
     document.getElementById("pwTrtLvlSlider").value = state.pwTrtLvl;
-    document.getElementById("pwTrtLvlLbl").textContent = `${state.pwTrtLvl.toFixed(0)}%`;
+    document.getElementById("pwTrtLvlLbl").textContent = `${state.pwTrtLvl.toFixed(1)}%`;
     document.getElementById("pwPhSlider").value = state.pwPh;
     document.getElementById("pwPhLbl").textContent = `${state.pwPh.toFixed(1)}`;
     document.getElementById("pwProbeQuality").value = state.pwProbeBad ? "bad" : "good";
@@ -17158,7 +17162,7 @@ function render() {
       ? `${pw.failMsg} → MONITOR triggered COMMAND_00000 (HOLD via ${pw.holdBranch})!`
       : `3WT-0001-NEUT (${pw.pill}): Explore Tabs 1–5 — clickable SFC step X-Ray, 19 DEV cards, 5-way MONITOR, Mask=47 & 9-Stage Batch Cycle!`;
     document.getElementById("diagText").textContent = state.notice || defPwMsg;
-    document.getElementById("diagMetrics").textContent = `A_PV: ${pw.activeCmd} | HOLD_REQ: ${pw.holdReq} | LI001: ${state.pwEqLvl.toFixed(0)}% | LI002: ${state.pwTrtLvl.toFixed(0)}% | pH: ${state.pwPh.toFixed(1)}`;
+    document.getElementById("diagMetrics").textContent = `A_PV: ${pw.activeCmd} | HOLD_REQ: ${pw.holdReq} | LI001: ${state.pwEqLvl.toFixed(1)}% | LI002: ${state.pwTrtLvl.toFixed(1)}% | pH: ${state.pwPh.toFixed(1)}`;
 
     if (state.tab === "pw1") renderPwTab1(vp, pw);
     else if (state.tab === "pw2") renderPwTab2(vp, pw);

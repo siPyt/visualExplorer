@@ -138,7 +138,11 @@ function exercisePredictions(check) {
   pick("why", "trap");
   submit();
   check(get(".miss") && get("#review").textContent === "Review (1)", "Missed pair");
-  check(!get("#probe").hidden && get("#code").textContent.includes("/PV.ST"), "Probe trace");
+  check(!get("#probe").hidden && get("#code").textContent.includes("/AI1/OUT.ST") &&
+    get("#parameter").textContent.includes("/AI1/OUT.ST"), "Inspector path");
+  check(get("#pathNote").textContent.includes("AI001/PV.ST") && !get("#pathNote").hidden, "Worksheet path");
+  check(get(".miss strong").textContent.includes("Bad") && get(".miss").textContent.includes("You chose") &&
+    get(".miss").textContent.includes("H4000"), "Review missed reading and actual result");
   check(!get("#worksheet").hidden && get("#worksheet").hash === "#study-11-predict", "Handover");
   get("#review").click();
   check(get("#catalog").childElementCount === 1, "Filter");
@@ -154,6 +158,8 @@ function exercisePredictions(check) {
     if (guess) get("#guess").click();
     submit();
     check(!get("#result").hidden && !get(".miss"), "Incorrect grade " + item.lab);
+    check(get("#pathNote").hidden === !item.pathNote, "Stale note " + item.lab);
+    check(get("#worked strong").textContent.includes(item.change[first + 1]), "Reading order " + item.lab);
     get("summary").click();
     check(get("#transfer").open && fits(), "Transfer " + item.lab);
     check(get("#lab").href.endsWith("&lab=" + item.lab), "Lab route " + item.lab);
@@ -278,18 +284,38 @@ test("coach matches all lab and clinic definitions, including reset and replay",
     document.querySelector("[data-mcjumpws]").click();
     check(state.activeLabId === "0a1", "Jump to first open lab");
     document.querySelector("#btnCloseLabRunner").click();
+  });
+});
+
+test("Chapter 11 controls reproduce all nine stages and the four handover readings", () => {
+  browserTest("index.html", check => {
     applyDeepDivePreset("ch11_neutral_ok", 11);
+    for (let stage = 0; stage < 9; stage++) {
+      applyPwCycleStage(stage);
+      render();
+      for (const id of ["pwPh", "pwEqLvl", "pwTrtLvl"]) {
+        const input = document.getElementById(id + "Slider");
+        const label = document.getElementById(id + "Lbl");
+        check(input.valueAsNumber === state[id] && parseFloat(label.textContent) === state[id],
+          "Rounding in " + id + " at stage " + (stage + 1));
+      }
+    }
+    applyPwCycleStage(6);
     const select = document.querySelector("#pwProbeQuality");
-    for (const [ph, status, trip] of [[6, "good", false], [10, "good", false],
-      [10.8, "good", true], [5.8, "good", true], [8, "bad", true], [8, "good", false]]) {
-      state.pwPh = ph;
+    const slider = document.querySelector("#pwPhSlider");
+    for (const [ph, status, trip] of [[8, "good", false], [8, "bad", true],
+      [10, "good", false], [10.8, "good", true], [5.9, "good", true],
+      [6, "good", false], [10.1, "good", true], [8, "good", false]]) {
+      slider.value = ph;
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
       select.value = status;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       const pw = computePwNeutDerived();
+      check(state.pwPh === ph && state.pwProbeBad === (status === "bad"), "Applied " + ph + " " + status);
       check(pw.cnd3PhOut === trip && pw.p02Run !== trip, "pH " + ph + " " + status);
       check(trip ? pw.holdBranch === "H4000" && pw.activeCmd === "HOLD" &&
         pw.xv05Pos === "RECIRC" : pw.xv05Pos === "DRAIN", "Branch or diverter");
-      check(document.querySelector(".cs-expr-tree").innerText.includes("OUT.ST"), "Third test");
+      check(document.querySelector(".cs-expr-tree").innerText.includes("AI001/AI1/OUT.ST"), "Third test");
     }
     state.pwProbeBad = true;
     applyPwCycleStage(6);
