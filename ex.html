@@ -1466,6 +1466,121 @@ const DECODE_DRILLS = [
     ],
     takeaway: "Always confirm isolation valves CLOSED before posting 42nn Release (never write 0 directly to REQUEST.CV!), search Unit Aliases (#ALIAS#) with F3 Find, and verify Use default value from library object (Batch Tutorial p. 16) when propagating Class updates!"
   }
+  /* BEGIN_V75_DECODE_DRILLS */
+  ,
+  {
+    id: "d39",
+    level: "Decode 39 • Idempotent Mid-Batch Tare Latch Across HOLD & From-Start Restart (Ch. 5.1.2 & Batch Tutorial p. 64)",
+    title: "Guarding START_WT With TARE_CAPTURED So Mid-Batch Restarts Never Overfill (+200 kg Trap)",
+    context: "Found inside Step S10_CHARGE_OPEN Action A1 [P] of EM_TANK_CHARGE / EPH_CHARGE_TANK (Section 5.1.2)",
+    tokens: [
+      { t: "IF (NOT '^/TARE_CAPTURED.CV') THEN", cls: "tok-op", tip: "Checks batch-scoped boolean latch TARE_CAPTURED (reset to FALSE only in S0_IDLE before batch start) so re-entering S10 after a mid-batch HOLD never overwrites the original tare!" },
+      { t: "'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';", cls: "tok-path", tip: "Captures the pre-charge vessel gross weight (e.g., 100.0 kg heel) into START_WT strictly once per batch." },
+      { t: "'^/TARE_CAPTURED.CV' := TRUE; END_IF;", cls: "tok-num", tip: "Locks out subsequent tare overwrites until S30_COMPLETE / S0_IDLE resets TARE_CAPTURED := FALSE for the next batch!" }
+    ],
+    question: "A 500 kg charge starts at 100 kg heel, trips into HELD at 300 kg gross (200 kg added), and restarts From Start back through S10. What happens WITH vs. WITHOUT the TARE_CAPTURED guard?",
+    options: [
+      { text: "With TARE_CAPTURED = TRUE, S10 skips re-taring so START_WT stays 100 kg and charging stops accurately at 600 kg gross; without it, S10 overwrites START_WT := 300 kg and pumps a full 500 kg more to 800 kg (+200 kg overflow)!", ok: true },
+      { text: "Without TARE_CAPTURED, DeltaV automatically restores START_WT from historian archives during RESTART_LOGIC.", ok: false },
+      { text: "TARE_CAPTURED forces CM_TANK_WT/AI1 into MAN mode during HELD.", ok: false },
+      { text: "END_IF without an ELSE clause causes Control Studio to reset START_WT to 0.0 kg on Scan 2.", ok: false }
+    ],
+    takeaway: "Every batch tare snapshot must be guarded by a batch-scoped boolean latch (TARE_CAPTURED) cleared only in IDLE/COMPLETE so mid-batch HOLD and From-Start restarts cannot shift the zero reference!"
+  },
+  {
+    id: "d40",
+    level: "Decode 40 • Canceling Stored [S] Actions & Step-Scoped Pulse Confirmations (Ch. 4.1.1–4.1.2 & CONFIG pp. 84–86)",
+    title: "Checking Step-Scoped CONFIRM_FAIL and Verifying a Prior Stored [S] Action Was Cleared",
+    context: "Transition expression guarding S20_TRIM_CLOSE after S0_IDLE used Pulse Confirm and S10 used a Stored [S] auxiliary action (Section 4.1)",
+    tokens: [
+      { t: "('S0_IDLE/CONFIRM_FAIL.CV' = FALSE)", cls: "tok-path", tip: "Per CONFIG p. 86, Pulse Confirmation parameters (PENDING_CONFIRMS, FAILED_CONFIRMS, CONFIRM_FAIL) live on the SFC Step itself ('S0_IDLE/...'), NEVER at EM root '^/'!" },
+      { t: "AND ('S10_CHARGE_OPEN/A2/ACTIVE.CV' = FALSE)", cls: "tok-path", tip: "Because a Stored [S] action keeps executing every scan even after leaving S10, verifying 'S10_CHARGE_OPEN/A2/ACTIVE.CV' = FALSE proves S20 explicitly terminated Action A2!" }
+    ],
+    question: "Why does writing '^/CONFIRM_FAIL.CV' fail compilation, and what happens in S20 if S10 Action A2 had qualifier [S] (Stored) and nobody wrote 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE; (or matching [R])?",
+    options: [
+      { text: "CONFIRM_FAIL belongs to the specific SFC Step object ('S0_IDLE/CONFIRM_FAIL.CV'), not the EM root; and a Stored [S] action keeps ACTIVE.CV = TRUE across step transitions, continuing to execute its assignment every scan inside S20 until reset!", ok: true },
+      { text: "Stored [S] actions automatically clear ACTIVE.CV to FALSE whenever the step timer exceeds 5.0 seconds.", ok: false },
+      { text: "CONFIRM_FAIL lives inside the downstream DC1 function block rather than the SFC step.", ok: false },
+      { text: "ACTIVE.CV is read-only and can only be cleared by rebooting the S-series controller.", ok: false }
+    ],
+    takeaway: "Step confirmation attributes are step-scoped ('STEP_NAME/CONFIRM_FAIL.CV'), and Stored [S] actions persist across steps until reset by [R] or 'STEP_NAME/ACTION_NAME/ACTIVE.CV' := FALSE; (CONFIG pp. 84–86)!"
+  },
+  {
+    id: "d41",
+    level: "Decode 41 • XFR1 SELECTOR Worse-Status Propagation & AI1 AUTO Mode Truth (Ch. 2.4.1, Ch. 8.1.3 & FBR p. 454)",
+    title: "Preventing Frozen Manual AI1 Overrides and Bad XFR1 Selector Status From Corrupting Setpoints",
+    context: "Continuous Pattern 4 PERM_READY diagnostic expression inside EM_TANK_CHARGE (Sections 2.4.1 & 8.1.3)",
+    tokens: [
+      { t: "('//CM_TANK_WT/AI1/MODE.ACTUAL' = AUTO)", cls: "tok-mode", tip: "In MAN mode on AI1, FIELD_VAL.CV and PV.CV still follow the live 4-20 mA wire, while OUT.CV freezes at whatever number was typed — checking MODE.ACTUAL = AUTO proves OUT.CV tracks live weight!" },
+      { t: "AND ('^/XFR1/SELECTOR.ST' >= GOOD)", cls: "tok-st", tip: "Per FBR p. 454, if XFR1/SELECTOR has Bad status, XFR1 forces XFR1/OUT.ST to BAD even when both analog inputs IN_1 and IN_2 are 100% GOOD!" },
+      { t: "AND ('^/XFR1/OUT.ST' >= GOOD)", cls: "tok-st", tip: "Confirms the selected target setpoint leaving XFR1 carries Good quality (128..255) before enabling T0_START." }
+    ],
+    question: "During loop checkout, CM_TANK_WT has 8.0 mA on the wire (1,250 kg), an engineer left AI1 in MAN typed at 3,000 kg, and USE_RECIPE feeding XFR1/SELECTOR has Bad status while RECIPE_WT and LOCAL_WT are both Good. What do AI1 and XFR1 output?",
+    options: [
+      { text: "AI1 shows FIELD_VAL.CV = 25.0% and PV.CV = 1250.0 kg, yet AI1/OUT.CV reports 3000.0 kg (Good Constant); meanwhile XFR1 forces XFR1/OUT.ST = BAD because SELECTOR.ST propagates onto XFR1/OUT.ST (FBR p. 454)!", ok: true },
+      { text: "AI1/FIELD_VAL.CV freezes at 60.0% in MAN mode while XFR1 ignores SELECTOR.ST and outputs Good status.", ok: false },
+      { text: "AI1 sheds to Out of Service (OS) and XFR1 averages IN_1 and IN_2.", ok: false },
+      { text: "AI1/OUT.CV tracks 1250.0 kg in MAN mode because MAN only affects PV.CV.", ok: false }
+    ],
+    takeaway: "Always check AI1/MODE.ACTUAL = AUTO so a forgotten MAN calibration override cannot feed fake engineering values downstream, and ensure XFR1/SELECTOR carries Good status!"
+  },
+  {
+    id: "d42",
+    level: "Decode 42 • Real Plant PCSD OPR_CMD_MASK=47 Bitmask & Sentinel SM_BYPASS Audit (Ch. 11.1.2 & Ch. 11.5)",
+    title: "Verifying Operator Manual DISCHARGE Lockout (Bit 4 = 0) and Active Device Sentinel Monitoring on 3WT-0001-NEUT",
+    context: "Supervisory environmental compliance check on real plant Process Waste Neutralization EM 3WT-0001-NEUT (Sections 11.1.2 & 11.5)",
+    tokens: [
+      { t: "('//3WT-0001-NEUT/OPR_CMD_MASK.CV' = 47)", cls: "tok-num", tip: "Binary 101111 = 1(OFF) + 2(IDLE) + 4(TRANSFER) + 8(TREAT) + 32(HOLD) = 47 — deliberately omits bit 4 (16 = DISCHARGE) so operators cannot manually click DISCHARGE bypassing automated EPA pH proof!" },
+      { t: "AND ('//3WT-0001-NEUT/MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV' = FALSE)", cls: "tok-path", tip: "Confirms the master Sentinel Monitor bypass inside the PCSD MONITOR composite is FALSE so pump P02 and valve XV05 readback faults actively trigger HOLD!" }
+    ],
+    question: "What immediate plant hazard is created if someone changes 3WT-0001-NEUT/OPR_CMD_MASK.CV from 47 to 63 while leaving SM_BYPASS.CV = TRUE after maintenance?",
+    options: [
+      { text: "63 (binary 111111) adds bit 4 (+16), unlocking manual operator DISCHARGE on the faceplate without automated pH window verification, while SM_BYPASS = TRUE blinds SENTINEL_MONITOR to failed valve/pump readbacks during discharge!", ok: true },
+      { text: "63 locks out all six operator commands on the faceplate and forces 3WT-0001-NEUT into Out of Service.", ok: false },
+      { text: "47 enables only TRANSFER and DISCHARGE while locking out OFF and HOLD.", ok: false },
+      { text: "SM_BYPASS = TRUE forces 3WT-0001-AIC002 PID1 into 50.0% safe neutral deadband.", ok: false }
+    ],
+    takeaway: "In PCSD _EM_CMD32_140 modules, OPR_CMD_MASK bit weights control which buttons operators can manually trigger on the faceplate (47 hides bit-4 DISCHARGE = 16), and SM_BYPASS must always be verified FALSE before returning to service!"
+  },
+  {
+    id: "d43",
+    level: "Decode 43 • Modern PCSD EDC1 Multi-State Command Bitmask (CMD_D = 12) & DCC1 First-Out Check (Ch. 13.2 & Course 7017 p. 268)",
+    title: "Decoding Binary State-Bit Encoding on Enhanced Device Control Agitator CM_AGIT_403",
+    context: "Evaluating permitted active running speeds and clean interlock latch status on two-speed PCSD agitator CM_AGIT_403 (Section 13.2)",
+    tokens: [
+      { t: "('//CM_AGIT_403/EDC1/CMD_D.CV' = 12)", cls: "tok-num", tip: "EDC state bitmasks assign bit weight 2^n to State n: 12 = 4 (2^2 = State 2 SLOW) + 8 (2^3 = State 3 FAST), indicating both running speeds are enabled in the bitmask!" },
+      { t: "AND ('//CM_AGIT_403/DCC1/FIRST_OUT.CV' = 0)", cls: "tok-path", tip: "Confirms companion Discrete Cause & Interlock block DCC1 has zero latched first-out trip causes active." },
+      { t: "AND ('//CM_AGIT_403/EDC1/MODE.ACTUAL' = CAS)", cls: "tok-mode", tip: "Confirms EDC1 is actively controlled by upstream supervisory cascade commands rather than locked in LO or MAN." }
+    ],
+    question: "A junior technician sees '//CM_AGIT_403/EDC1/CMD_D.CV' = 12 in Parameter View and asks why a 3-state agitator (STOP, SLOW, FAST) is requesting 'State 12'. How do you explain 12?",
+    options: [
+      { text: "EDC bitmask parameters encode each state n as binary bit 2^n — decimal 12 is binary 01100 (2^2 = 4 for State 2 SLOW plus 2^3 = 8 for State 3 FAST), NOT 'State 12'!", ok: true },
+      { text: "12 means EDC1 has tripped 12 consecutive times since the last controller download.", ok: false },
+      { text: "12 is the 4-20 mA analog speed current in milliamps sent to the VFD.", ok: false },
+      { text: "12 indicates EDC1 is in Out of Service mode waiting for 12 seconds of purge.", ok: false }
+    ],
+    takeaway: "Always convert PCSD bitmask integers (CMD_D, PERM_OPT, OPR_CMD_MASK, BFI OUT_INT) to binary bit weights (1, 2, 4, 8, 16, 32) instead of reading the decimal integer as a sequential state number!"
+  },
+  {
+    id: "d44",
+    level: "Decode 44 • Batch Totalizer Mid-Batch Reset Audit (N_RESET = 1) & Integrator Sample Quality (Ch. 14.2 & FBR p. 333)",
+    title: "Proving Zero Mid-Batch Totalizer Resets Occurred Before Recording Batch Custody Volume",
+    context: "End-of-charge verification transition inside two-stage metering Equipment Module EM_FLOW_TOT (Section 14.2)",
+    tokens: [
+      { t: "('^/TOTAL_FLOW_1/INT1/OUT_TRIP.CV' = TRUE)", cls: "tok-path", tip: "Confirms INT1 accumulated volume reached final target STOTAL (185.0 L) after passing OUT_PTRIP dribble switchover." },
+      { t: "AND ('^/TOTAL_FLOW_1/INT1/OUT.ST' >= GOOD)", cls: "tok-st", tip: "Confirms the percentage of Good flowmeter samples during integration stayed at or above PCT_INCL so integrated total quality is Good!" },
+      { t: "AND ('^/TOTAL_FLOW_1/INT1/N_RESET.CV' = 1)", cls: "tok-num", tip: "N_RESET increments every time RESET_IN pulses — equaling 1 proves INT1 was reset ONLY once at pre-batch start and never wiped mid-batch during a HOLD!" }
+    ],
+    question: "Why does checking '^/TOTAL_FLOW_1/INT1/N_RESET.CV' = 1 alongside 'INT1/OUT.ST' >= GOOD catch two of the worst batch metering bugs before a bad batch moves downstream?",
+    options: [
+      { text: "If HOLD_LOGIC accidentally pulsed RESET_IN mid-batch, N_RESET increments to 2+ (catching the +140 L double-charge bug!), and if flowmeter .ST dropped Bad below PCT_INCL threshold during the fill, INT1/OUT.ST drops below GOOD!", ok: true },
+      { text: "N_RESET = 1 sets INT1/TIME_UNIT to Minutes automatically.", ok: false },
+      { text: "N_RESET counts how many minutes the dribble valve stayed open.", ok: false },
+      { text: "OUT.ST >= GOOD resets RTOTAL back to 0.0 L at the end of every scan.", ok: false }
+    ],
+    takeaway: "Verify INT1/TIME_UNIT matches flowmeter engineering units, gate batch completion on INT1/OUT.ST >= GOOD, and audit INT1/N_RESET.CV to guarantee zero mid-batch totalizer resets!"
+  }
+  /* END_V75_DECODE_DRILLS */
 ];
 
 // MODE 2: FORGE BUILDER (Write or Tap-Build real DeltaV Expressions)
@@ -1968,6 +2083,66 @@ const BUILD_DRILLS = [
     canon: "'//CM_RATIO/RTO1/SP.CV' := 0.25;",
     validate: (norm) => norm === "'//cm_ratio/rto1/sp.cv':=0.25"
   }
+  /* BEGIN_V75_BUILD_DRILLS */
+  ,
+  {
+    id: "b41",
+    level: "Forge 41 • Explicitly Canceling a Stored [S] Step Action (Ch. 4.1.1 & CONFIG pp. 84–85)",
+    kind: "assign",
+    title: "Terminate S10_CHARGE_OPEN Stored Action A2 Upon Entering S20_TRIM_CLOSE",
+    prompt: "Step S10_CHARGE_OPEN launched an auxiliary action A2 with qualifier [S] (Stored), which keeps executing every scan after S10 deactivates. Inside S20_TRIM_CLOSE, write the assignment setting 'S10_CHARGE_OPEN/A2/ACTIVE.CV' to FALSE.",
+    hint: "'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;",
+    chips: ["'S10_CHARGE_OPEN/A2/ACTIVE.CV'", "'^/ACTIVE.CV'", ":=", "FALSE;", "TRUE;", "="],
+    canon: "'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;",
+    validate: (norm) => norm === "'s10_charge_open/a2/active.cv':=false" || norm === "'s10_charge_open/a2/active.cv':=0"
+  },
+  {
+    id: "b42",
+    level: "Forge 42 • Setting Unit Alias Ignore (.IGN) Without Pound Signs (Ch. 5.0 & Course 7016 p. 74)",
+    kind: "assign",
+    title: "Mark Optional Phase Alias Definition CHARGE_EM Ignored on Units Without a Dedicated Weigh Tank",
+    prompt: "Per Course 7016 p. 74 (Section 5.0), when a Unit Phase class runs on a unit that omits optional alias CHARGE_EM, you must set .IGN := TRUE on the Alias Definition object itself ('/CHARGE_EM.IGN', NO # pound signs!). Write that assignment.",
+    hint: "'/CHARGE_EM.IGN' := TRUE;",
+    chips: ["'/CHARGE_EM.IGN'", "'//#CHARGE_EM#.IGN'", ":=", "TRUE;", "FALSE;", "="],
+    canon: "'/CHARGE_EM.IGN' := TRUE;",
+    validate: (norm) => norm === "'/charge_em.ign':=true" || norm === "'/charge_em.ign':=1"
+  },
+  {
+    id: "b43",
+    level: "Forge 43 • Locking Out Raw Manual DISCHARGE With OPR_CMD_MASK = 47 (Ch. 11.1.2)",
+    kind: "assign",
+    title: "Configure 3WT-0001-NEUT Faceplate Bitmask to Hide Manual DISCHARGE (Bit 4 = 16)",
+    prompt: "Inside initialization logic of 3WT-0001-NEUT, write the assignment stamping decimal 47 (binary 101111: OFF=1 + IDLE=2 + TRANSFER=4 + TREAT=8 + HOLD=32, omitting DISCHARGE=16) into '^/OPR_CMD_MASK.CV'.",
+    hint: "'^/OPR_CMD_MASK.CV' := 47;",
+    chips: ["'^/OPR_CMD_MASK.CV'", "'^/A_COMMAND.CV'", ":=", "47;", "63;", "="],
+    canon: "'^/OPR_CMD_MASK.CV' := 47;",
+    validate: (norm) => norm === "'^/opr_cmd_mask.cv':=47"
+  },
+  {
+    id: "b44",
+    level: "Forge 44 • Programmatic Alarm Acknowledge via .F_MACK (Ch. 12.1.1)",
+    kind: "assign",
+    title: "Acknowledge FIC_101/PID1 High Alarm Cleanly Without Disabling F_ENAB",
+    prompt: "Write the Structured Text assignment that programmatically acknowledges '//FIC_101/PID1/HI_ALM' by stamping 1 into its '.F_MACK' field (never set '.F_ENAB' to 0, which suppresses the alarm into Not-in-Use!).",
+    hint: "'//FIC_101/PID1/HI_ALM.F_MACK' := 1;",
+    chips: ["'//FIC_101/PID1/HI_ALM.F_MACK'", "'//FIC_101/PID1/HI_ALM.F_ENAB'", ":=", "1;", "0;", "="],
+    canon: "'//FIC_101/PID1/HI_ALM.F_MACK' := 1;",
+    validate: (norm) => norm === "'//fic_101/pid1/hi_alm.f_mack':=1"
+  },
+  {
+    id: "b45",
+    level: "Forge 45 • Race-Free 3401 Operator Prompt Handshake Gate (Ch. 15.3 & Batch Tutorial p. 92)",
+    kind: "cond",
+    title: "Wait for Batch Executive to Clear REQUEST.CV = 0 Before Reading PROMPT_BOOL.CV = 1",
+    prompt: "Step S20 just posted '^/REQUEST.CV' := 3401; to ask the operator a Yes/No prompt. Write the transition condition that FIRST proves Batch Executive finished the handshake ('^/REQUEST.CV' = 0) AND THEN checks that the operator answered Yes ('^/PROMPT_BOOL.CV' = 1).",
+    hint: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    chips: ["('^/REQUEST.CV' = 0)", "AND", "('^/PROMPT_BOOL.CV' = 1)", "('^/REQUEST.CV' = 3401)", "OR"],
+    canon: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    validate: (norm) =>
+      norm === "('^/request.cv'=0)and('^/prompt_bool.cv'=1)" ||
+      norm === "'^/request.cv'=0and'^/prompt_bool.cv'=1"
+  }
+  /* END_V75_BUILD_DRILLS */
 ];
 
 // MODE 3: SPOT & FIX THE BUG (2 AM Plant Debugger)
@@ -2434,6 +2609,71 @@ const DEBUG_DRILLS = [
     canon: "'^/REQUEST.CV' := 4215;",
     validate: (norm) => norm === "'^/request.cv':=4215"
   }
+  /* BEGIN_V75_DEBUG_DRILLS */
+  ,
+  {
+    id: "x37",
+    level: "Bug Hunt 37 • Exact '= GOOD' Fails When XFR1/SELECTOR Carries GoodCascade Status (Ch. 0.6 & Ch. 2.4.1)",
+    kind: "cond",
+    title: "PERM_READY Drops FALSE Whenever Cascade Selector Carries Status 200 (GoodCascade)!",
+    symptom: "An engineer added a status guard on XFR1/SELECTOR.ST, but wrote '= GOOD' (exact equality against 128). Whenever an upstream supervisory block feeds GoodCascade (200) onto SELECTOR, this check turns FALSE and locks out EM_TANK_CHARGE! Fix the operator so all Good substatuses (128..255) pass.",
+    buggy: "'^/XFR1/SELECTOR.ST' = GOOD",
+    whyBug: "GOOD equals 128 (GoodNonCascade), whereas GoodCascade statuses sit in 192..255 (e.g., 200). Always test '.ST >= GOOD' so every Good quality byte evaluates TRUE!",
+    chips: ["'^/XFR1/SELECTOR.ST'", ">=", "=", "GOOD", "BAD"],
+    canon: "'^/XFR1/SELECTOR.ST' >= GOOD",
+    validate: (norm) => norm === "'^/xfr1/selector.st'>=good"
+  },
+  {
+    id: "x38",
+    level: "Bug Hunt 38 • Pulse Confirm Parameter Checked at EM Root '^/' Instead of Step Scope! (Ch. 4.1.2 & CONFIG p. 86)",
+    kind: "cond",
+    title: "Control Studio Rejects '^/CONFIRM_FAIL.CV' on Step S0_IDLE Transition!",
+    symptom: "After enabling Pulse Action Confirmation on Step S0_IDLE, a programmer wrote '^/CONFIRM_FAIL.CV' = FALSE on T0_START, and Control Studio rejected the path because CONFIRM_FAIL does not exist at the EM root! Scope CONFIRM_FAIL to Step S0_IDLE.",
+    buggy: "'^/CONFIRM_FAIL.CV' = FALSE",
+    whyBug: "Per CONFIG Reference p. 86 (Section 4.1.2), PENDING_CONFIRMS, FAILED_CONFIRMS, and CONFIRM_FAIL belong to the SFC Step object itself ('S0_IDLE/CONFIRM_FAIL.CV'), never '^/'!",
+    chips: ["'S0_IDLE/CONFIRM_FAIL.CV'", "'^/CONFIRM_FAIL.CV'", "=", "FALSE", "TRUE"],
+    canon: "'S0_IDLE/CONFIRM_FAIL.CV' = FALSE",
+    validate: (norm) => norm === "'s0_idle/confirm_fail.cv'=false" || norm === "'s0_idle/confirm_fail.cv'=0"
+  },
+  {
+    id: "x39",
+    level: "Bug Hunt 39 • Pound Signs Inside '//#CHARGE_EM#.IGN' Crash Phase Verify! (Ch. 5.0 & Course 7016 p. 74)",
+    kind: "assign",
+    title: "Syntax Error Trying to Ignore Optional Equipment Alias CHARGE_EM!",
+    symptom: "To bypass optional alias CHARGE_EM on Mixer Unit 200, an engineer wrote '//#CHARGE_EM#.IGN' := TRUE; inside the Phase setup step, causing a Control Studio verification error! Fix the path to target the Phase's local Alias Definition object.",
+    buggy: "'//#CHARGE_EM#.IGN' := TRUE;",
+    whyBug: "Per Course 7016 p. 74, '#CHARGE_EM#' substitutes the resolved external tag string at runtime; to set the .IGN attribute on the Alias Definition itself, address '/CHARGE_EM.IGN' with a single leading slash and NO '#' pound signs!",
+    chips: ["'/CHARGE_EM.IGN'", "'//#CHARGE_EM#.IGN'", ":=", "TRUE;", "FALSE;"],
+    canon: "'/CHARGE_EM.IGN' := TRUE;",
+    validate: (norm) => norm === "'/charge_em.ign':=true" || norm === "'/charge_em.ign':=1"
+  },
+  {
+    id: "x40",
+    level: "Bug Hunt 40 • Dangerous '.F_ENAB := 0' Silenced Critical High-Flow Alarm Permanently! (Ch. 12.1.1)",
+    kind: "assign",
+    title: "FIC_101 High Alarm Shows '-NIU' (Not in Use / Suppressed) Instead of Acknowledged!",
+    symptom: "An engineer wanted an SFC cleanup step to acknowledge '//FIC_101/PID1/HI_ALM', but wrote '.F_ENAB' := 0; — completely disabling the alarm (OPSUP = 1 / -NIU) so subsequent real high-flow emergencies never alarmed! Fix the assignment to acknowledge via '.F_MACK' := 1;.",
+    buggy: "'//FIC_101/PID1/HI_ALM.F_ENAB' := 0;",
+    whyBug: "Setting '.F_ENAB' := 0 disables alarm detection altogether! Always write 1 to '.F_MACK' ('//FIC_101/PID1/HI_ALM.F_MACK' := 1;) to acknowledge an active/unack alarm while keeping alarm protection active.",
+    chips: ["'//FIC_101/PID1/HI_ALM.F_MACK'", "'//FIC_101/PID1/HI_ALM.F_ENAB'", ":=", "1;", "0;"],
+    canon: "'//FIC_101/PID1/HI_ALM.F_MACK' := 1;",
+    validate: (norm) => norm === "'//fic_101/pid1/hi_alm.f_mack':=1"
+  },
+  {
+    id: "x41",
+    level: "Bug Hunt 41 • 3401 Operator Prompt Skips Popup on Scan 1 Due to Missing REQUEST = 0 Gate! (Ch. 15.3)",
+    kind: "cond",
+    title: "Phase Blasts Past Operator Sample Prompt Before Popup Even Appears on Batch Display!",
+    symptom: "Step S20 executes '^/REQUEST.CV' := 3401; to ask the operator whether lab viscosity passed, and Transition T20 checks only '^/PROMPT_BOOL.CV' = 1. Because PROMPT_BOOL still held 1 from an earlier prompt, T20 fired on Scan 1 before Batch Executive even saw 3401! Prepend the mandatory ('^/REQUEST.CV' = 0) handshake gate.",
+    buggy: "('^/PROMPT_BOOL.CV' = 1)",
+    whyBug: "Controller scans run asynchronously from Batch Executive: after posting 3401, REQUEST.CV stays 3401 until the operator submits a fresh answer and Batch Executive clears REQUEST.CV back to 0! Always require ('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1).",
+    chips: ["('^/REQUEST.CV' = 0)", "AND", "('^/PROMPT_BOOL.CV' = 1)", "('^/REQUEST.CV' = 3401)"],
+    canon: "('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)",
+    validate: (norm) =>
+      norm === "('^/request.cv'=0)and('^/prompt_bool.cv'=1)" ||
+      norm === "'^/request.cv'=0and'^/prompt_bool.cv'=1"
+  }
+  /* END_V75_DEBUG_DRILLS */
 ];
 
 // =========================================================================
@@ -3412,10 +3652,42 @@ document.querySelectorAll("#modeNav .mode-btn").forEach(btn => {
 });
 
 
+
+/* BEGIN_V75_CHAPTER_MAP_HELPER */
+const LEGACY_DRILL_CH_MAP_V75 = {
+  d1: 0, d2: 4, d3: 2, d4: 3, d5: 7, d6: 11, d7: 11, d8: 11, d9: 6, d10: 11,
+  b1: 0, b2: 3, b3: 0, b4: 2, b5: 0, b6: 3, b7: 0, b8: 3, b9: 11, b10: 11, b11: 11, b12: 11,
+  x1: 4, x2: 0, x3: 0, x4: 3, x5: 11, x6: 1, x7: 7, x8: 11
+};
+function inferLegacyDrillChapterV75(drill) {
+  if (!drill) return 0;
+  if (drill.id && Object.prototype.hasOwnProperty.call(LEGACY_DRILL_CH_MAP_V75, drill.id)) {
+    return LEGACY_DRILL_CH_MAP_V75[drill.id];
+  }
+  const blob = `${drill.level || ""} ${drill.title || ""}`;
+  if (/3WT-0001|AIC002|SPLTR|Split-Range|PCSD Mode-Lock|AI02AVG|FAL001/i.test(blob)) return 11;
+  if (/REQUEST|4015|4215|3401|5203|LOGEVENT/i.test(blob)) return 15;
+  if (/INT1|RTO1|LL1|BG1|Totalizer|Ratio/i.test(blob)) return 14;
+  if (/EDC1|DCC1|AT1/i.test(blob)) return 13;
+  if (/ALARMS\[1\]|F_MACK|F_ENAB|NVM|GEM/i.test(blob)) return 12;
+  if (/ISEL|TRK_IN_D|BFI/i.test(blob)) return 10;
+  if (/CTLSL|Cascade/i.test(blob)) return 9;
+  if (/PID1|BKCAL|FIELD_VAL|L_TYPE/i.test(blob)) return 8;
+  if (/State-Driven/i.test(blob)) return 7;
+  if (/Internal Ref/i.test(blob)) return 6;
+  if (/TARE_CAPTURED|HOLD|IGN/i.test(blob)) return 5;
+  if (/Tare|Pulse|\[P\]|\[S\]|CONFIRM_FAIL/i.test(blob)) return 4;
+  if (/CALC|Named-Set|Readback|DC1/i.test(blob)) return 3;
+  if (/Interlock|Preclose|XFR/i.test(blob)) return 2;
+  if (/A_COMMAND|A_PV|Execution/i.test(blob)) return 1;
+  return 0;
+}
+/* END_V75_CHAPTER_MAP_HELPER */
 function inferDrillChapter(drill) {
   if (!drill || !drill.level) return 0;
   const m = String(drill.level).match(/Ch\.\s*(\d+)/i);
   if (m) return Math.max(0, Math.min(15, parseInt(m[1], 10)));
+  /* BEGIN_V75_INF_HOOK */ if (typeof inferLegacyDrillChapterV75 === "function") return inferLegacyDrillChapterV75(drill); /* END_V75_INF_HOOK */
   return 0;
 }
 

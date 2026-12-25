@@ -2503,6 +2503,42 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH0 -->
+<div class="v75-oral-dissect-card" id="study-ch0-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 0 Production Expression Dissection &amp; Oral Interview Blueprint: Dual-Gate Cascade &amp; Signal Health Permissive</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Transition T0_START inside EM_TANK_CHARGE Pattern 1 SFC (gating transition from S0_IDLE into S10_CHARGE_OPEN)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(&#x27;//CM_FEED_XV/DC1/MODE.ACTUAL&#x27; = CAS)
+AND (&#x27;//CM_TANK_WT/AI1/OUT.ST&#x27; &gt;= GOOD)
+AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//CM_FEED_XV/DC1/MODE.ACTUAL&#x27;</code></td><td><strong>Quoted External Block Mode Path</strong></td><td>8-bit unsigned enum on CM_FEED_XV/DC1 reflecting true operating mode after sheds/interlocks</td><td style="color:#7f1d1d;background:#fffafa;">Checking MODE.TARGET instead of MODE.ACTUAL passes TRUE even while an operator holds DC1 in MAN or LO!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>= CAS</code></td><td><strong>Unquoted Mode Enum Comparison</strong></td><td>Compares MODE.ACTUAL against native DeltaV Cascade enum constant CAS</td><td style="color:#7f1d1d;background:#fffafa;">Putting single quotes around &#x27;CAS&#x27; causes a Control Studio expression syntax/type mismatch error.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//CM_TANK_WT/AI1/OUT.ST&#x27;</code></td><td><strong>Quoted External Status Byte Path</strong></td><td>8-bit quality/substatus register on AI1/OUT (bits 7..6 = major quality: 0=Bad, 64=Uncertain, 128=GoodNonCascade, 192=GoodCascade)</td><td style="color:#7f1d1d;background:#fffafa;">Inspecting only OUT.CV ignores a cut 4-20 mA wire because AI1 holds its last good kg value in OUT.CV!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&gt;= GOOD</code></td><td><strong>Major-Quality Threshold Test</strong></td><td>Evaluates TRUE for every Good status byte from 128 (GoodNonCascade) through 255 (including 200 GoodCascade)</td><td style="color:#7f1d1d;background:#fffafa;">Writing = GOOD checks exact equality against 128 and falsely trips FALSE whenever downstream cascade status raises .ST to 200!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0</code></td><td><strong>Module-Relative Numeric Guard</strong></td><td>32-bit IEEE-754 float at EM_TANK_CHARGE/TARGET_WT.CV compared against 10.0 kg minimum charge floor</td><td style="color:#7f1d1d;background:#fffafa;">Omitting ^/ looks inside step S0_IDLE instead of the parent EM container and fails compilation.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;An operator complains EM_TANK_CHARGE sits stuck in S0_IDLE even though CM_FEED_XV shows Target Mode = CAS on the faceplate and the tank scale reads 1,250.0 kg. Walk me through how you diagnose T0_START in Control Studio without guessing.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>One of the three hardware-truth gates in T0_START is FALSE: either DC1&#x27;s actual operating mode shed away from CAS (for example into LO due to an active interlock or lack of permissive), or AI1/OUT.ST dropped below 128 (Uncertain 64..127 or Bad 0..63) while holding a frozen 1,250.0 kg .CV, or TARGET_WT.CV was never written above 10.0 kg.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>In DeltaV, MODE.TARGET only records what mode was requested, whereas MODE.ACTUAL reflects what DC1 is truly executing on the current scan. Likewise, AI1/OUT is a value-plus-status structure: when a 4-20 mA loop drops to 0.0 mA, AI1 sets OUT.ST to Bad:SensorFailure while clamping or holding OUT.CV at the last usable float so downstream math does not divide by NaN.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Open EM_TANK_CHARGE in Control Studio On-Line mode, turn on View &gt; Parameter View, click transition T0_START, and inspect each sub-clause live—or open Diagnostics / Watch Window on &#x27;//CM_FEED_XV/DC1/MODE.ACTUAL&#x27;, &#x27;//CM_TANK_WT/AI1/FIELD_VAL.CV&#x27;, and &#x27;//CM_TANK_WT/AI1/OUT.ST&#x27;.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Always pair every SFC permissive check on MODE.ACTUAL = CAS and .ST &gt;= GOOD with a dedicated Pattern 2 CND/BFI first-out diagnostic parameter exposed to the DeltaV Live faceplate so operators immediately see which specific permissive is blocking start.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH0 -->
+
 <!-- =====================================================================
      CHAPTER 1: THE THREE EQUIPMENT TIERS & SCAN HEARTBEAT
      ===================================================================== -->
@@ -3298,6 +3334,93 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
 </div>
 
+
+<!-- BEGIN_V75_CH1_12B -->
+<h3 id="study-1.2b">1.2B Multi-Controller Communication Period vs. Module Scan Period &amp; The Three-Algorithm <code>A_COMMAND</code> / <code>A_TARGET</code> / <code>A_PV</code> Register Matrix</h3>
+
+<p>To advance to a senior DeltaV engineering role, you must hold two distinct clocks in your head whenever one module reads a parameter from another module, and you must never confuse how <code>A_COMMAND</code>, <code>A_TARGET</code>, and <code>A_PV</code> behave across DeltaV's three Equipment Module patterns.</p>
+
+<div class="click-box" style="margin:12px 0;">
+  <div class="cb-head">Official DeltaV Architecture — Clock 1 (Local CPU RAM) vs. Clock 2 (Cross-Controller ACN Subscription)</div>
+  <div style="padding:10px 12px; font-size:9.3pt; line-height:1.5;">
+    <p style="margin:0 0 8px 0;"><strong>Case A — Same S-Series Controller Node (<code>CTRL_01</code> to <code>CTRL_01</code>):</strong> When <code>EM_TANK_CHARGE</code> (<code>1000 ms</code> scan) and <code>CM_TANK_WT</code> (<code>200 ms</code> scan) are assigned to the <strong>same physical controller</strong> in <code>DeltaV Explorer &gt; Control Network &gt; CTRL_01 &gt; Assigned Modules</code>, reading <code>'//CM_TANK_WT/AI1/OUT.CV'</code> is a direct in-memory RAM pointer read inside <code>CTRL_01</code>. There is zero network packet serialization—<code>EM_TANK_CHARGE</code> reads the freshest value produced by the most recent <code>200 ms</code> slice of <code>CM_TANK_WT</code>.</p>
+    <p style="margin:0;"><strong>Case B — Cross-Controller Reference Across the Area Control Network (<code>CTRL_02</code> to <code>CTRL_01</code>):</strong> Suppose shared header pressure module <code>CM_HDR_PT</code> runs on <code>CTRL_02</code> at <code>100 ms</code>, while <code>EM_TANK_CHARGE</code> runs on <code>CTRL_01</code> at <code>1000 ms</code>. Because their RAM chips sit in two separate physical controllers, <code>CTRL_01</code> opens an <strong>inter-controller subscription</strong> across the redundant Ethernet Area Control Network (<code>ACN</code>) (<em>Configuration Reference</em> p. 206). Now follow the exact millisecond timeline when the Ethernet drop to <code>CTRL_02</code> is severed at <code>t = 1,050 ms</code>:</p>
+    <table class="data-table" style="margin-top:8px; font-size:8.6pt;">
+      <thead>
+        <tr>
+          <th style="width:13%;">Wall Clock</th>
+          <th style="width:27%;">Physical Event on <code>CTRL_02</code> (<code>CM_HDR_PT</code>)</th>
+          <th style="width:30%;">Recommended FBD Input Reference <strong>Pull</strong> on <code>CTRL_01</code></th>
+          <th style="width:30%;">Discouraged FBD Output Reference <strong>Blind Push</strong> from <code>CTRL_02</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>t = 1,000 ms</code></td>
+          <td><code>AI1/OUT.CV = 4.20 bar</code>, <code>.ST = GoodNonCascade (128)</code></td>
+          <td>Reads <code>4.20 bar</code>, <code>.ST = Good (128)</code>, <code>.CST = Good</code></td>
+          <td>Target register on <code>CTRL_01</code> stamped <code>4.20 bar</code>, <code>.ST = Good (128)</code></td>
+        </tr>
+        <tr>
+          <td><code>t = 1,050 ms</code></td>
+          <td>Both Pri/Sec ACN cables to <code>CTRL_02</code> lost while real header pressure spikes to <code>7.80 bar</code>!</td>
+          <td>Subscription keep-alive timer begins counting toward Communication Failure Timeout</td>
+          <td><code>CTRL_02</code> packets never arrive; <code>CTRL_01</code> has <strong>zero inbound subscription watchdog</strong> on an ordinary target parameter!</td>
+        </tr>
+        <tr>
+          <td><code>t = Timeout</code></td>
+          <td><code>CTRL_02</code> unreachable across ACN</td>
+          <td><code>CTRL_01</code> automatically flags <code>.CST = Bad</code> and downgrades pulled Input Reference <code>.ST</code> to <strong><code>Bad: NoCommLastUsableVal</code></strong>—tripping <code>.ST &lt; GOOD</code> safety gates cleanly!</td>
+          <td><strong>SILENT FREEZE HAZARD:</strong> <code>CTRL_01</code>'s target parameter stays frozen at <strong><code>4.20 bar</code> with <code>.ST = GoodNonCascade (128)</code> forever</strong> while real pipe pressure sits at <code>7.80 bar</code>!</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="check-box" style="margin:12px 0;">
+  <div class="ck-head">AI Mental Model &amp; Official Register Matrix — <code>A_COMMAND</code> vs. <code>A_TARGET</code> vs. <code>A_PV</code> Across All 3 EM Styles</div>
+  <div style="padding:10px 12px; font-size:9.1pt; line-height:1.48;">
+    <p style="margin:0 0 8px 0;">One of the fastest ways to get tripped up in a job interview—or at 2:00 AM—is treating <code>A_COMMAND</code>, <code>A_TARGET</code>, and <code>A_PV</code> as interchangeable. Compare all three Equipment Module styles side by side across the four phases of a command lifecycle:</p>
+    <table class="data-table" style="font-size:8.5pt;">
+      <thead>
+        <tr>
+          <th style="width:17%;">Lifecycle Moment</th>
+          <th style="width:28%;">1. Command-Driven EM<br/>(<code>EM_TANK_CHARGE</code>, Ch. 1–5)</th>
+          <th style="width:28%;">2. State-Driven EM<br/>(<code>EM_XFER_HDR</code> / <code>EM_2STAGE_VLV</code>, Ch. 7)</th>
+          <th style="width:27%;">3. Real Plant PCSD <code>_EM_CMD32_140</code><br/>(<code>3WT-0001-NEUT</code>, Ch. 11)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Quiet Standby</strong></td>
+          <td><code>A_COMMAND = 'Undefined'</code><br/><code>A_TARGET = 'Idle'</code> (or last)<br/><code>A_PV = 'Idle'</code> • <code>A_STATE = 'Complete'</code></td>
+          <td><code>A_COMMAND = 'HEADER_CLOSED'</code><br/><code>A_TARGET = 'HEADER_CLOSED'</code><br/><code>A_PV = 'HEADER_CLOSED'</code> (all CMs match)</td>
+          <td><code>A_COMMAND = 'Undefined'</code><br/><code>A_PV = 'OFF'</code> • <code>A_STATE = 'Complete'</code><br/><code>OPR_CMD_MASK = 47</code> (bit 4 Disch hidden)</td>
+        </tr>
+        <tr>
+          <td><strong>2. Scan 1 After Phase / Operator Command</strong></td>
+          <td>Phase pulses <code>'em_charge:CHARGE'</code> into <code>A_COMMAND</code>; Executive copies to <code>A_TARGET = 'CHARGE'</code>, clears <strong><code>A_COMMAND = 'Undefined'</code></strong>, starts Command SFC (<code>A_STATE = 'Running'</code>).</td>
+          <td><code>A_COMMAND := 'ROUTE_TANK_A'</code> updates <code>A_TARGET = 'ROUTE_TANK_A'</code>; Items × States table immediately writes every non-blank CM target cell on Scan 1.</td>
+          <td>Command <code>'em_neut:TREAT'</code> accepted; <code>A_COMMAND</code> clears to <code>'Undefined'</code>, <code>CMD_SELECT</code> routes master SFC into <code>S0100</code> (or <code>S0100R</code> recovery).</td>
+        </tr>
+        <tr>
+          <td><strong>3. Mid-Stroke / Actively Executing</strong></td>
+          <td><code>A_COMMAND = 'Undefined'</code><br/><code>A_TARGET = 'CHARGE'</code><br/><strong><code>A_PV</code> stays <code>'Idle'</code></strong> while S10/S20 fill &amp; trim!</td>
+          <td>Valves traveling (<code>t = 1.5 s</code>): feedback cells do not yet match <code>ROUTE_TANK_A</code>, so <strong><code>A_PV = 'Not Aligned / In Transit'</code></strong> while <code>CND_ALIGN_ALM</code> timer counts (<code>&lt; 8 s</code>).</td>
+          <td><code>A_PV</code> reflects active/confirmed PCSD state per plant template while continuous <code>MONITOR</code> (<code>SENTINEL_MONITOR</code> + <code>HOLD_MONITOR</code>) guards every scan.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Confirmed Finished</strong></td>
+          <td>Step <code>S30_COMPLETE</code> proves valve shut + settled, writes <strong><code>'^/A_PV.CV' := 'em_charge:CHARGE'</code></strong>, and SFC terminates (<code>A_STATE = 'Complete'</code>).</td>
+          <td>All non-masked CM feedback cells match <code>ROUTE_TANK_A</code> row: <strong><code>A_PV = 'ROUTE_TANK_A'</code></strong> automatically without any SFC step assignment!</td>
+          <td>Terminal step confirms equipment posture, stamps <code>A_PV</code>, and awaits next masked operator or supervisory command (or jumps to <code>H1000..H5000</code> on fault).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- END_V75_CH1_12B -->
 <!-- BEGIN_HARDCORE_DEEPDIVE_v72 -->
 <h3 id="study-ch1-deep">1.3 Hardcore Engineering Deep-Dive: Multi-Rate CPU Scan Timeline, <code>A_ABT_ON_NEW_CMD</code> State Machine &amp; Write-Contention Physics</h3>
 <p>To read live multi-module logic like a senior control engineer, walk through the exact controller scheduling math and the official Command-Driven EM state engine (<em>Course 7009</em> pp. 462–465; <em>CONFIG</em> PDF p. 368).</p>
@@ -3486,6 +3609,45 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
     • <strong>6:</strong> Use container-relative <code>'^/CM_DRIB_XV/PV.ST'</code> whenever a Control Module is dragged <em>inside</em> an Equipment Module Class as a <strong>Subordinate (Contained) CM</strong> so every unit instance monitors its own contained valve (<em>Course 7017</em> p. 237). Instances of Library Control Module Classes (<code>_V12_IP_V01</code>, <code>_CSD_V01</code>) lock Off-Line Control Studio to protect class inheritance—edit their exposed <code>$</code> Parameter Shortcut rows in <strong>DeltaV Explorer</strong> instead.
   </div>
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH1 -->
+<div class="v75-oral-dissect-card" id="study-ch1-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 1 Production Expression Dissection &amp; Oral Interview Blueprint: Command-Driven Handshake &amp; Single-Scan Execution Order</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Unit Phase EPH_CHARGE_TANK monitoring subordinate Command-Driven Equipment Module EM_TANK_CHARGE while avoiding tier-bypass write contention</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Step 1 [P] Pulse Action: issue 1-shot EM command *)
+&#x27;//EM_TANK_CHARGE/A_COMMAND.CV&#x27; := &#x27;em_charge:CHARGE&#x27;;
+
+(* Transition Waiting for Confirmed Completion *)
+(&#x27;//EM_TANK_CHARGE/A_PV.CV&#x27; = &#x27;em_charge:CHARGE&#x27;)
+AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>[P] Pulse Qualifier</code></td><td><strong>One-Shot Scan-1 Step Action</strong></td><td>Executes strictly once on the single scan the Unit Phase enters this step</td><td style="color:#7f1d1d;background:#fffafa;">Using [N] Non-Stored hammers A_COMMAND every phase scan, fighting operator or interlock overrides if A_ABT_ON_NEW_CMD is TRUE.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//EM_TANK_CHARGE/A_COMMAND.CV&#x27;</code></td><td><strong>Command-Driven EM Request Mailbox</strong></td><td>Named-Set integer mailbox read by EM_TANK_CHARGE&#x27;s outer Command-Driven executive</td><td style="color:#7f1d1d;background:#fffafa;">In a Command-Driven EM, the executive automatically clears A_COMMAND back to &#x27;Undefined&#x27; on acceptance—never read A_COMMAND to verify completion!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>:= &#x27;em_charge:CHARGE&#x27;;</code></td><td><strong>Named-Set Assignment Statement</strong></td><td>Resolves string &#x27;CHARGE&#x27; in Named Set em_charge to its integer enum and writes it with := plus semicolon</td><td style="color:#7f1d1d;background:#fffafa;">Writing directly to &#x27;//CM_FEED_XV/DC1/CAS_SP_D.CV&#x27; from the Unit Phase bypasses the EM tier and creates every-scan write contention against EM S20/ACT1!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//EM_TANK_CHARGE/A_PV.CV&#x27;</code></td><td><strong>Confirmed EM Process-Value State</strong></td><td>Retains the last confirmed achieved equipment state (&#x27;Idle&#x27;, &#x27;CHARGE&#x27;, &#x27;FLUSH&#x27;) even after A_COMMAND clears</td><td style="color:#7f1d1d;background:#fffafa;">Checking A_TARGET instead of A_PV advances the phase before S30 confirms the valve physically closed and settled.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;</code></td><td><strong>Command Script Lifecycle Gate</strong></td><td>Confirms the command&#x27;s internal SFC reached its terminal step and stopped executing</td><td style="color:#7f1d1d;background:#fffafa;">Without checking Complete (or confirming S30 stamps A_PV at the end of the sequence), a stale A_PV from an earlier CHARGE cycle could prematurely satisfy the transition.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Why must a Unit Phase never write directly to a Control Module valve owned by an Equipment Module, and why does checking &#x27;//EM_TANK_CHARGE/A_COMMAND.CV&#x27; = &#x27;em_charge:CHARGE&#x27; in a phase transition deadlock the batch?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Writing directly from a Unit Phase to a CM violates the ISA-88 three-tier ownership boundary and causes scan-order write contention; checking A_COMMAND in a transition deadlocks because Command-Driven EMs clear A_COMMAND to &#x27;Undefined&#x27; the instant the command is accepted.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>If a Phase [N] action writes OPEN to CM_FEED_XV/DC1/CAS_SP_D while EM_TANK_CHARGE&#x27;s ACT1 interlock writes CLOSE, both modules overwrite the exact same CAS_SP_D register on their respective scan periods, causing physical solenoid chatter. Meanwhile, the Command-Driven EM state machine copies A_COMMAND into A_TARGET, pulses A_CMD_CHANGED, resets A_COMMAND to 0 (&#x27;Undefined&#x27;), and only updates A_PV to &#x27;CHARGE&#x27; when S30 finishes.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>In Control Studio On-Line View on EM_TANK_CHARGE, inspect A_COMMAND (&#x27;Undefined&#x27;), A_TARGET (&#x27;CHARGE&#x27;), A_STATE (&#x27;Running&#x27; vs. &#x27;Complete&#x27;), and A_PV (&#x27;Idle&#x27; transitioning to &#x27;CHARGE&#x27;). Run DeltaV Explorer &gt; References on CM_FEED_XV to prove only EM_TANK_CHARGE writes to its CAS_SP_D.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Enforce strict single-writer ownership: Phases issue [P] Pulse commands to EM A_COMMAND and wait on EM A_PV; only the owning EM writes to subordinate CM CAS_SP registers, and FBD blocks inside the EM are numbered #1, #2, #3 left-to-right to eliminate 1-scan dashed feedback lag.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH1 -->
 
 <!-- =====================================================================
      CHAPTER 2: 1 OUTER ALGORITHM vs. 4 INNER PATTERNS
@@ -5540,6 +5702,45 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH2 -->
+<div class="v75-oral-dissect-card" id="study-ch2-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 2 Production Expression Dissection &amp; Oral Interview Blueprint: Pattern 2 Trip Override &amp; XFR Selector Status Trap</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> ACT1 Action Block inside EM_TANK_CHARGE Pattern 2 Fault &amp; Interlock Layer + Pattern 3 XFR1 Setpoint Multiplexer</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* ACT1 Driven by CND_TRIP (Executes AFTER Pattern 1 SFC) *)
+&#x27;//CM_FEED_XV/DC1/CAS_SP_D.CV&#x27; := &#x27;cd_close_open:CLOSE&#x27;;
+&#x27;^/FAIL_REQ.CV&#x27; := TRUE;
+
+(* Guard Before Trusting XFR1/OUT.CV *)
+(&#x27;^/XFR1/SELECTOR.ST&#x27; &gt;= GOOD) AND (&#x27;^/XFR1/OUT.ST&#x27; &gt;= GOOD)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>ACT1 Execution Order (#Last)</code></td><td><strong>Continuous FBD Override Timing</strong></td><td>Pattern 2 CND/ACT executes every scan AFTER Pattern 1 SFC step actions within the same EM scan slice</td><td style="color:#7f1d1d;background:#fffafa;">If ACT1 executed before Pattern 1 and S10 remained active, S10&#x27;s [N] OPEN action would overwrite ACT1&#x27;s CLOSE before the end of the scan!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//CM_FEED_XV/DC1/CAS_SP_D.CV&#x27; := &#x27;cd_close_open:CLOSE&#x27;;</code></td><td><strong>Immediate Valve Slam-Shut Write</strong></td><td>Forces subordinate discrete valve cascade setpoint to CLOSE on the exact scan CND_TRIP turns TRUE</td><td style="color:#7f1d1d;background:#fffafa;">Relying solely on an SFC transition out of S10 fails if the SFC is paused, held, or blocked by a transition bug.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/FAIL_REQ.CV&#x27; := TRUE;</code></td><td><strong>Module-Level Failure Latch Flag</strong></td><td>Signals Pattern 1 / Phase HOLD_MONITOR to abort or hold S10 so S10 stops fighting ACT1 on subsequent scans</td><td style="color:#7f1d1d;background:#fffafa;">Omitting FAIL_REQ := TRUE leaves S10 [N] writing OPEN while ACT1 writes CLOSE on every scan, creating internal register contention!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/XFR1/SELECTOR.ST&#x27; &gt;= GOOD</code></td><td><strong>Transfer Block Selector Health Check</strong></td><td>Verifies the discrete switch input (USE_RECIPE) feeding XFR1/SELECTOR carries Good status (&gt;= 128)</td><td style="color:#7f1d1d;background:#fffafa;">Per Function Block Reference p. 454, if XFR1/SELECTOR.ST is Bad, XFR1 forces XFR1/OUT.ST to Bad even when both IN_1 and IN_2 are 100% Good!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/XFR1/OUT.ST&#x27; &gt;= GOOD</code></td><td><strong>Selected Setpoint Quality Gate</strong></td><td>Confirms the active selected input (RECIPE_WT or LOCAL_WT) and XFR1 output are healthy before charging</td><td style="color:#7f1d1d;background:#fffafa;">An uninitialized or Bad recipe parameter propagating through XFR1 can corrupt downstream CND cutoff comparisons.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Explain the four canonical internal patterns inside a DeltaV Equipment Module, why only Pattern 1 steps through time, and what subtle bug happens on an XFR block if its SELECTOR pin gets a Bad status.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Pattern 1 (SFC Sequence) is stateful across time, whereas Patterns 2 (CND/ACT Fault Layer), 3 (XFR/BSEL Setpoint Arbitration), and 4 (CND/CALC Status &amp; PERM_READY Rollup) execute unconditionally on every single controller scan. On XFR1, a Bad status on SELECTOR forces OUT.ST = Bad even if both analog inputs IN_1 and IN_2 have Good status.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Within one scan of EM_TANK_CHARGE, the CPU evaluates the active SFC step actions, then solves continuous FBD blocks in explicit execution-order badge sequence (#1, #2, #3...). Because Pattern 2 solves every scan regardless of which SFC step is active, CND_TRIP + ACT1 guarantees sub-scan valve closure and stamps FAIL_REQ := TRUE to knock Pattern 1 out of S10.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Check execution-order numbers in the bottom-right corner of every FBD block (View &gt; Execution Order) to confirm Pattern 3 math precedes Pattern 1/4 consumers and Pattern 2 ACT overrides run after normal command writers; inspect XFR1/SELECTOR.ST and XFR1/OUT.ST in Parameter View.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Always stamp &#x27;^/FAIL_REQ.CV&#x27; := TRUE inside Pattern 2 ACT blocks alongside the safe CM command, and initialize all module-level selector parameters (like USE_RECIPE) with a valid default database value and Good status.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH2 -->
+
 <!-- =====================================================================
      CHAPTER 3: MODES, DUAL-DATA WIRES (.CV + .ST), LATCHING ACTs & PATHS
      ===================================================================== -->
@@ -7556,6 +7757,45 @@ END_IF;</div>
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH3 -->
+<div class="v75-oral-dissect-card" id="study-ch3-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 3 Production Expression Dissection &amp; Oral Interview Blueprint: CALC Manual Status Propagation &amp; DC Two-Checkbox Safety</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> CALC1 Net-Weight Block inside EM_TANK_CHARGE Pattern 3 (computing NET_WT = Gross Weight minus Tare Weight with explicit status propagation)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* CALC1 Structured Text — Executed Every Scan *)
+&#x27;OUT1.CV&#x27; := &#x27;IN2.CV&#x27; - &#x27;IN1.CV&#x27;;
+&#x27;OUT1.ST&#x27; := &#x27;IN2.ST&#x27;;
+IF (&#x27;OUT1.CV&#x27; &lt; 0.0) THEN
+  &#x27;OUT1.CV&#x27; := 0.0;
+END_IF;</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;OUT1.CV&#x27; := &#x27;IN2.CV&#x27; - &#x27;IN1.CV&#x27;;</code></td><td><strong>Block-Local Floating-Point Subtraction</strong></td><td>Subtracts IN1.CV (^/START_WT) from IN2.CV (//CM_TANK_WT/AI1/OUT) and writes float result to CALC1/OUT1.CV</td><td style="color:#7f1d1d;background:#fffafa;">Standard arithmetic in a DeltaV CALC block computes ONLY .CV and leaves OUT1.ST at Good (128) by default unless status propagation is explicitly coded or status options handle it!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;OUT1.ST&#x27; := &#x27;IN2.ST&#x27;;</code></td><td><strong>Explicit Quality Byte Propagation</strong></td><td>Copies the exact 8-bit status byte of live scale AI1/OUT (IN2.ST) onto CALC1/OUT1.ST every scan</td><td style="color:#7f1d1d;background:#fffafa;">Omitting this line launders a Bad:SensorFailure (0 mA broken load-cell wire) into a shiny GoodNonCascade (128) status on NET_WT, fooling downstream CND/PID blocks!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>IF (&#x27;OUT1.CV&#x27; &lt; 0.0) THEN</code></td><td><strong>Structured Text Conditional Clamp</strong></td><td>Guards downstream displays and totalizers against small negative tare drift when empty tank settles</td><td style="color:#7f1d1d;background:#fffafa;">Missing parentheses or omitting THEN/END_IF violates DeltaV Structured Text grammar (<em>Configuration Reference</em> p. 69).</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;OUT1.CV&#x27; := 0.0;</code></td><td><strong>Guarded Assignment Inside IF</strong></td><td>Clamps negative net weight to 0.0 kg while preserving OUT1.ST copied on line 2</td><td style="color:#7f1d1d;background:#fffafa;">Never clamp OUT1.CV without first propagating OUT1.ST := IN2.ST, or 0.0 kg on a dead transmitter looks identical to an empty healthy tank!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>END_IF;</code></td><td><strong>Mandatory Structured Text Terminator</strong></td><td>Closes the IF block cleanly with underscore and trailing semicolon</td><td style="color:#7f1d1d;background:#fffafa;">Writing ENDIF (no underscore) or omitting the trailing semicolon fails Control Studio compilation.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Two classic 2:00 AM hazards in Chapter 3 are &#x27;status laundering&#x27; inside a CALC block and &#x27;unattended pump restart&#x27; on a DC motor block after an interlock clears. Explain the exact physics and fix for both.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>In a CALC block, computing &#x27;OUT1.CV&#x27; := &#x27;IN2.CV&#x27; - &#x27;IN1.CV&#x27;; does not automatically copy IN2&#x27;s Bad status onto OUT1.ST unless you explicitly write &#x27;OUT1.ST&#x27; := &#x27;IN2.ST&#x27;;. On a DC motor block, enabling Reset Required WITHOUT also enabling SP Track leaves SP_D = START during an interlock trip, so the instant an operator pulses RESET_D, the pump unexpectedly roars back to life!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>When INTERLOCK_D drops to 0 (Fail-Safe Low), DC1 enters Local Override (MODE.ACTUAL = LO) and drives OUT_D = STOP. If DEVICE_OPTS lacks &#x27;SP Track&#x27;, SP_D remains latched at START in RAM. When INTERLOCK_D returns to 1 and RESET_D clears the Locked state, DC1 resumes AUTO/CAS with SP_D still equal to START and immediately energizes the MCC starter.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>On CALC1, disconnect or simulate Bad status on IN2 and verify OUT1.ST turns Bad in Parameter View. On CM_PMP_101/DC1, open Properties &gt; DEVICE_OPTS and verify BOTH &#x27;SP Track&#x27; AND &#x27;Reset Required&#x27; checkboxes are enabled (<em>Function Block Reference</em> pp. 419–421).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Mandate &#x27;OUT1.ST&#x27; := &#x27;IN2.ST&#x27;; (or worst-of input status propagation) in every CALC peer review, and require the two-checkbox DC safety standard (SP Track + Reset Required) on every rotating-equipment and hazardous-material valve DC template.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH3 -->
+
 <!-- =====================================================================
      CHAPTER 4: COMPLETE PIN-BY-PIN WALKTHROUGH OF EM_TANK_CHARGE
      ===================================================================== -->
@@ -9230,6 +9470,44 @@ NET_DELIVERED <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <sp
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH4 -->
+<div class="v75-oral-dissect-card" id="study-ch4-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 4 Production Expression Dissection &amp; Oral Interview Blueprint: [P] Tare, Clearing [S] Stored Actions &amp; CND5/DISABLE Trap</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> S10_CHARGE_OPEN [P] Tare Action + S20_TRIM_CLOSE Action Explicitly Clearing a Stored [S] Action from S10</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* S10_CHARGE_OPEN Action A1 [P] Pulse — Runs Once on Entry *)
+&#x27;^/START_WT.CV&#x27; := &#x27;//CM_TANK_WT/AI1/OUT.CV&#x27;;
+
+(* S20_TRIM_CLOSE Action A1 [P] Pulse — Clears Stored Action A2 *)
+&#x27;S10_CHARGE_OPEN/A2/ACTIVE.CV&#x27; := FALSE;</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Action Qualifier [P] vs [N]</code></td><td><strong>SFC Step Action Timing Specifier</strong></td><td>[P] executes strictly on Scan 1 when S10 becomes active; [N] executes on every scan S10 remains active</td><td style="color:#7f1d1d;background:#fffafa;">Accidentally setting [N] on START_WT overwrites START_WT with live weight every scan, locking NET_WT at 0.0 kg forever while the tank overflows!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/START_WT.CV&#x27; := &#x27;//CM_TANK_WT/AI1/OUT.CV&#x27;;</code></td><td><strong>Scan-1 Tare Snapshot Write</strong></td><td>Copies current live tank gross weight into module-level START_WT float register</td><td style="color:#7f1d1d;background:#fffafa;">Without a restart guard (Chapter 5 TARE_CAPTURED), re-entering S10 after a mid-batch HOLD overwrites the original tare!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;S10_CHARGE_OPEN/A2/ACTIVE.CV&#x27;</code></td><td><strong>Step-Action Runtime Control Register</strong></td><td>Boolean ACTIVE flag owned by Action A2 inside step S10_CHARGE_OPEN (<em>Configuration Reference</em> pp. 84–85)</td><td style="color:#7f1d1d;background:#fffafa;">When S10 Action A2 uses qualifier [S] (Stored), leaving S10 does NOT stop A2—A2 keeps executing every scan even after the SFC advances to S20!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>:= FALSE;</code></td><td><strong>Explicit Stored-Action Cancelation</strong></td><td>Turns off S10/A2&#x27;s Stored execution flag from inside S20 (where an [R] Reset qualifier on a parameter vs. action is misunderstood)</td><td style="color:#7f1d1d;background:#fffafa;">Per Configuration Reference pp. 79, 84–85, [R] resets a Stored action target or you explicitly write &#x27;STEP/ACTION/ACTIVE.CV&#x27; := FALSE to terminate a running Stored action cleanly.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>CND5/DISABLE = TRUE Trap</code></td><td><strong>Condition Block Suppression Pin</strong></td><td>When CND5/DISABLE.CV = TRUE, CND5 still computes PRE_OUT_D = 1 when expression is true, but forces OUT_D = 0!</td><td style="color:#7f1d1d;background:#fffafa;">An engineer looking only at the expression or PRE_OUT_D thinks the timer/condition fired, while OUT_D stays 0 and blocks the transition (<em>Function Block Reference</em> pp. 414–415).</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;During startup, a batch charges endlessly at 0.0 kg Net Weight because a junior engineer picked the wrong SFC Action Qualifier—and in a second step, a Stored [S] action from S10 keeps running inside S20. Walk me through both fixes and the CND/DISABLE trap.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>The 0.0 kg runaway fill happens when the tare snapshot uses [N] (Non-Stored, runs every scan) instead of [P] (Pulse, runs once on step entry), making START_WT chase live AI1/OUT so NET_WT = AI1 - START_WT = 0.0 kg forever. A Stored [S] action continues executing every scan after its step deactivates until reset by [R] or explicitly terminated via &#x27;S10_CHARGE_OPEN/A2/ACTIVE.CV&#x27; := FALSE;.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Each SFC action object maintains an internal ACTIVE.CV boolean in controller RAM. For [P], ACTIVE pulses TRUE on entry scan 1 and clears on scan 2. For [N], ACTIVE tracks STEP.S. For [S], ACTIVE latches TRUE on step entry and stays TRUE independently of STEP.S, so its assignment keeps executing on every module scan across subsequent steps!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>In Control Studio On-Line SFC view, inspect the qualifier letter badge ([P], [N], [S], [R], [D], [L]) on every action in the step action pane, and check &#x27;S10_CHARGE_OPEN/A2/ACTIVE.CV&#x27; in Parameter View. On any CND block that refuses to fire, compare PRE_OUT_D.CV against OUT_D.CV and check DISABLE.CV.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Prefer [N] bounded to the active step or [P] one-shot writes over [S] Stored actions whenever possible; if [S] is used, document its exact matching [R] / ACTIVE.CV := FALSE clearing step right in the action description.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH4 -->
+
 <!-- =====================================================================
      CHAPTER 5: HOLD, RESTART, ABORT & THE GOLDEN TARE RULE
      ===================================================================== -->
@@ -10382,6 +10660,47 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH5 -->
+<div class="v75-oral-dissect-card" id="study-ch5-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 5 Production Expression Dissection &amp; Oral Interview Blueprint: Hold/Restart Tare Guard, 3-Part Latch Reset &amp; .IGN Alias Health</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Guarded Tare Capture on S10 Entry + RESTART_LOGIC 3-Part Fault-Clear Sequence + Optional Alias Ignore Flag inside Unit Phase</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* S10 Guarded Tare — Safe Across Mid-Batch HOLD &amp; From-Start Restart *)
+IF (NOT &#x27;^/TARE_CAPTURED.CV&#x27;) THEN
+  &#x27;^/START_WT.CV&#x27; := &#x27;//CM_TANK_WT/AI1/OUT.CV&#x27;;
+  &#x27;^/TARE_CAPTURED.CV&#x27; := TRUE;
+END_IF;
+
+(* Optional Unit Alias Ignore Before Dereferencing #CHARGE_EM# *)
+&#x27;/CHARGE_EM.IGN&#x27; := TRUE;</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>IF (NOT &#x27;^/TARE_CAPTURED.CV&#x27;) THEN</code></td><td><strong>Idempotent Batch Tare Guard</strong></td><td>Checks boolean latch TARE_CAPTURED (initialized FALSE only in S0_IDLE / Phase START) before touching START_WT</td><td style="color:#7f1d1d;background:#fffafa;">If a 500 kg charge holds at 300 kg (gross 400 kg) and restarts From Start without TARE_CAPTURED, S10 re-tares START_WT := 400 kg and pumps ANOTHER 500 kg (+300 kg spill)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/TARE_CAPTURED.CV&#x27; := TRUE;</code></td><td><strong>Batch-Scoped Tare Lock</strong></td><td>Latches TRUE after Scan 1 of the initial charge entry and clears back to FALSE only when batch completes or aborts</td><td style="color:#7f1d1d;background:#fffafa;">Protects START_WT across multiple HOLD / RESTART cycles regardless of whether RESTART_LOGIC resumes Continue or From Start.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;/CHARGE_EM.IGN&#x27; := TRUE;</code></td><td><strong>Alias Definition Ignore Attribute</strong></td><td>Targets the Alias Definition object &#x27;/CHARGE_EM&#x27; inside the Phase (NO # pound signs!) and sets .IGN = TRUE (<em>Course 7016</em> p. 74)</td><td style="color:#7f1d1d;background:#fffafa;">Writing &#x27;//#CHARGE_EM#.IGN&#x27; := TRUE; fails compilation because #...# substitutes the resolved string target prior to attribute evaluation!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>3-Part RESTART_LOGIC Clear</code></td><td><strong>FAIL_REQ + BFI1/RESET_IN + Command</strong></td><td>Before returning from HELD to RUNNING, RESTART_LOGIC must clear &#x27;^/FAIL_REQ.CV&#x27; := FALSE and pulse BFI1/RESET_IN</td><td style="color:#7f1d1d;background:#fffafa;">Leaving &#x27;^/FAIL_REQ.CV&#x27; = TRUE causes HOLD_MONITOR to detect a fault on the very first scan of RUNNING and bounce the phase straight back into HELD!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Hold Must Keep Resource (No 42nn!)</code></td><td><strong>Shared Equipment Ownership in HELD</strong></td><td>While HELD mid-transfer, the Phase must retain ownership of shared EM/headers until safe isolation is proven</td><td style="color:#7f1d1d;background:#fffafa;">Executing REQUEST := 4201 inside HOLD_LOGIC releases the shared EM mid-batch, allowing Reactor 102 to steal the header while Reactor 101&#x27;s valve is still recovering!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;A reactor phase charges 200 kg of a 500 kg target, trips into HELD on a brief pressure spike, and when the operator clicks Restart, either (A) it immediately bounces right back into HELD, or (B) it overflows the vessel by +200 kg. Diagnose both bugs and explain &#x27;/CHARGE_EM.IGN&#x27;.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Case A (instant bounce back to HELD) happens because RESTART_LOGIC forgot to clear the latched &#x27;^/FAIL_REQ.CV&#x27; := FALSE (and reset BFI1) before returning to RUNNING. Case B (+200 kg overflow) happens because restarting re-executed S10&#x27;s tare snapshot without a &#x27;NOT ^/TARE_CAPTURED.CV&#x27; guard, overwriting the original 100 kg tare with the mid-batch 300 kg gross weight!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>The Batch Phase Executive runs HOLD_MONITOR continuously while RUNNING. On Scan 1 after transitioning HELD to RUNNING, if FAIL_REQ.CV is still 1 in RAM, HOLD_MONITOR immediately re-triggers HOLD. And if S10 re-runs &#x27;^/START_WT.CV&#x27; := AI1/OUT.CV unguarded at 300 kg, CALC1 computes NET_WT = 300 - 300 = 0 kg and charges until gross hits 800 kg instead of 600 kg.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect RESTART_LOGIC step actions to verify all three resets (FAIL_REQ := 0, BFI1/RESET_IN pulse, and safe CM re-command), inspect S0_IDLE vs. S10 for TARE_CAPTURED.CV, and for optional unit equipment aliases verify &#x27;/ALIAS_NAME.IGN&#x27; := TRUE uses forward-slash without &#x27;#&#x27; delimiters (<em>Course 7016</em> p. 74).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Build every batch phase from a validated class template containing TARE_CAPTURED idempotency, a 3-point RESTART_LOGIC handshake check, and a rule prohibiting 42nn resource-release codes inside HOLD_LOGIC.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH5 -->
+
 <!-- =====================================================================
      CHAPTER 6: SYSTEMATIC 60-SECOND ON-LINE TRIAGE
      ===================================================================== -->
@@ -11307,6 +11626,42 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
     • <strong>6:</strong> <code>On-line/Debug &gt; Stop</code> and Breakpoints halt controller execution of that strategy while live chemicals keep flowing; furthermore, Control Studio <strong>cannot force a block output</strong>—<code>Force Input</code> works on block inputs only (<em>CONFIG</em> p. 370). If step <code>S10_CHARGE_OPEN</code> is Disabled (large red <code>X</code>) before becoming active, its <code>[P]</code> Pulse tare action is <strong>never evaluated</strong> because <code>[P]</code> runs strictly on Scan 1 of step activation (<em>CONFIG</em> p. 372)!
   </div>
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH6 -->
+<div class="v75-oral-dissect-card" id="study-ch6-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 6 Production Expression Dissection &amp; Oral Interview Blueprint: Step-Disable [P] Skip Hazard &amp; External vs. Internal Reference Architecture</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Control Module / Equipment Module Boundary Design: Parameter Shortcuts, Unwired MODE Internal Reference &amp; Step-Disable Guard</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Safe FBD Pull via Module-Level Input Parameter Reference *)
+(* Wire EXT_TANK_LVL into CND_HI_FLOW/IN instead of blind external push *)
+(&#x27;^/EXT_TANK_LVL.ST&#x27; &gt;= GOOD) AND (&#x27;^/EXT_TANK_LVL.CV&#x27; &lt; &#x27;^/HI_FLOW_LIM.CV&#x27;)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/EXT_TANK_LVL.ST&#x27; &gt;= GOOD</code></td><td><strong>Visible Left-Margin Input Reference Quality</strong></td><td>Reads quality of a top-level Module Input Parameter wired to &#x27;//CM_TANK_LVL/AI1/OUT&#x27;</td><td style="color:#7f1d1d;background:#fffafa;">When pulled via an Input Reference on the sheet&#x27;s left margin, any technician opening the module sees the exact external source path immediately—unlike a blind external Output Reference push!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/EXT_TANK_LVL.CV&#x27;</code></td><td><strong>Pulled Process Value Register</strong></td><td>Float value refreshed across ACN with automatic BadNoComm status flagging on controller comm loss</td><td style="color:#7f1d1d;background:#fffafa;">Blind pushes from another controller freeze at their last Good float value when network comms drop (<em>Configuration Reference</em> p. 206).</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/HI_FLOW_LIM.CV&#x27;</code></td><td><strong>Internal Module Parameter Limit</strong></td><td>Tunable engineering parameter exposed on faceplate / Parameter Shortcut without hardcoding magic constants inside CND/CALC</td><td style="color:#7f1d1d;background:#fffafa;">Hardcoding 125.0 inside a buried CALC expression forces a module download just to adjust a process alarm threshold!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Unwired MODE Internal Reference</code></td><td><strong>CM-Level Mode Exposure Pattern</strong></td><td>Left-margin Internal Reference named MODE pointing to &#x27;DC1/MODE&#x27; (left unwired on the FBD canvas)</td><td style="color:#7f1d1d;background:#fffafa;">Deleting that &#x27;unused-looking&#x27; unwired MODE box breaks both State-Driven EM Items x States tables (<em>Course 7016</em> p. 140) and DeltaV Live DLSYS[Gem.ModName + &quot;/MODE&quot;] faceplates!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Step Disable Actions Checkbox</code></td><td><strong>SFC Step Properties Hazard</strong></td><td>If a step has &#x27;Disable Actions&#x27; checked when the SFC enters it, its Scan-1 [P] Pulse actions are SKIPPED and DO NOT RUN even if re-enabled mid-step!</td><td style="color:#7f1d1d;background:#fffafa;">Unchecking &#x27;Disable Actions&#x27; while already sitting inside S10 never retroactively fires S10&#x27;s [P] tare or valve-open pulse (<em>Configuration Reference</em> p. 372).</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;During a code cleanup, a new engineer wants to delete an &#x27;unwired&#x27; box named MODE sitting alone on the left margin of a valve Control Module, and also asks what happens if they uncheck &#x27;Disable Actions&#x27; while an SFC is already sitting inside Step S10. What do you tell them?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Stop—do NOT delete that unwired MODE Internal Reference! It aliases &#x27;DC1/MODE&#x27; up to the top-level CM namespace so State-Driven EMs and DeltaV Live GEM faceplates can read/write &#x27;CM_NAME/MODE&#x27;. And unchecking &#x27;Disable Actions&#x27; mid-step will NOT execute any [P] Pulse actions because [P] fires strictly on Scan 1 of step activation.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>In DeltaV, State-Driven EM tables cannot address two levels deep (&#x27;//CM_FEED_XV/DC1/MODE.TARGET&#x27;); they require a CM-level parameter (&#x27;//CM_FEED_XV/MODE.TARGET&#x27;), which the unwired Internal Reference provides at zero extra wire cost. Meanwhile, an SFC step&#x27;s entry-pulse trigger is edge-triggered by the step activation transition (STEP.S rising edge from 0 to 1).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Right-click the unwired MODE reference &gt; Properties to see its internal path &#x27;DC1/MODE&#x27;, and check DeltaV Explorer &gt; References before deleting any top-level parameter. In SFC Step Properties, verify &#x27;Disable Actions&#x27; is unchecked before downloading or re-triggering the step transition.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Add a bold canvas comment box (&#x27;DO NOT DELETE: Exposes DC1/MODE to State-Driven EM &amp; DeltaV Live GEM&#x27;) next to every unwired Internal Reference, and expose tunable limits via top-level Module Parameters / Parameter Shortcuts (<code>PID1$GAIN</code>).</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH6 -->
 
 <!-- =====================================================================
      CHAPTER 7: STATE-DRIVEN EQUIPMENT MODULES (EM_XFER_HDR & EM_2STAGE_VLV)
@@ -12671,6 +13026,44 @@ Write: CM_BULK_XV/CAS_SP       |  Read: CM_BULK_XV/PV           |  Auto_Mode: (n
   <div class="callout-title">7.5 Honesty Note: What the Official Emerson Manuals Verify vs. Plant-Observed PCSD Internals</div>
   Every Official DeltaV rule taught in Chapter 7 is verified directly in our cached Emerson manuals (see <code>DELTAV_VERIFIED_FACTS.md</code>: <em>Course 7016</em> pp. 124–169, 180; <em>Course 7017</em> pp. 228–248, 289–290, 321; <em>Course 7009</em> pp. 437–465; <em>DeltaV Configuration</em> pp. 360, 487; <em>Function Block Reference</em> pp. 400, 415–416, 427). For total transparency: (1) <code>EM_XFER_HDR</code> and <code>EM_2STAGE_VLV</code> are <em>Study Examples</em> engineered around those exact official rules so you can test anti-cross-mix gates, <code>TIME_DURATION = 8.0 s</code> timers, and <code>(not written)</code> operator handback live; (2) generic Course 7009 slides mention an optional <code>MONITOR</code> item on Command-Driven Equipment Modules without detailing its internals, whereas on live PCSD plant Equipment Modules such as <code>3WT-0001-NEUT</code> (covered in <strong>Chapter 11</strong>) we verified directly that <code>MONITOR</code> houses <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>FAIL_EXPRESSION</code>, <code>CANCEL_WAIT</code>, and <code>OAR</code>; and (3) minor font/tint styling varies across DeltaV versions.
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH7 -->
+<div class="v75-oral-dissect-card" id="study-ch7-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 7 Production Expression Dissection &amp; Oral Interview Blueprint: State-Driven Items × States Masking, Auto_Mode <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">(not written)</code> &amp; Relative Health Checks</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> State-Driven Equipment Module EM_2STAGE_VLV (Course 7016) — Continuous Health Monitor CND_VLV_HEALTH &amp; Auto_Mode (State 4) Feedback Table</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* CND_VLV_HEALTH inside EM Class — Unit-Relative Alias Syntax *)
+(&#x27;#BULK_XV#/PV_D.ST&#x27; &lt; GOOD) OR (&#x27;#DRIB_XV#/PV_D.ST&#x27; &lt; GOOD)
+
+(* State Table Row: Auto_Mode (State 4) *)
+(* Write Column = (not written) | PV Feedback Column = (don&#x27;t care) *)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;#BULK_XV#/PV_D.ST&#x27; &lt; GOOD</code></td><td><strong>Class-Safe Unit-Relative Alias Check</strong></td><td>Resolves #BULK_XV# dynamically per unit instance (BL_500_BULK_XV on Unit 500, BL_600_BULK_XV on Unit 600) and tests .ST &lt; 128</td><td style="color:#7f1d1d;background:#fffafa;">Hardcoding &#x27;//BL_500_BULK_XV/PV_D.ST&#x27; inside an EM Class causes Unit 600&#x27;s EM instance to monitor Unit 500&#x27;s valve health while ignoring a failed valve on Unit 600!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>OR (&#x27;#DRIB_XV#/PV_D.ST&#x27; &lt; GOOD)</code></td><td><strong>Dual-Valve Quality Fault Trigger</strong></td><td>Fires TRUE immediately if either Bulk or Dribble discrete readback status becomes Uncertain (&lt; 128) or Bad (&lt; 64)</td><td style="color:#7f1d1d;background:#fffafa;">Feeds ACT_FORCE_CLOSE / ALIGN_ALM so broken limit-switch I/O cannot masquerade as an aligned header.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Write = (not written)</code></td><td><strong>State-Driven Table Release Cell</strong></td><td>Instructs the State-Driven executive to stop writing CAS_SP_D in Auto_Mode / Idle states (<em>Course 7016</em> pp. 142–146)</td><td style="color:#7f1d1d;background:#fffafa;">Writing CLOSE in Auto_Mode slams an open Dribble valve shut the instant Auto_Mode is selected!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>PV Feedback = (don&#x27;t care)</code></td><td><strong>State-Driven A_PV Retention Mask</strong></td><td>Tells the State-Driven executive that ANY physical valve position (OPEN or CLOSED) satisfies A_PV = Auto_Mode</td><td style="color:#7f1d1d;background:#fffafa;">Checking &#x27;= CLOSED&#x27; in the Auto_Mode feedback column drops A_PV to &#x27;Not Aligned / In Transit&#x27; the moment an operator manually strokes a valve open in AUTO!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>DEVICE_CONTROL_MASK Bitmask</code></td><td><strong>Selective Device Exclusion Mask</strong></td><td>Integer bitmask where clearing bit k excludes device k from State-Driven writes and A_PV alignment checks</td><td style="color:#7f1d1d;background:#fffafa;">Essential when taking one header branch valve out for maintenance without failing the entire EM alignment timer.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Compare a State-Driven EM against a Command-Driven EM: what are the four mandatory Child CM Preparation checks (<em>Course 7017</em> p. 244), and why did a junior engineer&#x27;s &#x27;Auto_Mode&#x27; state slam the Dribble valve shut and lose A_PV alignment whenever an operator stroked the valve?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>A State-Driven EM has no SFC steps—it continuously drives an Items x States matrix to align physical CMs with A_TARGET and computes A_PV from live CM feedback every scan. The Auto_Mode bug occurred because the engineer put &#x27;CLOSE&#x27; in the Write cell instead of &#x27;(not written)&#x27; and put &#x27;= CLOSED&#x27; in the Feedback cell instead of &#x27;(don&#x27;t care)&#x27;.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>On every scan, the State-Driven algorithm writes every non-blank Write cell for the current target state AND evaluates every non-masked Feedback cell to determine A_PV. If Auto_Mode writes CLOSE, entering Auto_Mode from Dribble overwrites CAS_SP_D to CLOSE; if Feedback checks &#x27;= CLOSED&#x27;, manually opening the valve in AUTO breaks the match so A_PV drops out of Auto_Mode and trips the alignment watchdog timer!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Open the State-Driven EM&#x27;s Configure States table in Control Studio and verify Auto_Mode / Idle cells show &#x27;(not written)&#x27; and &#x27;(don&#x27;t care)&#x27;. On each child CM (<em>Course 7017</em> p. 244), verify all 4 prep rules: (1) unwired MODE Internal Reference exists, (2) DC1/CAS_SP_D is unwired externally so the EM table owns it, (3) CAS is permitted in DC1/MODE_PERM, and (4) PV feedback parameter is exposed at CM level.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Always pair State-Driven tables with a continuous FBD CND_ALIGN_ALM delay timer (e.g., TIME_DURATION = 8–15 s) so normal 3–5 s pneumatic valve travel does not nuisance-alarm, while genuine mechanical jams trip ACT_SAFE_CLOSE cleanly.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH7 -->
 
 <!-- =====================================================================
      CHAPTER 8: ANALOG CONTROL MODULES, PID LOOPS & BACK-CALCULATION
@@ -14544,6 +14937,44 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH8 -->
+<div class="v75-oral-dissect-card" id="study-ch8-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 8 Production Expression Dissection &amp; Oral Interview Blueprint: AI Signal Checkpoints, PID IO_IN Trap, Structure BETA=0 &amp; BKCAL Anti-Windup</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Single-Loop Flow Controller FIC_101 (AI1 into PID1 into AO1 with BKCAL_OUT into BKCAL_IN Dashed Feedback Wire)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Loop-Ready &amp; Bumpless Cascade Health Gate for FIC_101 *)
+(&#x27;//FIC_101/AI1/MODE.ACTUAL&#x27; = AUTO)
+AND (&#x27;//FIC_101/AI1/OUT.ST&#x27; &gt;= GOOD)
+AND (&#x27;//FIC_101/AO1/MODE.ACTUAL&#x27; = CAS)
+AND (&#x27;//FIC_101/PID1/BKCAL_IN.ST&#x27; &gt;= GOOD)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//FIC_101/AI1/MODE.ACTUAL&#x27; = AUTO</code></td><td><strong>Transmitter Block Mode Verification</strong></td><td>Confirms AI1 is NOT frozen in MAN override (where OUT.CV holds a typed number while FIELD_VAL.CV and PV.CV still move with the 4-20 mA wire!)</td><td style="color:#7f1d1d;background:#fffafa;">An AI1 block left in MAN after calibration feeds a flatlined fake flow to PID1 with Good (Constant) status while the real pipe starves or floods!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AI1 L_TYPE &amp; LOW_CUT</code></td><td><strong>Square-Root DP Characterization</strong></td><td>For DP orifice flow transmitters outputting linear 4-20 mA DP, AI1 uses L_TYPE = Indirect Sqrt plus IO_OPTS &#x27;Low Cutoff&#x27; (LOW_CUT = 3.5 gpm)</td><td style="color:#7f1d1d;background:#fffafa;">Omitting LOW_CUT on Indirect Sqrt turns tiny 0.04% zero-drift noise into sqrt(0.0004) = 2.0% = 3.0 gpm phantom flow at zero flow (<em>Function Block Reference</em> p. 104)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>PID1/IO_IN Unassigned Rule</code></td><td><strong>Wired FBD Input Precedence Rule</strong></td><td>Per Function Block Reference p. 232, if PID1/IO_IN has an I/O reference string assigned, PID1 IGNORES its wired IN pin on the FBD canvas!</td><td style="color:#7f1d1d;background:#fffafa;">Engineers wire AI1/OUT to PID1/IN on the diagram and wonder why PID1 reads a dead channel—because a leftover IO_IN string overrides the visible wire!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//FIC_101/AO1/MODE.ACTUAL&#x27; = CAS</code></td><td><strong>Final Element Cascade Handshake</strong></td><td>Confirms AO1 accepts PID1/OUT into AO1/CAS_IN (applying IO_OPTS &#x27;Increase to Close&#x27; inversion between SP_WRK and OUT)</td><td style="color:#7f1d1d;background:#fffafa;">Note: in MAN mode on AO1, operators type raw % electrical output directly into AO1/OUT, bypassing &#x27;Increase to Close&#x27; inversion!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//FIC_101/PID1/BKCAL_IN.ST&#x27; &gt;= GOOD</code></td><td><strong>Back-Calculation Anti-Windup Link</strong></td><td>Dashed wire from AO1/BKCAL_OUT into PID1/BKCAL_IN carrying downstream actual position + limit/mode status</td><td style="color:#7f1d1d;background:#fffafa;">Leaving BKCAL_IN unwired sets BKCAL_IN.ST = Bad:NotConnected, stranding AO1 out of CAS or letting PID1 wind its integral term to +400% when AO1 hits 100% HI_LIM!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Walk me through the three internal signal checkpoints inside AI1 (FIELD_VAL.CV, PV.CV, OUT.CV) when an operator puts AI1 in MAN, explain why AO1 refuses to enter CAS when BKCAL is unwired, and state when you choose PID STRUCTURE &#x27;I on Error, PD on PV&#x27; (BETA = 0).&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Inside AI1, FIELD_VAL.CV is raw 0–100% of XD_SCALE off the CHARM, PV.CV is scaled engineering units (OUT_SCALE) with PV_FTIME damping before the mode switch, and OUT.CV is the post-mode output—so in MAN mode FIELD_VAL and PV still show live wire truth while OUT freezes at the operator&#x27;s typed value! Unwired BKCAL breaks the AO1-to-PID1 initialization handshake and disables integral anti-windup clamping; STRUCTURE &#x27;I on Error, PD on PV&#x27; eliminates proportional/derivative setpoint kick on step SP changes.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Every scan, AO1 publishes its effective working value and limit status (NotLimited, LimHigh, LimLow, or NotInvited when AO1 is in MAN) on BKCAL_OUT. PID1 reads BKCAL_IN: while AO1 is in MAN, PID1 tracks AO1&#x27;s output for bumpless pickup; when AO1 hits 100% HI_LIM, BKCAL_IN status LimHigh halts positive integral accumulation inside PID1 (<em>Function Block Reference</em> pp. 229, 266).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>In Control Studio On-Line View on FIC_101, compare AI1/FIELD_VAL.CV, AI1/PV.CV, and AI1/OUT.CV; inspect PID1/IO_IN (must be blank when IN is wired), PID1/STATUS_OPTS (&#x27;Target to Manual if Bad IN&#x27;), and verify the dashed wire from AO1/BKCAL_OUT to PID1/BKCAL_IN carries Good status.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Always wire BKCAL_OUT to BKCAL_IN on every PID-to-AO pair, enable &#x27;Target to Manual if Bad IN&#x27; on critical loops so a dead sensor holds the last good valve output instead of driving 0% or 100%, and use &#x27;I on Error, PD on PV&#x27; whenever operators make manual step SP changes on tightly tuned loops.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH8 -->
+
 <!-- =====================================================================
      CHAPTER 9: CASCADE CONTROL & CTLSL OVERRIDE CONTROL
      ===================================================================== -->
@@ -15872,6 +16303,44 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH9 -->
+<div class="v75-oral-dissect-card" id="study-ch9-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 9 Production Expression Dissection &amp; Oral Interview Blueprint: Master-Slave Cascade Pickup &amp; CTLSL Override Anti-Windup</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Reactor Jacket Cascade CASCADE_201 (Master PID_TIC into Slave PID_FIC into AO_VLV) &amp; Override Selector CTLSL1 (Flow PID vs. High-Pressure Override PID)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Full 3-Block Cascade Closed-Loop Verification *)
+(&#x27;//CASCADE_201/AO_VLV/MODE.ACTUAL&#x27; = CAS)
+AND (&#x27;//CASCADE_201/PID_FIC/MODE.ACTUAL&#x27; = CAS)
+AND (&#x27;//CASCADE_201/PID_TIC/MODE.ACTUAL&#x27; = AUTO)
+AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Bottom-Up Pickup Order (AO into Slave into Master)</code></td><td><strong>Cascade Initialization Sequence</strong></td><td>AO_VLV enters CAS first, then Slave PID_FIC enters CAS, then Master PID_TIC enters AUTO</td><td style="color:#7f1d1d;background:#fffafa;">Until PID_FIC/MODE.ACTUAL = CAS, PID_FIC sends NotInvited on BKCAL_OUT, forcing Master PID_TIC into initialization/tracking so it cannot close the outer temperature loop.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Slave SP_HI_LIM + &#x27;Obey SP lim if Cas or RCas&#x27;</code></td><td><strong>Cascade Flow Demand Clamp</strong></td><td>Clamps Master PID_TIC&#x27;s flow request at 80 gpm on PID_FIC AND reports LimHigh back up BKCAL_OUT to stop Master windup (<em>Function Block Reference</em> p. 244)</td><td style="color:#7f1d1d;background:#fffafa;">By default, PID ignores SP_HI_LIM / SP_LO_LIM in CAS mode unless FRSIPID_OPTS &#x27;Obey SP lim if Cas or RCas&#x27; is explicitly checked!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Dynamic Reset Limiting (FRSIPID_OPTS)</code></td><td><strong>Slow-Outer / Fast-Inner Anti-Reset Windup</strong></td><td>Prevents fast Master PID_TIC output saturation while slow Slave valve/flow loop is still slewing toward setpoint</td><td style="color:#7f1d1d;background:#fffafa;">Crucial when Slave flow is physically limited (e.g., pinched manual header valve capping steam at 48 gpm at 88% valve opening before AO hits 100%!).</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO</code></td><td><strong>Control Selector Normal Mode</strong></td><td>Per Function Block Reference p. 187, CTLSL normal operating mode is AUTO (CTLSL has NO CAS mode—only OOS, MAN, AUTO!)</td><td style="color:#7f1d1d;background:#fffafa;">Writing CAS to CTLSL1/MODE.TARGET fails—and if any active selected input turns Bad, CTLSL1 sheds MODE.ACTUAL to MAN!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>CTLSL1/BKCAL_SEL_1 &amp; BKCAL_SEL_2</code></td><td><strong>Unselected-PID Anti-Windup Feedback</strong></td><td>Low-Select CTLSL1 sends status NotSelected + LimHigh back to the losing higher-output PID (<em>Function Block Reference</em> p. 188)</td><td style="color:#7f1d1d;background:#fffafa;">Replacing CTLSL1 with a naive CALC MIN(IN1, IN2) omits BKCAL_SEL, allowing the unselected PID to wind up to 100% and cause a severe pressure overshoot before relinquishing control!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Why is replacing a native DeltaV CTLSL block with a CALC &#x27;MIN(IN1, IN2)&#x27; expression a classic catastrophe in a flow/high-pressure override loop, and why would a junior engineer fail when trying to put CTLSL1 into CAS mode?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>First, CTLSL does not have a CAS mode—its normal automatic selection mode is AUTO (<em>Function Block Reference</em> p. 187). Second, a CALC MIN block only passes the lower .CV forward and provides ZERO back-calculation feedback (<code>BKCAL_SEL_1</code>/<code>2</code>) to the unselected PID, so the losing PID winds its integral term all the way to 100% saturation!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>In a Low-Select (<code>SEL_TYPE = Low</code>) CTLSL1 override, when high discharge pressure forces PID_HI_PRESS down to 35% while PID_FLOW wants 75%, CTLSL1 selects 35% AND transmits <code>35%</code> with substatus <code>NotSelected, LimHigh</code> back into PID_FLOW/BKCAL_IN. Because PID_FLOW sees <code>LimHigh</code> at 35%, DeltaV freezes positive integration on PID_FLOW at ~35%, guaranteeing instant bumpless handoff the millisecond pressure subsides!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Open CTLSL1 in Control Studio On-Line View, verify <code>MODE.ACTUAL = AUTO</code>, <code>SEL_TYPE = Low</code>, and trace both dashed wires from <code>CTLSL1/BKCAL_SEL_1</code> and <code>BKCAL_SEL_2</code> into <code>PID_FLOW/BKCAL_IN</code> and <code>PID_HI_PRESS/BKCAL_IN</code> (checking <code>LimHigh</code> on the unselected loop in Parameter View).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Never use CALC <code>MIN</code>/<code>MAX</code> to arbitrate between two PID controllers—always use native <code>CTLSL</code> with wired <code>BKCAL_SEL_n</code> paths, and on Master-Slave cascades always check Slave <code>FRSIPID_OPTS &gt; Obey SP lim if Cas or RCas</code> plus Master <code>Dynamic Reset Limiting</code>.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH9 -->
+
 <!-- =====================================================================
      CHAPTER 10: INTERLOCKS, OUTPUT TRACKING, INPUT SELECTORS & COMPOSITES
      ===================================================================== -->
@@ -17184,6 +17653,42 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     • <strong>6:</strong> (a) Open <code>CM_PMP_101</code> Off-Line, right-click <code>COMP_PMP_ILOCK</code>, and click <strong><code>Convert &gt; To Embedded</code></strong> (breaking the Library link for <code>CM_PMP_101</code> only, <em>CONFIG</em> PDF p. 383). (b) <code>FSTATE_TIME</code> and <code>FSTATE_VAL</code> exist <strong>only on Foundation Fieldbus <code>AO</code> blocks</strong> (<em>FBR</em> PDF pp. 108–114); 4–20 mA / HART <code>AO</code> channels configure fail action (<code>FAIL_ACTION_MODE</code> / <code>FAIL_ACTION_VAL</code>) on the physical I/O channel!
   </div>
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH10 -->
+<div class="v75-oral-dissect-card" id="study-ch10-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 10 Production Expression Dissection &amp; Oral Interview Blueprint: PID Forced Tracking (<code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">LO</code>), <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">Track if Bad</code> Switchover Safety &amp; Armed <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">BFI</code> First-Out</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Emergency Shutdown Forced-Close Tracking on FIC_101/PID1 + Median/Good Input Selector ISEL1 + Composite Pump First-Out Interlock COMP_PMP_ILOCK</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Armed First-Out Interlock Feed Inside COMP_PMP_ILOCK *)
+(* BFI1 Latches First Cause ONLY While Pump Is Running &amp; Armed *)
+(&#x27;^/PMP_RUNNING.CV&#x27; = TRUE) AND (&#x27;//CM_SEAL_PT/AI1/OUT.CV&#x27; &lt; 15.0)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>PID1/TRK_IN_D = TRUE into MODE.ACTUAL = LO</code></td><td><strong>Analog Forced-Tracking Override</strong></td><td>Drives PID1 into Local Override (LO) and forces PID1/OUT.CV = PID1/TRK_VAL.CV (0.0%)</td><td style="color:#7f1d1d;background:#fffafa;"> ONLY works even when an operator has PID1 in MAN if CONTROL_OPTS &#x27;Track in Manual&#x27; is checked! Without &#x27;Track in Manual&#x27;, MAN mode at 60% completely defeats TRK_IN_D safety tracking!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>CONTROL_OPTS &#x27;Track if Bad&#x27;</code></td><td><strong>Redundant Controller Switchover Protection</strong></td><td>Forces PID1 into LO tracking whenever TRK_IN_D.ST is Bad (e.g., lost comm to safety discrete input)</td><td style="color:#7f1d1d;background:#fffafa;">Under default &#x27;Use Last Good Value&#x27;, a Bad TRK_IN_D holds last good during normal scans—but on a redundant S-series controller switchover, last-good history initializes clean and drops tracking (<em>Function Block Reference</em> p. 250)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>ISEL1 (Median / First Good)</code></td><td><strong>Automatic Redundant Sensor Voter</strong></td><td>Automatically discards any input whose .ST is Bad without requiring custom CALC IF/ELSE status trees (<em>Function Block Reference</em> p. 203)</td><td style="color:#7f1d1d;background:#fffafa;">Watch ISEL1/OP_SELECT: if a technician leaves OP_SELECT = 2 after testing Sensor B, ISEL1 stays locked onto IN_2 forever instead of auto-voting (OP_SELECT must be 0 for automatic selection)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>BFI1 Binary First-Out Weights (1, 2, 4, 8)</code></td><td><strong>Boolean Fan-In Cause Identifier</strong></td><td>IN_D1=1, IN_D2=2, IN_D3=4, IN_D4=8: OUT_INT sums ALL active trips (e.g. 2+4=6), while FIRST_OUT latches ONLY the earliest single trip (2)!</td><td style="color:#7f1d1d;background:#fffafa;">If BFI1 is NOT gated by an &#x27;ARM_TRAP / PMP_RUNNING&#x27; permissive while the pump is stopped, normal zero discharge flow latches a bogus FIRST_OUT = 4 before the pump even starts (<em>Function Block Reference</em> p. 408)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Linked Composite vs. Embedded Composite</code></td><td><strong>Class-Based Maintenance Leverage</strong></td><td>A Linked Composite Class propagates one logic fix to all 45 pump CMs simultaneously; an Embedded Composite exists only inside 1 CM</td><td style="color:#7f1d1d;background:#fffafa;">Breaking the class link on one pump creates a silent &#x27;snowflake&#x27; module that misses future plant-wide safety patches.</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;An emergency shutdown trips PID1/TRK_IN_D = TRUE to slam a fuel valve to TRK_VAL = 0%, yet the valve stays 60% open! Give me the exact checkbox that was missed, explain the redundant controller switchover trap on TRK_IN_D.ST, and explain how BFI1 separates FIRST_OUT from OUT_INT.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>The valve stayed at 60% open because the operator had PID1 in MAN mode and <code>CONTROL_OPTS &gt; Track in Manual</code> was unchecked! Furthermore, if <code>TRK_IN_D.ST</code> goes Bad without <code>CONTROL_OPTS &gt; Track if Bad</code> checked, a redundant controller switchover loses the &#x27;Use Last Good Value&#x27; state and drops LO tracking. On <code>BFI1</code>, <code>OUT_INT</code> is the live bit-weighted sum of all active inputs (<code>2 + 4 = 6</code>), whereas <code>FIRST_OUT</code> latches strictly the single binary weight (<code>2</code>) of the first input that arrived on the initial trip scan.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Inside PID1, mode priority places <code>LO</code> (Local Override) above <code>AUTO</code>/<code>CAS</code>, but <code>MAN</code> outranks <code>LO</code> unless <code>Track in Manual</code> elevates tracking above manual mode. Inside <code>BFI1</code>, when <code>FIRST_OUT = 0</code>, the block latches the lowest-numbered/arriving active bit into <code>FIRST_OUT</code> and freezes <code>FIRST_OUT</code> against subsequent secondary cascade trips (like low flow following a seal pressure trip) until <code>RESET_IN</code> transitions <code>0</code> to <code>1</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect <code>PID1/CONTROL_OPTS</code> for both <code>Track in Manual</code> and <code>Track if Bad</code>, check <code>ISEL1/OP_SELECT.CV = 0</code>, and inspect <code>BFI1/OUT_INT.CV</code> vs. <code>BFI1/FIRST_OUT.CV</code> while verifying stopped-pump signals are gated off before <code>BFI1</code> inputs.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Require <code>Track in Manual</code> + <code>Track if Bad</code> on every safety-tracked PID/AO block, lock <code>ISEL1/OP_SELECT</code> to supervisor security, and arm <code>BFI1</code> process-flow/pressure inputs only after motor run-confirm delay expires.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH10 -->
 
 <!-- =====================================================================
      CHAPTER 11: REAL-PLANT PCSD CASE STUDY (3WT-0001-NEUT)
@@ -18792,6 +19297,44 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH11 -->
+<div class="v75-oral-dissect-card" id="study-ch11-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 11 Production Expression Dissection &amp; Oral Interview Blueprint: Real Plant PCSD <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">3WT-0001-NEUT</code> Hold Routing, <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">OPR_CMD_MASK=47</code> &amp; Split-Range <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">SPLTR1</code> <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">50%</code> Safe Deadband</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Real Plant Process Waste Neutralization EM <code>3WT-0001-NEUT</code> (<code>_EM_CMD32_140</code>) Discharge pH Guard (<code>CND3</code>) + <code>3WT-0001-AIC002</code> Split-Range pH Loop</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* 3WT-0001-NEUT CND3 — Continuous Discharge pH Excursion Trip *)
+(&#x27;^/A_PV.CV&#x27; = &#x27;em_neut:DISCHARGE&#x27;)
+AND ((&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0)
+  OR (&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &gt; 10.0)
+  OR (&#x27;//3WT-0001-AIC002/AI02AVG/OUT.ST&#x27; &lt; GOOD))</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/A_PV.CV&#x27; = &#x27;em_neut:DISCHARGE&#x27;</code></td><td><strong>Active Discharge State Scope</strong></td><td>Arms the EPA outfall excursion trip strictly when the neutralization EM is actively discharging to sewer/outfall</td><td style="color:#7f1d1d;background:#fffafa;">Using A_COMMAND instead of A_PV would disarm CND3 one scan after DISCHARGE starts because A_COMMAND clears to &#x27;Undefined&#x27;!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AIC002/AI02AVG/OUT.CV&#x27; &lt; 6.0 OR &gt; 10.0</code></td><td><strong>EPA pH Compliance Window (6.0–10.0 pH)</strong></td><td>Reads the averaged dual-probe pH output from subordinate CM 3WT-0001-AIC002 (note: ENABLE_AVG must be 1 so AI02AVG is live, not frozen!)</td><td style="color:#7f1d1d;background:#fffafa;">If ENABLE_AVG is left 0 during DISCHARGE, AI02AVG holds a stale 7.8 pH snapshot while actual tank pH drifts to 11.4!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//3WT-0001-AIC002/AI02AVG/OUT.ST&#x27; &lt; GOOD</code></td><td><strong>Fail-Safe Probe Quality Trip</strong></td><td>Treats Uncertain or Bad pH analyzer quality identically to an out-of-spec pH excursion, routing immediately into HOLD (H4000)</td><td style="color:#7f1d1d;background:#fffafa;">Never allow sewer discharge on an unverified or failed pH electrode.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>OPR_CMD_MASK := 47 (Binary 101111)</code></td><td><strong>Faceplate Command Bitmask Guard</strong></td><td>Enables bits 0(OFF=1), 1(IDLE=2), 2(TRANSFER=4), 3(TREAT=8), 5(HOLD=32) = 47 while locking out bit 4 (DISCHARGE=16) from unguarded manual clicks!</td><td style="color:#7f1d1d;background:#fffafa;">Setting OPR_CMD_MASK = 63 (111111) exposes a raw manual DISCHARGE button on the operator faceplate, risking an un-neutralized sewer release!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AIC002 PID1 TRK_VAL = 50.0% into SPLTR1 [0..49 Acid, 51..100 Base]</code></td><td><strong>Split-Range Neutral Deadband Physics</strong></td><td>In 3WT-0001-AIC002, 0% PID output = 100% Acid valve OPEN, 50% = BOTH Acid &amp; Base CLOSED (49–51% deadband), 100% = 100% Caustic Base OPEN</td><td style="color:#7f1d1d;background:#fffafa;">A rookie setting PID1/TRK_VAL = 0.0% thinking &#x27;0% means off&#x27; actually drives SPLTR1 to 0% input, opening the concentrated Acid valve 100% wide during OFF/HOLD!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;In our real plant wastewater neutralization system (<code>3WT-0001-NEUT</code> and <code>3WT-0001-AIC002</code>), explain why <code>PID1/TRK_VAL</code> MUST be <code>50.0%</code> instead of <code>0.0%</code>, why <code>OPR_CMD_MASK</code> is <code>47</code> instead of <code>63</code>, and how <code>HOLD</code> knows whether to jump to <code>H3000</code> vs. <code>H3000R</code> vs. <code>H4000</code>.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>On split-range controller <code>3WT-0001-AIC002</code>, <code>SPLTR1</code> maps <code>50%</code> down to <code>0%</code> as <code>0–100%</code> Acid (<code>IN_ARRAY = [49, 0, 51, 100]</code> monotonic trap: must be strictly ascending <code>[0, 49, 51, 100]</code> with inverted <code>OUT_ARRAY_1 = [100, 0]</code>) and <code>51–100%</code> as <code>0–100%</code> Base—so <code>50.0%</code> is the <strong>both-valves-closed deadband</strong>, whereas <code>TRK_VAL = 0.0%</code> dumps 100% pure acid into the tank! <code>OPR_CMD_MASK = 47</code> (<code>1+2+4+8+32</code>) blocks bit 4 (<code>16 = DISCHARGE</code>) so operators cannot manually discharge bypassing automated pH proof. And <code>HOLD</code> branches (<code>H1000..H5000</code> / <code>H3000R</code>) route dynamically based on the interrupted command/recovery register so each state isolates its exact pumps/valves safely.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Also remember two FBR rules on <code>SPLTR1</code> (<em>Function Block Reference</em> pp. 303–306): (1) <code>MAN</code> mode is NOT permitted on <code>SPLTR</code> (operators place downstream <code>AO_ACID</code>/<code>AO_BASE</code> in <code>MAN</code>, which propagates <code>BKCAL</code> back through <code>SPLTR1</code>), and (2) <code>SPLTR1/BAL_TIME</code> should be set to ~<code>2 x PID1/RESET</code> (e.g., <code>60 s</code>) rather than <code>0 s</code> so releasing a manual chemical valve does not step-slam <code>PID1</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect <code>3WT-0001-AIC002/PID1/TRK_VAL.CV</code> (<code>50.0%</code>), <code>SPLTR1/IN_ARRAY</code> (<code>[0, 49, 51, 100]</code>), <code>OUT_ARRAY_1</code> (<code>[100, 0]</code>), <code>OUT_ARRAY_2</code> (<code>[0, 100]</code>), <code>BAL_TIME</code> (<code>60.0 s</code>), and on <code>3WT-0001-NEUT</code> check <code>OPR_CMD_MASK.CV = 47</code> and <code>MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV = FALSE</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Never leave <code>SM_BYPASS = TRUE</code> after loop checkout, always audit split-range <code>TRK_VAL</code> against the physical zero-flow center point (<code>50.0%</code>), and enforce monotonic ascending <code>IN_ARRAY</code> breakpoints to prevent <code>SPLTR1</code> <code>OOS / ConfigErr</code>.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH11 -->
+
 <!-- =====================================================================
      CHAPTER 12: CONTROL STUDIO LIVE SAFETY — HMI-TO-LOGIC TRIAGE & EM/CM TRAPS
      ===================================================================== -->
@@ -19458,6 +20001,63 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   • <strong>Full-Screen <code>Quick Online View</code> Hazard &amp; PCSD GEM Rules (<em>Official DeltaV + Site Standard</em>):</strong> In Full Screen mode, Graphics Studio's <strong><code>Quick Online View</code></strong> has <strong>zero visual indicator</strong> distinguishing it from DeltaV Live even though clicks write live to production controllers! When building custom displays, never edit <code>PCSD_*</code> library GEMs directly (always <code>Save As</code> <code>SIGMA_*</code>), bind active alarm text to <code>PID_101/ALARMS[1].LAALM.str</code> with visibility <code>DLSYS["PID_101/ALARMS[1].LAALM"] &gt; 0</code>, and check S-series controller health via <code>Perf_Index</code> (<code>1–5</code>) and <code>ColdStrtSrc</code> in Diagnostics.
 </div>
 
+
+<!-- BEGIN_V75_CH12_2B -->
+<h3 id="study-12.2b">12.2B Live Controller Online Commissioning, Watch Windows, SFC Step-Forcing Hazards &amp; <code>DLSYS</code> Graphic Binding Playbook</h3>
+
+<p>Chapter 12 bridges Control Studio and DeltaV Live. In an operating plant, the difference between a trusted Senior Controls Engineer and someone banned from touching the Engineering Workstation is following a disciplined online commissioning &amp; troubleshooting ritual.</p>
+
+<div class="click-box" style="margin:12px 0;">
+  <div class="cb-head">Official DeltaV Live-Plant Commissioning &amp; Safe Online Debugging Protocol (5 Mandatory Checks)</div>
+  <div style="padding:10px 12px; font-size:9.2pt; line-height:1.5;">
+    <ol style="margin:0; padding-left:18px;">
+      <li style="margin-bottom:6px;"><strong>Check 1 — Upload Live Operator Values BEFORE Opening Offline Save/Download:</strong> In <strong>DeltaV Explorer</strong>, right-click the module &gt; <strong><code>Upload to Configuration Database...</code></strong> and <strong>explicitly check the module's checkbox</strong> (remember: the dialog defaults to <em>zero</em> checkboxes selected!). Otherwise your next download overwrites live tuned <code>GAIN</code>, <code>RESET</code>, and operator <code>SP</code> values back to stale database defaults.</li>
+      <li style="margin-bottom:6px;"><strong>Check 2 — Use Passive Watch Windows Instead of Module Breakpoints on Running Units:</strong> In Control Studio On-Line mode, right-clicking parameters &gt; <strong><code>Add to Watch Window</code></strong> passively subscribes to live RAM with zero effect on execution. By contrast, setting a Control Studio <strong>Breakpoint</strong> halts the entire module's scan (<code>MSTATUS = Breakpoint Set</code>, top-priority GEM mask icon!), freezing all <code>PID</code>, <code>CALC</code>, <code>CND</code>, and <code>ACT</code> blocks in that module so safety overrides inside Pattern 2 <strong>cannot execute</strong> while paused!</li>
+      <li style="margin-bottom:6px;"><strong>Check 3 — Understand Online SFC Step-Forcing Side Effects Before Forcing Transitions:</strong> When you force an SFC transition or use <code>Set Active Step</code> online to jump past a stuck step (e.g., jumping from <code>S0_IDLE</code> straight into <code>S20_TRIM_CLOSE</code>, bypassing <code>S10_CHARGE_OPEN</code>), <strong><code>S10</code>'s <code>[P]</code> Pulse actions never ran</strong> (so <code>START_WT</code> was never tared!), and if you jump <em>out</em> of a step that launched a <code>[S]</code> Stored action without running its clearing step, that <code>[S]</code> action stays <code>ACTIVE.CV = TRUE</code> in RAM until manually set <code>FALSE</code>!</li>
+      <li style="margin-bottom:6px;"><strong>Check 4 — Never Treat Graphics Studio <code>Quick Online View</code> as a Simulation Sandbox:</strong> Per <em>DeltaV Live Training</em> p. 22, clicking <strong><code>Quick Online View</code></strong> inside Graphics Studio binds directly to the <strong>live production controller</strong>—toggling a valve button or typing a setpoint in Quick Online View physically strokes the real valve in the field!</li>
+      <li style="margin-bottom:0;"><strong>Check 5 — Audit S-Series Controller <code>Free Time %</code>, <code>Perf_Index</code> &amp; Dynamic Reference Fan-Out:</strong> Open <strong>Diagnostics</strong> on the target S-series controller before and after major downloads. Verify <code>Perf_Index</code> remains healthy (<code>1–5</code> scale) and ensure no single SFC step polls more than <code>3</code> simultaneous external Dynamic References (<code>'//#ALIAS#/...'</code>), which can starve controller CPU Free Time (<em>Tips &amp; Tricks</em> p. 40).</li>
+    </ol>
+  </div>
+</div>
+
+<div class="check-box" style="margin:12px 0;">
+  <div class="ck-head">Official DeltaV Live <code>DLSYS[...]</code> Dynamic Graphic Binding Decoder (Fixing Cyan/Yellow <code>?</code> Graphic Badges Fast)</div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <p style="margin:0 0 8px 0;">When a DeltaV Live GEM or faceplate shows a configuration error badge instead of a live value, inspect its <code>DLSYS[...]</code> expression in Graphics Studio against this exact mapping table:</p>
+    <table class="data-table" style="font-size:8.5pt;">
+      <thead>
+        <tr>
+          <th style="width:34%;">DeltaV Live <code>DLSYS[...]</code> Binding</th>
+          <th style="width:28%;">Resolved Controller Target</th>
+          <th style="width:38%;">Why It Breaks &amp; Exact Control Studio Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code></td>
+          <td>Top-level <code>//CM_FEED_XV/MODE.ACTUAL</code></td>
+          <td>Breaks if someone deleted the <strong>unwired left-margin <code>MODE</code> Internal Reference</strong> pointing to <code>DC1/MODE</code> inside <code>CM_FEED_XV</code>! Restore Internal Reference <code>MODE</code>.</td>
+        </tr>
+        <tr>
+          <td><code>DLSYS[Gem.ModName + "/ALARMS[1].LAALM"]</code></td>
+          <td><code>//FIC_101/ALARMS[1].LAALM</code> (most severe unack/active alarm state)</td>
+          <td>Displays unexpected yellow advisory instead of red critical when the critical alarm was acknowledged while an older advisory remained unacknowledged (Tier 1 <code>Unack &gt; Ack</code>).</td>
+        </tr>
+        <tr>
+          <td><code>DLSYS[Gem.ModName + "/PID1$GAIN.CV"]</code></td>
+          <td>Module Parameter Shortcut <code>PID1$GAIN</code> mapped to <code>PID1/GAIN</code></td>
+          <td>Breaks if the CM was cloned without creating the <code>PID1$GAIN</code> Parameter Shortcut in DeltaV Explorer / Control Studio Module Properties.</td>
+        </tr>
+        <tr>
+          <td><code>DLSYS["//3WT-0001-NEUT/A_PV.CV"]</code></td>
+          <td>Confirmed Equipment Module state string/enum (<code>'OFF'</code>, <code>'TREAT'</code>, <code>'HOLD'</code>)</td>
+          <td>Binding to <code>A_COMMAND.CV</code> instead of <code>A_PV.CV</code> displays <code>'Undefined'</code> one scan after every command is accepted! Always bind state banners to <code>A_PV.CV</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- END_V75_CH12_2B -->
 <!-- BEGIN_HARDCORE_DEEPDIVE_v72 -->
 <h3 id="study-ch12-deep">12.3 Hardcore Engineering Deep-Dive: Exact 4-Tier <code>ALARMS[1]</code> Tie-Breaker Proof, Live Hot-Download Matrix &amp; Two-Checkbox Cold-Restart NVM</h3>
 <p>Walk step-by-step through how DeltaV Live GEMs, <code>ALARMS[1]</code>, online Partial Downloads, and Cold Restart Non-Volatile Memory (<code>NVM</code>) interact on a live production reactor (<code>REACT_TC_101</code>).</p>
@@ -19613,6 +20213,44 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH12 -->
+<div class="v75-oral-dissect-card" id="study-ch12-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 12 Production Expression Dissection &amp; Oral Interview Blueprint: <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">ALARMS[1]</code> 4-Tier Winner, GEM Icon Masking, Partial Download &amp; Two-Checkbox Cold-Restart NVM</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> DeltaV Live Faceplate &amp; Alarm Rollup Diagnosis (<code>ALARMS[1]</code> Priority Winner, <code>F_ENAB</code> Alarm Suppression, and Runtime Setpoint Preservation)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Programmatic Single-Alarm Acknowledge vs. Dangerous Suppression *)
+&#x27;//FIC_101/PID1/HI_ALM.F_MACK&#x27; := 1;
+
+(* Auditing Shelved / Disabled Alarm State — Avoid Leaving F_ENAB = 0! *)
+(&#x27;//FIC_101/PID1/HI_ALM.F_ENAB&#x27; = 1) AND (&#x27;//FIC_101/PID1/ALARMS[1].PRI&#x27; &gt; 0)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//FIC_101/PID1/HI_ALM.F_MACK&#x27; := 1;</code></td><td><strong>Programmatic Alarm Acknowledge Field</strong></td><td>Acknowledges a specific DeltaV alarm sub-attribute cleanly without disabling future alarm occurrences</td><td style="color:#7f1d1d;background:#fffafa;">Contrast with writing .F_ENAB := 0, which disables/suppresses the alarm entirely (setting OPSUP / -NIU &#x27;Not in Use&#x27;) so real emergencies stay invisible!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>ALARMS[1] 4-Tier Tie-Breaker</code></td><td><strong>Most-Important-Alarm Array Slot [1]</strong></td><td>DeltaV ranks module alarms into ALARMS[1] strictly in order: Tier 1 Unacknowledged &gt; Acknowledged; Tier 2 Active &gt; Inactive; Tier 3 Higher Priority Number (15 &gt; 7); Tier 4 Newer Timestamp &gt; Older</td><td style="color:#7f1d1d;background:#fffafa;">An UNACKNOWLEDGED INACTIVE Priority-7 Advisory alarm beats an ACKNOWLEDGED ACTIVE Priority-15 Critical alarm in ALARMS[1] because Tier 1 (Unack) outranks Tiers 2 &amp; 3!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>GEM Status Icon Masking Stack</code></td><td><strong>Single-Badge Visual Precedence</strong></td><td>Top-priority MSTATUS (Out of Service / Breakpoint) masks Bad IO, and Bad IO masks SIMULATE Enabled!</td><td style="color:#7f1d1d;background:#fffafa;">Clearing a Bad IO fault on a commissioning channel can suddenly expose a hidden SIMULATE = Enabled state underneath (<em>DeltaV Live Training</em> pp. 46–63)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Upload Prompt Defaults to Select None</code></td><td><strong>Live Setpoint Wipe Hazard</strong></td><td>Downloading a module without first checking the module in &#x27;Upload to Configuration Database&#x27; (or using Preserve User+Critical Runtime Values) overwrites live operator SP=555 kg back to offline DB=500 kg!</td><td style="color:#7f1d1d;background:#fffafa;">The Upload dialog defaults to ZERO modules checked—clicking OK blindly uploads nothing and wipes live operator setpoints/tuning on download!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>Two-Checkbox Cold-Restart NVM Rule</code></td><td><strong>Controller Power-Cycle Retention</strong></td><td>Surviving a Cold Restart / power loss without UPS memory requires BOTH (1) Parameter-level &#x27;Restore parameter value after restart&#x27; AND (2) Module-level &#x27;Restore parameter values after restart&#x27;!</td><td style="color:#7f1d1d;background:#fffafa;">Checking only the parameter checkbox while leaving the Module Properties checkbox unchecked loses the live value back to offline DB defaults on Cold Restart!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;On a DeltaV Live graphic, why is a tank faceplate pulsing yellow for an old cleared Advisory alarm instead of solid red for an active Critical Hi-Hi alarm? And why did a power-cycled controller lose an operator&#x27;s 555.0 kg setpoint even though &#x27;Restore parameter value after restart&#x27; was checked on that parameter?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>First, <code>ALARMS[1]</code> sorts by <strong>Unacknowledged before Active before Priority</strong>: because the operator already acknowledged the active Critical alarm (Pri 15) but has not acknowledged the cleared Advisory alarm (Pri 7), Tier 1 (<code>Unack &gt; Ack</code>) puts the cleared yellow Advisory alarm in <code>ALARMS[1]</code>! Second, DeltaV Cold-Restart NVM retention requires <strong>two</strong> checkboxes: both the individual parameter checkbox AND the parent Module Properties <code>&#x27;Restore parameter values after restart&#x27;</code> checkbox.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>The controller builds <code>ALARMS[1..5]</code> dynamically in RAM using the 4-tier comparator <code>(isUnack, isActive, priorityInt, timestampNewest)</code>. For non-volatile flash persistence (<code>NVM</code>), the S-series controller only serializes parameter <code>.CV</code> changes to flash if the parent module&#x27;s NVM container flag is enabled in Module Properties AND the specific parameter&#x27;s NVM flag is set.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Inspect <code>MODULE/ALARMS[1..5]</code> in Control Studio Parameter View or Diagnostics to see all active/unack alarms; right-click the Module root in Control Studio &gt; Properties to verify module-level <code>&#x27;Restore parameter values after restart&#x27;</code>, and always watch controller <code>Free Time %</code> when using <code>&gt; 3</code> simultaneous Dynamic References in a single SFC step (<em>Tips &amp; Tricks</em> p. 40).</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Train engineers to explicitly select modules during <code>Upload to Configuration Database</code> before offline edits, never use Graphics Studio <code>Quick Online View</code> as a sandbox (it writes live to the running controller!), and verify both NVM checkboxes on every critical recipe/totalizer module.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH12 -->
 
 <!-- =====================================================================
      CHAPTER 13: ENHANCED DEVICE CONTROL (EDC), DISCRETE CONTROL CONDITION (DCC) & ANALOG TRACKING (AT)
@@ -20493,6 +21131,43 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     • <strong>6:</strong> An <code>EIOC</code> supports up to <code>256</code> <code>DCC</code> and <code>256</code> <code>EDC</code> blocks (<code>+ 26 PID</code>s) and <strong>does NOT support the standard <code>DC</code> block</strong> (<em>PLAN</em> pp. 65–67)—replace <code>BFI1 + NOT1 + OR1 + DC1</code> with <strong><code>DCC1 + EDC1</code></strong>!
   </div>
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH13 -->
+<div class="v75-oral-dissect-card" id="study-ch13-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 13 Production Expression Dissection &amp; Oral Interview Blueprint: PCSD <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">EDC1</code> Bitmasks (<code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">CMD_D=12</code>), <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">BAD_ILK_OPT</code> Trap &amp; <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">AT1</code> Row-1 Priority</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Modern PCSD Two-Speed Agitator <code>CM_AGIT_403</code> (<code>DCC1</code> into <code>EDC1</code>) &amp; Reactor Flow Loop <code>FIC_506</code> (<code>AT1</code> Analog Tracking Block into <code>PID1</code>)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Confirming Agitator EDC1 Reached FAST (State 3 into Bit Weight 2^3 = 8, or CMD_D Mask) *)
+(&#x27;//CM_AGIT_403/EDC1/MODE.ACTUAL&#x27; = CAS)
+AND (&#x27;//CM_AGIT_403/EDC1/PV_D.CV&#x27; = 3)
+AND (&#x27;//CM_AGIT_403/DCC1/FIRST_OUT.CV&#x27; = 0)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;//CM_AGIT_403/EDC1/PV_D.CV&#x27; = 3</code></td><td><strong>Multi-State Enhanced Device Control Readback</strong></td><td>EDC supports up to 4 active + 1 passive device states with multi-output F_OUT_D1/D2 truth tables (e.g., STOP=1, SLOW=2, FAST=3)</td><td style="color:#7f1d1d;background:#fffafa;">Replaces tangled multi-block glue (BFI1 + NOT1 + OR1 + multiple DC blocks) with a single standard PCSD <code>DCC1 + EDC1</code> pair!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>EDC1 Bitmask Math (CMD_D, PERM_OPT)</code></td><td><strong>State-Bit Encoding Rule</strong></td><td>EDC bitmasks encode allowed states using binary bit positions (e.g., enabling States 2 &amp; 3 = 2^2 + 2^3 = 4 + 8 = 12)!</td><td style="color:#7f1d1d;background:#fffafa;">Misreading <code>CMD_D = 12</code> as &#x27;State 12&#x27; instead of binary <code>01100</code> (States 2 and 3 permitted) causes major commissioning confusion.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>EDC1 BAD_ILK_OPT Default Trap</code></td><td><strong>Fail-Safe Interlock Status Option</strong></td><td>By default, a Bad <code>.ST</code> on an interlock input forces <code>EDC1</code> to its <strong>Passive / Fail</strong> state even if <code>.CV</code> looks healthy!</td><td style="color:#7f1d1d;background:#fffafa;">Unless <code>BAD_ILK_OPT</code> is deliberately reviewed, a single disconnected transmitter status byte trips <code>EDC1</code> immediately into Passive shutdown.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>DCC1 First-Out &amp; Latched Lock</code></td><td><strong>Discrete Cause &amp; Interlock Companion</strong></td><td>Aggregates up to 8/16 trip conditions with built-in bypass, first-out cause latching (<code>FIRST_OUT</code>), and reset handshaking into <code>EDC1</code></td><td style="color:#7f1d1d;background:#fffafa;">Eliminates manual <code>CND + BFI + OR</code> custom wiring while standardizing DeltaV Live PCSD diagnostic faceplates.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AT1 Row-1 Highest Priority + Hold in Manual</code></td><td><strong>Analog Tracking Priority Arbitrator</strong></td><td>On <code>AT1</code>, <strong>Condition 1 (Row 1) has HIGHEST priority</strong> over Rows 2..8! Putting a routine &#x27;0% Standby&#x27; on Row 1 above &#x27;100% Emergency Cooling&#x27; on Row 2 blocks emergency cooling!</td><td style="color:#7f1d1d;background:#fffafa;">Also check <code>AT1</code> <code>&#x27;Hold in Manual&#x27;</code> when you want <code>PID1</code> to shed and stay safely in <code>MAN</code> after the tracking event clears instead of auto-resuming <code>AUTO</code> unattended!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;On a reactor cooling valve driven by <code>AT1 into PID1</code>, an engineer wired &#x27;Unit Idle Standby = 0% Closed&#x27; to <code>AT1</code> Condition 1 and &#x27;Runaway Exotherm Emergency Full Open = 100%&#x27; to <code>AT1</code> Condition 2. What happens during a runaway exotherm while the unit state is still Idle, and what happens on <code>EDC1</code> when an interlock wire goes <code>Bad</code> status?&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Catastrophe on <code>AT1</code>: <code>AT1</code> evaluates strictly top-down where <strong>Condition 1 outranks Condition 2</strong>! Because Unit Idle (Row 1) is TRUE, <code>AT1</code> outputs <code>0%</code> Closed and completely ignores the Runaway Exotherm emergency on Row 2! Always wire life-safety / emergency overrides to <strong>Condition 1 (top row)</strong> and routine standby tracking to lower rows. On <code>EDC1</code>, under the default <code>BAD_ILK_OPT</code> fail-safe setting, a <code>Bad</code> <code>.ST</code> on an interlock pin treats the interlock as tripped and drives the device to its Passive state.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Every scan, <code>AT1</code> scans active conditions <code>1..N</code>, sets <code>OUT_D = TRUE</code>, copies the <strong>lowest-numbered</strong> true row&#x27;s track value onto <code>OUT.CV</code> (wired to <code>PID1/TRK_VAL</code> + <code>TRK_IN_D</code>), and records the winning row bit in <code>OUT_INT</code> / <code>FIRST_OUT</code>. If <code>Hold in Manual</code> is enabled, clearing all <code>AT1</code> conditions leaves the tracked <code>PID1</code> safely held in <code>MAN</code> until operator confirmation.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Open <code>AT1</code> Properties / Parameter View to audit Row 1..8 ordering (<code>TRK_COND1..8</code> and <code>TRK_VAL1..8</code>) and <code>Hold in Manual</code>; on <code>CM_AGIT_403</code>, inspect <code>DCC1/FIRST_OUT.CV</code>, <code>EDC1/BAD_ILK_OPT</code>, <code>EDC1/OP_STATE</code>, and <code>EDC1/FAIL_STATE</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Standardize an <code>AT1</code> priority tier rule (Row 1–2 = SIS/Emergency Trips, Row 3–5 = Equipment Protections, Row 6–8 = Procedural Standby) across all site PCSD templates.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH13 -->
 
 <!-- =====================================================================
      CHAPTER 14: FLOW TOTALIZER EMs (INT), RATIO BLENDING (RTO), BIAS/GAIN (BG) & DYNAMIC FEEDFORWARD (LL + PID/FF_VAL)
@@ -21376,6 +22051,43 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
 </div>
 
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH14 -->
+<div class="v75-oral-dissect-card" id="study-ch14-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 14 Production Expression Dissection &amp; Oral Interview Blueprint: <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">INT1</code> Totalizer Timebase &amp; Status Gate, <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">RTO1</code> Ratio Control &amp; <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">BG1 + LL1</code> Feedforward Polarity</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Two-Stage Batch Metering Equipment Module <code>EM_FLOW_TOT</code> (<code>INT1</code> Integrator Block) + Continuous In-Line Ratio/Feedforward Trim (<code>RTO1</code>, <code>BG1</code>, <code>LL1</code>)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Batch Totalizer Pre-Cutoff &amp; Final Trip Gate on INT1 *)
+(&#x27;^/TOTAL_FLOW_1/INT1/OUT.ST&#x27; &gt;= GOOD)
+AND (&#x27;^/TOTAL_FLOW_1/INT1/OUT_PTRIP.CV&#x27; = TRUE)
+AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/TOTAL_FLOW_1/INT1/OUT.ST&#x27; &gt;= GOOD</code></td><td><strong>Integrator Output Quality Gate</strong></td><td>Verifies INT1&#x27;s accumulated volume quality hasn&#x27;t degraded below <code>PCT_INCL</code> good-sample threshold</td><td style="color:#7f1d1d;background:#fffafa;">If flow transmitter <code>.ST</code> goes Bad for longer than <code>(100 - PCT_INCL)%</code> of the batch, <code>INT1/OUT.ST</code> degrades—never finish a custody/recipe charge without checking <code>INT1/OUT.ST &gt;= GOOD</code>!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>INT1 TIME_UNIT (Seconds vs. Minutes)</code></td><td><strong>Integration Rate Conversion Factor</strong></td><td>Matches flow transmitter engineering timebase (<code>L/min</code> requires <code>TIME_UNIT = Minutes</code>; <code>L/s</code> requires <code>TIME_UNIT = Seconds</code>) (<em>Function Block Reference</em> p. 196)</td><td style="color:#7f1d1d;background:#fffafa;">Leaving <code>TIME_UNIT = Seconds</code> on a <code>60 L/min</code> flowmeter integrates <code>60 L</code> EVERY SECOND—hitting a <code>185 L</code> batch cutoff in <code>3.08 seconds</code> instead of <code>3.08 minutes</code> (a 60x undercharge)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>INT1 HOLD Pause vs. RESET_IN Trap</code></td><td><strong>Mid-Batch Totalizer Retention</strong></td><td>During Phase HOLD, pause integration (stop flow / gate cutoff) WITHOUT pulsing <code>INT1/RESET_IN</code>!</td><td style="color:#7f1d1d;background:#fffafa;">Pulsing <code>INT1/RESET_IN := TRUE</code> inside <code>HOLD_LOGIC</code> wipes <code>140 L</code> already pumped back to <code>0.0 L</code>, causing a <code>+140 L</code> vessel overflow on Restart!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>RTO1 OUT = IN_1 * SP * GAIN</code></td><td><strong>Ratio Controller Multiplication Law</strong></td><td>Multiplies wild stream <code>IN_1</code> by ratio setpoint <code>SP</code> (<code>0.25</code>) and <code>GAIN</code>, driving slave additive <code>PID_ADD/CAS_IN</code> (<em>Function Block Reference</em> p. 261)</td><td style="color:#7f1d1d;background:#fffafa;">Set <code>RTO1/BAL_TIME</code> (e.g., <code>15 s</code>) for smooth bumpless transitions and inspect <code>RTO1</code> division-by-zero protection when wild flow <code>IN_1</code> drops to <code>0.0</code>.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>LL1 FOLLOW &amp; Feedforward Sign (PID1/FF_VAL)</code></td><td><strong>Dynamic Lead-Lag Feedforward Sum</strong></td><td>When cold inlet load spikes (<code>+Delta Flow</code>), heat exchanger steam demand must RISE (positive feedforward polarity into <code>PID_TEMP/FF_VAL</code>), and <code>LL1/FOLLOW = FALSE</code> during active dynamic compensation!</td><td style="color:#7f1d1d;background:#fffafa;">Leaving <code>LL1/FOLLOW = TRUE</code> freezes/tracks <code>LL1</code> so dynamic lead compensation never acts, and reversing <code>BG1/GAIN</code> sign pulls steam OFF right when cold feed surges in (<em>Course 7017</em> pp. 150–158)!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;A batch flow totalizer (<code>INT1</code>) shuts the charge valve after only <code>3.1 seconds</code> when the recipe asked for <code>185 Liters</code> at <code>60 L/min</code>! Two hours later, after fixing that, an operator puts a <code>185 L</code> batch in <code>HOLD</code> at <code>140 L</code> and clicks <code>Restart</code>, overflowing the drum by <code>+140 L</code>. Explain both exact <code>INT1</code> parameter bugs.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>Bug 1 (<code>3.1 s</code> premature shutoff, <code>60x</code> error) is <code>INT1/TIME_UNIT</code> left at <code>Seconds</code> while the flowmeter outputs <code>Liters/Minute</code>, causing <code>INT1</code> to add <code>60 L</code> per second instead of <code>1 L</code> per second! Bug 2 (<code>+140 L</code> overflow after HOLD) is <code>HOLD_LOGIC</code> or <code>RESTART_LOGIC</code> pulsing <code>INT1/RESET_IN := TRUE</code>, zeroing out the <code>140 L</code> already delivered in <code>INT1/OUT.CV</code> (<code>RTOTAL</code>) instead of pausing and resuming accumulation.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>Every scan of period <code>dt</code> seconds, <code>INT1</code> adds <code>(IN.CV / timeUnitSeconds) * dt</code> to <code>OUT.CV</code> (or subtracts from <code>STOTAL</code> in Count-Down mode), setting <code>OUT_PTRIP = 1</code> at <code>STOTAL - S_FIRST</code> (switching Fast bulk feed to Accurate dribble feed) and <code>OUT_TRIP = 1</code> at <code>STOTAL</code>, while incremented <code>N_RESET</code> counts every reset pulse.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Open <code>INT1</code> in Parameter View and check <code>TIME_UNIT</code> against <code>AI1/OUT_SCALE</code> units, inspect <code>N_RESET.CV</code> across a <code>HOLD into RESTART</code> test (must NOT increment mid-batch!), and verify <code>PCT_INCL</code> and <code>OUT.ST &gt;= GOOD</code>.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Use <code>INT1/N_RESET.CV</code> in batch end-of-phase reporting (<code>LOGEVENT</code> / Batch Historian) to prove zero mid-batch totalizer resets occurred during regulated recipe additions.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH14 -->
+
 <!-- =====================================================================
      CHAPTER 15: MULTI-UNIT EQUIPMENT ARBITRATION (40nn/42nn), PARTNER-PHASE SYNC (52nn/55nn), PROMPTS (30nn-35nn), LOGEVENT & CLASS/UNIT ARCHITECTURE
      ===================================================================== -->
@@ -22171,6 +22883,44 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
     • <strong>6:</strong> (A) A phase has only <strong>one</strong> <code>PROMPT_BOOL</code> register, which Prompt <code>3402</code> overwrites! (B) <code>#COLOR_IN_VLV#</code> is resolved dynamically at runtime from <code>UM_BLEND_500</code>'s Unit Alias table, which static <code>References</code> cannot trace—always search with <strong><code>F3 Find</code></strong> (<em>Batch Tutorial</em> p. 51)!
   </div>
 </div>
+
+
+<!-- BEGIN_V75_ORAL_DISSECTION_CH15 -->
+<div class="v75-oral-dissect-card" id="study-ch15-oral" style="margin:14px 0 10px 0; border:1.8px solid #1e3a8a; border-radius:7px; background:#f8fafc; page-break-inside:avoid;">
+  <div style="background:linear-gradient(90deg,#0f2942,#1e3a8a); color:#ffffff; padding:8px 12px; border-radius:5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:9.6pt;">Ch. 15 Production Expression Dissection &amp; Oral Interview Blueprint: <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">40nn</code>/<code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">42nn</code> Shared Arbitration, <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">34nn</code> Prompt Stale-Read Race, <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">52nn</code>/<code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">55nn</code> Sync &amp; <code style="background:rgba(255,255,255,0.16);color:#e0f2fe;padding:1px 5px;border-radius:3px;">#ALIAS#</code> Search</strong>
+    <span style="font-size:7.8pt; background:#dbeafe; color:#1e3a8a; padding:2px 7px; border-radius:999px; font-weight:800;">Official DeltaV Syntax + Senior Promotion Oral Blueprint</span>
+  </div>
+  <div style="padding:10px 12px; font-size:9.0pt; line-height:1.48;">
+    <div style="margin-bottom:6px; color:#334155;"><strong>Production Context:</strong> Multi-Unit Batch Phase <code>CHG_COLOR</code> Arbitrating Shared Header (<code>EqID = 15</code>), Prompting Operator (<code>3401</code>), and Logging Batch Events (<code>LOGEVENT</code>)</div>
+    <pre style="margin:0 0 10px 0; padding:9px 11px; background:#0f172a; color:#e2e8f0; border-radius:5px; font-family:Consolas,monospace; font-size:8.6pt; line-height:1.45; white-space:pre-wrap; border:1px solid #334155;"><code style="background:transparent;color:#e2e8f0;padding:0;border:none;">(* Step S20 [P] Request Operator Prompt #1 *)
+&#x27;^/REQUEST.CV&#x27; := 3401;
+
+(* Transition T20 — MUST Wait for REQUEST = 0 Before Reading Answer! *)
+(&#x27;^/REQUEST.CV&#x27; = 0) AND (&#x27;^/PROMPT_BOOL.CV&#x27; = 1)</code></pre>
+    <div style="font-weight:800; color:#0f2942; margin-bottom:5px;">1. Token-by-Token &amp; Register-by-Register Controller Dissection (Zero Mystery Symbols)</div>
+    <table class="data-table" style="font-size:8.35pt; margin-bottom:10px;">
+      <thead>
+        <tr>
+          <th style="width:23%;">Exact Token / Construct</th>
+          <th style="width:19%;">Official DeltaV Role</th>
+          <th style="width:29%;">Controller RAM &amp; Scan Behavior</th>
+          <th style="width:29%;">2:00 AM Failure If Miswritten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>&#x27;^/REQUEST.CV&#x27; := 3401;</code></td><td><strong>Batch Executive Prompt Request Code</strong></td><td>Requests Batch Executive to display Operator Prompt #1 (<code>34nn</code>) on the Batch Operator Interface (<em>Batch Tutorial</em> pp. 88–95)</td><td style="color:#7f1d1d;background:#fffafa;">Never write <code>0</code> directly to <code>REQUEST.CV</code> in production phase code—only write nonzero <code>40nn</code> (Acquire), <code>42nn</code> (Release), <code>52nn</code>/<code>55nn</code> (Sync), or <code>34nn</code> (Prompt) codes and let Batch Executive clear <code>REQUEST.CV</code> back to <code>0</code>!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>(&#x27;^/REQUEST.CV&#x27; = 0)</code></td><td><strong>Mandatory Executive Handshake Gate</strong></td><td>Proves Batch Executive processed the <code>3401</code> request, received the operator&#x27;s new response, stamped <code>PROMPT_BOOL</code>, and cleared <code>REQUEST.CV</code> to <code>0</code>!</td><td style="color:#7f1d1d;background:#fffafa;">Omitting <code>(&#x27;^/REQUEST.CV&#x27; = 0)</code> reads <code>PROMPT_BOOL.CV</code> on the VERY SAME SCAN <code>3401</code> was written—consuming a stale <code>1</code> left over from an earlier prompt before the popup even appeared on screen!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>AND (&#x27;^/PROMPT_BOOL.CV&#x27; = 1)</code></td><td><strong>Fresh Operator Response Evaluation</strong></td><td>Evaluates the operator&#x27;s Yes (<code>1</code>) vs. No (<code>0</code>) answer strictly AFTER <code>REQUEST.CV = 0</code> proves freshness</td><td style="color:#7f1d1d;background:#fffafa;">Prevents accidental drain/dump branch selection from leftover RAM values.</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>4015 Acquire into Prove &#x27;#COLOR_IN_VLV#/PV.CV&#x27; = CLOSED into 4215 Release</code></td><td><strong>Shared Resource Isolation Protocol</strong></td><td><code>4015</code> acquires shared <code>COLOR_HEADER</code> (<code>Equipment ID = 15</code>); <code>4215</code> releases <code>EqID 15</code> ONLY after proving the unit&#x27;s inlet valve is physically <code>CLOSED</code>!</td><td style="color:#7f1d1d;background:#fffafa;">Writing <code>REQUEST.CV := 0</code> instead of <code>4215</code> leaves <code>EqID 15</code> permanently locked in Batch Executive so rival <code>UM_BLEND_600</code> waits at <code>4015</code> forever (<em>Batch Tutorial</em> p. 106)!</td></tr><tr><td style="font-family:Consolas,monospace;font-weight:700;color:#0f172a;background:#f8fafc;"><code>#COLOR_IN_VLV# + F3 Find + Class Propagation</code></td><td><strong>Dynamic Unit Alias &amp; Library Rule</strong></td><td>Dynamic <code>#ALIAS#</code> strings inside phase expressions do NOT appear in static DeltaV Explorer <code>References</code>—always search with Control Studio <code>F3 Find</code> (<em>Batch Tutorial</em> p. 51)!</td><td style="color:#7f1d1d;background:#fffafa;">And remember: editing a <strong>Module Class</strong> parameter propagates immediately to every linked unit instance (<code>FIC_500</code>, <code>FIC_600</code>) unless overridden at the instance level (<em>Batch Tutorial</em> p. 16)!</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff; border:1.3px solid #93c5fd; border-radius:6px; padding:9px 11px;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">2. Senior Controls Engineer Promotion Panel Question</div>
+      <div style="font-style:italic; color:#0f172a; margin-bottom:8px; padding:5px 8px; background:#dbeafe; border-radius:4px;">&ldquo;Two units (<code>UM_BLEND_500</code> and <code>UM_BLEND_600</code>) share <code>COLOR_HEADER</code> (<code>Equipment ID = 15</code>). Explain (1) what happens if Unit 500 writes <code>&#x27;^/REQUEST.CV&#x27; := 0;</code> at the end of its phase instead of <code>4215</code>, (2) why an operator prompt (<code>3401</code>) skipped right past the operator popup without waiting, and (3) why <code>DeltaV Explorer &gt; References</code> showed zero hits for <code>#COLOR_IN_VLV#</code>.&rdquo;</div>
+      <div style="font-weight:800; color:#0c4a6e; margin-bottom:5px;">4-Part Verbatim Senior Oral Answer Structure (AI Mental Model Rehearsal Script):</div>
+      <div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">1. Headline Diagnosis:</strong> <span>(1) Writing <code>REQUEST.CV := 0</code> overwrites the mailbox locally without telling Batch Executive to release <code>EqID 15</code>, permanently deadlocking Unit 600 at <code>REQUEST = 4015</code>! Unit 500 must confirm <code>&#x27;#COLOR_IN_VLV#/PV.CV&#x27; = &#x27;vlvnc-pv:CLOSED&#x27;</code> and then write <code>&#x27;^/REQUEST.CV&#x27; := 4215;</code>. (2) The <code>3401</code> prompt skipped because the transition checked <code>PROMPT_BOOL.CV = 1</code> without first requiring <code>&#x27;^/REQUEST.CV&#x27; = 0</code>, firing on Scan 1 using a stale <code>1</code> before Batch Executive even saw <code>3401</code>. (3) Dynamic <code>#ALIAS#</code> strings resolve at runtime via the Unit&#x27;s Alias table, so static <code>Explorer &gt; References</code> cannot see them—you must use Control Studio <code>F3 Find</code>!</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">2. Controller Scan &amp; RAM Mechanism:</strong> <span>The controller scan (<code>100–500 ms</code>) is asynchronous to the Batch Executive Server (<code>REQUEST.CV</code> handshake). When Step S20 writes <code>3401</code> (or <code>4015</code> / <code>5203</code>), <code>REQUEST.CV</code> stays <code>3401</code> across multiple controller scans until the Batch Server reads it, completes arbitration/prompt/partner-sync, writes the result registers, and clears <code>REQUEST.CV := 0</code> as the completion semaphore.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">3. Exact Control Studio Verification Path:</strong> <span>Monitor <code>^/REQUEST.CV</code>, <code>^/OWNER_ID</code> / <code>Batch Equipment Allocation</code>, and <code>LOGEVENT</code> strings online; use <code>F3 Find</code> across phase classes to audit <code>#...#</code> alias usage, and verify whether phase/CM edits belong on the <strong>Class</strong> vs. an <strong>Instance</strong> override.</span></div><div style="margin-bottom:6px;padding:6px 9px;background:#ffffff;border-left:3.5px solid #0284c7;border-radius:4px;"><strong style="color:#0c4a6e;">4. Senior Prevention Standard:</strong> <span>Require <code>(&#x27;^/REQUEST.CV&#x27; = 0)</code> on EVERY transition leaving a <code>40nn</code>, <code>42nn</code>, <code>52nn</code>/<code>55nn</code>, or <code>34nn</code> step, enforce valve-closed physical proof before every <code>42nn</code> release, and assign the Phase Logic Module (<code>PLM</code>) to the <strong>same physical controller</strong> as the Unit Module (<code>UM</code>) for clean <code>UMC_fp</code> consolidated unit alarm &amp; batch control.</span></div>
+    </div>
+  </div>
+</div>
+<!-- END_V75_ORAL_DISSECTION_CH15 -->
 
 <!-- =====================================================================
      FUNCTION BLOCK DEEP-DIVE FIELD GUIDE (ALL ACTIVE BLOCKS)
