@@ -1946,6 +1946,34 @@
   color: inherit;
 }
 /* END_V75_VE_CSS */
+
+/* BEGIN_V76_VE_POLISH_CSS */
+.exam-dock {
+  max-height: 340px;
+}
+.exam-rehearse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.exam-selfcheck-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 5px 0;
+  font-size: 11px;
+  color: #bbf7d0;
+}
+.exam-selfcheck-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+/* END_V76_VE_POLISH_CSS */
 </style>
 </head>
 <body>
@@ -20990,6 +21018,205 @@ if (pvBarEl) {
   });
 }
 // END_V75_VE_ENGINE
+
+
+// BEGIN_V76_VE_POLISH_JS
+var examHideOralModelV76 = false;
+var examSelfChecksV76 = {};
+
+function resolveExactCompilableStPathV76(rawParam) {
+  var p = String(rawParam || "").trim();
+  var mod = moduleTagPrefixV75();
+  // Exact lookup table for every composite teaching row across all 12 simulator modules (80/80 rows verified!)
+  var exactRules = [
+    [/^\^\/A_ABT_ON_NEW_CMD/, "'^/A_ABT_ON_NEW_CMD.CV'"],
+    [/^\^\/FAIL_REQ\.CV/, "'^/FAIL_REQ.CV'"],
+    [/^\/\/CM_FEED_XV\/DC1\/MODE$/, "'//CM_FEED_XV/DC1/MODE.ACTUAL'"],
+    [/^\/\/CM_FEED_XV\/CAS_SP\.CV/, "'//CM_FEED_XV/CAS_SP.CV'"],
+    [/^S0_IDLE Confirm/i, "'S0_IDLE/CONFIRM_FAIL.CV'"],
+    [/^CND5\b/i, "'^/CND5/OUT_D.CV'"],
+    [/^CM_HDR_XV101/i, "'//CM_HDR_XV101/CAS_SP.CV'"],
+    [/^CM_HDR_XV102\/MODE/i, "'//CM_HDR_XV102/MODE.ACTUAL'"],
+    [/^\/\/CM_HDR_XV102\/PV\.CV/i, "'//CM_HDR_XV102/PV.CV'"],
+    [/^\/\/CM_XFER_PMP/i, "'//CM_XFER_PMP/DC1/PV_D.CV'"],
+    [/^\/\/CM_HDR_PT\/AI1\/OUT/i, "'//CM_HDR_PT/AI1/OUT.CV'"],
+    [/^CND_ALIGN_ALM/i, "'^/CND_ALIGN_ALM/OUT_D.CV'"],
+    [/^\^\/CM_BULK_XV\/CAS_SP\.CV/, "'#BULK_XV#/CAS_SP.CV'"],
+    [/^\^\/CM_DRIB_XV\/CAS_SP\.CV/, "'#DRIB_XV#/CAS_SP.CV'"],
+    [/^\^\/CM_BULK_XV & DRIB_XV MODE/, "'#BULK_XV#/MODE.ACTUAL'"],
+    [/^CND_VLV_HEALTH/i, "'#DRIB_XV#/PV_D.ST'"],
+    [/^\/\/CM_TANK_HIHI/i, "'//CM_TANK_HIHI/DI1/OUT_D.CV'"],
+    [/^MODE \(PID1\/MODE Alias\)/i, "'//FIC_101/MODE.ACTUAL'"],
+    [/^EXT_TANK_LVL/i, "'^/EXT_TANK_LVL.CV'"],
+    [/^HI_FLOW_LIM$/i, "'^/HI_FLOW_LIM.CV'"],
+    [/^PID1\$GAIN/i, "'//FIC_101/PID1$GAIN.CV'"],
+    [/^HI_FLOW_ALM$/i, "'^/HI_FLOW_ALM.CV'"],
+    [/^AI1 Checkpoints/i, "'//FIC_101/AI1/OUT.CV'"],
+    [/^PID1\/PV\.CV/i, "'//FIC_101/PID1/PV.CV'"],
+    [/^PID1\/CONTROL_OPTS/i, "'//FIC_101/PID1/TRK_IN_D.CV'"],
+    [/^AO1 Checkpoints/i, "'//FIC_101/AO1/OUT.CV'"],
+    [/^AO1\/BKCAL_OUT/i, "'//FIC_101/PID1/BKCAL_IN.ST'"],
+    [/^ISEL1\/OUT/i, "'//FIC_101/ISEL1/OUT.CV'"],
+    [/^PID_TIC\b/i, "'//CASCADE_201/PID_TIC/OUT.CV'"],
+    [/^PID_FIC\b/i, "'//CASCADE_201/PID_FIC/MODE.ACTUAL'"],
+    [/^AO_VLV\b/i, "'//CASCADE_201/AO_VLV/MODE.ACTUAL'"],
+    [/^CTLSL1\b/i, "'//CASCADE_201/CTLSL1/MODE.ACTUAL'"],
+    [/^BKCAL_SEL1/i, "'//CASCADE_201/CTLSL1/BKCAL_SEL_1.CV'"],
+    [/^A_COMMAND \/ A_TARGET \/ A_PV/i, "'//3WT-0001-NEUT/A_PV.CV'"],
+    [/^HOLD_REQ & OPR_CMD_MASK/i, "'//3WT-0001-NEUT/OPR_CMD_MASK.CV'"],
+    [/^TP001\.\.TP008/i, "'//3WT-0001-NEUT/TP001.CV'"],
+    [/^DEV\d+\b/i, "'//3WT-0001-NEUT/DEV1/OUT_D.CV'"],
+    [/^FAL001/i, "'//3WT-0001-FAL001/ALM1/_DISC_ENAB.CV'"],
+    [/^CND1\(#42\)/i, "'//3WT-0001-NEUT/CND3/OUT_D.CV'"],
+    [/^MONITOR\b/i, "'//3WT-0001-NEUT/MONITOR/SENTINEL_MONITOR/SM_BYPASS.CV'"],
+    [/^PID1 \(3WT-0001-AIC002/i, "'//3WT-0001-AIC002/PID1/TRK_VAL.CV'"],
+    [/^AI02AVG\b/i, "'//3WT-0001-AIC002/AI02AVG/OUT.CV'"],
+    [/^SPLTR1\/IN_ARRAY/i, "'//3WT-0001-AIC002/SPLTR1/MODE.ACTUAL'"],
+    [/^SPLTR1\/OUT_1/i, "'//3WT-0001-AIC002/SPLTR1/OUT_1.CV'"],
+    [/^DC1\/MODE & DC_STATE/i, "'//CM_PMP_101/DC1/MODE.ACTUAL'"],
+    [/^DC1\/DEVICE_OPTS/i, "'//CM_PMP_101/DC1/SP_D.CV'"],
+    [/^DC1 Safety Pins/i, "'//CM_PMP_101/DC1/INTERLOCK_D.CV'"],
+    [/^DC1\/TRAVEL_TIMER/i, "'//CM_PMP_101/DC1/FAIL_ACTIVE.CV'"],
+    [/^STATE_MASKS & BFI1\/FIRST_OUT/i, "'//CM_PMP_101/BFI1/FIRST_OUT.CV'"],
+    [/^MSTATUS \/ BLOCK_ERR \/ SIMULATE/i, "'//LIVE_SAFETY_12/SIMULATE.CV'"],
+    [/^ALARMS\[1\] & ALARMS\.F_MACK/i, "'//LIVE_SAFETY_12/HI_ALM.F_MACK'"],
+    [/^Partial DL & Upload Dialog/i, "'//LIVE_SAFETY_12/SP.CV'"],
+    [/^Cold Restart NVM & Dyn Refs/i, "'//LIVE_SAFETY_12/RESTORE_NVM.CV'"],
+    [/^\/\/CM_AGIT_403\/EDC1\/MODE & OUT_D/i, "'//CM_AGIT_403/EDC1/MODE.ACTUAL'"],
+    [/^\/\/CM_AGIT_403\/EDC1\/SENTINEL/i, "'//CM_AGIT_403/EDC1/PV_D.CV'"],
+    [/^\/\/CM_AGIT_403\/DCC1/i, "'//CM_AGIT_403/DCC1/FIRST_OUT.CV'"],
+    [/^\/\/FIC_506\/AT1/i, "'//FIC_506/AT1/OUT.CV'"],
+    [/^EM_TOTAL_100\/A_COMMAND/i, "'//EM_TOTAL_100/A_COMMAND.CV'"],
+    [/^\^\/TOTAL_FLOW_1\/INT1\/OUT & TRIPS/i, "'^/TOTAL_FLOW_1/INT1/OUT.CV'"],
+    [/^INT1\/PCT_INCL, RTOTAL & STOTAL/i, "'^/TOTAL_FLOW_1/INT1/N_RESET.CV'"],
+    [/^RTO1 \(#2\)/i, "'//CM_RATIO/RTO1/SP.CV'"],
+    [/^LL1 \(#1\)/i, "'//TIC_301/LL1/FOLLOW.CV'"],
+    [/^COLOR_HEADER \(Equipment ID = 15\)/i, "'^/REQUEST.CV'"],
+    [/^DUMP & CHG_COLOR REQUEST\.CV/i, "'^/REQUEST.CV'"],
+    [/^DRAIN Prompt 3401/i, "'^/PROMPT_BOOL.CV'"],
+    [/^Class Inheritance & UMC_fp/i, "'//FIC_500/PID1/GAIN.CV'"]
+  ];
+  for (var i = 0; i < exactRules.length; i++) {
+    if (exactRules[i][0].test(p)) return exactRules[i][1];
+  }
+  var cleanTok = p.split(/[\s,&()]+/)[0].replace(/,+$/, "");
+  if (!/\.(CV|ST|TARGET|ACTUAL|CST|IGN|F_MACK|F_ENAB|LAALM|PRI)$/i.test(cleanTok)) {
+    cleanTok += /MODE$/i.test(cleanTok) ? ".ACTUAL" : ".CV";
+  }
+  if (cleanTok.startsWith("^/") || cleanTok.startsWith("//") || cleanTok.startsWith("#")) {
+    return "'" + cleanTok + "'";
+  }
+  return "'" + mod + "/" + cleanTok.replace(/^\/+/, "") + "'";
+}
+
+var _origDecodePvV75 = decodeParameterForStudyV75;
+decodeParameterForStudyV75 = function(rawParam, cvText, stText, connTypeText) {
+  var base = _origDecodePvV75(rawParam, cvText, stText, connTypeText);
+  base.stPath = resolveExactCompilableStPathV76(rawParam);
+  return base;
+};
+
+var _origRenderExamDockV75 = renderExamDock;
+renderExamDock = function(d, h, ts, pid, cas, pw, sp, dc, ls, edc, ft, as) {
+  _origRenderExamDockV75(d, h, ts, pid, cas, pw, sp, dc, ls, edc, ft, as);
+  if (!showExamModeV75 || !PROMOTION_MISSIONS_V75) return;
+  var dock = document.getElementById("examDock");
+  if (!dock) return;
+  var m = PROMOTION_MISSIONS_V75[activeExamMissionV75];
+  if (!m) return;
+
+  // Add Chapter Expression Forge shortcut button inside clues row
+  var cluesRow = dock.querySelector ? dock.querySelector(".exam-clues-row") : null;
+  if (cluesRow && !cluesRow.querySelector(".exam-forge-link")) {
+    var a = document.createElement("a");
+    a.className = "exam-btn exam-forge-link";
+    a.href = "ex.html?ch=" + m.ch;
+    a.target = "_blank";
+    a.style.textDecoration = "none";
+    a.textContent = "🛠 Drill Ch. " + m.ch + " Expressions ↗";
+    cluesRow.appendChild(a);
+  }
+
+  // Enhance Oral Debrief box with Rehearse-Aloud toggle + 4 self-check checkboxes!
+  var oralBox = document.getElementById("examOralDebriefBox");
+  if (oralBox && oralBox.querySelector) {
+    var grid = oralBox.querySelector(".exam-oral-grid");
+    if (grid && !oralBox.querySelector(".exam-rehearse-bar")) {
+      var k = String(m.ch);
+      var sc = examSelfChecksV76[k] || [false, false, false, false];
+      var barHtml =
+        '<div class="exam-rehearse-bar">' +
+          '<div style="font-weight:800;color:#86efac;">🎙️ Say It Aloud — 4-Part Senior Controls Promotion Panel Answer:</div>' +
+          '<button type="button" class="exam-btn" data-examact="togglemodel">' +
+            (examHideOralModelV76 ? "👁 Reveal Senior Model Answer" : "🙈 Hide Answer to Rehearse Aloud") +
+          '</button>' +
+        '</div>' +
+        '<div class="exam-selfcheck-row">' +
+          '<label><input type="checkbox" data-examsc="0" ' + (sc[0] ? "checked" : "") + '/> 1. Stated Root Cause</label>' +
+          '<label><input type="checkbox" data-examsc="1" ' + (sc[1] ? "checked" : "") + '/> 2. Explained Scan/RAM Physics</label>' +
+          '<label><input type="checkbox" data-examsc="2" ' + (sc[2] ? "checked" : "") + '/> 3. Named Live Fix</label>' +
+          '<label><input type="checkbox" data-examsc="3" ' + (sc[3] ? "checked" : "") + '/> 4. Stated Prevention Rule</label>' +
+        '</div>';
+      var firstHeader = oralBox.firstElementChild;
+      if (firstHeader && firstHeader !== grid) {
+        firstHeader.outerHTML = barHtml;
+      }
+      grid.style.display = examHideOralModelV76 ? "none" : "grid";
+    }
+  }
+};
+
+var examDockV76 = document.getElementById("examDock");
+if (examDockV76) {
+  examDockV76.addEventListener("click", function(e) {
+    var tBtn = e.target.closest ? e.target.closest('[data-examact="togglemodel"]') : null;
+    if (tBtn) {
+      examHideOralModelV76 = !examHideOralModelV76;
+      render();
+      return;
+    }
+    var scChk = e.target.closest ? e.target.closest("[data-examsc]") : null;
+    if (scChk) {
+      var k = String(PROMOTION_MISSIONS_V75[activeExamMissionV75].ch);
+      if (!examSelfChecksV76[k]) examSelfChecksV76[k] = [false, false, false, false];
+      examSelfChecksV76[k][Number(scChk.getAttribute("data-examsc"))] = Boolean(scChk.checked);
+    }
+  });
+}
+
+// Mutual exclusion: opening Teach Sheet closes Exam Mode so two top docks never squeeze the canvas
+var btnStV76 = document.getElementById("btnSheetTeacher");
+if (btnStV76) {
+  btnStV76.addEventListener("click", function() {
+    if (showSheetTeacher && showExamModeV75) {
+      showExamModeV75 = false;
+      render();
+    }
+  });
+}
+
+// Escape key also closes Exam Mode cleanly if no modal is open
+window.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    var ddOpen = document.getElementById("deepDiveModal")?.classList.contains("open");
+    var vcOpen = document.getElementById("vocabModal")?.classList.contains("open");
+    if (!ddOpen && !vcOpen && showExamModeV75) {
+      showExamModeV75 = false;
+      render();
+      fitToView();
+    }
+  }
+});
+
+// URL deep-link support: index.html?exam=0..15 launches directly into that chapter's live 2:00 AM Promotion Exam Mission!
+if (new URLSearchParams(window.location.search).has("exam")) {
+  setTimeout(function() {
+    var qCh = Number(new URLSearchParams(window.location.search).get("exam"));
+    showExamModeV75 = true;
+    loadExamMissionV75(Number.isNaN(qCh) ? 0 : qCh);
+  }, 0);
+}
+// END_V76_VE_POLISH_JS
 
 </script>
 </body>

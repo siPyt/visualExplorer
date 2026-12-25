@@ -884,6 +884,73 @@
   @media print {
     .sg-nav-rail, .sg-nav-fab { display: none !important; }
   }
+
+/* BEGIN_V76_SG_POLISH_CSS */
+.v75-oral-dissect-card {
+  break-inside: auto !important;
+  page-break-inside: auto !important;
+}
+.v75-oral-dissect-card > div:first-child {
+  break-after: avoid !important;
+  page-break-after: avoid !important;
+}
+.v75-oral-dissect-card pre,
+.v75-oral-dissect-card table.data-table tr,
+.v75-oral-dissect-card > div:nth-child(2) > div:last-child {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+.v76-card-launchbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed #93c5fd;
+}
+.v76-launch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  font-size: 8.3pt;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.v76-launch-pill.exam {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #f59e0b;
+}
+.v76-launch-pill.scan {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #38bdf8;
+}
+.v76-launch-pill.forge {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #22c55e;
+}
+.sg-nav-chip.oral {
+  background: #ede9fe;
+  color: #4c1d95;
+  border: 1px solid #c4b5fd;
+}
+.sg-nav-chip.exam {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+@media print {
+  .v76-card-launchbar {
+    display: none !important;
+  }
+}
+/* END_V76_SG_POLISH_CSS */
 </style>
 </head>
 <body>
@@ -23702,5 +23769,36 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
   onScroll();
 })();
 </script>
+
+<!-- BEGIN_V76_SG_POLISH_JS -->
+<script>
+(function() {
+  for (var ch = 0; ch < 16; ch++) {
+    var card = document.getElementById("study-ch" + ch + "-oral");
+    if (card && !card.querySelector(".v76-card-launchbar")) {
+      var bodyDiv = card.children[1];
+      if (bodyDiv) {
+        var bar = document.createElement("div");
+        bar.className = "v76-card-launchbar no-print";
+        bar.innerHTML =
+          '<span style="font-size:8.2pt;font-weight:800;color:#1e3a8a;">Interactive Practice for Chapter ' + ch + ':</span>' +
+          '<a class="v76-launch-pill exam" href="index.html?exam=' + ch + '" target="_blank">🏆 Launch Ch. ' + ch + ' Live 2:00 AM Promotion Exam ↗</a>' +
+          '<a class="v76-launch-pill scan" href="index.html?dd=' + ch + '" target="_blank">🎬 Open Ch. ' + ch + ' 6-Scan RAM Debugger ↗</a>' +
+          '<a class="v76-launch-pill forge" href="ex.html?ch=' + ch + '" target="_blank">🛠 Drill Ch. ' + ch + ' Expressions in Forge ↗</a>';
+        bodyDiv.appendChild(bar);
+      }
+    }
+    var navGrp = document.querySelector('.sg-nav-grp[data-navch="ch' + ch + '"] .sg-nav-subrow');
+    if (navGrp && !navGrp.querySelector('.sg-nav-chip.oral')) {
+      navGrp.insertAdjacentHTML(
+        "beforeend",
+        '<a class="sg-nav-chip oral" href="#study-ch' + ch + '-oral">🗣️ Oral</a>' +
+        '<a class="sg-nav-chip exam" href="index.html?exam=' + ch + '" target="_blank">🏆 Exam</a>'
+      );
+    }
+  }
+})();
+</script>
+<!-- END_V76_SG_POLISH_JS -->
 </body>
 </html>

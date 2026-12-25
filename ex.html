@@ -659,6 +659,61 @@
     border-radius: 4px;
     font-size: 11.5px;
   }
+
+/* BEGIN_V76_EX_FILTER_CSS */
+.ex-ch-filter-bar {
+  background: #131e32;
+  border: 1px solid #2c3e5d;
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.ex-ch-filter-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #93c5fd;
+  margin-right: 4px;
+}
+.ex-ch-pill {
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ex-ch-pill:hover {
+  background: #1e293b;
+  color: #fff;
+}
+.ex-ch-pill.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+.ex-ch-pill.all-done {
+  border-color: #22c55e;
+  color: #86efac;
+}
+.ex-ch-pill.active.all-done {
+  background: #16a34a;
+  color: #ffffff;
+}
+.ex-dd-link.exam {
+  background: #78350f;
+  color: #fef3c7;
+  border: 1px solid #f59e0b;
+}
+.ex-dd-link.exam:hover {
+  background: #b45309;
+}
+/* END_V76_EX_FILTER_CSS */
 </style>
 </head>
 <body>
@@ -3810,6 +3865,192 @@ function mountExMemoryDissector() {
 updateHeaderStats();
 renderStage();
 document.getElementById("stageArea").addEventListener("input", () => { if (typeof mountExMemoryDissector === "function") mountExMemoryDissector(); });
+
+/* BEGIN_V76_EX_FILTER_JS */
+var activeExChFilterV76 = null; // null = All 130 drills, or integer 0..15
+
+function listForExModeV76(mode) {
+  if (mode === "decode") return DECODE_DRILLS;
+  if (mode === "build") return BUILD_DRILLS;
+  if (mode === "debug") return DEBUG_DRILLS;
+  return null;
+}
+
+function ensureModeIdxMatchesChFilterV76(mode) {
+  if (activeExChFilterV76 === null) return;
+  var list = listForExModeV76(mode);
+  if (!list) return;
+  var cur = list[app.idx[mode]];
+  if (!cur || inferDrillChapter(cur) !== activeExChFilterV76) {
+    var firstMatch = list.findIndex(function(item) { return inferDrillChapter(item) === activeExChFilterV76; });
+    if (firstMatch >= 0) {
+      app.idx[mode] = firstMatch;
+      app.selectedTok = 0;
+      app.decodeAssistStep = 0;
+      app.draft = "";
+    }
+  }
+}
+
+function enhanceExDissectorAndFilterV76() {
+  var stage = document.getElementById("stageArea");
+  if (!stage || !stage.querySelector) return;
+
+  // 1. Upgrade #exMemoryDissector with Promotion Exam link + rich field extension definitions (.F_MACK, .F_ENAB, .LAALM, .PRI, .S, .T)
+  var card = document.getElementById("exMemoryDissector");
+  if (card && card.querySelector) {
+    var linksBox = card.querySelector(".ex-dissect-links");
+    var list = listForExModeV76(app.mode);
+    var curCh = list && list[app.idx[app.mode]] ? inferDrillChapter(list[app.idx[app.mode]]) : 11;
+    if (linksBox && !linksBox.querySelector(".ex-dd-link.exam")) {
+      linksBox.insertAdjacentHTML(
+        "afterbegin",
+        '<a class="ex-dd-link exam" href="index.html?exam=' + curCh + '" target="_blank">🏆 Test Ch. ' + curCh + ' 2:00 AM Exam ↗</a>'
+      );
+    }
+    var html = card.innerHTML;
+    var extUpgrades = [
+      ["Field extension <code>.F_MACK</code>", "<code>.F_MACK</code> = Programmatic Single-Alarm Acknowledge bit (write <code>:= 1</code> to acknowledge cleanly without disabling alarm detection!)"],
+      ["Field extension <code>.F_ENAB</code>", "<code>.F_ENAB</code> = Alarm Enable bit (warning: writing <code>:= 0</code> suppresses the alarm into <code>-NIU</code> Not-in-Use so emergencies never alarm!)"],
+      ["Field extension <code>.LAALM</code>", "<code>.LAALM</code> = Latched/Active Alarm severity code inside <code>ALARMS[1..5]</code> array"],
+      ["Field extension <code>.PRI</code>", "<code>.PRI</code> = Numeric Alarm Priority (4..15, evaluated at Tier 3 after Unacknowledged and Active)"],
+      ["Field extension <code>.S</code>", "<code>.S</code> = Read-only SFC Step Active boolean (<code>TRUE</code> while step is executing)"],
+      ["Field extension <code>.T</code>", "<code>.T</code> = Read-only SFC Step Active Elapsed Time in seconds"]
+    ];
+    var changed = false;
+    for (var i = 0; i < extUpgrades.length; i++) {
+      if (html.indexOf(extUpgrades[i][0]) !== -1) {
+        html = html.split(extUpgrades[i][0]).join(extUpgrades[i][1]);
+        changed = true;
+      }
+    }
+    if (changed) card.innerHTML = html;
+  }
+
+  // 2. Mount Chapter 0-15 Drill Filter Strip above the card in Decode / Build / Debug modes
+  var activeList = listForExModeV76(app.mode);
+  if (!activeList) return;
+
+  if (!document.getElementById("exChapFilterBar")) {
+    var allDrills = DECODE_DRILLS.concat(BUILD_DRILLS, DEBUG_DRILLS);
+    var pills = [];
+    var allSolved = Object.keys(saved.solved || {}).length;
+    pills.push(
+      '<button type="button" class="ex-ch-pill ' + (activeExChFilterV76 === null ? "active" : "") + '" data-exch="all">' +
+      'All (' + allDrills.length + ')' +
+      '</button>'
+    );
+    for (var ch = 0; ch < 16; ch++) {
+      var chItems = allDrills.filter(function(d) { return inferDrillChapter(d) === ch; });
+      var chSolved = chItems.filter(function(d) { return Boolean(saved.solved && saved.solved[d.id]); }).length;
+      var doneCls = (chItems.length > 0 && chSolved === chItems.length) ? "all-done" : "";
+      var actCls = (activeExChFilterV76 === ch) ? "active" : "";
+      pills.push(
+        '<button type="button" class="ex-ch-pill ' + actCls + ' ' + doneCls + '" data-exch="' + ch + '" title="Chapter ' + ch + ': ' + chSolved + ' / ' + chItems.length + ' drills solved">' +
+        'Ch.' + ch + ' (' + chItems.length + ')' + (doneCls ? " ✓" : "") +
+        '</button>'
+      );
+    }
+    var bar = document.createElement("div");
+    bar.id = "exChapFilterBar";
+    bar.className = "ex-ch-filter-bar";
+    bar.innerHTML = '<span class="ex-ch-filter-lbl">📚 Filter Drills by Chapter:</span>' + pills.join("");
+    stage.insertBefore(bar, stage.firstChild);
+  }
+
+  // Filter progress-dot buttons when activeExChFilterV76 !== null
+  if (activeExChFilterV76 !== null) {
+    var dots = stage.querySelectorAll(".progress-dots .dot[data-jump]");
+    for (var dIdx = 0; dIdx < dots.length; dIdx++) {
+      var jumpIdx = Number(dots[dIdx].getAttribute("data-jump"));
+      var item = activeList[jumpIdx];
+      var match = item && inferDrillChapter(item) === activeExChFilterV76;
+      dots[dIdx].style.display = match ? "" : "none";
+    }
+  }
+}
+
+var _origMountExDissectorV75 = typeof mountExMemoryDissector === "function" ? mountExMemoryDissector : null;
+if (_origMountExDissectorV75) {
+  mountExMemoryDissector = function() {
+    _origMountExDissectorV75();
+    enhanceExDissectorAndFilterV76();
+  };
+}
+
+var stageAreaV76 = document.getElementById("stageArea");
+if (stageAreaV76 && stageAreaV76.addEventListener) {
+  stageAreaV76.addEventListener("click", function(e) {
+    if (activeExChFilterV76 !== null) {
+      var nextBtn = e.target.closest ? e.target.closest("#btnNextDrill") : null;
+      if (nextBtn) {
+        var list = listForExModeV76(app.mode);
+        if (list) {
+          var matches = [];
+          for (var i = 0; i < list.length; i++) {
+            if (inferDrillChapter(list[i]) === activeExChFilterV76) matches.push(i);
+          }
+          if (matches.length > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            var pos = matches.indexOf(app.idx[app.mode]);
+            app.idx[app.mode] = matches[(pos + 1) % matches.length];
+            app.selectedTok = 0;
+            app.decodeAssistStep = 0;
+            app.draft = "";
+            renderStage();
+            return;
+          }
+        }
+      }
+    }
+    var chBtn = e.target.closest ? e.target.closest("[data-exch]") : null;
+    if (!chBtn) return;
+    var val = chBtn.getAttribute("data-exch");
+    if (val === "all") {
+      activeExChFilterV76 = null;
+    } else {
+      activeExChFilterV76 = Math.max(0, Math.min(15, Number(val) || 0));
+      ensureModeIdxMatchesChFilterV76("decode");
+      ensureModeIdxMatchesChFilterV76("build");
+      ensureModeIdxMatchesChFilterV76("debug");
+    }
+    renderStage();
+  }, true);
+}
+
+// Keep mode switches synchronized with active chapter filter
+document.querySelectorAll("#modeNav .mode-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    if (activeExChFilterV76 !== null) {
+      ensureModeIdxMatchesChFilterV76(app.mode);
+      renderStage();
+    }
+  });
+});
+
+// URL deep-link support: ex.html?ch=0..15 filters immediately to that chapter's drills!
+if (typeof window !== "undefined" && window.location && typeof URLSearchParams !== "undefined") {
+  var exParamsV76 = new URLSearchParams(window.location.search || "");
+  if (exParamsV76.has("ch")) {
+    var qExCh = Number(exParamsV76.get("ch"));
+    if (!Number.isNaN(qExCh)) {
+      activeExChFilterV76 = Math.max(0, Math.min(15, qExCh));
+      ensureModeIdxMatchesChFilterV76("decode");
+      ensureModeIdxMatchesChFilterV76("build");
+      ensureModeIdxMatchesChFilterV76("debug");
+      renderStage();
+    } else {
+      enhanceExDissectorAndFilterV76();
+    }
+  } else {
+    enhanceExDissectorAndFilterV76();
+  }
+} else {
+  enhanceExDissectorAndFilterV76();
+}
+/* END_V76_EX_FILTER_JS */
+
 </script>
 </body>
 </html>
