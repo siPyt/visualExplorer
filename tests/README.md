@@ -21,5 +21,11 @@ The browser tests complete the identification forms and all five diagnoses.
 Use `node tests/ph-figures.cjs --write` to refresh the three §11.9 SVG figures
 after changing the model. Check the nearby numerical explanations and PDF.
 
+The shift practice tests cover all 72 exercise variants, dates, review intervals,
+fresh retries and six packaging cases. They check that browser storage excludes
+the draft handover. Both browser suites use `tests/browser.cjs`. After editing
+practice content, print the first mixed round in a fresh browser profile and
+the full batch casebook. Check the two-page and six-page PDFs respectively.
+
 When editing a lab, quiz or drill, check its chapter assignment, answer
 or length in `src/assets/js/study-progress.js` against the corresponding browser test.

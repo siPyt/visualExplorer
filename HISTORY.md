@@ -1,5 +1,17 @@
 # Change history
 
+## 2026.12.25-00007 · December 25, 2026
+
+Added 72 PID and pH practice variants across 16 skills with worked feedback,
+spaced review and spoken handovers. Added six fictional pharmaceutical packaging
+record reviews with audit evidence, signature scope, time conversions and a
+handover checklist. Both exercises include printable worksheets and answer keys.
+The shared headless browser helper now supports both exercise suites.
+
+Parent revision `349633d`. Applied the Universal Project Coding & Management Guide,
+HTML, JavaScript and CSS guidance and the Expert Prompt Engineer, UI/UX Designer
+and Frontend Engineer personas.
+
 ## 2026.12.25-00006 · December 25, 2026
 
 Added §11.9 on pages 286–295. The companion exercises cover acid–base equilibrium,

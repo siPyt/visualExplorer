@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pharma batch review · Visual Explorer</title>
+  <link rel="stylesheet" href="src/assets/css/practice.css">
+  <link rel="stylesheet" href="src/assets/css/pharma.css">
+  <script defer src="src/assets/js/study-progress.js"></script>
+  <script defer src="src/assets/js/pharma-cases.js"></script>
+  <script defer src="src/assets/js/pharma.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span>VE</span> Visual Explorer</a>
+    <nav><a href="practice.html">PID shift practice</a><a href="index.html?dd=15">Batch prompts</a><a href="DeltaV_Study_Guide.html#ch12">Chapter 12</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <div><div class="tag">Pharmaceutical packaging &nbsp; / &nbsp; Record review</div>
+      <h1>What does the batch record prove?</h1>
+      <p>Reconstruct the events, test a claim and brief the incoming shift.</p>
+    </div>
+    <button id="print">Print casebook &amp; key</button>
+  </div>
+  <div class="selector">
+    <label for="cases">Case file</label><select id="cases"></select>
+    <span id="count"></span><button id="review">Review misses</button>
+  </div>
+  <p id="alert" hidden role="status"></p>
+  <div class="layout">
+    <article>
+      <div class="top"><span id="lot" class="tag"></span><span id="area"></span></div>
+      <h2 id="title" tabindex="-1"></h2><p id="brief"></p>
+      <div class="rule"><strong>Exercise assumption</strong> <span id="rule"></span></div>
+      <table><caption>Training record extract</caption><thead><tr><th>Time</th><th>Source</th><th>Observation</th></tr></thead><tbody id="log"></tbody></table>
+      <div id="found" hidden><h3>Additional evidence</h3><p id="evidence"></p></div>
+      <section id="decision">
+        <div class="tag" id="step"></div>
+        <h3 id="question" tabindex="-1"></h3>
+        <form id="form">
+          <div id="numeric" class="row"><div class="value"><input id="number" required type="number" min="0" step="1" aria-label="Unexplained label count"><span id="unit">labels</span></div>
+          <button class="primary">Check count</button></div>
+          <div id="options"></div>
+        </form>
+        <div id="feedback" hidden>
+          <h3 id="verdict" tabindex="-1"></h3><p id="reason"></p>
+          <button class="primary" id="next"></button>
+        </div>
+      </section>
+      <section id="write" hidden>
+        <div class="tag">3 of 3 &nbsp; / &nbsp; Shift handover</div>
+        <h3 id="write-title" tabindex="-1">What would you tell the next shift?</h3>
+        <label for="draft">State a fact, a limit on your conclusion and the next evidence to request. You can speak instead.</label>
+        <textarea id="draft" rows="4" placeholder="Use only the fictional details above. Your draft disappears when you change cases."></textarea>
+        <div id="rubric" hidden>
+          <h3>Compare your handover</h3><p id="example"></p>
+          <div id="checks"></div>
+          <details id="follow"><summary id="counter"></summary><p id="answer"></p></details>
+          <p id="status" role="status"></p>
+        </div>
+        <div class="row"><button id="compare" class="primary">Show model handover</button>
+          <button id="finish" class="primary" hidden>Finish case</button></div>
+      </section>
+      <section id="done" hidden>
+        <h3 id="outcome" tabindex="-1"></h3><p id="advice"></p>
+        <div class="row"><button id="retry">Retry case</button><button id="advance" class="primary">Next case →</button></div>
+      </section>
+    </article>
+    <aside>
+      <section>
+        <div class="tag">Reviewer's notebook</div>
+        <h3>Separate three questions</h3>
+        <p><strong>Equipment</strong> · What did the sequence actually do?</p>
+        <p><strong>Record</strong> · Which source, timestamp and version support the claim?</p>
+        <p><strong>Quality</strong> · What remains for authorized review?</p>
+        <details><summary>Terms in these reports</summary><p>EBR means electronic batch record. An audit trail records a history of changes. An electronic signature has a meaning and a linked record. In these examples COMPLETE describes a sequence state.</p></details>
+      </section>
+      <section>
+        <div class="tag">U.S. regulatory reading</div>
+        <div id="refs"></div>
+        <p id="caveat"></p>
+        <p>Use the applicable requirements, current approved procedures and quality unit for real records.</p>
+      </section>
+      <section class="tip"><div class="tag">Training only</div>
+        <p>Six independent fictional packets. No live data, signatures or release decisions. Drafts stay on this page. Only practice results are saved in this browser.</p>
+        <a href="practice.html">Return to PID shift practice ↗</a>
+      </section>
+    </aside>
+  </div>
+  <footer>Visual Explorer · AI Mental Model · Fictional packaging examples. This training tool cannot approve a batch or establish regulatory compliance.</footer>
+</main>
+<div id="paper" hidden></div>
+<noscript>Enable JavaScript to review these training records.</noscript>
+</body>
+</html>

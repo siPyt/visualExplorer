@@ -1,3 +1,9 @@
+2026-12-25 — Shift practice and pharmaceutical batch record review
+Open practice.html for a four-calculation PID round and a self-scored spoken
+handover. Open pharma.html for six fictional packaging reports. The separate
+PDFs are PID_Shift_Practice.pdf and Pharma_Batch_Review.pdf. Results stay in
+this browser under dedicated keys, with no changes to workshop or exam credit.
+
 2026-12-25 — Engineering deep dive
 Open ph-mastery.html or §11.9 PID tuning on the process waste toolbars. Study
 pages 286–295 for buffer capacity, model identification, SIMC PI calculations,

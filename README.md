@@ -15,6 +15,32 @@ To resize Visual Explorer, drag the dividers beside the Lab Runner and Inspector
 or above Parameter View. In the Full Control Studio views, drag the divider
 beside the Hierarchy View. Focus any divider and use the arrow keys to resize it.
 
+## Practice a shift handover
+
+Open **Math & Coach** and select the coach tab, or open either exercise directly.
+Both work offline with the accompanying `src` folder. They keep their own results
+in your browser and leave the simulator, workshop checks and exam scores alone.
+
+**[Pharma batch review](pharma.html)** includes six fictional U.S. packaging records.
+Start with [the signature case](pharma.html?case=3). Decide what the equipment
+sequence establishes, inspect the signature evidence and give the incoming shift
+a limited conclusion. Compare your handover with the example and mark the points
+you covered. Only the result is stored. Changing cases clears the draft.
+
+The other cases cover label reconciliation, changes to an electronic record,
+recipe revision history, timestamps and the possible extent of a discrepancy.
+Each case links to U.S. regulatory reading. A separate
+[printable casebook](Pharma_Batch_Review.pdf) has the exercises on pages 1–3
+and the worked handovers on pages 4–6. All examples and workflow assumptions
+are for training. Use fictional information only.
+
+**[PID shift practice](practice.html)** gives four calculations and a spoken
+handover per mixed round. Work from memory first. A hint, uncertain answer or
+miss brings the skill back with another example. Independent answers schedule
+reviews after 1, 3, 7, 14 and 30 days. The optional timer uses no microphone.
+The first [two-page worksheet](PID_Shift_Practice.pdf) includes a separate key.
+The print button creates a worksheet for the current round.
+
 ## Advanced PID and pH control
 
 [Chapter 11.8](ph-control.html) follows the process waste exercises on pages 283–285

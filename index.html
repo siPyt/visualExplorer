@@ -19697,6 +19697,8 @@ function renderDeepDiveModal(ch) {
       <a class="dd-act-btn sg" href="predict.html?ch=${idx}" target="_blank">Predict the outcome</a>
       ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced PID &amp; pH control</a>' : ""}
       ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="ph-mastery.html" target="_blank" rel="noopener">§11.9 PID tuning &amp; fault diagnosis</a>' : ""}
+      ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="practice.html" target="_blank" rel="noopener">PID shift practice</a>' : ""}
+      ${[4, 12, 15].includes(Number(idx)) ? '<a class="dd-act-btn sg" href="pharma.html" target="_blank" rel="noopener">Pharma batch review</a>' : ""}
       <a class="dd-act-btn sg" href="DeltaV_Study_Guide.html#study-ch${idx}-deep" target="_blank">
         📘 Open Ch. ${idx} Deep-Dive in Full Study Guide ↗
       </a>
@@ -21832,7 +21834,7 @@ function renderMathCoachModalV77(sliding = false) {
   }
 
   body.innerHTML =
-    '<p style="margin-bottom:10px">Compare two cases in the <a style="color:#7dd3fc" href="predict.html" target="_blank">Prediction Lab</a>. Review missed or uncertain answers separately.</p>' +
+    '<p style="margin-bottom:10px">Practice from memory · <a style="color:#7dd3fc" href="practice.html" target="_blank" rel="noopener">PID shift practice</a> · <a style="color:#7dd3fc" href="pharma.html" target="_blank" rel="noopener">Pharma batch review</a> · <a style="color:#7dd3fc" href="predict.html" target="_blank" rel="noopener">Prediction Lab</a></p>' +
     '<div class="mc-panel" style="margin-bottom:12px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
         '<h3>🎤 Rapid-Fire Senior Promotion Oral Flip-Card Deck (' + fcMasteredCount + ' / 32 Mastered)</h3>' +
