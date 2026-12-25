@@ -197,6 +197,34 @@
     display: flex;
     justify-content: space-between;
   }
+
+/* BEGIN_V77_REF_CALC_CSS */
+.ref-live-calc {
+  margin: 10px 0 12px 0;
+  border: 2px solid #0284c7;
+  border-radius: 7px;
+  background: #f0f9ff;
+  padding: 9px 12px;
+  font-size: 8.6pt;
+}
+.ref-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.ref-calc-box {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: 5px;
+  padding: 7px 9px;
+}
+@media print {
+  .ref-live-calc {
+    display: none !important;
+  }
+}
+/* END_V77_REF_CALC_CSS */
 </style>
 </head>
 <body>
@@ -1011,5 +1039,60 @@
   <span>Companion to DeltaV_Study_Guide.pdf (v7.1) &amp; Visual Explorer (12 Lab EMs &amp; CMs / 38 Views • 48 Workshops / 197 Labs + 114-Drill Expression Forge)</span>
 </div>
 
+
+<!-- BEGIN_V77_REF_CALC_JS -->
+<script>
+(function() {
+  var firstH1 = document.querySelector("h1");
+  var host = firstH1 ? firstH1.parentNode : document.body;
+  var panel = document.createElement("div");
+  panel.id = "refLiveCalcWorkbench";
+  panel.className = "ref-live-calc";
+  panel.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+      '<strong style="color:#0f2942;font-size:9.4pt;">🧮 Interactive Quick-Check Pocket Calculator (Screen-Only — Hidden When Printing PDF)</strong>' +
+      '<div style="display:flex;gap:6px;">' +
+        '<a href="index.html?math=1" target="_blank" style="background:#0284c7;color:#fff;text-decoration:none;padding:3px 9px;border-radius:4px;font-weight:800;">⚡ Full 4-Tab Math &amp; Bit Lab ↗</a>' +
+        '<a href="index.html?coach=1" target="_blank" style="background:#1e3a8a;color:#fff;text-decoration:none;padding:3px 9px;border-radius:4px;font-weight:800;">📊 16-Ch Coach &amp; 32 Oral Cards ↗</a>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ref-calc-grid">' +
+      '<div class="ref-calc-box">' +
+        '<strong>1. 4–20 mA Scaling (0..5000 kg):</strong><br/>' +
+        'Wire mA: <input type="number" id="rfMa" value="8.0" step="0.5" min="0" max="22" style="width:64px;"/> ' +
+        '<span id="rfMaOut" style="font-family:Consolas,monospace;font-weight:800;color:#0c4a6e;">FV=25.0% | PV=1250.0 kg</span>' +
+      '</div>' +
+      '<div class="ref-calc-box">' +
+        '<strong>2. 3WT-0001 Split-Range SPLTR1:</strong><br/>' +
+        'PID OUT %: <input type="number" id="rfSplt" value="50.0" step="1" min="0" max="100" style="width:64px;"/> ' +
+        '<span id="rfSpltOut" style="font-family:Consolas,monospace;font-weight:800;color:#14532d;">Acid=0.0% | Base=0.0%</span>' +
+      '</div>' +
+      '<div class="ref-calc-box">' +
+        '<strong>3. PCSD / .ST Decimal to Binary:</strong><br/>' +
+        'Int: <input type="number" id="rfInt" value="47" step="1" min="0" max="255" style="width:60px;"/> ' +
+        '<span id="rfIntOut" style="font-family:Consolas,monospace;font-weight:800;color:#4c1d95;">0b00101111 (1+2+4+8+32)</span>' +
+      '</div>' +
+    '</div>';
+  var anchor = host.nextElementSibling ? host.parentNode : document.body;
+  document.body.insertBefore(panel, document.body.children[1] || null);
+
+  function updRf() {
+    var ma = parseFloat(document.getElementById("rfMa").value) || 0;
+    var fv = ((ma - 4) / 16) * 100;
+    document.getElementById("rfMaOut").textContent = "FV=" + fv.toFixed(1) + "% | PV=" + ((fv / 100) * 5000).toFixed(1) + " kg";
+    var sp = parseFloat(document.getElementById("rfSplt").value) || 0;
+    var ac = sp <= 49 ? ((49 - sp) / 49) * 100 : 0;
+    var bs = sp >= 51 ? ((sp - 51) / 49) * 100 : 0;
+    document.getElementById("rfSpltOut").textContent = "Acid=" + ac.toFixed(1) + "% | Base=" + bs.toFixed(1) + "%";
+    var n = Math.max(0, Math.min(255, parseInt(document.getElementById("rfInt").value, 10) || 0));
+    var bits = [];
+    for (var b = 0; b < 8; b++) if (n & (1 << b)) bits.push(1 << b);
+    document.getElementById("rfIntOut").textContent = "0b" + n.toString(2).padStart(8, "0") + " (" + (bits.join("+") || "0") + ")";
+  }
+  panel.addEventListener("input", updRf);
+  updRf();
+})();
+</script>
+<!-- END_V77_REF_CALC_JS -->
 </body>
 </html>

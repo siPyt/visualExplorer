@@ -4051,6 +4051,23 @@ if (typeof window !== "undefined" && window.location && typeof URLSearchParams !
 }
 /* END_V76_EX_FILTER_JS */
 
+
+/* BEGIN_V77_EX_COACH_LINK */
+(function() {
+  var hs = document.querySelector ? document.querySelector(".header-stats") : null;
+  if (hs && !document.getElementById("exCoachLinkV77")) {
+    var a = document.createElement("a");
+    a.id = "exCoachLinkV77";
+    a.className = "nav-link";
+    a.href = "index.html?coach=1";
+    a.target = "_blank";
+    a.style.borderColor = "#38bdf8";
+    a.innerHTML = "🧮 Math &amp; Oral Coach";
+    hs.insertBefore(a, hs.children[2] || null);
+  }
+})();
+/* END_V77_EX_COACH_LINK */
+
 </script>
 </body>
 </html>

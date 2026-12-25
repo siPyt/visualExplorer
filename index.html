@@ -1974,6 +1974,132 @@
   cursor: pointer;
 }
 /* END_V76_VE_POLISH_CSS */
+
+/* BEGIN_V77_MATH_COACH_CSS */
+.mc-modal {
+  width: min(1080px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.mc-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+.mc-tab-btn {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mc-tab-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #7dd3fc;
+}
+.mc-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  background: #0b1220;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+.mc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+.mc-panel {
+  background: #131e32;
+  border: 1px solid #2c3e5d;
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+.mc-panel h3 {
+  margin: 0 0 8px 0;
+  font-size: 13.5px;
+  color: #7dd3fc;
+}
+.mc-eq-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-left: 3.5px solid #38bdf8;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-family: Consolas, monospace;
+  font-size: 11.8px;
+  margin-top: 7px;
+  color: #f1f5f9;
+}
+.mc-bit-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.mc-bit-cell {
+  background: #0f172a;
+  border: 1.5px solid #475569;
+  border-radius: 6px;
+  padding: 5px 8px;
+  text-align: center;
+  min-width: 58px;
+  cursor: pointer;
+  user-select: none;
+}
+.mc-bit-cell.on {
+  background: #14532d;
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+.mc-pill-btn {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mc-pill-btn:hover {
+  background: #334155;
+  color: #fff;
+}
+.mc-coach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.mc-ch-card {
+  background: #131e32;
+  border: 1px solid #2c3e5d;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+}
+.mc-ch-card.done {
+  border-color: #22c55e;
+  background: rgba(20, 83, 45, 0.28);
+}
+.mc-flip-box {
+  background: #131e32;
+  border: 2px solid #38bdf8;
+  border-radius: 9px;
+  padding: 14px 16px;
+  margin-top: 8px;
+}
+/* END_V77_MATH_COACH_CSS */
 </style>
 </head>
 <body>
@@ -2011,6 +2137,7 @@
     <button class="btn-util" id="btnDeepDive" style="background:#6d28d9; border-color:#a78bfa; color:#fff;" title="Open Interactive 16-Chapter First-Principles Controller Walkthrough, Live Simulator RAM Math &amp; Worked Scan-by-Scan Traces">🔬 Deep-Dive</button>
     <button class="btn-util" id="btnSheetTeacher" style="background:#0e7490; border-color:#38bdf8; color:#fff;" title="Toggle Interactive Eye-Track Sheet Walkthrough (1-2-3-4 Guided Block Reading Order for All 38 Views)">🧭 Teach Sheet</button>
     <!-- BEGIN_V75_BTN_EXAM --><button class="btn-util" id="btnExamMode" style="background:#78350f; border-color:#f59e0b; color:#fef3c7;" title="Launch Unassisted 2:00 AM Plant Troubleshooting &amp; Senior Promotion Oral Exam (16 Live Missions)">🏆 Promotion Exam</button><!-- END_V75_BTN_EXAM -->
+    <!-- BEGIN_V77_BTN_MATH --><button class="btn-util" id="btnMathCoach" style="background:#1e3a8a; border-color:#60a5fa; color:#eff6ff;" title="Open Interactive 4-20 mA / Split-Range / Bitmask Calculator, 16-Chapter Mastery Coach &amp; 32 Oral Flip Cards">🧮 Math &amp; Coach</button><!-- END_V77_BTN_MATH -->
     <button class="btn-util" id="btnParamView" style="background:#334155; border-color:#94a3b8; color:#f8fafc;" title="Toggle Real Control Studio Bottom Parameter View (View > ☑ Parameter View)">📋 Param View</button>
     <a class="btn-util" href="ex.html" target="_blank" style="text-decoration:none; background:#b45309; border-color:#f59e0b; color:#fff;" title="Open Expression Forge — 114-Drill Interactive DeltaV Expression &amp; Parameter Trainer">⚡ Expression Forge</a>
     <a class="btn-util" href="DeltaV_Study_Guide.html" target="_blank" style="text-decoration:none; background:#0369a1; border-color:#38bdf8;" title="Open the full v7.1 Master-Class Textbook (16 Chapters 0–15, Complete 41-Photo PW Neutralization Dissection, Zero-Shorthand Full Syntax &amp; 48 Deep Engineering Lab Worksheets / 197 Guided Labs) in a clean browser tab">📘 Study Guide</a>
@@ -2692,6 +2819,28 @@
     <div class="modal-body" id="vocabList"></div>
   </div>
 </div>
+
+
+<!-- BEGIN_V77_MATH_COACH_MODAL -->
+<div class="modal-backdrop" id="mathCoachModal">
+  <div class="modal mc-modal">
+    <div class="modal-head dd-modal-head">
+      <div>
+        <div class="dd-eyebrow">Interactive Engineering Workbench + Synced 16-Chapter Promotion Readiness Coach</div>
+        <h2 id="mcModalTitle">🧮 DeltaV Live Math, Bitmask &amp; Oral Mastery Lab</h2>
+      </div>
+      <button class="btn-close" id="btnCloseMathCoach" title="Close (Esc)">✕</button>
+    </div>
+    <div class="mc-tabs" id="mcTabBar">
+      <button type="button" class="mc-tab-btn active" data-mctab="signal">⚡ 1. 4–20 mA &amp; AI1/AO1 Signal Chain</button>
+      <button type="button" class="mc-tab-btn" data-mctab="splt">⚗️ 2. Split-Range SPLTR1 &amp; INT1 Solver</button>
+      <button type="button" class="mc-tab-btn" data-mctab="bits">🔢 3. 8-Bit .ST &amp; PCSD Bitmask Flipper</button>
+      <button type="button" class="mc-tab-btn" data-mctab="coach">📊 4. 16-Chapter Coach &amp; 🎤 32 Oral Flip Cards</button>
+    </div>
+    <div class="mc-body" id="mcModalBody"></div>
+  </div>
+</div>
+<!-- END_V77_MATH_COACH_MODAL -->
 
 <!-- 16-Chapter First-Principles & Live Controller RAM Deep-Dive Modal -->
 <div class="modal-backdrop" id="deepDiveModal">
@@ -21217,6 +21366,533 @@ if (new URLSearchParams(window.location.search).has("exam")) {
   }, 0);
 }
 // END_V76_VE_POLISH_JS
+
+
+// BEGIN_V77_MATH_COACH_ENGINE
+var ORAL_FLIP_CARDS_V77 = [{"id": "fc0a", "ch": 0, "q": "Why does testing '//CM_TANK_WT/AI1/OUT.ST' = GOOD fail in production when '>= GOOD' succeeds?", "a": "GOOD equals 128 (GoodNonCascade). When an input is in MAN Constant (130..131) or carries GoodCascade status (192..255, e.g., 200), exact '= GOOD' evaluates FALSE! Testing '>= GOOD' (>= 128) passes every Good quality byte from 128 through 255."}, {"id": "fc0b", "ch": 0, "q": "When CM_TANK_WT/AI1 is placed in MAN typed at 3000 kg while 8.0 mA (25% = 1250 kg) sits on the wire, what do FIELD_VAL.CV, PV.CV, and OUT.CV read?", "a": "FIELD_VAL.CV = 25.0% and PV.CV = 1250.0 kg still report live physical wire truth, while AI1/OUT.CV freezes at 3000.0 kg (status 130/131 Good Constant) because the Auto/Manual switch sits between PV and OUT!"}, {"id": "fc1a", "ch": 1, "q": "Why does a Phase transition checking '//EM_TANK_CHARGE/A_COMMAND.CV' = 'em_charge:CHARGE' deadlock forever?", "a": "In a Command-Driven EM, the executive copies A_COMMAND into A_TARGET and auto-clears A_COMMAND to 'Undefined' on acceptance! Always test '//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE', which is stamped only when terminal step S30 confirms completion."}, {"id": "fc1b", "ch": 1, "q": "What causes a dashed feedback wire between two FBD blocks in Control Studio when you did NOT wire BKCAL?", "a": "Execution-order reversal: the upstream block's execution badge (#3) runs AFTER the downstream consumer block (#2) within the same scan, forcing the downstream block to read 1-scan-old stale RAM!"}, {"id": "fc2a", "ch": 2, "q": "Of the 4 internal Equipment Module patterns, which ones execute every scan vs. step through time?", "a": "Only Pattern 1 (SFC Sequence) steps through time; Pattern 2 (CND/ACT Fault Layer), Pattern 3 (XFR/CALC Setpoint Math), and Pattern 4 (CND/BFI Permissive & Status Rollup) execute unconditionally on every controller scan."}, {"id": "fc2b", "ch": 2, "q": "On an XFR transfer block, IN_1 and IN_2 both have Good status (128), yet XFR1/OUT.ST is BAD. Why?", "a": "Per Function Block Reference p. 454, XFR propagates worse-status from its SELECTOR pin too: if XFR1/SELECTOR.ST is Bad, XFR1 forces OUT.ST = Bad regardless of IN_1 and IN_2!"}, {"id": "fc3a", "ch": 3, "q": "Why must custom arithmetic inside a CALC block explicitly include 'OUT1.ST' := 'IN2.ST';?", "a": "Standard CALC math ('OUT1.CV' := 'IN2.CV' - 'IN1.CV';) updates only the floating-point .CV and leaves OUT1.ST at Good (128), laundering a broken 0 mA transmitter (Bad:SensorFailure) into fake Good quality!"}, {"id": "fc3b", "ch": 3, "q": "Which TWO checkboxes in DC1/DEVICE_OPTS are required on a motor CM to prevent unattended auto-restart on interlock reset?", "a": "BOTH 'SP Track' AND 'Reset Required' (FBR pp. 419–421). Checking Reset Required alone leaves SP_D = START during Local Override (LO), so pulsing RESET_D immediately spins the pump!"}, {"id": "fc4a", "ch": 4, "q": "What happens if S10's START_WT tare action uses qualifier [N] instead of [P]?", "a": "[N] (Non-Stored) runs on EVERY scan while S10 is active, overwriting START_WT with live tank weight every scan so NET_WT = Gross - START_WT stays 0.0 kg forever and the vessel overflows!"}, {"id": "fc4b", "ch": 4, "q": "How do you stop a Stored [S] action launched in S10_CHARGE_OPEN/A2 once the SFC advances to S20, and what does CND/DISABLE = TRUE do?", "a": "A Stored [S] action keeps ACTIVE.CV = TRUE across steps until reset by [R] or explicit 'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;. On a CND block, DISABLE = TRUE allows PRE_OUT_D = 1 to evaluate true while forcing OUT_D = 0!"}, {"id": "fc5a", "ch": 5, "q": "How do you prevent a +200 kg overfill when a 500 kg batch holds at 300 kg gross and restarts From Start through S10?", "a": "Guard the tare snapshot with a batch-scoped boolean latch: IF (NOT '^/TARE_CAPTURED.CV') THEN '^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV'; '^/TARE_CAPTURED.CV' := TRUE; END_IF; (cleared only in S0_IDLE / COMPLETE)."}, {"id": "fc5b", "ch": 5, "q": "Why did clicking Restart on a HELD phase immediately bounce straight back into HELD, and what is the syntax for ignoring optional alias CHARGE_EM?", "a": "RESTART_LOGIC forgot to clear '^/FAIL_REQ.CV' := FALSE (and reset BFI1) before returning to RUNNING! To ignore an optional phase alias definition, write '/CHARGE_EM.IGN' := TRUE; (single leading slash, NO '#' pound signs!)."}, {"id": "fc6a", "ch": 6, "q": "Why must you NEVER delete an 'unwired' left-margin Internal Reference box named MODE inside a Control Module?", "a": "That unwired Internal Reference aliases 'DC1/MODE' (or 'PID1/MODE') to the CM top level ('//CM_NAME/MODE') so State-Driven EM Items x States tables (Course 7016 p. 140) and DeltaV Live DLSYS[Gem.ModName + '/MODE'] faceplates work!"}, {"id": "fc6b", "ch": 6, "q": "Why is an FBD Input Reference (Pull) safer across two S-series controllers than an FBD Output Reference (Blind Push)?", "a": "On cross-controller ACN comm loss, an Input Reference Pull automatically sets .CST = Bad and downgrades .ST to Bad:NoCommLastUsableVal, whereas a Blind Push leaves the target register frozen at its last float with Good (128) status forever!"}, {"id": "fc7a", "ch": 7, "q": "In a State-Driven EM's Auto_Mode (or Idle) column, what MUST sit in the Write cell and PV Feedback cell?", "a": "Write cell = '(not written)' (so entering Auto_Mode does not slam an open valve shut) and PV Feedback cell = '(don't care)' (so manual operator valve strokes in AUTO do not drop A_PV out of Auto_Mode!)."}, {"id": "fc7b", "ch": 7, "q": "What are the 4 mandatory Child CM Preparation checks before adding a CM to a State-Driven EM?", "a": "(1) Unwired top-level MODE Internal Reference exists, (2) DC1/CAS_SP is unwired externally so the EM table is sole writer, (3) CAS is enabled in MODE_PERM, and (4) CM-level PV readback parameter is exposed (Course 7017 p. 244)."}, {"id": "fc8a", "ch": 8, "q": "On an orifice DP flowmeter using AI1 L_TYPE = Indirect Sqrt, why does 0.04% zero-drift noise read 3.0 gpm without LOW_CUT, and what is the PID1/IO_IN trap?", "a": "sqrt(0.0004) = 0.02 = 2.0% of 150 gpm = 3.0 gpm phantom flow (enable IO_OPTS Low Cutoff!). And per FBR p. 232, if PID1/IO_IN has a tag assigned, PID1 completely ignores its wired IN pin on the FBD sheet!"}, {"id": "fc8b", "ch": 8, "q": "What two jobs does the dashed wire from AO1/BKCAL_OUT to PID1/BKCAL_IN perform, and when do you choose PID STRUCTURE 'I on Error, PD on PV'?", "a": "BKCAL initializes PID1 output bumplessly while AO1 is in MAN (NotInvited) and halts PID1 integral windup when AO1 hits HI_LIM/LO_LIM (LimHigh/LimLow). 'I on Error, PD on PV' (BETA=0) eliminates proportional/derivative output kick on operator SP step changes."}, {"id": "fc9a", "ch": 9, "q": "What is the normal automatic operating mode of a CTLSL override block, and why is replacing CTLSL with CALC 'MIN(IN1, IN2)' dangerous?", "a": "CTLSL normal mode is AUTO (CTLSL has NO CAS mode — only OOS, IMan, Man, Auto, FBR p. 187). CALC MIN lacks BKCAL_SEL_1/2 outputs, allowing the unselected higher-output PID to wind up to 100% saturation!"}, {"id": "fc9b", "ch": 9, "q": "In a Master-Slave cascade (PID_TIC to PID_FIC to AO_VLV), which checkbox makes Slave PID_FIC obey SP_HI_LIM = 80 gpm?", "a": "Slave PID_FIC FRSIPID_OPTS 'Obey SP lim if Cas or RCas' (unchecked by default!), paired with Master PID_TIC 'Dynamic Reset Limiting'."}, {"id": "fc10a", "ch": 10, "q": "Emergency shutdown sets PID1/TRK_IN_D = TRUE (TRK_VAL = 0%), yet the valve stays 60% open because the operator had PID1 in MAN. Which checkbox was missed?", "a": "PID1/CONTROL_OPTS 'Track in Manual'! Also enable 'Track if Bad' so a Bad TRK_IN_D.ST forces fail-safe LO tracking across redundant S-series controller switchovers (FBR p. 250)."}, {"id": "fc10b", "ch": 10, "q": "How do BFI1/OUT_INT and BFI1/FIRST_OUT differ when Input 2 (weight 2) trips followed 1 scan later by Input 3 (weight 4)?", "a": "OUT_INT outputs the live sum of all active trip bits (2 + 4 = 6), whereas FIRST_OUT latches strictly the earliest single cause bit (2) until RESET_IN pulses!"}, {"id": "fc11a", "ch": 11, "q": "On real plant split-range pH loop 3WT-0001-AIC002, why MUST PID1/TRK_VAL be 50.0% instead of 0.0%?", "a": "SPLTR1 maps 0..49% PID output to 100..0% Acid valve opening and 51..100% to 0..100% Base valve opening (49..51% = both closed deadband). Setting TRK_VAL = 0.0% opens concentrated Acid 100% wide during OFF/HOLD!"}, {"id": "fc11b", "ch": 11, "q": "On 3WT-0001-NEUT, why is OPR_CMD_MASK set to 47 instead of 63, and why can't you place SPLTR1 into MAN mode?", "a": "47 = 1(OFF)+2(IDLE)+4(TRANSFER)+8(TREAT)+32(HOLD), hiding bit 4 (16 = DISCHARGE) so operators cannot manually discharge un-neutralized waste! And per FBR p. 306, MAN mode is not permitted on SPLTR (put AO_ACID/AO_BASE in MAN instead)."}, {"id": "fc12a", "ch": 12, "q": "State the exact 4-tier tie-breaker DeltaV uses to pick ALARMS[1], and contrast '.F_MACK := 1' vs. '.F_ENAB := 0'.", "a": "Tier 1: Unacknowledged beats Acknowledged; Tier 2: Active beats Inactive; Tier 3: Higher Priority (15 > 7); Tier 4: Newer Timestamp. '.F_MACK := 1' acknowledges an alarm safely; '.F_ENAB := 0' disables/suppresses it into '-NIU' so real emergencies never alarm!"}, {"id": "fc12b", "ch": 12, "q": "What are the Upload dialog default trap and the Two-Checkbox Cold-Restart NVM rule?", "a": "'Upload to Configuration Database' defaults to ZERO checkboxes checked (clicking OK blindly uploads nothing, so download wipes live operator SPs!). Cold-restart NVM survival requires BOTH the parameter-level AND module-level 'Restore after restart' checkboxes."}, {"id": "fc13a", "ch": 13, "q": "On PCSD agitator CM_AGIT_403, what does '//CM_AGIT_403/EDC1/CMD_D.CV' = 12 mean, and what does BAD_ILK_OPT default to?", "a": "EDC bitmasks encode State n as 2^n: 12 = 2^2 (4 = State 2 SLOW) + 2^3 (8 = State 3 FAST). Under default fail-safe BAD_ILK_OPT, a Bad .ST on an interlock input drives EDC1 to its Passive state."}, {"id": "fc13b", "ch": 13, "q": "On an Analog Tracking (AT1) block, Condition 1 is 35% Warmup and Condition 3 is 0% Emergency Shutoff. Both go TRUE. What does AT1 output?", "a": "35%! AT1 evaluates priority strictly top-down where Condition 1 (Row 1) has HIGHEST priority (Course 7017 p. 304) — always put 0% life-safety/E-Stop trips on Row 1!"}, {"id": "fc14a", "ch": 14, "q": "Why did batch totalizer INT1 hit its 185 L cutoff in 3.08 seconds at 60 L/min, and why must HOLD_LOGIC never pulse INT1/RESET_IN?", "a": "INT1/TIME_UNIT was set to Seconds instead of Minutes (integrating 60x too fast!). Pulsing RESET_IN mid-batch during HOLD zeroes out delivered volume (incrementing N_RESET to 2) and overflows the tank on Restart."}, {"id": "fc14b", "ch": 14, "q": "State the RTO1 ratio multiplication formula and what happens if LL1/FOLLOW is left TRUE on a feedforward loop.", "a": "RTO1 computes OUT = IN_1 * SP * GAIN (FBR p. 261). Leaving Lead-Lag LL1/FOLLOW = TRUE locks LL1 in tracking mode so dynamic feedforward lead compensation never acts during load disturbances!"}, {"id": "fc15a", "ch": 15, "q": "Why must a Phase NEVER write '^/REQUEST.CV' := 0; to release shared header Equipment ID 15, and what must it prove BEFORE writing 4215?", "a": "Writing 0 locally never notifies Batch Executive, leaving EqID 15 locked forever so rival units deadlock at 4015! First prove physical valve closure ('#COLOR_IN_VLV#/PV.CV' = 'vlvnc-pv:CLOSED'), then write '^/REQUEST.CV' := 4215; and let Batch Exec clear REQUEST to 0."}, {"id": "fc15b", "ch": 15, "q": "Why did a 3401 operator prompt skip past the popup on Scan 1, and how do you search for '#COLOR_IN_VLV#' across modules?", "a": "The transition omitted ('^/REQUEST.CV' = 0) before ('^/PROMPT_BOOL.CV' = 1), consuming a stale 1 on Scan 1 before Batch Exec processed 3401! Dynamic '#ALIAS#' strings are invisible to static Explorer References — search with Control Studio F3 Find (Batch Tutorial p. 51)."}];
+var mcStateV77 = {
+  tab: "signal",
+  ma: 8.0,
+  ltype: "linear", // linear | sqrt | direct
+  lowCut: false,
+  aiMode: "AUTO",  // AUTO | MAN
+  aiManVal: 3000.0,
+  aoCmd: 30.0,
+  aoIncClose: true,
+  aoMode: "CAS",   // CAS | MAN
+  spltIn: 50.0,
+  intFlowLpm: 60.0,
+  intUnitSecBug: false,
+  intElapsedSec: 3.08,
+  stQual: 128,     // 0 | 64 | 128 | 192
+  stSub: 0,        // 0 | 8 | 16 | 20 | 24
+  stLim: 0,        // 0 | 1 | 2 | 3
+  pcsdBits: [true, true, true, true, false, true], // 1+2+4+8+0+32 = 47!
+  fcIdx: 0,
+  fcFlipped: false,
+  fcChFilter: -1   // -1 = All 32, or 0..15
+};
+
+var WS_BY_CH_V77 = [
+  ["ws0a","ws0b","ws0c"], ["ws1","ws1b","ws1c"], ["ws2","ws2b","ws2c"], ["ws3","ws3b","ws3c"],
+  ["ws4","ws4b","ws4c"], ["ws5","ws5b","ws5c"], ["ws6","ws6b","ws6c"], ["ws7","ws7b","ws8"],
+  ["ws9","ws9b","ws9c"], ["ws10","ws10b","ws10c"], ["ws11","ws11b","ws11c"], ["ws12","ws12b","ws13"],
+  ["ws14","ws14b","ws14c"], ["ws15","ws15b","ws15c"], ["ws16","ws16b","ws16c"], ["ws17","ws17b","ws17c"]
+];
+var EX_DRILLS_BY_CH_V77 = [
+  ["d1","d21","b1","b3","b5","b7","b14","b23","x2","x3","x19","x37"],
+  ["d22","b24","x6","x20"],
+  ["d3","d23","d41","b4","b25","x21"],
+  ["d4","d13","d24","b2","b6","b8","b15","b26","x4","x9","x10","x22"],
+  ["d2","d14","d25","d40","b16","b27","b41","x1","x12","x23","x38"],
+  ["d15","d26","d39","b17","b28","b42","x13","x24","x39"],
+  ["d9","d16","d27","b18","b29","x14","x25"],
+  ["d5","d17","d28","b19","b30","x7","x15","x26"],
+  ["d11","d12","d18","d29","b13","b20","b31","x11","x16","x27"],
+  ["d19","d30","b21","b32","x17","x28"],
+  ["d20","d31","b22","b33","x18","x29"],
+  ["d6","d7","d8","d10","d32","d42","b9","b10","b11","b12","b34","b43","x5","x8","x30"],
+  ["d33","b35","b44","x31","x40"],
+  ["d34","d37","d43","b36","x32"],
+  ["d35","d44","b37","b40","x33","x35"],
+  ["d36","d38","b38","b39","b45","x34","x36","x41"]
+];
+
+function safeLoadJsonV77(k) {
+  try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : {}; } catch (_) { return {}; }
+}
+
+function openMathCoachModalV77(tabName) {
+  if (tabName) mcStateV77.tab = tabName;
+  var modal = document.getElementById("mathCoachModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  renderMathCoachModalV77();
+}
+
+function closeMathCoachModalV77() {
+  var modal = document.getElementById("mathCoachModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function renderMathCoachModalV77() {
+  var bar = document.getElementById("mcTabBar");
+  var body = document.getElementById("mcModalBody");
+  if (!bar || !body) return;
+  var btns = bar.querySelectorAll ? bar.querySelectorAll("[data-mctab]") : [];
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle("active", btns[i].getAttribute("data-mctab") === mcStateV77.tab);
+  }
+
+  if (mcStateV77.tab === "signal") {
+    var ma = mcStateV77.ma;
+    var fv = ((ma - 4.0) / 16.0) * 100.0;
+    var brokenWire = ma < 3.6;
+    var euMax = mcStateV77.ltype === "sqrt" ? 150.0 : (mcStateV77.ltype === "direct" ? 100.0 : 5000.0);
+    var unit = mcStateV77.ltype === "sqrt" ? "gpm" : (mcStateV77.ltype === "direct" ? "%" : "kg");
+    var pv = 0;
+    var pvFormula = "";
+    if (mcStateV77.ltype === "direct") {
+      pv = fv;
+      pvFormula = "Direct: PV.CV = FIELD_VAL.CV = " + fv.toFixed(2) + " %";
+    } else if (mcStateV77.ltype === "sqrt") {
+      var frac = Math.max(0, fv / 100.0);
+      var rawGpm = Math.sqrt(frac) * 150.0;
+      if (mcStateV77.lowCut && rawGpm < 3.5) {
+        pv = 0.0;
+        pvFormula = "Indirect Sqrt + LOW_CUT (3.5 gpm): raw sqrt(" + frac.toFixed(5) + ")*150 = " + rawGpm.toFixed(2) + " < 3.5 to clamped to 0.00 gpm!";
+      } else {
+        pv = rawGpm;
+        pvFormula = "Indirect Sqrt (NO LOW_CUT): sqrt(" + frac.toFixed(5) + ") * 150.0 = " + pv.toFixed(2) + " gpm";
+      }
+    } else {
+      pv = (fv / 100.0) * 5000.0;
+      pvFormula = "Indirect Linear: 0 + (" + (fv / 100.0).toFixed(4) + " * 5000.0) = " + pv.toFixed(1) + " kg";
+    }
+    var manTyped = mcStateV77.ltype === "sqrt" ? 45.0 : (mcStateV77.ltype === "direct" ? 50.0 : 3000.0);
+    var aiOut = mcStateV77.aiMode === "MAN" ? manTyped : (brokenWire ? Math.max(0, pv) : pv);
+    var aiSt = brokenWire
+      ? "16 (0x10 Bad:SensorFailure — holds last usable .CV!)"
+      : (mcStateV77.aiMode === "MAN" ? "131 (0x83 GoodNonCascade + Constant — DECOUPLED from wire!)" : "128 (0x80 GoodNonCascade)");
+
+    // AO1 side
+    var cmd = mcStateV77.aoCmd;
+    var aoOutPct = (mcStateV77.aoMode === "CAS" && mcStateV77.aoIncClose) ? (100.0 - cmd) : cmd;
+    var aoMa = 4.0 + (aoOutPct / 100.0) * 16.0;
+    var physOpenPct = mcStateV77.aoIncClose ? (100.0 - aoOutPct) : aoOutPct;
+
+    body.innerHTML =
+      '<div class="mc-grid-2">' +
+        '<div class="mc-panel">' +
+          '<h3>1. Inbound Field-to-Controller Chain (CHARM into AI1)</h3>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<button class="mc-pill-btn" data-mcma="0">0.00 mA (Cut Wire)</button>' +
+            '<button class="mc-pill-btn" data-mcma="4.0064">4.0064 mA (Zero Drift)</button>' +
+            '<button class="mc-pill-btn" data-mcma="8">8.00 mA (25%)</button>' +
+            '<button class="mc-pill-btn" data-mcma="12">12.00 mA (50%)</button>' +
+            '<button class="mc-pill-btn" data-mcma="20">20.00 mA (100%)</button>' +
+          '</div>' +
+          '<label><strong>Physical Loop Current: ' + ma.toFixed(4) + ' mA</strong><br/>' +
+            '<input type="range" id="mcSliderMa" min="0" max="21" step="0.01" value="' + ma + '" style="width:100%;"/>' +
+          '</label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">' +
+            '<label>L_TYPE: <select id="mcSelLtype" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px 6px;border-radius:4px;">' +
+              '<option value="linear" ' + (mcStateV77.ltype === "linear" ? "selected" : "") + '>Indirect Linear (0..5000 kg)</option>' +
+              '<option value="sqrt" ' + (mcStateV77.ltype === "sqrt" ? "selected" : "") + '>Indirect Sqrt (0..150 gpm Orifice)</option>' +
+              '<option value="direct" ' + (mcStateV77.ltype === "direct" ? "selected" : "") + '>Direct (Raw 0..100%)</option>' +
+            '</select></label>' +
+            '<label style="cursor:pointer;"><input type="checkbox" id="mcChkLowCut" ' + (mcStateV77.lowCut ? "checked" : "") + '/> IO_OPTS Low Cutoff (3.5 gpm)</label>' +
+            '<label>AI1 Mode: <select id="mcSelAiMode" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px 6px;border-radius:4px;">' +
+              '<option value="AUTO" ' + (mcStateV77.aiMode === "AUTO" ? "selected" : "") + '>AUTO (Live)</option>' +
+              '<option value="MAN" ' + (mcStateV77.aiMode === "MAN" ? "selected" : "") + '>MAN (Typed ' + manTyped.toFixed(1) + ' ' + unit + ')</option>' +
+            '</select></label>' +
+          '</div>' +
+          '<div class="mc-eq-box">' +
+            '<div><strong>Checkpoint 1 — AI1/FIELD_VAL.CV:</strong> ((' + ma.toFixed(4) + ' - 4.0) / 16.0) * 100 = <strong style="color:#fde047;">' + fv.toFixed(3) + '%</strong></div>' +
+            '<div style="margin-top:4px;"><strong>Checkpoint 2 — AI1/PV.CV:</strong> ' + pvFormula + ' = <strong style="color:#7dd3fc;">' + pv.toFixed(2) + ' ' + unit + '</strong></div>' +
+            '<div style="margin-top:4px;"><strong>Checkpoint 3 — AI1/OUT.CV:</strong> <strong style="color:' + (mcStateV77.aiMode === "MAN" ? "#f97316" : "#4ade80") + ';">' + aiOut.toFixed(2) + ' ' + unit + '</strong></div>' +
+            '<div style="margin-top:4px;"><strong>Status Byte — AI1/OUT.ST:</strong> <code>' + aiSt + '</code></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="mc-panel">' +
+          '<h3>2. Outbound Controller-to-Field Chain (AO1 into 4–20 mA Valve)</h3>' +
+          '<label><strong>Command Input (' + (mcStateV77.aoMode === "CAS" ? "AO1/CAS_IN.CV Desired % Open" : "Operator Typed AO1/OUT.CV Direct Electrical %") + '): ' + cmd.toFixed(1) + '%</strong><br/>' +
+            '<input type="range" id="mcSliderAo" min="0" max="100" step="0.5" value="' + cmd + '" style="width:100%;"/>' +
+          '</label>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center;">' +
+            '<label style="cursor:pointer;"><input type="checkbox" id="mcChkIncClose" ' + (mcStateV77.aoIncClose ? "checked" : "") + '/> IO_OPTS Increase to Close (Fail-Open Valve)</label>' +
+            '<label>AO1 Mode: <select id="mcSelAoMode" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px 6px;border-radius:4px;">' +
+              '<option value="CAS" ' + (mcStateV77.aoMode === "CAS" ? "selected" : "") + '>CAS (Inverts SP_WRK into OUT)</option>' +
+              '<option value="MAN" ' + (mcStateV77.aoMode === "MAN" ? "selected" : "") + '>MAN (Skips Inversion — Direct OUT!)</option>' +
+            '</select></label>' +
+          '</div>' +
+          '<div class="mc-eq-box">' +
+            '<div><strong>AO1/OUT.CV (Electrical % to CHARM):</strong> ' +
+              (mcStateV77.aoMode === "CAS" && mcStateV77.aoIncClose ? '100.0 - ' + cmd.toFixed(1) + '% = ' : 'Direct = ') +
+              '<strong style="color:#fde047;">' + aoOutPct.toFixed(1) + '%</strong></div>' +
+            '<div style="margin-top:4px;"><strong>Physical AO Wire Current:</strong> 4.0 + (' + (aoOutPct / 100.0).toFixed(3) + ' * 16.0) = <strong style="color:#7dd3fc;">' + aoMa.toFixed(2) + ' mA</strong></div>' +
+            '<div style="margin-top:4px;"><strong>Actual Fail-Open Valve Stem Position:</strong> <strong style="color:#4ade80;">' + physOpenPct.toFixed(1) + '% Physically OPEN</strong></div>' +
+            (mcStateV77.aoMode === "MAN" && mcStateV77.aoIncClose
+              ? '<div style="margin-top:5px;color:#fca5a5;"><strong>2:00 AM Promotion Trap:</strong> In MAN on AO1 with Increase to Close ON, typing 0.0% into OUT sends 4.0 mA and drives the Fail-Open valve <strong>100.0% WIDE OPEN</strong>!</div>'
+              : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  if (mcStateV77.tab === "splt") {
+    var x = mcStateV77.spltIn;
+    var acid = x <= 49.0 ? ((49.0 - x) / 49.0) * 100.0 : 0.0;
+    var base = x >= 51.0 ? ((x - 51.0) / 49.0) * 100.0 : 0.0;
+    var zone = (x > 49.0 && x < 51.0)
+      ? "SAFE NEUTRAL DEADBAND (49..51%): BOTH Acid & Base Valves 0.0% CLOSED!"
+      : (x <= 49.0 ? "ACID DOSING ZONE (0..49%): Acid Valve Opening Increases Toward 0%!" : "CAUSTIC BASE DOSING ZONE (51..100%): Base Valve Opening Increases Toward 100%!");
+    var lpm = mcStateV77.intFlowLpm;
+    var dt = mcStateV77.intElapsedSec;
+    var rateDiv = mcStateV77.intUnitSecBug ? 1.0 : 60.0;
+    var accL = (lpm / rateDiv) * dt;
+
+    body.innerHTML =
+      '<div class="mc-grid-2">' +
+        '<div class="mc-panel">' +
+          '<h3>1. Split-Range pH Splitter 3WT-0001-AIC002/SPLTR1 Piecewise Calculator</h3>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<button class="mc-pill-btn" data-mcsplt="0">0.0% (Rookie TRK_VAL Acid Dump!)</button>' +
+            '<button class="mc-pill-btn" data-mcsplt="24.5">24.5% (50% Acid)</button>' +
+            '<button class="mc-pill-btn" data-mcsplt="50">50.0% (Safe TRK_VAL Deadband)</button>' +
+            '<button class="mc-pill-btn" data-mcsplt="75.5">75.5% (50% Base)</button>' +
+            '<button class="mc-pill-btn" data-mcsplt="100">100.0% (100% Base)</button>' +
+          '</div>' +
+          '<label><strong>PID1/OUT.CV into SPLTR1/CAS_IN: ' + x.toFixed(1) + '%</strong><br/>' +
+            '<input type="range" id="mcSliderSplt" min="0" max="100" step="0.5" value="' + x + '" style="width:100%;"/>' +
+          '</label>' +
+          '<div class="mc-eq-box">' +
+            '<div><code>IN_ARRAY = [0, 49, 51, 100]</code> | <code>OUT_1 (Acid) = [100, 0]</code> | <code>OUT_2 (Base) = [0, 100]</code></div>' +
+            '<div style="margin-top:5px;"><strong>Active Region:</strong> <span style="color:#fde047;">' + zone + '</span></div>' +
+            '<div style="margin-top:5px;"><strong>SPLTR1/OUT_1.CV (AO_ACID):</strong> ' + (x <= 49 ? '((49 - ' + x.toFixed(1) + ') / 49) * 100 = ' : 'Clamped = ') + '<strong style="color:#f87171;">' + acid.toFixed(1) + '% OPEN</strong></div>' +
+            '<div style="margin-top:4px;"><strong>SPLTR1/OUT_2.CV (AO_BASE):</strong> ' + (x >= 51 ? '((' + x.toFixed(1) + ' - 51) / 49) * 100 = ' : 'Clamped = ') + '<strong style="color:#60a5fa;">' + base.toFixed(1) + '% OPEN</strong></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="mc-panel">' +
+          '<h3>2. Batch Flow Totalizer INT1 Timebase Solver (Minutes vs. Seconds 60x Trap)</h3>' +
+          '<label><strong>Live Flowmeter AI1/OUT.CV: ' + lpm.toFixed(1) + ' L/min</strong><br/>' +
+            '<input type="range" id="mcSliderLpm" min="0" max="150" step="1" value="' + lpm + '" style="width:100%;"/>' +
+          '</label>' +
+          '<label style="display:block;margin-top:7px;"><strong>Elapsed Fill Duration: ' + dt.toFixed(2) + ' seconds</strong><br/>' +
+            '<input type="range" id="mcSliderDt" min="0.5" max="200" step="0.5" value="' + dt + '" style="width:100%;"/>' +
+          '</label>' +
+          '<label style="display:block;margin-top:8px;cursor:pointer;">' +
+            '<input type="checkbox" id="mcChkSecBug" ' + (mcStateV77.intUnitSecBug ? "checked" : "") + '/> Simulate Rookie Bug: <code>INT1/TIME_UNIT = Seconds</code> on a <code>L/min</code> Meter!' +
+          '</label>' +
+          '<div class="mc-eq-box">' +
+            '<div><strong>INT1 Integration Law:</strong> <code>OUT.CV += (IN.CV / timeUnitSeconds) * dt</code></div>' +
+            '<div style="margin-top:5px;"><strong>INT1/OUT.CV Computed Total:</strong> (' + lpm.toFixed(1) + ' / ' + rateDiv.toFixed(0) + ') * ' + dt.toFixed(2) + ' s = <strong style="color:' + (mcStateV77.intUnitSecBug ? "#f87171" : "#4ade80") + ';">' + accL.toFixed(2) + ' L</strong> ' + (accL >= 185 ? "(OUT_TRIP = TRUE @ 185 L!)" : "") + '</div>' +
+            '<div style="margin-top:4px;"><strong>True Physical Liquid in Vessel:</strong> (' + lpm.toFixed(1) + ' / 60) * ' + dt.toFixed(2) + ' s = <strong style="color:#7dd3fc;">' + ((lpm / 60.0) * dt).toFixed(2) + ' L</strong></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  if (mcStateV77.tab === "bits") {
+    var stByte = (mcStateV77.stQual + mcStateV77.stSub + mcStateV77.stLim) & 255;
+    var binStr = stByte.toString(2).padStart(8, "0");
+    var hexStr = "0x" + stByte.toString(16).toUpperCase().padStart(2, "0");
+    var pcsdNames = ["Bit0 OFF(1)", "Bit1 IDLE(2)", "Bit2 XFER(4)", "Bit3 TREAT(8)", "Bit4 DISCH(16)", "Bit5 HOLD(32)"];
+    var pcsdVal = 0;
+    var pcsdCells = [];
+    for (var b = 0; b < 6; b++) {
+      var w = 1 << b;
+      if (mcStateV77.pcsdBits[b]) pcsdVal += w;
+      pcsdCells.push(
+        '<div class="mc-bit-cell ' + (mcStateV77.pcsdBits[b] ? "on" : "") + '" data-mcpcsdbit="' + b + '">' +
+          '<div style="font-size:10px;font-weight:800;">' + pcsdNames[b] + '</div>' +
+          '<div style="font-size:15px;font-weight:900;margin-top:2px;">' + (mcStateV77.pcsdBits[b] ? "1 (+" + w + ")" : "0") + '</div>' +
+        '</div>'
+      );
+    }
+
+    body.innerHTML =
+      '<div class="mc-grid-2">' +
+        '<div class="mc-panel">' +
+          '<h3>1. Official 8-Bit DeltaV .ST Status Byte Decoder (Why >= GOOD Beats = GOOD)</h3>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<button class="mc-pill-btn" data-mcst="0,16,0">16 (Bad:SensorFailure)</button>' +
+            '<button class="mc-pill-btn" data-mcst="0,24,0">24 (Bad:NoComm)</button>' +
+            '<button class="mc-pill-btn" data-mcst="64,0,0">64 (Uncertain)</button>' +
+            '<button class="mc-pill-btn" data-mcst="128,0,0">128 (GoodNonCascade)</button>' +
+            '<button class="mc-pill-btn" data-mcst="128,0,3">131 (Good + MAN Constant)</button>' +
+            '<button class="mc-pill-btn" data-mcst="192,8,0">200 (GoodCascade NotInvited)</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<label>Bits 7..6 Quality: <select id="mcStQual" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px;">' +
+              '<option value="0" ' + (mcStateV77.stQual === 0 ? "selected" : "") + '>00 = Bad (0..63)</option>' +
+              '<option value="64" ' + (mcStateV77.stQual === 64 ? "selected" : "") + '>01 = Uncertain (64..127)</option>' +
+              '<option value="128" ' + (mcStateV77.stQual === 128 ? "selected" : "") + '>10 = GoodNonCascade (128..191)</option>' +
+              '<option value="192" ' + (mcStateV77.stQual === 192 ? "selected" : "") + '>11 = GoodCascade (192..255)</option>' +
+            '</select></label>' +
+            '<label>Bits 5..2 Substatus: <select id="mcStSub" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px;">' +
+              '<option value="0" ' + (mcStateV77.stSub === 0 ? "selected" : "") + '>0000 = NonSpecific (+0)</option>' +
+              '<option value="8" ' + (mcStateV77.stSub === 8 ? "selected" : "") + '>0010 = NotInvited (+8)</option>' +
+              '<option value="16" ' + (mcStateV77.stSub === 16 ? "selected" : "") + '>0100 = SensorFailure (+16)</option>' +
+              '<option value="20" ' + (mcStateV77.stSub === 20 ? "selected" : "") + '>0101 = NotSelected (+20)</option>' +
+              '<option value="24" ' + (mcStateV77.stSub === 24 ? "selected" : "") + '>0110 = NoComm (+24)</option>' +
+            '</select></label>' +
+            '<label>Bits 1..0 Limit: <select id="mcStLim" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px;">' +
+              '<option value="0" ' + (mcStateV77.stLim === 0 ? "selected" : "") + '>00 = NotLimited (+0)</option>' +
+              '<option value="1" ' + (mcStateV77.stLim === 1 ? "selected" : "") + '>01 = LimLow (+1)</option>' +
+              '<option value="2" ' + (mcStateV77.stLim === 2 ? "selected" : "") + '>10 = LimHigh (+2)</option>' +
+              '<option value="3" ' + (mcStateV77.stLim === 3 ? "selected" : "") + '>11 = Constant (+3)</option>' +
+            '</select></label>' +
+          '</div>' +
+          '<div class="mc-eq-box">' +
+            '<div><strong>8-Bit Register:</strong> Binary <code>' + binStr.slice(0,2) + ' ' + binStr.slice(2,6) + ' ' + binStr.slice(6) + '</code> = Decimal <strong style="color:#fde047;">' + stByte + '</strong> (' + hexStr + ')</div>' +
+            '<div style="margin-top:5px;">• Naive <code>&#39;.ST&#39; = GOOD</code> (= 128): <strong style="color:' + (stByte === 128 ? "#4ade80" : "#f87171") + ';">' + (stByte === 128 ? "TRUE" : "FALSE") + '</strong></div>' +
+            '<div>• Production <code>&#39;.ST&#39; &gt;= GOOD</code> (&gt;= 128): <strong style="color:' + (stByte >= 128 ? "#4ade80" : "#f87171") + ';">' + (stByte >= 128 ? "TRUE" : "FALSE") + '</strong></div>' +
+            '<div>• Fault Trip <code>&#39;.ST&#39; &lt; GOOD</code> (&lt; 128): <strong style="color:' + (stByte < 128 ? "#fde047" : "#94a3b8") + ';">' + (stByte < 128 ? "TRUE (TRIP!)" : "FALSE") + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="mc-panel">' +
+          '<h3>2. Interactive PCSD Bitmask Builder (Click Any Bit to Toggle 2^n Weight)</h3>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<button class="mc-pill-btn" data-mcmask="47">3WT-0001 Safe OPR_CMD_MASK = 47</button>' +
+            '<button class="mc-pill-btn" data-mcmask="63">Rookie Hazard Mask = 63 (Bit4 Disch ON!)</button>' +
+            '<button class="mc-pill-btn" data-mcmask="12">CM_AGIT_403 EDC1 CMD_D = 12 (States 2+3)</button>' +
+          '</div>' +
+          '<div class="mc-bit-row">' + pcsdCells.join("") + '</div>' +
+          '<div class="mc-eq-box">' +
+            '<div><strong>Computed Bitmask Integer:</strong> Binary <code>' + pcsdVal.toString(2).padStart(6, "0") + '</code> = Decimal <strong style="color:#fde047;font-size:14px;">' + pcsdVal + '</strong></div>' +
+            '<div style="margin-top:4px;">' +
+              (pcsdVal === 47
+                ? '<span style="color:#4ade80;">✓ SAFE 3WT-0001-NEUT MASK (47): Manual DISCHARGE (Bit 4 = 16) is LOCKED OUT from unguarded faceplate clicks!</span>'
+                : (mcStateV77.pcsdBits[4]
+                    ? '<span style="color:#f87171;">⚠ Bit 4 (+16 DISCHARGE) is ENABLED — operators can manually trigger raw DISCHARGE on the faceplate!</span>'
+                    : '<span style="color:#7dd3fc;">Bit 4 (+16 DISCHARGE) is safely masked OFF.</span>')) +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  // Tab 4: 16-Chapter Synced Coach + 32 Active-Recall Oral Flip Cards
+  var readMap = safeLoadJsonV77("dv_sg_read_v77");
+  var wsMap = safeLoadJsonV77("dv_ve_ws_checks_v65");
+  var clinicMap = safeLoadJsonV77("ve_dd_clinic_v73");
+  var exObj = safeLoadJsonV77("deltav_expression_forge_v1");
+  var exSolved = (exObj && exObj.solved) ? exObj.solved : {};
+  var examMap = safeLoadJsonV77("dv_ve_exam_cleared_v75");
+  var fcDoneMap = safeLoadJsonV77("dv_oral_cards_v77");
+
+  var filteredCards = ORAL_FLIP_CARDS_V77.filter(function(c) {
+    return mcStateV77.fcChFilter < 0 || c.ch === mcStateV77.fcChFilter;
+  });
+  if (mcStateV77.fcIdx >= filteredCards.length) mcStateV77.fcIdx = 0;
+  var curCard = filteredCards[mcStateV77.fcIdx] || ORAL_FLIP_CARDS_V77[0];
+  var fcMasteredCount = Object.keys(fcDoneMap).filter(function(k) { return fcDoneMap[k]; }).length;
+
+  var chCardsHtml = [];
+  var totalPillars = 64, donePillars = 0;
+  for (var ch = 0; ch < 16; ch++) {
+    var c0 = clinicMap[ch + ":0"] !== undefined;
+    var c1 = clinicMap[ch + ":1"] !== undefined;
+    var rOk = Boolean(readMap[String(ch)]) || (c0 && c1);
+    var wsPref = WS_BY_CH_V77[ch];
+    var wsHits = Object.keys(wsMap).filter(function(k) {
+      return wsMap[k] && wsPref.some(function(p) { return k.indexOf(p + ":") === 0; });
+    }).length;
+    var wOk = wsHits >= 6;
+    var drList = EX_DRILLS_BY_CH_V77[ch];
+    var drDone = drList.filter(function(id) { return Boolean(exSolved[id]); }).length;
+    var fOk = drDone === drList.length;
+    var eOk = Boolean(examMap[String(ch)]);
+    var pDone = (rOk ? 1 : 0) + (wOk ? 1 : 0) + (fOk ? 1 : 0) + (eOk ? 1 : 0);
+    donePillars += pDone;
+
+    chCardsHtml.push(
+      '<div class="mc-ch-card ' + (pDone === 4 ? "done" : "") + '">' +
+        '<div style="display:flex;justify-content:space-between;font-weight:800;color:#7dd3fc;margin-bottom:4px;">' +
+          '<span>Chapter ' + ch + '</span><span>' + pDone + '/4</span>' +
+        '</div>' +
+        '<div style="line-height:1.5;color:#cbd5e1;">' +
+          '<div>' + (rOk ? "✅" : "⬜") + ' <a href="DeltaV_Study_Guide.html#ch' + ch + '" target="_blank" style="color:#bae6fd;">Guide &amp; Clinic</a></div>' +
+          '<div>' + (wOk ? "✅" : "⬜") + ' <button type="button" class="mc-pill-btn" data-mcjumpws="' + wsPref[0] + '">Workshops (' + wsHits + ')</button></div>' +
+          '<div>' + (fOk ? "✅" : "⬜") + ' <a href="ex.html?ch=' + ch + '" target="_blank" style="color:#86efac;">Forge (' + drDone + '/' + drList.length + ')</a></div>' +
+          '<div>' + (eOk ? "✅" : "⬜") + ' <button type="button" class="mc-pill-btn" data-mcjumpexam="' + ch + '">2AM Exam M' + ch + '</button></div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  body.innerHTML =
+    '<div class="mc-panel" style="margin-bottom:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+        '<h3>🎤 Rapid-Fire Senior Promotion Oral Flip-Card Deck (' + fcMasteredCount + ' / 32 Mastered)</h3>' +
+        '<div style="display:flex;gap:6px;align-items:center;">' +
+          '<label style="font-size:11.5px;">Chapter: <select id="mcFcFilter" style="background:#0f172a;color:#fff;border:1px solid #475569;padding:3px 6px;border-radius:4px;">' +
+            '<option value="-1" ' + (mcStateV77.fcChFilter === -1 ? "selected" : "") + '>All 16 Chapters (32 Cards)</option>' +
+            Array.from({ length: 16 }, function(_, i) {
+              return '<option value="' + i + '" ' + (mcStateV77.fcChFilter === i ? "selected" : "") + '>Chapter ' + i + ' (2 Cards)</option>';
+            }).join("") +
+          '</select></label>' +
+          '<button type="button" class="mc-pill-btn" data-mcfc="prev">◀ Prev</button>' +
+          '<span style="font-size:11.5px;font-weight:800;">Card ' + (mcStateV77.fcIdx + 1) + ' / ' + filteredCards.length + '</span>' +
+          '<button type="button" class="mc-pill-btn" data-mcfc="next">Next ▶</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mc-flip-box">' +
+        '<div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:4px;">CHAPTER ' + curCard.ch + ' PROMOTION INTERVIEW PROMPT ' + (fcDoneMap[curCard.id] ? "· ✅ MASTERED" : "") + '</div>' +
+        '<div style="font-size:13.5px;font-weight:800;color:#ffffff;margin-bottom:10px;">&ldquo;' + escHtml(curCard.q) + '&rdquo;</div>' +
+        (mcStateV77.fcFlipped
+          ? '<div class="mc-eq-box" style="border-left-color:#22c55e;background:#052e16;color:#ecfdf5;font-family:inherit;font-size:12.4px;">' +
+              '<strong>Official DeltaV Senior Answer:</strong><br/>' + escHtml(curCard.a) +
+            '</div>'
+          : '<div style="color:#94a3b8;font-style:italic;margin-bottom:6px;">Say your answer out loud first, then flip the card to verify every detail...</div>') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+          '<button type="button" class="mc-tab-btn active" data-mcfc="flip">' + (mcStateV77.fcFlipped ? "🙈 Hide Answer" : "🔄 Flip Card to Reveal Official Answer") + '</button>' +
+          '<button type="button" class="mc-tab-btn" style="background:#14532d;border-color:#22c55e;color:#bbf7d0;" data-mcfc="gotit">✅ Mark Got It &amp; Next ▶</button>' +
+          '<button type="button" class="mc-pill-btn" data-mcjumpexam="' + curCard.ch + '">🏆 Launch Ch. ' + curCard.ch + ' Live Exam</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="mc-panel">' +
+      '<h3>📊 Unified 16-Chapter Job-Advancement Readiness Matrix: ' + Math.round((donePillars / totalPillars) * 100) + '% (' + donePillars + ' / 64 Pillars Completed)</h3>' +
+      '<div class="mc-coach-grid">' + chCardsHtml.join("") + '</div>' +
+    '</div>';
+}
+
+var btnMcOpen = document.getElementById("btnMathCoach");
+if (btnMcOpen) {
+  btnMcOpen.addEventListener("click", function() { openMathCoachModalV77(); });
+}
+var btnMcClose = document.getElementById("btnCloseMathCoach");
+if (btnMcClose) {
+  btnMcClose.addEventListener("click", closeMathCoachModalV77);
+}
+var mcModalEl = document.getElementById("mathCoachModal");
+if (mcModalEl) {
+  mcModalEl.addEventListener("click", function(e) {
+    if (e.target.id === "mathCoachModal") { closeMathCoachModalV77(); return; }
+    var tabBtn = e.target.closest ? e.target.closest("[data-mctab]") : null;
+    if (tabBtn) {
+      mcStateV77.tab = tabBtn.getAttribute("data-mctab");
+      renderMathCoachModalV77();
+      return;
+    }
+    var maBtn = e.target.closest ? e.target.closest("[data-mcma]") : null;
+    if (maBtn) {
+      mcStateV77.ma = parseFloat(maBtn.getAttribute("data-mcma"));
+      renderMathCoachModalV77();
+      return;
+    }
+    var spBtn = e.target.closest ? e.target.closest("[data-mcsplt]") : null;
+    if (spBtn) {
+      mcStateV77.spltIn = parseFloat(spBtn.getAttribute("data-mcsplt"));
+      renderMathCoachModalV77();
+      return;
+    }
+    var stBtn = e.target.closest ? e.target.closest("[data-mcst]") : null;
+    if (stBtn) {
+      var parts = stBtn.getAttribute("data-mcst").split(",").map(Number);
+      mcStateV77.stQual = parts[0]; mcStateV77.stSub = parts[1]; mcStateV77.stLim = parts[2];
+      renderMathCoachModalV77();
+      return;
+    }
+    var bitCell = e.target.closest ? e.target.closest("[data-mcpcsdbit]") : null;
+    if (bitCell) {
+      var bIdx = Number(bitCell.getAttribute("data-mcpcsdbit"));
+      mcStateV77.pcsdBits[bIdx] = !mcStateV77.pcsdBits[bIdx];
+      renderMathCoachModalV77();
+      return;
+    }
+    var maskBtn = e.target.closest ? e.target.closest("[data-mcmask]") : null;
+    if (maskBtn) {
+      var mVal = Number(maskBtn.getAttribute("data-mcmask"));
+      for (var bi = 0; bi < 6; bi++) mcStateV77.pcsdBits[bi] = Boolean(mVal & (1 << bi));
+      renderMathCoachModalV77();
+      return;
+    }
+    var fcBtn = e.target.closest ? e.target.closest("[data-mcfc]") : null;
+    if (fcBtn) {
+      var act = fcBtn.getAttribute("data-mcfc");
+      var fList = ORAL_FLIP_CARDS_V77.filter(function(c) { return mcStateV77.fcChFilter < 0 || c.ch === mcStateV77.fcChFilter; });
+      if (act === "flip") {
+        mcStateV77.fcFlipped = !mcStateV77.fcFlipped;
+      } else if (act === "prev") {
+        mcStateV77.fcIdx = (mcStateV77.fcIdx - 1 + fList.length) % fList.length;
+        mcStateV77.fcFlipped = false;
+      } else if (act === "next") {
+        mcStateV77.fcIdx = (mcStateV77.fcIdx + 1) % fList.length;
+        mcStateV77.fcFlipped = false;
+      } else if (act === "gotit") {
+        var cur = fList[mcStateV77.fcIdx];
+        if (cur) {
+          var map = safeLoadJsonV77("dv_oral_cards_v77");
+          map[cur.id] = true;
+          try { localStorage.setItem("dv_oral_cards_v77", JSON.stringify(map)); } catch (_) {}
+        }
+        mcStateV77.fcIdx = (mcStateV77.fcIdx + 1) % fList.length;
+        mcStateV77.fcFlipped = false;
+      }
+      renderMathCoachModalV77();
+      return;
+    }
+    var jWs = e.target.closest ? e.target.closest("[data-mcjumpws]") : null;
+    if (jWs) {
+      closeMathCoachModalV77();
+      activateWorkshop(jWs.getAttribute("data-mcjumpws"));
+      return;
+    }
+    var jEx = e.target.closest ? e.target.closest("[data-mcjumpexam]") : null;
+    if (jEx) {
+      closeMathCoachModalV77();
+      showExamModeV75 = true;
+      loadExamMissionV75(Number(jEx.getAttribute("data-mcjumpexam")));
+      return;
+    }
+  });
+
+  mcModalEl.addEventListener("input", function(e) {
+    var id = e.target.id;
+    if (id === "mcSliderMa") { mcStateV77.ma = parseFloat(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcSliderAo") { mcStateV77.aoCmd = parseFloat(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcSliderSplt") { mcStateV77.spltIn = parseFloat(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcSliderLpm") { mcStateV77.intFlowLpm = parseFloat(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcSliderDt") { mcStateV77.intElapsedSec = parseFloat(e.target.value); renderMathCoachModalV77(); }
+  });
+
+  mcModalEl.addEventListener("change", function(e) {
+    var id = e.target.id;
+    if (id === "mcSelLtype") { mcStateV77.ltype = e.target.value; renderMathCoachModalV77(); }
+    else if (id === "mcChkLowCut") { mcStateV77.lowCut = Boolean(e.target.checked); renderMathCoachModalV77(); }
+    else if (id === "mcSelAiMode") { mcStateV77.aiMode = e.target.value; renderMathCoachModalV77(); }
+    else if (id === "mcChkIncClose") { mcStateV77.aoIncClose = Boolean(e.target.checked); renderMathCoachModalV77(); }
+    else if (id === "mcSelAoMode") { mcStateV77.aoMode = e.target.value; renderMathCoachModalV77(); }
+    else if (id === "mcChkSecBug") { mcStateV77.intUnitSecBug = Boolean(e.target.checked); renderMathCoachModalV77(); }
+    else if (id === "mcStQual") { mcStateV77.stQual = Number(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcStSub") { mcStateV77.stSub = Number(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcStLim") { mcStateV77.stLim = Number(e.target.value); renderMathCoachModalV77(); }
+    else if (id === "mcFcFilter") { mcStateV77.fcChFilter = Number(e.target.value); mcStateV77.fcIdx = 0; mcStateV77.fcFlipped = false; renderMathCoachModalV77(); }
+  });
+}
+
+window.addEventListener("keydown", function(e) {
+  if (e.key === "Escape" && document.getElementById("mathCoachModal")?.classList.contains("open")) {
+    closeMathCoachModalV77();
+  }
+});
+
+(function() {
+  var qp = new URLSearchParams(window.location.search || "");
+  if (qp.has("math")) setTimeout(function() { openMathCoachModalV77("signal"); }, 0);
+  else if (qp.has("coach") || qp.has("cards")) setTimeout(function() { openMathCoachModalV77("coach"); }, 0);
+})();
+// END_V77_MATH_COACH_ENGINE
 
 </script>
 </body>

@@ -951,6 +951,66 @@
   }
 }
 /* END_V76_SG_POLISH_CSS */
+
+/* BEGIN_V77_SG_COACH_CSS */
+.sg-coach-banner {
+  margin: 14px 0 18px 0;
+  border: 2px solid #0284c7;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+  padding: 12px 14px;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.08);
+}
+.sg-coach-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.sg-coach-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #0284c7;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 8.8pt;
+  padding: 5px 11px;
+  border-radius: 6px;
+}
+.sg-coach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 6px;
+}
+.sg-coach-cell {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: #ffffff;
+  font-size: 7.9pt;
+}
+.sg-coach-cell.ready {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+.sg-read-toggle {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #0f2942;
+}
+@media print {
+  .sg-coach-banner {
+    display: none !important;
+  }
+}
+/* END_V77_SG_COACH_CSS */
 </style>
 </head>
 <body>
@@ -23571,6 +23631,240 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 <!-- =====================================================================
      SENIOR DELTAV ENGINEER JOB-ADVANCEMENT & WORKSTATION MASTERY CAPSTONE
      ===================================================================== -->
+
+<!-- BEGIN_V77_APPENDIX_D -->
+<h2 id="app-d" class="page-break">Appendix D: Complete Vertical Signal-to-Batch Walkthrough — Following One Real Batch &amp; One Fault Across All Five Layers (Uniting Chapters 0–15)</h2>
+
+<div class="click-box" style="margin:10px 0 12px 0;">
+  <div class="cb-head">Why This Walkthrough Exists — Turning 16 Separate Chapters Into One Unbroken Mental Picture</div>
+  <div style="padding:10px 12px; font-size:9.3pt; line-height:1.52;">
+    <p style="margin:0 0 7px 0;"><strong>Official DeltaV vs. AI Mental Model:</strong> Every module class (<code>AI</code>, <code>DC</code>, <code>PID</code>, <code>SPLTR</code>, <code>CALC</code>, <code>CND</code>, <code>ACT</code>, <code>XFR</code>, <code>BFI</code>, <code>INT</code>, <code>EDC</code>, <code>DCC</code>, Equipment Module, Phase Logic Module), parameter path, status code, and <code>REQUEST.CV</code> handshake below is <strong>100% Official Emerson DeltaV</strong>. Grouping the journey into &ldquo;Five Vertical Layers&rdquo; and tracing one drop of material from copper wire to operator screen is an <strong>AI Mental Model</strong> designed to connect every chapter in this book.</p>
+    <p style="margin:0;">When DeltaV feels hard to learn, it is almost never because a single block is too complicated—it is because nobody shows you <strong>how all five layers run at the same time on different scan clocks while passing values and status bytes to one another</strong>. Read the architecture map and 10-timestamp trace below from top to bottom: it connects every single chapter (<code>Ch. 0</code> through <code>Ch. 15</code>) using one real <code>500.0 kg</code> reactor charge that experiences a mid-batch wire fault at <code>t = 48.200 s</code>, holds safely, gets repaired, and finishes cleanly.</p>
+  </div>
+</div>
+
+<div style="margin:10px 0 12px 0;">
+  <svg class="dd-arch-svg" viewBox="0 0 720 226" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid_appd1" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+    </pattern>
+    <marker id="ars_appd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1e293b"/></marker>
+    <marker id="ard_appd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/></marker>
+    <marker id="art_appd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/></marker>
+    <marker id="aro_appd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#15803d"/></marker>
+  </defs>
+  <rect width="720" height="226" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+  <rect x="2" y="26" width="716" height="198" fill="url(#grid_appd1)"/>
+  <rect x="1" y="1" width="718" height="24" rx="5" fill="#0f2942"/>
+  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Control Studio Full-Stack Map - App. D: Complete Vertical Signal &amp; Handshake Chain</text>
+  <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">4-20 mA Wire into CM into EM into Phase into Live HMI</text>
+  <g class="dd-svg-node" data-ddnode="APPD_CHARM_AI">
+  <polygon points="10,42 115,42 124,59.0 115,76 10,76" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="16" y="53.0" fill="#0f172a" font-size="7.2" font-weight="800" font-family="Consolas, monospace">AI CHARM 8.0mA</text>
+  <text x="16" y="63" fill="#334155" font-size="6.7" font-family="Consolas, monospace">Load Cell 1250kg</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_CHARM_DI">
+  <polygon points="10,142 115,142 124,159.0 115,176 10,176" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+  <text x="16" y="153.0" fill="#0f172a" font-size="7.2" font-weight="800" font-family="Consolas, monospace">DI/DO CHARMs</text>
+  <text x="16" y="163" fill="#334155" font-size="6.7" font-family="Consolas, monospace">24VDC Sol + LimSw</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_CM_WT">
+  <rect x="142" y="34" width="124" height="66" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <rect x="143" y="35" width="122" height="17" rx="3" fill="#bbf7d0"/>
+  <text x="204.0" y="46.3" text-anchor="middle" fill="#14532d" font-size="7.90" font-weight="800" font-family="Consolas, monospace">CM_TANK_WT [AI]</text>
+  <text x="149" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">FV: 25.0% (8.0mA)</text>
+  <text x="149" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">PV/OUT: 1250.0 kg</text>
+  <text x="149" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">OUT.ST: 128 GOOD</text>
+  <rect x="232" y="85" width="30" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="247.0" y="93.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">200ms</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_CM_XV">
+  <rect x="142" y="124" width="124" height="72" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+  <rect x="143" y="125" width="122" height="17" rx="3" fill="#dbeafe"/>
+  <text x="204.0" y="136.3" text-anchor="middle" fill="#1e3a8a" font-size="7.90" font-weight="800" font-family="Consolas, monospace">CM_FEED_XV [DC]</text>
+  <text x="149" y="153.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">CAS_SP: OPEN/CLS</text>
+  <text x="149" y="164.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">MODE.ACTUAL: CAS</text>
+  <text x="149" y="176.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">SP_Trk+RstReq: ON</text>
+  <rect x="232" y="181" width="30" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="247.0" y="189.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">200ms</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_EM">
+  <rect x="286" y="34" width="146" height="162" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <rect x="287" y="35" width="144" height="17" rx="3" fill="#e9d5ff"/>
+  <text x="359.0" y="46.3" text-anchor="middle" fill="#4c1d95" font-size="7.90" font-weight="800" font-family="Consolas, monospace">EM_TANK_CHARGE [EM]</text>
+  <text x="293" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">A_CMD: Undefined</text>
+  <text x="293" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">A_TGT: &#x27;CHARGE&#x27;</text>
+  <text x="293" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">P1 [P] Tare (Locked)</text>
+  <text x="293" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">P3 #1XFR #2CALC #3CND</text>
+  <text x="293" y="109.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">P2 CND_TRIP + ACT1</text>
+  <text x="293" y="120.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">S30 into A_PV=&#x27;CHARGE&#x27;</text>
+  <rect x="398" y="181" width="30" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="413.0" y="189.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">500ms</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_EPH">
+  <rect x="452" y="34" width="132" height="162" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="453" y="35" width="130" height="17" rx="3" fill="#fde68a"/>
+  <text x="518.0" y="46.3" text-anchor="middle" fill="#78350f" font-size="7.90" font-weight="800" font-family="Consolas, monospace">EPH_CHARGE [EPH]</text>
+  <text x="459" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">1. REQ:=4015 (Wait 0)</text>
+  <text x="459" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">2. [P] EM A_COMMAND</text>
+  <text x="459" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">3. Wait A_PV=&#x27;CHARGE&#x27;</text>
+  <text x="459" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">4. REQ:=3401 (Wait 0)</text>
+  <text x="459" y="109.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">5. Prove XV CLOSED</text>
+  <text x="459" y="120.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">6. REQ:=4215 Release</text>
+  <rect x="545" y="181" width="35" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="562.5" y="189.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">1000ms</text>
+</g>
+  <g class="dd-svg-node" data-ddnode="APPD_HMI">
+  <rect x="602" y="34" width="108" height="162" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+  <rect x="603" y="35" width="106" height="17" rx="3" fill="#dbeafe"/>
+  <text x="656.0" y="46.3" text-anchor="middle" fill="#1e3a8a" font-size="7.90" font-weight="800" font-family="Consolas, monospace">DELTAV_LIVE [HMI]</text>
+  <text x="609" y="63.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">DLSYS[Gem.ModName]</text>
+  <text x="609" y="74.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Unwired MODE Ref</text>
+  <text x="609" y="86.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">ALARMS[1] 4-Tier:</text>
+  <text x="609" y="97.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Unack&gt;Act&gt;Pri&gt;New</text>
+  <text x="609" y="109.0" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">Upload: Checked</text>
+  <text x="609" y="120.5" fill="#0f172a" font-size="7.20" font-family="Consolas, monospace">2-Box NVM: ON</text>
+  <rect x="685" y="181" width="21" height="12" rx="2.5" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+  <text x="695.5" y="189.7" text-anchor="middle" fill="#1e293b" font-size="6.8" font-weight="800" font-family="Consolas, monospace">HMI</text>
+</g>
+  <path d="M 124,59 L 142,59" fill="none" stroke="#15803d" stroke-width="1.8"  marker-end="url(#aro_appd1)"/>
+  <path d="M 124,159 L 142,159" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#ard_appd1)"/>
+  <path d="M 266,66 L 286,66" fill="none" stroke="#1e293b" stroke-width="1.8"  marker-end="url(#ars_appd1)"/>
+  <path d="M 286,150 L 266,150" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#ard_appd1)"/>
+  <path d="M 266,174 L 286,174" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="3,3" marker-end="url(#ard_appd1)"/>
+  <path d="M 452,62 L 432,62" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#ard_appd1)"/>
+  <path d="M 432,114 L 452,114" fill="none" stroke="#15803d" stroke-width="1.8"  marker-end="url(#aro_appd1)"/>
+  <path d="M 584,86 L 602,86" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#ard_appd1)"/>
+  <g><rect x="152" y="204" width="118" height="13.5" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/><text x="211.0" y="213.6" text-anchor="middle" fill="#14532d" font-size="6.9" font-weight="800" font-family="Consolas, monospace">Tier 1-2: Hardware &amp; CMs</text></g>
+  <g><rect x="296" y="204" width="126" height="13.5" rx="3" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1"/><text x="359.0" y="213.6" text-anchor="middle" fill="#4c1d95" font-size="6.9" font-weight="800" font-family="Consolas, monospace">Tier 3: EM Coordinator</text></g>
+  <g><rect x="458" y="204" width="136" height="13.5" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/><text x="526.0" y="213.6" text-anchor="middle" fill="#0c4a6e" font-size="6.9" font-weight="800" font-family="Consolas, monospace">Tier 4-5: Phase &amp; Live HMI</text></g>
+</svg>
+  <div style="font-size:8.2pt; color:#475569; text-align:center; margin-top:4px; font-style:italic;">
+    Figure D.1: The Complete 5-Layer Vertical DeltaV Stack — Physical 4–20 mA / 24 VDC CHARMs feeding 200 ms Child Control Modules, coordinated by a 500 ms Equipment Module, supervised by a 1000 ms Unit Phase &amp; Batch Executive, and displayed via DeltaV Live DLSYS bindings.
+  </div>
+</div>
+
+<h3 id="study-appd-trace">D.1 The 10-Timestamp Millisecond &amp; Register Trace of One Complete Batch (With a Mid-Batch 2:00 AM Wire Break!)</h3>
+
+<table class="data-table" style="font-size:8.25pt; line-height:1.44;">
+  <thead>
+    <tr>
+      <th style="width:15%;">Wall Clock &amp; Plant Event</th>
+      <th style="width:28%;">Layer 1–2: CHARMs &amp; Child CMs<br/>(<code>CM_TANK_WT</code>, <code>CM_FEED_XV</code> • <code>200 ms</code>)</th>
+      <th style="width:29%;">Layer 3: Equipment Module<br/>(<code>EM_TANK_CHARGE</code> • <code>500 ms</code>)</th>
+      <th style="width:28%;">Layer 4–5: Unit Phase, Batch Exec &amp; DeltaV Live (<code>1000 ms</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. <code>t = 0.000 s</code></strong><br/>Quiet Pre-Start Standby<br/>(<em>Ch. 0, 6, 8, 12</em>)</td>
+      <td>Tank holds <code>1,250.0 kg</code> heel (<code>25.0%</code> of <code>0..5000 kg</code>). AI CHARM reads <code>8.00 mA</code>: <code>AI1/FIELD_VAL.CV = 25.0</code>, <code>PV.CV = 1250.0</code>, <code>OUT.CV = 1250.0</code>, <code>OUT.ST = 128 (GoodNonCascade)</code>, <code>AI1/MODE.ACTUAL = AUTO</code>. <code>CM_FEED_XV/DC1/MODE.ACTUAL = CAS</code>; <code>PV_D = CLOSED</code>.</td>
+      <td><code>A_COMMAND = 'Undefined'</code>, <code>A_TARGET = 'Idle'</code>, <code>A_PV = 'Idle'</code>, <code>TARE_CAPTURED = FALSE</code>. Pattern 4 <code>CND1</code> solves every scan: <code>DC1=CAS</code> AND <code>AI1.ST &gt;= GOOD</code> AND <code>HI_HI=0</code> evaluates <code>PERM_READY = TRUE</code>.</td>
+      <td><code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code> reads top-level unwired <code>MODE</code> Internal Reference (<code>CAS</code>). <code>ALARMS[1]</code> is clear; <code>Upload</code> &amp; both Module + Parameter <code>NVM</code> restore checkboxes verified ON.</td>
+    </tr>
+    <tr>
+      <td><strong>2. <code>t = 0.500 s</code></strong><br/>Acquire Shared Feed Header<br/>(<em>Ch. 15</em>)</td>
+      <td>Child CMs continue scanning peacefully every <code>200 ms</code>; valve remains physically closed (<code>OUT_D = 0</code>).</td>
+      <td>EM sits in <code>S0_IDLE</code> awaiting supervisory command while continuous FBD Patterns 2, 3, and 4 keep scanning every <code>500 ms</code>.</td>
+      <td>Unit Phase <code>EPH_CHARGE</code> executes <code>[P]</code> <code>'^/REQUEST.CV' := 4015;</code> to acquire shared header (<code>EqID = 15</code>). Phase waits on transition <strong><code>('^/REQUEST.CV' = 0)</code></strong> until Batch Executive grants ownership and clears <code>REQUEST.CV</code> to <code>0</code>!</td>
+    </tr>
+    <tr>
+      <td><strong>3. <code>t = 1.000 s</code></strong><br/>3-Tier Command Handshake<br/>(<em>Ch. 1, 2</em>)</td>
+      <td><code>CM_FEED_XV</code> still reads <code>CAS_SP = CLOSE</code> because only the owning EM (never the Phase!) writes to child CM <code>CAS_SP</code>.</td>
+      <td>EM executive detects <code>A_COMMAND = 'CHARGE'</code>, copies it into <code>A_TARGET = 'CHARGE'</code>, pulses <code>A_CMD_CHANGED</code>, and <strong>auto-clears <code>A_COMMAND = 'Undefined'</code></strong> while keeping <code>A_PV = 'Idle'</code>!</td>
+      <td>With <code>REQUEST.CV = 0</code> proven, Phase pulses <code>[P]</code> <code>'//EM_TANK_CHARGE/RECIPE_WT.CV' := 500.0;</code> and <code>[P]</code> <code>'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';</code>, then waits on <code>A_PV = 'em_charge:CHARGE'</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>4. <code>t = 1.500 s</code></strong><br/>Scan-1 Guarded Tare &amp; Valve Baton Pass<br/>(<em>Ch. 0, 4, 5</em>)</td>
+      <td><code>CM_FEED_XV</code> receives <code>CAS_SP = 'vlvnc-sp:OPEN'</code> into front door, passes it across internal wire to <code>DC1/CAS_IN_D</code>; because <code>DC1/MODE.ACTUAL = CAS</code>, <code>SP_D</code> becomes <code>OPEN</code> and <code>OUT_D</code> energizes <code>24 VDC</code> solenoid. At <code>t = 3.2 s</code>, open limit switch confirms <code>PV_D = OPEN</code>.</td>
+      <td><code>T0_START</code> fires into <code>S10_CHARGE_OPEN</code>. Scan-1 <code>[P]</code> executes <code>IF NOT '^/TARE_CAPTURED.CV' THEN '^/START_WT.CV' := 1250.0; '^/TARE_CAPTURED.CV' := TRUE; END_IF;</code>. Step <code>[N]</code> action drives <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>.</td>
+      <td>DeltaV Live valve GEM shows moving/transit animation for <code>1.7 s</code> while <code>OUT_D = OPEN</code> and <code>PV_D</code> is not yet <code>OPEN</code> (<code>TRAVEL_TIMER &lt; 10.0 s</code> confirm limit), then turns solid open.</td>
+    </tr>
+    <tr>
+      <td><strong>5. <code>t = 35.000 s</code></strong><br/>Active Fill &amp; Strict <code>#1-#2-#3</code> Scan Order<br/>(<em>Ch. 1, 2, 3, 8, 14</em>)</td>
+      <td>Tank reaches <code>1,470.0 kg</code> (<code>9.12 mA</code>, <code>FIELD_VAL = 32.0%</code>). If an inline flow loop <code>FIC_101</code> is metering feed, <code>AO1/BKCAL_OUT</code> sends working position + limit flags back to <code>PID1/BKCAL_IN</code> every scan to prevent integral windup, while <code>INT1</code> integrates <code>L/min</code> using <code>TIME_UNIT = Minutes</code>.</td>
+      <td>Inside one <code>500 ms</code> EM scan, FBD solves strictly left-to-right: <code>#1 XFR1</code> selects <code>500.0 kg</code> (verifying <code>SELECTOR.ST &gt;= GOOD</code>), <code>#2 CALC1</code> computes <code>NET_WT = 1470.0 - 1250.0 = 220.0 kg</code> AND executes <strong><code>'OUT1.ST' := 'IN2.ST';</code></strong>, and <code>#3 CND3</code> checks <code>220.0 &gt;= 485.0</code> (<code>FALSE</code>, zero 1-scan dashed-wire lag!).</td>
+      <td>Batch display trends live <code>NET_WT = 220.0 kg</code> toward <code>500.0 kg</code> target (<code>280.0 kg</code> remaining).</td>
+    </tr>
+    <tr>
+      <td><strong>6. <code>t = 48.200 s</code></strong><br/><strong>2:00 AM FAULT:</strong> Forklift Snags Load-Cell Cable!<br/>(<em>Ch. 2, 3, 10, 13</em>)</td>
+      <td>Loop current drops to <code>0.00 mA</code>! AI CHARM flags open circuit: <code>FIELD_VAL = -25.0%</code>, <code>AI1/OUT.CV</code> holds last usable <code>1,550.0 kg</code>, and <strong><code>AI1/OUT.ST</code> drops from <code>128</code> to <code>16 (Bad:SensorFailure)</code></strong>! If an analog valve uses forced tracking, <code>CONTROL_OPTS 'Track in Manual'</code> ensures <code>LO</code> overrides even operator <code>MAN</code>!</td>
+      <td><code>CALC1</code> copies <code>IN2.ST (16)</code> onto <code>NET_WT.ST (16)</code> so the dead sensor is NOT laundered! Pattern 2 <code>CND_TRIP</code> (<code>AI1/OUT.ST &lt; GOOD</code>) turns <code>TRUE</code>; <code>ACT1</code> (ordered after Pattern 1!) slams <code>CM_FEED_XV/CAS_SP := CLOSE</code> AND stamps <strong><code>'^/FAIL_REQ.CV' := TRUE;</code></strong> while <code>BFI1</code> latches <code>FIRST_OUT = 2</code> (Scale Bad)!</td>
+      <td><code>CM_FEED_XV</code> closes immediately on the very same <code>500 ms</code> scan. If <code>CM_PMP_101</code> also tripped via <code>INTERLOCK_D = 0</code>, its two checkboxes (<code>SP Track</code> + <code>Reset Required</code>) force <code>SP_D := STOP</code> and latch <code>Locked</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>7. <code>t = 49.000 s</code></strong><br/>Orderly Entry Into Phase <code>HELD</code><br/>(<em>Ch. 5, 11, 12, 14, 15</em>)</td>
+      <td>Feed valve confirmed <code>PV_D = CLOSED</code>; actual vessel liquid sits safely at <code>1,550.0 kg</code> gross (<code>300.0 kg</code> already charged). On split-range pH loops like <code>3WT-0001-AIC002</code>, <code>HOLD</code> tracks <code>TRK_VAL = 50.0%</code> (neutral deadband, BOTH Acid &amp; Base <code>0%</code>—never <code>0%</code> Acid dump!).</td>
+      <td><code>START_WT</code> remains safely locked at <code>1,250.0 kg</code> because <code>TARE_CAPTURED = TRUE</code>. If a flow totalizer <code>INT1</code> is used, <code>HOLD_LOGIC</code> pauses flow <strong>without</strong> pulsing <code>INT1/RESET_IN</code> (keeping <code>N_RESET = 1</code>).</td>
+      <td>Phase <code>HOLD_MONITOR</code> sees <code>FAIL_REQ = TRUE</code> and transitions <code>RUNNING</code> to <code>HOLDING</code> to <code>HELD</code>—<strong>retaining <code>4015</code> shared-header ownership</strong> (never sending <code>4215</code> during <code>HOLD</code>!). Unacknowledged Critical alarm takes <code>ALARMS[1]</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>8. <code>t = 90.000 s</code></strong><br/>Field Repair &amp; 3-Part <code>RESTART_LOGIC</code><br/>(<em>Ch. 3, 5, 10, 12, 13</em>)</td>
+      <td>Instrument tech repairs junction box (<code>10.00 mA</code> returns on wire; <code>AI1/OUT.CV = 1550.0 kg</code>, <code>OUT.ST = 128 GOOD</code>), verifies no hidden <code>SIMULATE</code> badge was masked under <code>Bad IO</code>, and pulses <code>RESET_D</code> on locked pump/EDC (which stays safely <code>STOP</code> until commanded!).</td>
+      <td>Phase <code>RESTART_LOGIC</code> executes all <strong>3 mandatory clears</strong>: (1) <code>'^/FAIL_REQ.CV' := FALSE;</code> (preventing instant bounce back into <code>HELD</code>!), (2) pulses <code>BFI1/RESET_IN</code> to clear <code>FIRST_OUT</code>, and (3) re-enables charge into <code>S10_CHARGE_OPEN</code>, where <code>IF NOT TARE_CAPTURED</code> skips re-taring so <code>START_WT</code> stays <code>1,250.0 kg</code>!</td>
+      <td>Operator acknowledges alarm (<code>.F_MACK := 1</code>, never <code>.F_ENAB := 0</code>!) and clicks <strong>Restart</strong>; Phase transitions <code>RESTARTING</code> to <code>RUNNING</code> and charges only the remaining <code>200.0 kg</code> (to <code>1,750.0 kg</code> gross, zero <code>+300 kg</code> spill!).</td>
+    </tr>
+    <tr>
+      <td><strong>9. <code>t = 136.000 s</code></strong><br/>Preclose Inflight Cutoff &amp; <code>3401</code> Sample Prompt<br/>(<em>Ch. 1, 4, 15</em>)</td>
+      <td>Gross hits <code>1,735.0 kg</code> (<code>NET_WT = 485.0 kg = 500.0 - 15.0 kg</code> preclose lead). <code>CM_FEED_XV</code> drives <code>CLOSE</code> while <code>15.0 kg</code> of in-flight pipe liquid drains into tank, settling at <code>1,750.2 kg</code> (<code>500.2 kg</code> net).</td>
+      <td><code>CND3</code> fires <code>T10_PRECLOSE</code> into <code>S20_TRIM_CLOSE</code> (clearing any Stored <code>[S]</code> action via <code>'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;</code>) and holds for <code>S20/TIME.CV &gt;= 5.0 s</code> settle timer while proving physical <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>.</td>
+      <td>Phase posts <code>'^/REQUEST.CV' := 3401;</code> (&ldquo;Confirm sight-glass level OK?&rdquo;) and waits on <strong><code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code></strong> so Scan-1 stale RAM can never skip the operator popup!</td>
+    </tr>
+    <tr>
+      <td><strong>10. <code>t = 142.500 s</code></strong><br/>Confirmed <code>A_PV</code>, <code>4215</code> Release &amp; NVM Safety<br/>(<em>Ch. 1, 7, 12, 15</em>)</td>
+      <td><code>CM_FEED_XV/PV.CV</code> is physically confirmed <code>'vlvnc-pv:CLOSED'</code> before shared header release so rival unit <code>UM_RX_102</code> cannot cross-contaminate batches.</td>
+      <td><code>S30_COMPLETE</code> stamps <strong><code>'^/A_PV.CV' := 'em_charge:CHARGE';</code></strong>, resets <code>TARE_CAPTURED := FALSE</code> for the next batch, and terminates Command SFC (<code>A_STATE = 'Complete'</code>).</td>
+      <td>Phase sees <code>A_PV = 'CHARGE'</code>, proves <code>'#FEED_IN_VLV#/PV.CV' = 'vlvnc-pv:CLOSED'</code>, writes <strong><code>'^/REQUEST.CV' := 4215;</code></strong> (never <code>0</code>!) to release <code>EqID 15</code>, logs batch total via <code>LOGEVENT</code>, and reaches <code>COMPLETE</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="study-appd-confusions" style="margin-top:14px;">D.2 The Six Cross-Chapter Questions That Confuse Nearly Every Engineer (Resolved Side by Side)</h3>
+
+<table class="data-table" style="font-size:8.4pt; line-height:1.46;">
+  <thead>
+    <tr>
+      <th style="width:27%;">The Exact Question That Trips Learners Up</th>
+      <th style="width:55%;">First-Principles Plain-English Resolution</th>
+      <th style="width:18%;">Connected Chapters</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Why are there THREE <code>MODE</code> paths (<code>DC1/MODE.TARGET</code>, <code>DC1/MODE.ACTUAL</code>, and top-level <code>CM/MODE</code>)?</strong></td>
+      <td><code>DC1/MODE.TARGET</code> is the writable <em>request</em> (what you asked for); <code>DC1/MODE.ACTUAL</code> is read-only <em>law</em> (what the block is actually doing after interlocks force <code>LO</code> or bad inputs shed to <code>MAN</code>/<code>IMan</code>). Top-level <code>CM/MODE</code> is an <strong>unwired left-margin Internal Reference</strong> pointing to <code>DC1/MODE</code> so State-Driven EM tables and DeltaV Live <code>DLSYS[Gem.ModName + "/MODE"]</code> faceplates can reach the block's mode without addressing two slashes deep!</td>
+      <td><code>Ch. 0.5</code>, <code>Ch. 2.5</code>, <code>Ch. 3.1</code>, <code>Ch. 6</code>, <code>Ch. 7.1</code>, <code>Ch. 12.2B</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. Why do both <code>AI1</code> and <code>AO1</code> have an <code>OUT.CV</code> parameter when one is an input and one is an output?</strong></td>
+      <td>Every function block pushes its final result out its right-wall <code>OUT</code> pin! On <code>AI1</code> (Field into DeltaV), <code>FIELD_VAL.CV</code> is raw <code>0–100%</code> off the wire, <code>PV.CV</code> is scaled engineering units (<code>kg</code>) before the mode switch, and <code>AI1/OUT.CV</code> is the engineering value sent into your control logic (frozen only if <code>AI1</code> is in <code>MAN</code>). On <code>AO1</code> (DeltaV out to Field), <code>CAS_IN.CV</code> / <code>SP.CV</code> is desired valve opening <code>%</code>, and <code>AO1/OUT.CV</code> is the final conditioned <code>0–100%</code> electrical command (after <code>Increase to Close</code> inversion) sent to the AO CHARM!</td>
+      <td><code>Ch. 0.4</code>, <code>Ch. 3.4</code>, <code>Ch. 8.1</code>, <code>App. C</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. Why did <code>A_COMMAND</code> turn into <code>'Undefined'</code> right after my Phase wrote <code>'CHARGE'</code> to it?</strong></td>
+      <td>In a <strong>Command-Driven EM</strong> (and PCSD <code>_EM_CMD32_140</code>), <code>A_COMMAND</code> is a one-shot mailbox: on Scan 1, the EM executive copies <code>A_COMMAND</code> into <code>A_TARGET</code>, clears <code>A_COMMAND</code> back to <code>'Undefined'</code> so the same command can be re-pulsed later, leaves <code>A_PV</code> at the old state while moving, and stamps <code>A_PV := 'CHARGE'</code> only in terminal step <code>S30</code>. Always check <strong><code>A_PV.CV</code></strong> in transitions and HMI banners—never <code>A_COMMAND.CV</code>!</td>
+      <td><code>Ch. 1.1</code>, <code>Ch. 1.2B</code>, <code>Ch. 7.1</code>, <code>Ch. 11.1</code></td>
+    </tr>
+    <tr>
+      <td><strong>4. When do I use a wired Input Reference (Pull) vs. an Output Reference (Push) vs. <code>:=</code> Structured Text?</strong></td>
+      <td>For <strong>continuous FBD data between modules</strong>, always drop an <strong>Input Reference (Pull)</strong> on the consumer sheet's left margin: anyone troubleshooting sees the external tag immediately, and cross-controller comm loss automatically flags <code>.CST = Bad</code> / <code>BadNoComm</code> (whereas a blind FBD Output Reference Push hides the writer and freezes at <code>Good 128</code> on comm loss!). Use explicit <strong><code>:=</code> Structured Text writes</strong> inside procedural SFC steps / <code>ACT</code> overrides targeting <strong>Tier-1 writable inputs</strong> (<code>A_COMMAND</code>, <code>CAS_SP</code>, <code>MODE.TARGET</code>, <code>REQUEST</code>)—never Tier-3 read-only outputs or Tier-2 <code>AUTO</code> block outputs!</td>
+      <td><code>Ch. 1.2B</code>, <code>Ch. 2.1</code>, <code>Ch. 3.4.3</code>, <code>Ch. 6</code></td>
+    </tr>
+    <tr>
+      <td><strong>5. When do I use SFC <code>[P]</code> vs. <code>[N]</code> vs. <code>[S]</code> vs. a Pattern 2 <code>CND + ACT</code> block?</strong></td>
+      <td>Inside Pattern 1 SFC steps: use <strong><code>[P]</code> Pulse</strong> for one-shot events on Scan 1 of step entry (tare snapshots with <code>TARE_CAPTURED</code>, issuing <code>A_COMMAND</code> or <code>REQUEST := 4015</code>); use <strong><code>[N]</code> Non-Stored</strong> to hold a CM command active strictly while that step is active; avoid <strong><code>[S]</code> Stored</strong> unless you explicitly clear <code>'STEP/ACTION/ACTIVE.CV' := FALSE;</code> downstream. Never rely on SFC transitions alone for safety trips—put continuous trips in <strong>Pattern 2 <code>CND + ACT</code></strong> ordered after Pattern 1 and stamp <code>'^/FAIL_REQ.CV' := TRUE;</code>!</td>
+      <td><code>Ch. 2.1</code>, <code>Ch. 4.1</code>, <code>Ch. 4.2</code>, <code>Ch. 5.1</code></td>
+    </tr>
+    <tr>
+      <td><strong>6. Why is <code>TRK_VAL = 0.0%</code> safe on a normal control valve (<code>FIC_101</code>) yet a catastrophic chemical dump on <code>3WT-0001-AIC002</code>?</strong></td>
+      <td><code>TRK_VAL</code> is in <code>PID1/OUT</code> percentage (<code>0–100%</code>), NOT physical valve opening! On single-valve <code>FIC_101</code>, <code>0.0%</code> PID output commands the single feed valve <code>0%</code> closed (with <code>AO1</code> handling air-to-close electrical inversion if needed). On split-range pH controller <code>3WT-0001-AIC002</code>, <code>SPLTR1</code> maps <code>0..49%</code> PID output to <code>100..0%</code> Acid valve opening and <code>51..100%</code> to <code>0..100%</code> Base valve opening—so <code>50.0%</code> is the <strong>both-valves-closed deadband</strong> while <code>0.0%</code> opens concentrated Acid <code>100%</code> wide!</td>
+      <td><code>Ch. 8.1</code>, <code>Ch. 10.1</code>, <code>Ch. 11.6</code>, <code>Ch. 13.5</code></td>
+    </tr>
+  </tbody>
+</table>
+<!-- END_V77_APPENDIX_D -->
+
 <h2 id="career-capstone" class="page-break">Senior DeltaV Engineer Job-Advancement Capstone: Six End-to-End Practical Competencies</h2>
 <p>When you interview for a Senior / Lead DeltaV Automation Engineer role—or take full on-call ownership of a live production unit—you are evaluated on whether you can trace, build, commission, and troubleshoot complete end-to-end control loops from physical CHARM copper all the way up to Multi-Unit Batch Executive without guessing. Study and rehearse these <strong>six complete practical walkthroughs</strong> aloud while clicking through the matching live sheets in <strong>Visual Explorer</strong>.</p>
 
@@ -23800,5 +24094,138 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 })();
 </script>
 <!-- END_V76_SG_POLISH_JS -->
+
+<!-- BEGIN_V77_SG_COACH_JS -->
+<script>
+(function() {
+  var WS_BY_CH = [
+    ["ws0a","ws0b","ws0c"], ["ws1","ws1b","ws1c"], ["ws2","ws2b","ws2c"], ["ws3","ws3b","ws3c"],
+    ["ws4","ws4b","ws4c"], ["ws5","ws5b","ws5c"], ["ws6","ws6b","ws6c"], ["ws7","ws7b","ws8"],
+    ["ws9","ws9b","ws9c"], ["ws10","ws10b","ws10c"], ["ws11","ws11b","ws11c"], ["ws12","ws12b","ws13"],
+    ["ws14","ws14b","ws14c"], ["ws15","ws15b","ws15c"], ["ws16","ws16b","ws16c"], ["ws17","ws17b","ws17c"]
+  ];
+  var EX_DRILLS_BY_CH = [
+    ["d1","d21","b1","b3","b5","b7","b14","b23","x2","x3","x19","x37"],
+    ["d22","b24","x6","x20"],
+    ["d3","d23","d41","b4","b25","x21"],
+    ["d4","d13","d24","b2","b6","b8","b15","b26","x4","x9","x10","x22"],
+    ["d2","d14","d25","d40","b16","b27","b41","x1","x12","x23","x38"],
+    ["d15","d26","d39","b17","b28","b42","x13","x24","x39"],
+    ["d9","d16","d27","b18","b29","x14","x25"],
+    ["d5","d17","d28","b19","b30","x7","x15","x26"],
+    ["d11","d12","d18","d29","b13","b20","b31","x11","x16","x27"],
+    ["d19","d30","b21","b32","x17","x28"],
+    ["d20","d31","b22","b33","x18","x29"],
+    ["d6","d7","d8","d10","d32","d42","b9","b10","b11","b12","b34","b43","x5","x8","x30"],
+    ["d33","b35","b44","x31","x40"],
+    ["d34","d37","d43","b36","x32"],
+    ["d35","d44","b37","b40","x33","x35"],
+    ["d36","d38","b38","b39","b45","x34","x36","x41"]
+  ];
+  function safeJson(k) {
+    try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : {}; } catch (_) { return {}; }
+  }
+  function renderSgCoach() {
+    var toc = document.getElementById("master-toc");
+    if (!toc) return;
+    var banner = document.getElementById("sgMasteryCoachBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "sgMasteryCoachBanner";
+      banner.className = "sg-coach-banner no-print";
+      toc.parentNode.insertBefore(banner, toc.nextSibling);
+    }
+    var readMap = safeJson("dv_sg_read_v77");
+    var wsMap = safeJson("dv_ve_ws_checks_v65");
+    var exObj = safeJson("deltav_expression_forge_v1");
+    var exSolved = (exObj && exObj.solved) ? exObj.solved : {};
+    var examMap = safeJson("dv_ve_exam_cleared_v75");
+
+    var totalPillars = 64;
+    var donePillars = 0;
+    var nextAction = { label: "All 16 Chapters Cleared — Rehearse Promotion Capstone!", href: "#career-capstone" };
+    var foundNext = false;
+    var cells = [];
+
+    for (var ch = 0; ch < 16; ch++) {
+      var rOk = Boolean(readMap[String(ch)]);
+      var wsPrefixes = WS_BY_CH[ch];
+      var wsHits = Object.keys(wsMap).filter(function(k) {
+        return wsMap[k] && wsPrefixes.some(function(p) { return k.indexOf(p + ":") === 0; });
+      }).length;
+      var wOk = wsHits >= 6;
+      var drList = EX_DRILLS_BY_CH[ch];
+      var drDone = drList.filter(function(id) { return Boolean(exSolved[id]); }).length;
+      var fOk = drDone === drList.length;
+      var eOk = Boolean(examMap[String(ch)]);
+
+      var pCount = (rOk ? 1 : 0) + (wOk ? 1 : 0) + (fOk ? 1 : 0) + (eOk ? 1 : 0);
+      donePillars += pCount;
+
+      if (!foundNext && pCount < 4) {
+        foundNext = true;
+        if (!rOk) nextAction = { label: "Next Step: Read Ch. " + ch + " & Full-Stack Trace", href: "#ch" + ch };
+        else if (!wOk) nextAction = { label: "Next Step: Complete Ch. " + ch + " Guided Workshops", href: "index.html?dd=" + ch };
+        else if (!fOk) nextAction = { label: "Next Step: Finish Ch. " + ch + " Expression Drills (" + drDone + "/" + drList.length + ")", href: "ex.html?ch=" + ch };
+        else nextAction = { label: "Next Step: Pass Ch. " + ch + " 2:00 AM Promotion Exam", href: "index.html?exam=" + ch };
+      }
+
+      cells.push(
+        '<div class="sg-coach-cell ' + (pCount === 4 ? "ready" : "") + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">' +
+            '<a href="#ch' + ch + '" style="font-weight:800;color:#0f2942;text-decoration:none;">Ch. ' + ch + '</a>' +
+            '<label class="sg-read-toggle" title="Mark Chapter ' + ch + ' Read & Understood">' +
+              '<input type="checkbox" data-sgread="' + ch + '" ' + (rOk ? "checked" : "") + '/> Read' +
+            '</label>' +
+          '</div>' +
+          '<div style="color:#475569;line-height:1.45;">' +
+            (wOk ? "✅" : "⬜") + ' Labs (' + wsHits + ' chk) · ' +
+            '<a href="ex.html?ch=' + ch + '" target="_blank" style="color:inherit;">' + (fOk ? "✅" : "⬜") + ' Forge (' + drDone + '/' + drList.length + ')</a><br/>' +
+            '<a href="index.html?exam=' + ch + '" target="_blank" style="color:inherit;">' + (eOk ? "✅" : "⬜") + ' 2AM Exam M' + ch + '</a> · ' +
+            '<a href="#study-ch' + ch + '-oral" style="color:#1e3a8a;">Oral</a>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    var pct = Math.round((donePillars / totalPillars) * 100);
+    banner.innerHTML =
+      '<div class="sg-coach-top">' +
+        '<div>' +
+          '<strong style="font-size:10.2pt;color:#0f2942;">📊 Live Job-Advancement Mastery Coach (Synced Across Study Guide, Visual Explorer &amp; Expression Forge): ' + pct + '% (' + donePillars + '/64 Pillars)</strong>' +
+          '<div style="font-size:8.3pt;color:#334155;margin-top:2px;">New to seeing how all 16 chapters connect? Start with <a href="#app-d" style="font-weight:800;color:#0284c7;">Appendix D: Complete 5-Layer Vertical Signal-to-Batch Walkthrough</a> or open the interactive <a href="index.html?math=1" target="_blank" style="font-weight:800;color:#0284c7;">🧮 DeltaV Math &amp; Bitmask Lab ↗</a>.</div>' +
+        '</div>' +
+        '<a class="sg-coach-next-btn" href="' + nextAction.href + '" ' + (nextAction.href.indexOf(".html") !== -1 ? 'target="_blank"' : '') + '>👉 ' + nextAction.label + '</a>' +
+      '</div>' +
+      '<div class="sg-coach-grid">' + cells.join("") + '</div>';
+  }
+
+  // Add Appendix D entry to #sgRailList right before #career-capstone
+  var rail = document.getElementById("sgRailList");
+  if (rail && !rail.querySelector('[data-navch="app-d"]')) {
+    var capNode = rail.querySelector('[data-navch="career-capstone"]');
+    var grp = document.createElement("div");
+    grp.className = "sg-nav-grp";
+    grp.setAttribute("data-navch", "app-d");
+    grp.setAttribute("data-search", "appendix d vertical trace full stack charm cm em phase live walkthrough 10 timestamps");
+    grp.innerHTML = '<a class="sg-nav-ch" href="#app-d">🔗 App. D · Complete 5-Layer Vertical Batch &amp; Fault Walkthrough (Unites Ch. 0–15)</a>';
+    if (capNode) rail.insertBefore(grp, capNode);
+    else rail.appendChild(grp);
+  }
+
+  renderSgCoach();
+  document.addEventListener("change", function(e) {
+    var cb = e.target && e.target.getAttribute ? e.target.getAttribute("data-sgread") : null;
+    if (cb !== null) {
+      var m = safeJson("dv_sg_read_v77");
+      m[String(cb)] = Boolean(e.target.checked);
+      try { localStorage.setItem("dv_sg_read_v77", JSON.stringify(m)); } catch (_) {}
+      renderSgCoach();
+    }
+  });
+  window.addEventListener("focus", renderSgCoach);
+})();
+</script>
+<!-- END_V77_SG_COACH_JS -->
 </body>
 </html>
