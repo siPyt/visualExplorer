@@ -1,5 +1,20 @@
 # Change history
 
+## 2026.12.26-00005 · December 26, 2026
+
+Chapter 0 separates six reading questions from seven example block types.
+The same examples appear in the output comparison. A pump diagram explains
+composite blocks, and a tank charge explains why the valve gets a CLOSE
+request at 585 kg for a 600 kg target. Lab 0A4, Sheet Teacher and the Inspector
+explain the same sequence. The Inspector links to the guide and uses the
+selected target and scan time. The pump diagram and Inspector now agree
+on the recorded first fault when recording is disabled. Added browser checks
+for the examples, searches, cutoff, and both views of the pump composite.
+
+Parent revision `3bce267`. Applied the Universal Project Coding & Management
+Guide, documentation, HTML and JavaScript instructions, and the Expert
+Prompt Engineer and Copy Editor personas.
+
 ## 2026.12.26-00004 · December 26, 2026
 
 Added three equipment module builds to practice the prime directive. The learner

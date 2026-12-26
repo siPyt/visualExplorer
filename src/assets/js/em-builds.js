@@ -109,7 +109,7 @@ const EmBuilds = (() => {
     map: [
       ["Request the job", "The equipment phase requests a charge in an action. Its transition waits for the equipment module to report completion.",
         "'//EM_TANK_CHARGE/A_COMMAND.CV' := 'em_charge:CHARGE';"],
-      ["Ask for closure", "In the close step, the equipment module writes the valve request. The child control module handles the field output. Its position switches supply feedback separately.",
+      ["Ask for closure", "S20_TRIM_CLOSE requests closure early to allow for liquid still arriving. This valve only opens or closes. The child control module drives it and reads the position switches.",
         "'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';"],
       ["Prove closure", "The condition reads the valve position and quality each scan. A diagram wire carries the condition output to the module’s closure flag.",
         "'//CM_FEED_XV/PV.CV'\n'//CM_FEED_XV/PV.ST'\n'//EM_TANK_CHARGE/CND4/OUT_D.CV'\n'//EM_TANK_CHARGE/VALVE_SHUT_OK.CV'"],

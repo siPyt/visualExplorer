@@ -233,7 +233,8 @@ HOW THIS WORKSPACE OPERATES (SYNCED ACROSS MACHINES)
 
 3. Textbook & Lab Manual (DeltaV_Study_Guide.html, built into DeltaV_Study_Guide.pdf, v7.1):
    Full zero-fluff engineering textbook: Deep Chapter 0 Foundation (0.1–0.9:
-   4-Pane screen, 6 Building Blocks, Nesting SVG, Physical Signal Path w/ mA math,
+   4-Pane screen, six reading questions, function block examples, composite blocks,
+   the tank signal path with mA calculations and the trim close example,
    Dual-Chain Parameter Decoder 0.5, Status .ST w/ broken wire trace, Modes
    .TARGET vs .ACTUAL, FBD vs SFC scan-by-scan, 10 mistakes & 10-problem quiz)
    + Chapters 1–15 with Section 3.4.3 (Cross-CM FBD Pull vs Push & 3 Writability

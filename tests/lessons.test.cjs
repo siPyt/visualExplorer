@@ -24,6 +24,18 @@ for (const width of [390, 1366]) {
       check(links.filter(link => link.hash && !get(link.hash.slice(1))).length === 0, "Guide links");
       const routes = [...get("master-toc").querySelectorAll("[data-running]")];
       check(routes.length === 22 && get("sgRailList").querySelector("[href='#app-d']"), "Complete index");
+      const questions = get("study-0.2").nextElementSibling;
+      check(questions.children.length === 6 && questions.contains(get("block-examples")),
+        "The six questions include the function block examples");
+      const examples = [...get("block-examples").tBodies[0].rows];
+      const types = examples.map(row => row.cells[1].querySelector("code").textContent);
+      const outputs = get("block-outputs").nextElementSibling.nextElementSibling;
+      const outputTypes = [...outputs.tBodies[0].rows].map(row =>
+        row.cells[0].querySelector("code").textContent);
+      check(types.includes("AO") && types.join() === outputTypes.join(),
+        "Introduce the same block types in the same order as the output comparison");
+      check(examples.every((row, i) => row.cells[2].textContent === types[i] + "1"),
+        "Pair each block type with its example name");
       for (const [chapter, row] of routes.slice(0, 16).entries()) {
         const goal = get("ch" + chapter).nextElementSibling.querySelector(".chapter-goal");
         const build = { 1: "charge", 4: "charge", 7: "header", 11: "waste" }[chapter];
@@ -69,6 +81,11 @@ for (const width of [390, 1366]) {
       check(find("H3000R"), "Branch search");
       check(find("11.4.2 follow the nine").hash === "#study-11.4.2", "Batch search");
       check(find("Question 24").hash === "#check-24", "Question search");
+      check(find("composite block").hash === "#composite-block",
+        "Find the plain-language definition before the advanced composite examples");
+      check(find("trim close").hash === "#trim-close" &&
+        find("S20_TRIM_CLOSE").hash === "#trim-close",
+        "Find the early closure example by job or step name");
       check(!find("<img src=x>") && !get("sgMatches").querySelector("img"), "Literal search");
       find("");
       check(!get("sgRailList").hidden, "Clear search");
@@ -117,6 +134,84 @@ for (const width of [390, 1366]) {
   });
 }
 
+test("the Inspector connects the seven examples and live cutoff to Chapter 0", () => {
+  browserTest("index.html", check => {
+    const get = id => document.getElementById(id);
+    const select = id => get("viewport").querySelector('[data-id="' + id + '"]')
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const reading = hash => !get("inspGuide").hidden &&
+      get("inspGuide").href.endsWith("DeltaV_Study_Guide.html#" + hash);
+    get("btnSheetTeacher").click();
+    get("sheetTeacherDock").querySelector('[data-ststop="3"]').click();
+    check(state.selectedId === "S20_TRIM_CLOSE" && reading("trim-close") &&
+      get("inspRole").textContent.includes("5 seconds"), "Explain the wait at S20");
+    get("btnSheetTeacher").click();
+    select("T20_PRECLOSE");
+    check(reading("trim-close") && get("inspRole").textContent.includes("585.0 kg"), "Recipe cutoff");
+    get("btnSource").click();
+    select("T20_PRECLOSE");
+    check(get("inspRole").textContent.includes("335.0 kg"), "Local target changes the cutoff");
+    state.precloseLead = 10;
+    render();
+    check(get("inspRole").textContent.includes("340.0 kg"), "Allowance changes the cutoff");
+    select("T30_SHUT_OK");
+    check(reading("trim-close"), "Verify closure at T30");
+    select("S0_IDLE");
+    check(get("inspGuide").hidden, "Hide the previous reading on an unrelated step");
+    for (const [tab, id] of [["p2", "CND1"], ["p2", "ACT1"], ["p3", "CALC1"], ["p4", "DC1_CUTAWAY"]]) {
+      state.tab = tab;
+      render();
+      select(id);
+      check(reading("block-examples"), id + " block type and name");
+    }
+    state.tab = "p3";
+    render();
+    get("btnExecBug").click();
+    const nextScanRate = () => get("viewport").querySelector('[data-ch1act="scanrate"]')
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    nextScanRate();
+    check(reading("trim-close") && get("inspRole").textContent.includes("370.0 kg"),
+      "The delay adds 20 kg to the local target and starting weight");
+    nextScanRate();
+    check(get("inspRole").textContent.includes("355.0 kg"), "A half-second delay adds 5 kg");
+    activateWorkshop("ws0b", "0b2");
+    for (const id of ["PID_AI1_BLK", "PID1_BLK", "PID_AO1_BLK"]) {
+      get("labRunnerBody").querySelector('[data-loadlab="run"]').click();
+      check(state.selectedId === id && reading("block-outputs"), id + " output comparison");
+    }
+  }, 1366, "?mod=charge&tab=p1");
+});
+
+test("opening the pump composite keeps the recorded cause separate from active faults", () => {
+  browserTest("index.html", check => {
+    const get = id => document.getElementById(id);
+    const action = key => document.querySelector('[data-compaction="' + key + '"]')
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const verifyTrip = first => {
+      check(get("viewport").textContent.includes("FIRST_OUT = " + first), "Diagram cause " + first);
+      check(get("inspExpr").textContent.includes("FIRST_OUT = " + first + " | ILOCK_OK = 0") &&
+        get("inspLive").textContent.includes("FIRST_OUT=" + first + " | OUT_INT=6"),
+        "Inspector tracks both switches and the recorded cause " + first);
+      check(get("inspGuide").hash === "#composite-block", "Composite definition");
+    };
+    verifyTrip(2);
+    action("bfireset");
+    action("bfiarm");
+    action("bfitrip");
+    verifyTrip(0);
+    action("drill");
+    verifyTrip(0);
+    check(get("inspPipeTag").textContent.includes("COMPOSITE"), "Explain the parent block");
+    action("drill");
+    check(get("inspPipeTag").textContent.includes("BFI"), "Explain BFI1 inside the block");
+    action("bfiarm");
+    verifyTrip(0);
+    action("bfireset");
+    action("bfitrip");
+    verifyTrip(2);
+  }, 1366, "?mod=pid&tab=pid4&compdrill=1&bfitrip=1");
+});
+
 test("the shortcut exercises the real controls and rewinds one step in every lab", () => {
   browserTest("index.html", check => {
     const panel = document.getElementById("labRunnerBody");
@@ -132,6 +227,12 @@ test("the shortcut exercises the real controls and rewinds one step in every lab
         for (let i = 1; i < lesson.length; i++) {
           check(labRun.target && panel.querySelector('[data-loadlab="run"]'), id + " target " + i);
           run();
+          if (id === "0a4" && i === 5) {
+            const charge = computeChargeDerived();
+            check(state.currentWt === 585 && charge.remainingWt === 15 &&
+              state.stepIdx === 2 && charge.feedCmdText === "CLOSE",
+              "The §0.4 trim close example agrees with Fill to Cutoff and Next Step");
+          }
           check(!labRun.diverged, id + " unexpected deviation " + i);
           check(labRun.index === i && panel.querySelector(".lr-observation")
             .textContent.includes(lesson[i]), id + " action " + i);

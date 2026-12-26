@@ -14,8 +14,12 @@ prediction suite exercises both layouts, review, the AI001 guard, the shared
 coach and calculator input. It also checks the lesson text, loads all 96 scan
 presets and checks worked readings from Chapters 0 and 11.
 
-`lessons.test.cjs` checks all 830 action explanations in the guide and runs each lab
-through the shortcut, undo and replay. It checks the nine process waste experiments
+`lessons.test.cjs` compares the introductory block examples with the output table,
+checks searches for composite blocks and trim close, and verifies the 585 kg
+cutoff in Lab 0A4. It follows the Inspector links, changes the target and scan
+time, and checks that the pump diagram and Inspector agree with first-out
+recording on and off. It checks all 830 action explanations in the guide and runs
+each lab through the shortcut, undo and replay. It checks the nine process waste experiments
 at 390 and 1366 pixels including wrong choices, retry, switching stages and isolation
 from workshop scores. Use `node --test --test-concurrency=1 tests/*.test.cjs` to
 avoid competing headless browsers on a busy PC.

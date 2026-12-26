@@ -1128,12 +1128,31 @@
 <h2 id="ch0" class="page-break">Chapter 0 · Read a Control Studio screen and trace a signal</h2>
 <!-- BEGIN_HARDCORE_DEEPDIVE_v72 -->
 <div class="anatomy-box">
-  <div class="box-head"><span class="box-tag tag-anatomy">First-Principles Controller Walkthrough</span> How a DeltaV Controller Actually Reads Your World (Read This Before the Tables!)</div>
-  <strong>Official DeltaV vs. AI Mental Model:</strong> Every module type, block pin, 8-bit status integer, and mode field below is <em>Official DeltaV</em> controller architecture; thinking of a parameter path as opening four nested memory folders is an <em>AI Mental Model</em>.<br/>
-  Stop thinking of DeltaV expressions as cryptic punctuation and look at what physically sits inside the DeltaV controller's RAM on every <code>500 ms</code> scan:<br/>
-  1. <strong>A Strategy Is Just a Tree of Structs in Controller Memory:</strong> When you write <code>'//CM_TANK_WT/AI1/OUT.CV'</code>, the leading single quote tells the Structured Text compiler <em>"everything up to the closing single quote is one memory address—do NOT treat slashes or hyphens as division or subtraction!"</em> The double slash <code>//</code> searches the system namespace for top-level Control Module struct <code>CM_TANK_WT</code>, opens embedded Function Block struct <code>AI1</code>, opens output parameter struct <code>OUT</code> (which is NOT a single float—it is a composite record holding both a 32-bit IEEE floating-point number and an 8-bit status byte!), and extracts <code>.CV</code> (the float).<br/>
-  2. <strong>Why One Wire Carries Both Value and Trustworthiness:</strong> In bare computer code, a variable holds only a number (<code>1250.0</code>). If a field wire snaps and drops to <code>0.0 mA</code>, bare code thinks the tank suddenly emptied! In <em>Official DeltaV</em>, every FBD wire and every parameter struct carries <strong><code>.CV</code> (Current Value)</strong> fused to <strong><code>.ST</code> (Status, integer <code>0..255</code>)</strong>. Downstream blocks inspect <code>.ST</code> <em>before</em> trusting <code>.CV</code>.<br/>
-  3. <strong>Every Block Speaks From Its Own Point of View:</strong> Beginners get confused because <code>AI1</code> has an <code>OUT</code> parameter and <code>AO1</code> also has an <code>OUT</code> parameter. Stand inside each block: <code>AI1</code> takes raw hardware mA in through <code>IO_IN</code> and pushes scaled engineering units (<code>0..5000 kg</code>) <em>out</em> of <code>AI1/OUT</code> onto the FBD sheet. <code>AO1</code> takes an engineering setpoint in through <code>CAS_IN</code> and pushes a final electrical command (<code>0..100%</code> driving <code>4..20 mA</code>) <em>out</em> of <code>AO1/OUT</code> to hardware channel <code>IO_OUT</code>!
+  <div class="box-head"><span class="box-tag tag-anatomy">Start here</span>
+    How does the controller read the tank weight and open the feed valve?</div>
+  <strong>Official DeltaV.</strong> A module organizes the logic for a job. A
+  <strong>function block</strong> does one part of that job. A
+  <strong>Function Block Diagram</strong> (<code>FBD</code>) shows blocks and their connections.
+  In the example below, one module reads a scale, another decides when to fill the tank,
+  and a third operates the valve.<br/>
+  <strong>AI Mental Model.</strong> Picture the parts of a signal address as nested boxes.
+  Open them from left to right.<br/>
+  1. <strong>Find the measurement.</strong> The scale sends an electrical signal to an
+  Analog Input block (<code>AI</code>). The block converts it to kilograms.
+  In <code>'//CM_TANK_WT/AI1/OUT.CV'</code>, the quotes enclose the address.
+  The <code>//</code> tells DeltaV to find the tank weight module <code>CM_TANK_WT</code>
+  by name. Inside it, <code>AI1</code> is the block, <code>OUT</code> is its output
+  parameter and <code>.CV</code> selects the current value, here <code>1250.0</code> kg.<br/>
+  2. <strong>Check whether you can trust the number.</strong> The same output carries a
+  status. In this example <code>'//CM_TANK_WT/AI1/OUT.ST'</code> reads <code>128</code>
+  (Good). If the signal fails, a low reading alone cannot tell you the tank is empty.
+  The charge module checks the status before it uses the weight.<br/>
+  3. <strong>Follow the command.</strong> In Figure 0.0 a Condition block
+  (<code>CND</code>) checks whether filling can start. A step in the Sequential Function
+  Chart (<code>SFC</code>) requests OPEN. The Device Control block <code>DC1</code>
+  drives the on/off valve. Switches on the valve report whether it actually opened.
+  For a valve that can open partway, the flow example in <a href="#study-0.5">§0.5</a>
+  uses an Analog Output block (<code>AO</code>) to send a variable signal to the valve.
 </div>
 
 <div class="diagram-box">
@@ -1150,7 +1169,7 @@
   <rect width="720" height="212" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
   <rect x="2" y="26" width="716" height="184" fill="url(#grid_ch0)"/>
   <rect x="1" y="1" width="718" height="24" rx="5" fill="#0f2942"/>
-  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Control Studio Architecture Map — Ch. 0: 4-20 mA AI1 Structs &amp; 5-Slot DC1 Valve Handoff</text>
+  <text x="11" y="16" fill="#ffffff" font-size="8.4" font-weight="800" font-family="Consolas, monospace">Chapter 0 · Reading the scale and operating the feed valve</text>
   <text x="710" y="16" text-anchor="end" fill="#93c5fd" font-size="7.5" font-weight="700" font-family="Segoe UI, Arial, sans-serif">Official DeltaV Signal Chain + 8-Bit .ST Quality</text>
   <g class="dd-svg-node" data-ddnode="n1">
   <polygon points="10,42 119,42 128,58.0 119,74 10,74" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
@@ -1205,10 +1224,16 @@
   <text x="572" y="165" fill="#334155" font-size="6.7" font-family="Consolas, monospace">24VDC=1 | PV=&#x27;OPEN&#x27;</text>
 </g>
 </svg>
-  <div class="diagram-caption">Figure 0.0: Official DeltaV End-to-End Register Map — Raw 4-20 mA scaling inside AI1 (#1), status-guarded EM read (#2), and the 5-slot discrete baton pass inside CM_FEED_XV/DC1 (#3).</div>
+  <div class="diagram-caption">Figure 0.0. Read the scale at #1. Check the weight and its status
+    at #2. At #3, compare the request to open the valve with the position reported by its
+    switches.</div>
 </div>
 <!-- END_HARDCORE_DEEPDIVE_v72 -->
-<p><strong>Read this quick Starter Kit BEFORE Chapter 1.</strong> Most engineers feel lost in DeltaV not because the logic is hard, but because manuals start throwing full paths like <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> at you on Page 2 before explaining what a single symbol means. This chapter first teaches the <strong>6 building blocks</strong> in plain English (Section 0.2), then shows how they fit together: where every piece of a path lives (0.3), what is physically at each end of a signal (0.4), what parameter names like <code>IO_IN</code>, <code>IN</code>, <code>PV</code>, <code>SP</code>, <code>CAS_IN</code>, <code>CAS_SP</code>, <code>OUT</code>, <code>BKCAL</code> and <code>_D</code> mean from the block's point of view (0.5), how to judge signal health (0.6), how modes work (0.7), and how FBD and SFC logic run scan by scan (0.8). It ends with the ten most common beginner mistakes (0.9) and a ten-problem practice set.</p>
+<p><strong>How to use this chapter.</strong> Find the four panes in Control Studio (§0.1),
+then use the six questions in <a href="#study-0.2">§0.2</a> to read a diagram.
+Trace an address (§0.3) and follow the signal between the tank and the controller (§0.4).
+Compare block outputs (§0.5), check signal health (§0.6) and see who controls the device (§0.7).
+Finish with the order of events on each scan (§0.8), common mistakes (§0.9) and ten practice problems.</p>
 
 <h3 id="study-0.1">0.1 What Opens on Your Screen When You Launch Control Studio</h3>
 <p>To open any <strong>Equipment Module (<code>EM</code>)</strong>, <strong>Control Module (<code>CM</code>)</strong>, or <strong>Unit Phase (<code>EPH</code>)</strong> from <strong>DeltaV Explorer</strong>, right-click it and select <strong><code>Open &gt; Open with Control Studio</code></strong> (the click path used in Emerson's training manuals). No matter which plant you work in, Control Studio always organizes the screen into <strong>four cooperating panes</strong>:</p>
@@ -1236,7 +1261,7 @@
     <rect x="165" y="39" width="328" height="18" rx="2" fill="#1e293b"/>
     <text x="329" y="51" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800">2. DIAGRAM VIEW (Main Working Canvas)</text>
     <text x="176" y="74" font-size="7.6" font-weight="700" fill="#0f172a">Shows the visual drawing of whatever you clicked on the left:</text>
-    <text x="176" y="90" font-size="7.3" fill="#334155">• Click Main Sheet: opens Function Block Diagram (FBD: XFR, CALC, CND, ACT)</text>
+    <text x="176" y="90" font-size="7.3" fill="#334155">• Click Main Sheet: opens the Function Block Diagram (FBD) for this module</text>
     <text x="176" y="105" font-size="7.3" fill="#334155">• Click COMMAND_00001: opens Sequential Function Chart (SFC Steps)</text>
     <text x="176" y="120" font-size="7.3" fill="#334155">• Click State Table: opens Items × States Spreadsheet (zero SFCs!)</text>
     <text x="176" y="138" font-size="7.2" font-weight="700" fill="#15803d">Tip: Click [On-Line] toolbar icon to see live white value boxes!</text>
@@ -1262,24 +1287,57 @@
   <div class="diagram-caption">Figure 0.1: The 4 Panes of Real Emerson DeltaV Control Studio — Every chapter in this book tells you which exact pane to click.</div>
 </div>
 
-<h3>0.2 The 6 Plain-English Building Blocks (Learn These Once, Use Them Forever)</h3>
+<h3 id="study-0.2">0.2 Six questions for reading a Control Studio diagram</h3>
 <ol>
-  <li><strong>Three Nested Levels Inside Every Strategy: <code>EM</code> or <code>CM</code> (The Building), Function Block (The Room Inside It), and Parameter (The Live Setting or Switch Inside That Room):</strong>
+  <li><strong>Which module, block and parameter am I looking at?</strong>
     <ul>
-      <li>Every strategy file is specifically an <strong>Equipment Module (<code>EM</code>)</strong> (team coordinator like <code>EM_TANK_CHARGE</code>) or a <strong>Control Module (<code>CM</code>)</strong> (single device/loop like <code>CM_FEED_XV</code> for the Feed Valve or <code>CM_TANK_WT</code> for the Tank Scale)—never an untyped "module" by itself!</li>
-      <li>Inside an <code>EM</code> or <code>CM</code> live <strong>Function Blocks</strong> (small pre-built DeltaV engines: <code>DC1</code> drives an on/off valve or motor; <code>AI1</code> reads an analog sensor like a scale; <code>PID1</code> controls a throttling valve; <code>CND1</code> checks a Yes/No condition; <code>ACT1</code> writes commands; <code>CALC1</code> does math).</li>
-      <li>Inside each <code>EM</code>, <code>CM</code>, or Block live <strong>Parameters</strong> (the actual named settings, live numbers, and commands—like <code>CAS_SP</code>, <code>PV</code>, <code>MODE</code>, <code>OUT</code>, or <code>START_WT</code>).</li>
+      <li>An <strong>Equipment Module</strong> (<code>EM</code>) coordinates a job such as
+        filling the tank (<code>EM_TANK_CHARGE</code>). A <strong>Control Module</strong>
+        (<code>CM</code>) handles a device or control loop, such as the feed valve
+        (<code>CM_FEED_XV</code>) or the tank scale (<code>CM_TANK_WT</code>).</li>
+      <li>A <strong>function block</strong> performs a specific job inside the module.
+        DeltaV offers many block types. These examples come from a flow loop and a tank
+        charge. <strong>Read the type and the name separately.</strong> <code>AI</code> tells
+        you what a block does. <code>AI1</code> identifies one such block in a module.
+        <a href="#block-outputs">Section 0.5</a> compares the same examples.
+        <table id="block-examples">
+          <thead><tr><th>Job in the example</th><th>Block type</th><th>Example name</th></tr></thead>
+          <tbody>
+            <tr><td>Read the flow measurement.</td>
+              <td>Analog Input (<code>AI</code>)</td><td><code>AI1</code></td></tr>
+            <tr><td>Calculate how far to open the valve to reach the target flow.</td>
+              <td>Proportional–Integral–Derivative (<code>PID</code>)</td><td><code>PID1</code></td></tr>
+            <tr><td>Send the control signal to the valve.</td>
+              <td>Analog Output (<code>AO</code>)</td><td><code>AO1</code></td></tr>
+            <tr><td>Operate an on/off valve and check its position switches.</td>
+              <td>Device Control (<code>DC</code>)</td><td><code>DC1</code></td></tr>
+            <tr><td>Ask whether the tank is ready to fill.</td>
+              <td>Condition (<code>CND</code>)</td><td><code>CND1</code></td></tr>
+            <tr><td>Calculate how much more liquid to add.</td>
+              <td>Calculation/Logic (<code>CALC</code>)</td><td><code>CALC1</code></td></tr>
+            <tr><td>Request valve closure if the level gets too high.</td>
+              <td>Action (<code>ACT</code>)</td><td><code>ACT1</code></td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li>A <strong>parameter</strong> is a named value, setting or command.
+        For example, the measurement <code>OUT</code> belongs to <code>AI1</code>.
+        The valve request <code>CAS_SP</code> belongs to the module <code>CM_FEED_XV</code>.</li>
     </ul>
   </li>
-  <li><strong>Every Signal Has TWO Halves: Value (<code>.CV</code>) + Health Status (<code>.ST</code>):</strong>
+  <li><strong>What is the value (<code>.CV</code>), and can I trust it (<code>.ST</code>)?</strong>
     Imagine driving a car: the speedometer says <code>65 mph</code> (that is <strong><code>.CV</code> = Current Value</strong>), while the dashboard Check-Engine light tells you whether you can trust the speedometer (that is <strong><code>.ST</code> = Status</strong>). In DeltaV, every live measurement travels as a paired package:
     <ul>
       <li><code>'//CM_TANK_WT/AI1/OUT.CV'</code> = the live number in kg (e.g., <code>320.0</code>).</li>
       <li><code>'//CM_TANK_WT/AI1/OUT.ST'</code> = the health score (<code>0..63 = BAD</code> [Red <code>✕</code>], <code>64..127 = UNC</code> [Blue <code>?</code>], <code>128..191 = GOOD</code>, <code>192..255 = GoodCascade</code>). Always test healthy status with <strong><code>&gt;= GOOD</code></strong> so both Good ranges pass!</li>
-      <li><strong>Watch out:</strong> the same parameter name <code>OUT</code> means opposite things in different blocks. <code>'//CM_TANK_WT/AI1/OUT.CV'</code> is a <em>measurement</em> coming in from the field (e.g., <code>1250.0</code> kg), while <code>'//CM_TANK_WT/AO1/OUT.CV'</code> is a <em>command</em> going out to the field (e.g., <code>25.0</code> % of the output range). Section 8.1.3 teaches this step by step with numbers.</li>
+      <li><strong>What leaves the block?</strong> In the scale example in §8.1.3, a second
+        block sends the weight to another device. <code>'//CM_TANK_WT/AI1/OUT.CV'</code>
+        gives the measurement (<code>1250.0</code> kg).
+        <code>'//CM_TANK_WT/AO1/OUT.CV'</code> gives the signal to send
+        (<code>25.0</code>% of the output range). Both are outputs of their own blocks.</li>
     </ul>
   </li>
-  <li><strong>What Is a Named Set (<code>'vlvnc-sp:OPEN'</code>) — Out-of-the-Box vs. Custom Sets?</strong>
+  <li><strong>How does a Named Set turn a number into a word like <code>OPEN</code>?</strong>
     Instead of forcing engineers to remember whether integer <code>0</code> or <code>1</code> means Open or Closed, DeltaV stores discrete states (<code>0..255</code>) in human-readable <strong>Named Sets</strong> written inside single quotes as <code>'SetName:StateName'</code> (<em>FBR</em> pp. 78–79; <em>7009</em> pp. 244–245):
     <ul>
       <li><strong>Does <code>vlvnc-sp</code> come out of the box? YES!</strong> DeltaV ships with preconfigured default Named Sets inside <strong><code>DeltaV Explorer &gt; Setup &gt; Named Sets</code></strong>. Break down the name: <code>vlv</code> = Valve, <code>nc</code> = Normally Closed (<code>0 = CLOSE</code> Passive, <code>1 = OPEN</code> Active), <code>-sp</code> = Setpoint command going OUT (paired with <code>-pv</code> = Process Value limit-switch readback coming BACK):<br/>
@@ -1291,7 +1349,7 @@
       <li><strong>How to Check Which Exact Named Set Any Plant <code>CM</code> or <code>EM</code> Uses (Zero Guessing!):</strong> In Control Studio, open the <code>CM</code> or <code>EM</code>, enable menu <code>View &gt; ☑ Parameter View</code>, right-click <code>CAS_SP</code> (or click <code>DC1</code> and right-click <code>SP_D</code>), select <strong><code>Properties</code></strong>, and read the exact <strong>Named Set</strong> name! <strong>Two traps (<em>FBR</em> pp. 78–79):</strong> (1) Named Sets are strictly <strong>case-sensitive</strong> (<code>'vlvnc-sp:OPEN'</code> ≠ <code>'VLVNC-SP:open'</code>); (2) never name custom states with reserved system words (<code>NO</code>, <code>YES</code>, <code>MAN</code>, <code>AUTO</code>, <code>CAS</code>, <code>RCas</code>, <code>ROut</code>, <code>OOS</code>, <code>IMan</code>, <code>LO</code>).</li>
     </ul>
   </li>
-  <li><strong>How to Read ANY DeltaV Parameter Path Left-to-Right:</strong>
+  <li><strong>Where does the parameter path tell me to look?</strong>
     In DeltaV Structured Text, every parameter address is wrapped in <strong>single quotes <code>'...'</code></strong> and starts with a tiny prefix telling DeltaV <em>where to look</em>:
     <ul>
       <li><strong><code>'//</code> = External reference: leave THIS <code>EM</code>/<code>CM</code> and address a parameter in ANY other <code>EM</code>, <code>CM</code> or phase anywhere in the DeltaV system, found by its tag name (<em>Configuration</em>, p. 69). It works across ALL tiers — Unit Phase writing to an <code>EM</code>, an <code>EM</code> writing to a <code>CM</code>, AND one <code>CM</code> reading another <code>CM</code>!):</strong><br/>
@@ -1301,7 +1359,7 @@
       <li><strong><code>'^/</code> = Stay INSIDE this same <code>EM</code> or <code>CM</code></strong> (the manual calls this a <em>block-relative</em> internal reference: from the block or step where the expression lives, go up 1 level to this <code>EM</code>/<code>CM</code>'s own parameter, or to a Subordinate <code>CM</code> nested physically inside this <code>EM</code>): <code>'^/START_WT.CV'</code> or <code>'^/CM_MTR_403/CAS_SP.CV'</code>.</li>
     </ul>
   </li>
-  <li><strong>Asking a Question (<code>=</code>) vs. Giving a Write Command (<code>:=</code>):</strong>
+  <li><strong>Does the expression test a value (<code>=</code>) or write one (<code>:=</code>)?</strong>
     <ul>
       <li><strong>Single equals <code>=</code> asks a Yes/No question</strong> (used in <code>CND</code> blocks and SFC Transitions):<br/>
         <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> — translates in plain English to: <em>"Is the feed valve's physical limit switch currently CLOSED?"</em> (evaluates to <code>TRUE</code> or <code>FALSE</code>).</li>
@@ -1309,15 +1367,21 @@
         <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code> — translates in plain English to: <em>"Stamp the command OPEN into the feed valve's CAS_SP parameter right now!"</em></li>
     </ul>
   </li>
-  <li><strong>Two Completely Different Visual Languages Inside Control Studio:</strong>
+  <li><strong>What runs each scan, and what waits for a step?</strong>
     <ul>
-      <li><strong>Function Block Diagram (<code>FBD</code>):</strong> Horizontal left-to-right wiring sheet of blocks (<code>XFR</code>, <code>CALC</code>, <code>CND</code>, <code>ACT</code>, <code>PID</code>, <code>DC</code>). <strong>Every block solves continuously on every controller scan</strong> (e.g., once per second)—it does NOT wait for steps!</li>
-      <li><strong>Sequential Function Chart (<code>SFC</code>):</strong> Vertical top-to-bottom recipe flowchart of <strong>Steps</strong> (boxes that perform actions) separated by <strong>Transitions</strong> (crossbars <code>┼</code> that wait until a Yes/No condition becomes <code>TRUE</code>).</li>
+      <li>A <strong>Function Block Diagram</strong> (<code>FBD</code>) shows the blocks
+        chosen for that job and the wires between them. In the tank example, the controller
+        checks the level on the main diagram every time it runs the module (a
+        <strong>scan</strong>), even while the sequence waits.</li>
+      <li>A <strong>Sequential Function Chart</strong> (<code>SFC</code>) shows the
+        <strong>steps</strong> of a sequence and the <strong>transitions</strong> between
+        them. A step can request that the valve open. The transition can wait for the
+        open position switch before allowing the next step to start.</li>
     </ul>
   </li>
 </ol>
 
-<div class="why-box">
+<div class="why-box page-break">
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why DeltaV Uses Explicit Quotes, Prefixes &amp; Paired <code>.CV</code> / <code>.ST</code> Fields</div>
   In a live chemical or biopharma plant, an Equipment Module like <code>EM_TANK_CHARGE</code> talks simultaneously to standalone valves, scales, agitators, and Unit Phases across the controller. Wrapping paths in single quotes (<code>'...'</code>) lets tag names safely contain hyphens and slashes (like <code>'//3WT-0001-FAL001/_DISC_ENAB.CV'</code>) without being misread as subtraction or division, while pairing <code>.CV</code> with <code>.ST</code> ensures logic never acts blindly on a dead sensor!
 </div>
@@ -1387,7 +1451,9 @@
 
 <!-- ===================== CHAPTER 0 DEEP FOUNDATION (0.3 - 0.9) ===================== -->
 <h3 class="page-break" id="study-0.3">0.3 The Nesting Picture: Where Every Piece of a Path Lives</h3>
-<p>The six building blocks above all hang off one idea: <strong>every value in DeltaV lives inside a set of nested boxes</strong>, and a parameter path is simply the list of boxes you open, from the outside in, to reach it. If you can picture the boxes, you can read any path. If you cannot, every path looks like random slashes.</p>
+<p>Read <code>'//CM_TANK_WT/AI1/OUT.CV'</code> from left to right. Which module owns
+the block? Which parameter belongs to that block? Which part of the parameter do you want?
+The nested boxes in Figure 0.3 show where each name belongs.</p>
 
 <div class="callout">
   <div class="callout-title">Official DeltaV vs. Study Example (Read This First)</div>
@@ -1454,12 +1520,30 @@
   <tbody>
     <tr><td>Outside everything</td><td>The DeltaV system</td><td>Every area and controller in your plant's database.</td><td><code>'//'</code> = "search the whole system by tag name" (<em>Configuration</em>, p. 69)</td></tr>
     <tr><td>Box 1</td><td>Equipment Module (<code>EM</code>) or Control Module (<code>CM</code>)</td><td>One downloaded strategy with its own tag name and scan rate.</td><td><code>CM_TANK_WT</code> right after <code>//</code></td></tr>
-    <tr><td>Box 2</td><td>Function Block (or a composite block holding blocks)</td><td>A pre-built DeltaV engine dropped on the diagram: <code>AI1</code>, <code>DC1</code>, <code>PID1</code>, <code>CND1</code>, <code>CALC1</code>.</td><td><code>/AI1</code></td></tr>
+    <tr>
+      <td>Box 2</td><td>Function Block</td>
+      <td>One named block on the diagram. Here it reads the scale.
+        <a href="#composite-block">Some blocks open into another diagram.</a></td>
+      <td><code>/AI1</code> selects that block inside <code>CM_TANK_WT</code>.</td>
+    </tr>
     <tr><td>Box 3</td><td>Parameter</td><td>One named setting, input, output or result: <code>OUT</code>, <code>PV</code>, <code>SP</code>, <code>MODE</code>, <code>START_WT</code>.</td><td><code>/OUT</code> (or straight after the CM name for CM-level parameters: <code>'//CM_FEED_XV/CAS_SP.CV'</code>)</td></tr>
     <tr><td>Box 4</td><td>Field</td><td>One piece of a parameter: the number, the health score, the requested mode, the true mode.</td><td><code>.CV</code>, <code>.ST</code>, <code>.TARGET</code>, <code>.ACTUAL</code></td></tr>
   </tbody>
 </table>
-
+<h4 id="composite-block">What is a composite block?</h4>
+<p>A <strong>composite block</strong> is a function block with its own diagram inside.
+You see one block on the main diagram. Open it to see how the blocks inside work together
+(<em>DeltaV Configuration</em>, PDF pp. 374–376).</p>
+<p><strong>Try the pump example.</strong> In Control Studio, open <code>CM_PMP_101</code>.
+In <strong>Diagram View</strong>, right-click the block that groups the pump checks
+(<code>COMP_PMP_ILOCK</code>) and select <strong>Drill Down</strong>. Inside, the block
+named <code>BFI1</code> records which fault occurred first. Select <strong>Push Up</strong>
+to return. <a href="#lab-11c1">Lab 10C1</a> shows both views.</p>
+<p><strong>How does this change Box 2?</strong> To read that fault record, the path
+names the outer block and then the inner block.
+In <code>'//CM_PMP_101/COMP_PMP_ILOCK/BFI1/FIRST_OUT.CV'</code>,
+<code>COMP_PMP_ILOCK</code> is the composite and <code>BFI1</code> owns
+<code>FIRST_OUT</code>.</p>
 <div class="why-box">
   <div class="box-head"><span class="box-tag tag-why">Why It Exists</span> Why Some Paths Have a Block Name and Others Do Not</div>
   Compare <code>'//CM_TANK_WT/AI1/OUT.CV'</code> (four pieces) with <code>'//CM_FEED_XV/CAS_SP.CV'</code> (three pieces). The second one skips Box 2 because <code>CAS_SP</code> is a parameter that lives on the <strong>CM itself</strong>, its "front door", not inside a block. Emerson's block-valve training lists <code>CAS_SP</code>, <code>MODE</code> and <code>PV</code> as the CM-level parameters every block valve CM needs (<em>Course 7016</em>, p. 2-9). Inside the CM, a real FBD wire carries <code>CAS_SP</code> into <code>DC1/CAS_IN_D</code> (Chapter 3). So the rule is: <strong>if the parameter belongs to a block, the block name must be in the path; if it belongs to the CM or EM itself, it must not be.</strong> Leaving out a block name that belongs there (for example writing <code>'//PT_101/HI_HI_ACT.CV'</code> when <code>HI_HI_ACT</code> lives inside block <code>AI1</code>) points at a parameter that does not exist at that level.
@@ -1480,7 +1564,7 @@
 
 <!-- ===================== 0.4 PHYSICAL SIGNAL PATH ===================== -->
 <h3 class="page-break" id="study-0.4">0.4 The Physical Signal Path: Following One Charge From the Load Cell to the Valve and Back</h3>
-<p>Paths only make sense once you know what is physically at each end. This section follows <strong>one real job</strong>, charging 500 kg of solvent into a tank, through every piece of hardware and software it touches. Watch for four completely different kinds of connection; mixing them up is the root of most beginner confusion:</p>
+<p>Paths only make sense once you know what is physically at each end. This section follows <strong>one real job</strong>, charging 500 kg of solvent into a tank, through every piece of hardware and software it touches. Follow the four kinds of connection below, then see <a href="#trim-close">why the simulator requests closure early</a>.</p>
 <ul>
   <li><strong>Real field wire:</strong> copper running from a field device to an I/O channel, carrying a 4–20 mA analog signal or a 24 VDC on/off signal.</li>
   <li><strong>I/O channel assignment:</strong> a configured link (no drawn wire) that tells a block which channel to read or drive, through parameters like <code>IO_IN</code> and <code>IO_OUT</code>.</li>
@@ -1528,13 +1612,13 @@
     <line x1="540" y1="106" x2="680" y2="106" stroke="#fdba74"/>
     <text x="540" y="122" font-size="7.2" font-weight="700" fill="#0f172a">Step S10 action:</text>
     <text x="540" y="135" font-size="6.8" font-family="Consolas, monospace" fill="#9a3412">CAS_SP := OPEN</text>
-    <text x="540" y="152" font-size="7.2" font-weight="700" fill="#0f172a">Transition T10 asks:</text>
+    <text x="540" y="152" font-size="7.2" font-weight="700" fill="#0f172a">Cutoff check:</text>
     <text x="540" y="165" font-size="6.8" font-family="Consolas, monospace" fill="#9a3412">OUT.CV &gt;= 600.0 ?</text>
     <text x="540" y="182" font-size="7.2" font-weight="700" fill="#0f172a">Step S20 action:</text>
     <text x="540" y="195" font-size="6.8" font-family="Consolas, monospace" fill="#9a3412">CAS_SP := CLOSE</text>
     <text x="540" y="214" font-size="7.2" font-weight="700" fill="#0f172a">Done when valve</text>
     <text x="540" y="227" font-size="7.2" font-weight="700" fill="#0f172a">PV reads CLOSED</text>
-    <text x="540" y="249" font-size="6.8" font-style="italic" fill="#7c2d12">(simplified; Ch. 1 adds early close)</text>
+    <text x="540" y="249" font-size="6.8" font-style="italic" fill="#7c2d12">(first pass without early close)</text>
 
     <!-- Row 1 arrows -->
     <line x1="130" y1="67" x2="158" y2="67" stroke="#0f172a" stroke-width="3" marker-end="url(#c0ArrK)"/>
@@ -1614,7 +1698,8 @@
   </tbody>
 </table>
 
-<p><strong>Numerical trace: the charge, second by second.</strong> Tank scale range is 0–5000 kg on a 4–20 mA signal, so every kg adds <code>16 mA / 5000 kg = 0.0032</code> mA. Solvent flows at 10.0 kg/s once the valve is open. <code>START_WT</code> = 100.0 kg and <code>TARGET_WT</code> = 500.0 kg, so the EM must stop at 600.0 kg.</p>
+<p><strong>Numerical trace: the charge, second by second.</strong> Tank scale range is 0–5000 kg on a 4–20 mA signal, so every kg adds <code>16 mA / 5000 kg = 0.0032</code> mA. Solvent flows at 10.0 kg/s once the valve is open. <code>START_WT</code> = 100.0 kg and <code>TARGET_WT</code> = 500.0 kg, so the desired final weight is 600.0 kg.
+This first pass waits until the scale reads 600.0 kg to request closure.</p>
 <div class="code-box">mA on the wire  = 4.0 + 16.0 × (weight ÷ 5000)
 At 350.0 kg:      4.0 + 16.0 × 0.070 = 4.0 + 1.12 = 5.12 mA
 Percent of range = (5.12 − 4.0) ÷ 16.0 × 100 = 7.0 %
@@ -1641,7 +1726,23 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
     <tr><td>52 s</td><td>615.0 kg</td><td>5.968</td><td>615.0</td><td>128</td><td>Waits for the valve to prove closed</td><td><code>CLOSED</code></td></tr>
   </tbody>
 </table>
-<p>Notice the last row: the tank ended at 615.0 kg, not 600.0 kg, because solvent kept flowing while the valve stroked closed. That 15 kg is exactly why Chapter 1 adds <code>PRECLOSE_LEAD</code> (an early close). Also notice the 3-second gap in the first two rows: the command went out at 0 s but <code>PV</code> only said <code>OPEN</code> at 3 s. <strong>A command is a request; the <code>PV</code> is the proof.</strong></p>
+<p>The request to open went out at 0 s. The valve reported <code>OPEN</code> at 3 s.
+Closing also takes time. Liquid kept flowing after the request at 600 kg,
+so the tank ended at 615 kg.</p>
+
+<h4 id="trim-close">What does “trim close” mean in <code>S20_TRIM_CLOSE</code>?</h4>
+<p><strong>Study example.</strong> This is the name the engineer gave step 20.
+Here, <strong>trim</strong> means adjusting when filling stops to allow for liquid
+that still arrives as the valve shuts. <strong>Close</strong> is the command.
+This on/off valve has only two commands, <code>OPEN</code> and <code>CLOSE</code>.</p>
+<p><strong>Try it with the same tank.</strong> The simulator allows 15 kg for that
+extra liquid (<code>PRECLOSE_LEAD</code>). With 100 kg in the tank and 500 kg to add,
+the cutoff is <strong>100 + 500 − 15 = 585 kg</strong>. At that reading,
+<code>T20_PRECLOSE</code> lets the sequence enter <code>S20_TRIM_CLOSE</code>.
+The step requests <code>CLOSE</code>. If another 15 kg arrives, the tank finishes at 600 kg.</p>
+<p>Before agitation, <code>T30_SHUT_OK</code> requires reliable <code>CLOSED</code> feedback
+and at least five seconds in step 20. If the valve shuts after two seconds, three seconds
+remain. <a href="#study-4.1">Section 4.1</a> shows the actions and transition tests.</p>
 
 <!-- WORKSHOP 0A (SECTIONS 0.1 - 0.4: 4 DEEP GUIDED LABS 0A1 - 0A4) -->
 <div class="workshop">
@@ -1785,7 +1886,14 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
 <div class="callout">
   <div class="callout-title">Official DeltaV vs. Study Examples (Read This First)</div>
   <ul>
-    <li><strong>Official DeltaV Parameter Names &amp; Flow:</strong> Verified in the <em>Function Block Reference</em> (<em>FBR</em>): Analog Input <code>AI</code> (<code>IO_IN</code>, <code>FIELD_VAL</code>, <code>PV</code>, <code>OUT</code>; PDF pp. 91–97), Analog Output <code>AO</code> (<code>CAS_IN</code>, <code>SP</code>, <code>OUT</code>, <code>BKCAL_OUT</code>, <code>PV</code>, <code>READBACK</code>, <code>IO_OUT</code>; PDF pp. 105–110), <code>PID</code> (<code>IN</code>, <code>PV</code>, <code>CAS_IN</code>, <code>SP</code>, <code>OUT</code>, <code>BKCAL_IN</code>, <code>BKCAL_OUT</code>; PDF pp. 229–230), Device Control <code>DC</code> (<code>CAS_IN_D</code>, <code>SP_D</code>, <code>OUT_D</code>, <code>FV_D</code>, <code>PV_D</code>, <code>IO_IN_1..4</code>, <code>IO_OUT_1..4</code>; PDF pp. 417–419), Condition <code>CND</code> (<code>OUT_D</code> only, zero wired inputs; PDF pp. 413–415), and Action <code>ACT</code> (<code>IN_D</code> only, no outputs; PDF p. 400). Front-door discrete valve parameters <code>CAS_SP</code>, <code>MODE</code>, and <code>PV</code> come from Emerson <em>Course 7016</em> (p. 2-9).</li>
+    <li><strong>Official DeltaV.</strong> The <em>Function Block Reference</em> covers
+      the blocks in the <a href="#block-examples">§0.2 examples</a>. The flow loop uses
+      Analog Input (<code>AI</code>, PDF pp. 91–97), the controller (<code>PID</code>, pp. 229–230)
+      and Analog Output (<code>AO</code>, pp. 105–110). The tank and valve examples use
+      Device Control (<code>DC</code>, pp. 417–419), Condition (<code>CND</code>, pp. 413–415),
+      Calculation/Logic (<code>CALC</code>, pp. 179–181) and Action (<code>ACT</code>, p. 400).
+      The valve module parameters <code>CAS_SP</code>, <code>MODE</code> and <code>PV</code>
+      appear in Emerson <em>Course 7016</em> (p. 2-9).</li>
     <li><strong>Teaching Convention &amp; Study Examples:</strong> Tags <code>FIC_101</code>, <code>FT-101</code>, <code>CM_FEED_XV</code>, and <code>EM_TANK_CHARGE</code> are study examples. Notice how CM-level parameters use <code>CAS_SP</code> and <code>PV</code> without <code>_D</code> (an industry &amp; course convention so CMs have uniform front doors), whereas the function blocks inside them use official DeltaV <code>_D</code> pin names (<code>CAS_IN_D</code>, <code>SP_D</code>, <code>PV_D</code>, <code>OUT_D</code>).</li>
   </ul>
 </div>
@@ -1932,7 +2040,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   <div class="diagram-caption">Figure 0.5: How DeltaV's core parameter names connect across both worlds. Every block names its parameters from inside its own box: inputs on the left, target (<code>SP</code>) vs. reality (<code>PV</code>) in the middle, result (<code>OUT</code>) on the right.</div>
 </div>
 
-<h4>Four Confusion-Breakers (Read These Before Memorizing Any Table)</h4>
+<h4 class="page-break">Four questions about the signals in Figure 0.5</h4>
 
 <ol>
   <li><strong>Why Are There Three Different "Inputs": <code>IO_IN</code> vs. <code>IN</code> vs. <code>CAS_IN</code>?</strong><br/>
@@ -2002,8 +2110,11 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </tbody>
 </table>
 
-<h4>Same Word <code>OUT</code>, Seven Totally Different Jobs (Why Block Type Always Comes First)</h4>
-<p>Section 8.1.3 puts <code>AI1/OUT.CV</code> and <code>AO1/OUT.CV</code> under a microscope with full mA-to-% math. Right now, burn this seven-block comparison into memory so you never misread any <code>OUT</code>:</p>
+<h4 id="block-outputs">What leaves each block in the §0.2 examples?</h4>
+<p>Read the first three rows together with Figure 0.5. <code>AI1</code> reports flow,
+<code>PID1</code> calculates a demand and <code>AO1</code> sends the signal to the valve.
+All three use <code>OUT</code>. The remaining rows show different jobs in the tank charge.
+Look for the block that writes a command without an output pin.</p>
 <table>
   <thead>
     <tr>
@@ -2015,13 +2126,13 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
     </tr>
   </thead>
   <tbody>
-    <tr><td><strong><code>AI</code></strong> (Analog Input)</td><td><code>IO_IN</code> (4–20 mA channel)</td><td>Finished <strong>process measurement</strong> ready for control/HMI (tracks <code>PV</code> in <code>Auto</code>, frozen/typed in <code>Man</code>)</td><td>Field to Strategy<br/>(<code>OUT_SCALE</code>: kg)</td><td><code>AI1/OUT.CV = 350.0</code><br/>("tank weighs 350 kg")</td></tr>
-    <tr><td><strong><code>PID</code></strong></td><td><code>IN</code> (<code>PV</code>) + <code>SP</code> (or <code>CAS_IN</code>)</td><td>Calculated <strong>throttle/valve demand</strong> to drive error (<code>SP − PV</code>) to zero</td><td>Strategy to Valve/Slave<br/>(<code>OUT_SCALE</code>: %)</td><td><code>PID1/OUT.CV = 58.0</code><br/>("open control valve 58%")</td></tr>
-    <tr><td><strong><code>AO</code></strong> (Analog Output)</td><td><code>CAS_IN</code> (or operator <code>SP</code>)</td><td>Final conditioned <strong>electrical command</strong> sent to <code>IO_OUT</code> (note: <code>AO1/PV</code> is readback feedback, <em>not</em> setpoint!)</td><td>Strategy to Field I/O<br/>(<code>XD_SCALE</code>: % of 4–20 mA)</td><td><code>AO1/OUT.CV = 25.0</code><br/>("drive 8.0 mA out")</td></tr>
+    <tr><td><strong><code>AI</code></strong> (Analog Input)</td><td><code>IO_IN</code> (4–20 mA channel)</td><td>Finished <strong>process measurement</strong> ready for control/HMI (tracks <code>PV</code> in <code>Auto</code>, frozen/typed in <code>Man</code>)</td><td>Field to Strategy<br/>(<code>OUT_SCALE</code> in kg/min)</td><td><code>AI1/OUT.CV = 100.0</code><br/>100 kg/min</td></tr>
+    <tr><td><strong><code>PID</code></strong> (Controller)</td><td><code>IN</code> (<code>PV</code>) + <code>SP</code> (or <code>CAS_IN</code>)</td><td>Calculated <strong>throttle/valve demand</strong> to drive error (<code>SP − PV</code>) to zero</td><td>Strategy to Valve/Slave<br/>(<code>OUT_SCALE</code>: %)</td><td><code>PID1/OUT.CV = 58.0</code><br/>58% demand</td></tr>
+    <tr><td><strong><code>AO</code></strong> (Analog Output)</td><td><code>CAS_IN</code> (or operator <code>SP</code>)</td><td>Final conditioned <strong>electrical command</strong> sent to <code>IO_OUT</code> (note: <code>AO1/PV</code> is readback feedback, <em>not</em> setpoint!)</td><td>Strategy to Field I/O<br/>(<code>XD_SCALE</code>: % of 4–20 mA)</td><td><code>AO1/OUT.CV = 58.0</code><br/>13.28 mA on this channel</td></tr>
     <tr><td><strong><code>DC</code></strong> (Device Control)</td><td><code>CAS_IN_D</code> (or <code>SP_D</code>) + <code>IO_IN_1..4</code></td><td>Commanded discrete state (<strong><code>OUT_D</code></strong>) energizing <code>IO_OUT_1..4</code> solenoids/motor starters</td><td>Strategy to Field DO<br/>(Named Set)</td><td><code>DC1/OUT_D = OPEN</code><br/>("energize solenoid")</td></tr>
-    <tr><td><strong><code>CND</code></strong> (Condition)</td><td>Zero pins! Evaluates its text expression</td><td>Single <strong>Yes/No answer</strong> (<strong><code>OUT_D</code></strong>) after optional <code>TIME_DURATION</code> debounce</td><td>Answer to FBD pin<br/>(<code>0</code> False / <code>1</code> True)</td><td><code>CND1/OUT_D = 1</code><br/>("permissive passed")</td></tr>
-    <tr><td><strong><code>CALC</code></strong> (Calculation)</td><td><code>IN1..INn</code> pins + text math/logic</td><td>Whatever you assigned to <strong><code>OUT1..OUTn</code></strong> (status defaults to <code>128</code> unless you copy <code>.ST</code>!)</td><td>Computed result<br/>(any units you pick)</td><td><code>CALC1/OUT1.CV = 250.0</code><br/>("250 kg left to add")</td></tr>
-    <tr><td><strong><code>ACT</code></strong> (Action)</td><td><strong><code>IN_D</code></strong> trigger pin only</td><td><strong>Has NO <code>OUT</code> pin at all!</strong> (<em>FBR</em> p. 400). Runs its text and writes via <code>:=</code> to external targets</td><td>Side-effect write<br/>(no output wire)</td><td>Writes <code>'//CM_FEED_XV/...'</code> when <code>IN_D = 1</code></td></tr>
+    <tr><td><strong><code>CND</code></strong> (Condition)</td><td>No input pins. Evaluates its expression.</td><td>Single <strong>Yes/No answer</strong> (<strong><code>OUT_D</code></strong>) after optional <code>TIME_DURATION</code> debounce</td><td>Answer to FBD pin<br/>(<code>0</code> False / <code>1</code> True)</td><td><code>CND1/OUT_D = 1</code><br/>("permissive passed")</td></tr>
+    <tr><td><strong><code>CALC</code></strong> (Calculation/Logic)</td><td><code>IN1..INn</code> pins + text math/logic</td><td>Whatever you assigned to <strong><code>OUT1..OUTn</code></strong> (status defaults to <code>128</code> unless you copy <code>.ST</code>!)</td><td>Computed result<br/>(any units you pick)</td><td><code>CALC1/OUT1.CV = 250.0</code><br/>("250 kg left to add")</td></tr>
+    <tr><td><strong><code>ACT</code></strong> (Action)</td><td><code>IN_D</code> trigger</td><td><strong>No output pin.</strong> The action writes directly to a parameter (<em>FBR</em> p. 400).</td><td>Writes a command</td><td><code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code></td></tr>
   </tbody>
 </table>
 <p><strong>Golden 0.5 Checklist:</strong> Before you act on any parameter path, ask three questions: <em>(1) Which block am I standing inside? (2) Is this parameter asking for what is wanted (<code>SP</code> / <code>CAS_IN</code>), what is actually happening (<code>PV</code>), or what the block is pushing out next (<code>OUT</code>)? (3) Which direction is it moving—into control logic or out to field hardware?</em></p>
@@ -2248,7 +2359,10 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
 
 <!-- ===================== 0.7 MODES ===================== -->
 <h3 class="page-break" id="study-0.7">0.7 Modes: <code>.TARGET</code> (What Was Asked) vs. <code>.ACTUAL</code> (What Is Really Happening)</h3>
-<p>Every function block has a <code>MODE</code> parameter that answers "<em>who is in charge of this block right now?</em>" The <em>Function Block Reference</em> (pp. 27–31) gives <code>MODE</code> four fields:</p>
+<p>On blocks such as <code>AI1</code>, <code>PID1</code>, <code>AO1</code> and <code>DC1</code>,
+<code>MODE</code> tells you who is in control. Other examples in §0.2, including
+<code>CND</code>, <code>CALC</code> and <code>ACT</code>, have no selectable operating mode.
+The <em>Function Block Reference</em> (pp. 27–31) describes four fields of <code>MODE</code>.</p>
 <table>
   <thead>
     <tr>
@@ -2293,6 +2407,11 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   <li><strong>The SFC only does the work of its <em>active</em> step.</strong> Each scan it runs that step's actions and checks the transition below it. When the transition is TRUE, the next step becomes active.</li>
 </ul>
 <p>How often an action runs depends on its <strong>qualifier</strong> (<em>Configuration</em>, pp. 86–87): an <code>N</code> (Non-Stored) assignment is made <em>on each scan while the step is active</em> and the destination keeps that value after the step ends; a <code>P</code> (Pulse) action runs once when the step becomes active.</p>
+<p><strong>Which example am I reading?</strong> This table repeats the first pass in §0.4.
+It uses a single OPEN request and waits for 600 kg. In the simulator,
+<code>S10_CHARGE_OPEN</code> repeats OPEN while active and
+<a href="#trim-close"><code>S20_TRIM_CLOSE</code></a> requests closure at 585 kg
+with the example settings.</p>
 
 <table>
   <thead>
@@ -2488,7 +2607,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
     </table>
 
     <div class="workshop-takeaway">
-      <strong>Chapter 0 Lab Mastery Sign-Off:</strong> You have now verified every Chapter 0 building block hands-on in Visual Explorer (<code>12</code> guided labs across <code>Workshops 0A, 0B & 0C</code>). Next, complete the 10-Problem Practice Set below and Expression Forge drills <code>d21</code>, <code>b23</code>, and <code>x19</code>!
+      <strong>Chapter 0 Lab Mastery Sign-Off:</strong> You have now practiced reading diagrams and tracing signals in Visual Explorer (<code>12</code> guided labs across <code>Workshops 0A, 0B & 0C</code>). Next, complete the 10-Problem Practice Set below and Expression Forge drills <code>d21</code>, <code>b23</code>, and <code>x19</code>!
     </div>
   </div>
 </div>
@@ -2956,7 +3075,8 @@ AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
       <td><strong>6</strong></td>
       <td><strong>Field Back to Child CM</strong><br/><code>CM_FEED_XV</code><br/>(Limit Switch Proof)</td>
       <td><strong>1. Field switch into I/O card:</strong> Reaching the open stop closes the valve's physical open limit switch, sending a signal into the Discrete Input (DI) I/O card channel.<br/><strong>2. Inside <code>DC1</code>:</strong> <code>DC1</code> reads that DI channel into <code>DC1/FV_D</code> (Field Value) and publishes confirmed position on <code>DC1/PV_D</code> (<code>'vlvnc-pv:OPEN'</code>).<br/><strong>3. Real FBD wire to CM output:</strong> A real wire connects <code>DC1/PV_D</code> out to the CM-level output box <code>CM_FEED_XV/PV</code>.</td>
-      <td><code>EM_TANK_CHARGE</code> reads that physical proof back with <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code> (and after closing in <code>S20_TRIM_CLOSE</code>, verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>).</td>
+      <td><code>EM_TANK_CHARGE</code> reads that physical proof back with <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:OPEN'</code> (and after the early close request in
+        <a href="#trim-close"><code>S20_TRIM_CLOSE</code></a>, verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>).</td>
     </tr>
     <tr>
       <td><strong>7</strong></td>
@@ -3589,7 +3709,7 @@ AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
         </tr>
         <tr>
           <td><strong>3. Mid-Stroke / Actively Executing</strong></td>
-          <td><code>A_COMMAND = 'Undefined'</code><br/><code>A_TARGET = 'CHARGE'</code><br/><strong><code>A_PV</code> stays <code>'Idle'</code></strong> while S10/S20 fill &amp; trim!</td>
+          <td><code>A_COMMAND = 'Undefined'</code><br/><code>A_TARGET = 'CHARGE'</code><br/><strong><code>A_PV</code> stays <code>'Idle'</code></strong> while S10 fills and S20 requests closure.</td>
           <td>Valves traveling (<code>t = 1.5 s</code>): feedback cells do not yet match <code>ROUTE_TANK_A</code>, so <strong><code>A_PV = 'Not Aligned / In Transit'</code></strong> while <code>CND_ALIGN_ALM</code> timer counts (<code>&lt; 8 s</code>).</td>
           <td><code>A_PV</code> reflects active/confirmed PCSD state per plant template while continuous <code>MONITOR</code> (<code>SENTINEL_MONITOR</code> + <code>HOLD_MONITOR</code>) guards every scan.</td>
         </tr>
@@ -3912,7 +4032,10 @@ AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</c
 <!-- END_HARDCORE_DEEPDIVE_v72 -->
 
 <h3 id="study-2.1">2.1 Clearing Up the Biggest Point of Confusion: Most of an EM Does NOT Step!</h3>
-<p>When engineers first read descriptions of an Equipment Module—<em>"In Step 10 open the valve, in Step 20 trim and close, in Step 30 start the agitator"</em>—it sounds as if the entire Equipment Module is a sequence of SFC steps. <strong>It is not.</strong></p>
+<p>The tank sequence is easy to describe. Step 10 opens the feed valve. Step 20
+<a href="#trim-close">requests closure early</a> and waits for the valve to shut
+and the weight to settle. Step 30 starts the agitator. Which parts of the Equipment
+Module keep running while a step waits?</p>
 <p><strong>Official DeltaV vs. AI Mental Model:</strong> In <em>Official DeltaV</em>, you choose <strong>1 Algorithm</strong> when creating an EM (Section 2.2). To help you read any unfamiliar EM fast without getting overwhelmed, we use an <em>AI Mental Model</em> that divides the work inside an EM into <strong>4 cooperating jobs ("Patterns")</strong>—and <strong>only Pattern 1 steps through time</strong>. Patterns 2, 3, and 4 have zero steps; they run continuously on every single Scan like permanent hardwiring:</p>
 
 <table class="ch4-tbl">
@@ -6178,8 +6301,11 @@ AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</c
   </tbody>
 </table>
 
-<h4 id="study-3.1.2">3.1.2 Complete 6-Block Official Mode Matrix &amp; 4-Tier Override Priority (<em>FBR</em> pp. 30–35, 92, 105, 185, 228, 427)</h4>
-<p>When you open an unfamiliar sheet containing analog and discrete blocks side by side, use this <strong>Official DeltaV</strong> block-by-block matrix to know immediately which operating modes each block permits, how it reacts to a dead sensor or downstream override, and the exact character-for-character Structured Text syntax to write and test it:</p>
+<h4 id="study-3.1.2">3.1.2 Operating modes by block type and four levels of override priority
+  (<em>FBR</em> pp. 30–35, 92, 105, 185, 228, 427)</h4>
+<p>Use this table to compare blocks that have operating modes. Find the block type,
+check which modes you can request and see what can override the request.
+The last row groups two blocks used with multiple controllers or valves.</p>
 <table class="ch4-tbl">
   <thead>
     <tr>
@@ -8360,7 +8486,7 @@ END_IF;</code></pre>
   </tbody>
 </table>
 
-<h3>4.1 Sheet 1 — Pattern 1 (<em>AI Mental Model</em>): <code>COMMAND_00001 (CHARGE)</code> SFC Window</h3>
+<h3 id="study-4.1">4.1 Sheet 1 — Pattern 1 (<em>AI Mental Model</em>): <code>COMMAND_00001 (CHARGE)</code> SFC Window</h3>
 <div class="diagram-box">
   <svg viewBox="0 0 690 292" width="100%" height="276" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -8425,15 +8551,26 @@ END_IF;</code></pre>
   <ol style="margin:4px 0 0;">
     <li><strong><code>S0_IDLE</code> (Double-Bordered Initial Step):</strong> The EM sits safely parked here waiting for a charge. On the <em>very first scan</em> (<code>[P]</code> Pulse), it executes <code>'//CM_FEED_XV/DC1/MODE.TARGET' := CAS;</code> so the feed valve's <code>DC1</code> block accepts upstream EM commands. On <em>every active scan</em> (<code>[N]</code> Non-stored), it executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> and <code>'//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:STOP';</code>. Below it sits Transition <code>T10_START_OK</code>, testing: <code>'^/PERM_READY.CV' = TRUE</code>.</li>
     <li><strong><code>S10_CHARGE_OPEN</code> (The Active Fill):</strong> The instant <code>T10_START_OK</code> evaluates <code>TRUE</code>, the SFC deactivates <code>S0_IDLE</code> and activates <code>S10_CHARGE_OPEN</code>. On <strong>Scan 1 ONLY (<code>[P]</code>)</strong>, it executes <code>'^/START_WT.CV' := '//CM_TANK_WT/AI1/OUT.CV';</code> (the "Golden Tare"—if an engineer mistakenly chose <code>[N]</code>, <code>'^/START_WT.CV'</code> would overwrite itself with live tank weight on every scan and net delivered weight would stay <code>0.0 kg</code> forever!). In parallel on every active scan, its <code>[N]</code> action executes <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:OPEN';</code>. The SFC stays in <code>S10_CHARGE_OPEN</code> until Main FBD block <code>#6 CND3</code> satisfies Transition <code>T20_PRECLOSE</code>: <code>'^/CUTOFF_REACHED.CV' = TRUE</code>.</li>
-    <li><strong><code>S20_TRIM_CLOSE</code> (Close &amp; Prove Physically Shut + Settle):</strong> Executes <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> (mandatory because <code>S10</code>'s <code>[N]</code> assignment retained <code>'vlvnc-sp:OPEN'</code> in memory!). Because a pneumatic block valve takes 1–3 seconds to stroke shut and 15.0 kg of falling pipe tail needs 5 seconds to settle on the load cells, Transition <code>T30_SHUT_OK</code> requires <em>both</em> physical closed limit-switch proof and elapsed step time: <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>.</li>
+    <li><strong><code>S20_TRIM_CLOSE</code> (request closure and allow time to settle).</strong>
+      The <a href="#trim-close">trim close example in §0.4</a> allows for 15 kg still to arrive.
+      Each active scan, the step replaces the earlier OPEN request with
+      <code>[N] '//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code>.
+      The timer starts when the step begins. Transition <code>T30_SHUT_OK</code> checks
+      for both confirmed closure and five seconds in the step with
+      <code>('^/VALVE_SHUT_OK.CV' = TRUE) AND ('S20_TRIM_CLOSE/TIME.CV' &gt;= 5)</code>.</li>
     <li><strong><code>S30_AGITATE</code> &amp; the Official SFC Termination Condition (<code>═╧═</code>):</strong> Entering <code>S30_AGITATE</code> executes <code>[N] '//CM_AGIT_MTR/CAS_SP.CV' := 'mtr2-sp:START';</code>. Notice the green crossbar right above the Termination bar (<code>═╧═</code>): in Official DeltaV Control Studio (<code>All SFC Items Palette</code>, <em>Course 7009-8</em> p. 15; <em>Course 7016-8</em> pp. 178, 224), <strong>every Termination element carries its own boolean Termination Condition expression</strong> (inspected by double-clicking the Termination symbol in <code>Diagram View</code>). Here that Termination Condition tests <code>'//CM_AGIT_MTR/PV.CV' = 'mtr2-pv:RUNNING'</code>. Only when the motor starter's auxiliary run contact confirms <code>'mtr2-pv:RUNNING'</code> does the SFC cross <code>═╧═</code> into <code>COMPLETED</code>—at which instant DeltaV's built-in Command-Driven EM engine automatically copies the active command into <code>'^/A_PV.CV'</code> (changing it from <code>'em_charge:Idle'</code> to <code>'em_charge:CHARGE'</code>, <em>Course 7016</em> p. 129) to release the waiting Unit Phase upstairs!</li>
   </ol>
 </div>
 
 <div class="callout">
-  <div class="callout-title">Real-Plant Fork in S20: Single 2-State Block Valve vs. 2-Stage Bulk/Dribble Valve Assembly</div>
+  <div class="callout-title">Does “trim close” mean reducing the flow first?</div>
   <ul>
-    <li><strong>Single 2-State Block Valve (<code>CM_FEED_XV</code>: <code>'vlvnc-sp:CLOSE'</code> / <code>'vlvnc-sp:OPEN'</code>):</strong> You cannot throttle flow in <code>S20_TRIM_CLOSE</code>! Therefore <code>T20_PRECLOSE</code> commands <code>'//CM_FEED_XV/CAS_SP.CV' := 'vlvnc-sp:CLOSE';</code> early by <code>'^/PRECLOSE_LEAD.CV'</code> (<code>15.0 kg</code>) to catch in-flight liquid, and <code>S20_TRIM_CLOSE</code> verifies <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code> plus <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> before agitation.</li>
+    <li><strong>Single on/off valve in this example.</strong> No. The adjustment is the
+      timing. <code>CND3</code> checks the remaining weight against the early cutoff
+      allowance (<code>'^/PRECLOSE_LEAD.CV'</code>). With 15 kg left,
+      <code>T20_PRECLOSE</code> tests <code>'^/CUTOFF_REACHED.CV' = TRUE</code>.
+      The <code>S20_TRIM_CLOSE</code> action sends the full CLOSE request to
+      <code>CM_FEED_XV</code>. There is no part-open command.</li>
     <li><strong>Two-Stage Bulk + Dribble Valve Assembly (3-State Named Set <code>'EM-vlvnc-2stage'</code> on <code>DC1</code> via <code>CFM_ACT1_TIME</code> / <code>CFM_ACT2_TIME</code>):</strong> <code>S10</code> commands <code>Bulk</code> (both solenoids open), transitions at <code>Dribble_Lead</code> (e.g., <code>50.0 kg</code> remaining) to command <code>Dribble</code> (small trim solenoid only) for slow precision topping, and closes completely at a tiny <code>1.0–2.0 kg</code> <code>Preclose_Lead</code>.</li>
   </ul>
 </div>
@@ -23585,8 +23722,11 @@ AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
 <!-- =====================================================================
      FUNCTION BLOCK DEEP-DIVE FIELD GUIDE (ALL ACTIVE BLOCKS)
      ===================================================================== -->
-<h2 id="ch-field-guide" class="page-break">Field Guide: Function Block Deep-Dive — All Active Plant Blocks &amp; Syntax Matrix</h2>
-<p>Use this field guide to trace one input, its calculation and the resulting output. The page references point to the Function Block Reference. Check the version and configuration of the example before applying a rule to another module.</p>
+<h2 id="ch-field-guide" class="page-break">Field Guide: Function Block Examples and Syntax Matrix</h2>
+<p>The first table covers blocks used in the tank charge example. For the flow controller
+(<code>PID</code>), analog output (<code>AO</code>) and other examples, see
+<a href="#fb-7">FB-7</a>. Page numbers refer to the <em>Function Block Reference</em>.
+Check the version and configuration before applying a rule to another module.</p>
 
 <table class="ch4-tbl">
   <thead>
@@ -23755,7 +23895,7 @@ AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </li>
 </ul>
 
-<h3>FB-7. Additional Plant Blocks Covered in Chapters 8–15 (<code>PID</code>, <code>AO</code>, <code>SPLTR</code>, <code>CTLSL</code>, <code>ISEL</code>, <code>RET</code>, <code>AT</code>, <code>EDC</code>, <code>DCC</code>, <code>INT</code>, <code>RTO</code>, <code>BG</code> &amp; <code>LL</code>)</h3>
+<h3 id="fb-7">FB-7. Additional Plant Blocks Covered in Chapters 8–15 (<code>PID</code>, <code>AO</code>, <code>SPLTR</code>, <code>CTLSL</code>, <code>ISEL</code>, <code>RET</code>, <code>AT</code>, <code>EDC</code>, <code>DCC</code>, <code>INT</code>, <code>RTO</code>, <code>BG</code> &amp; <code>LL</code>)</h3>
 <p>Every block below includes its exact official pins, selectable modes, and one complete character-for-character Control Studio expression or configuration check:</p>
 <table class="ch4-tbl">
   <thead>
@@ -24342,7 +24482,8 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
     <tr>
       <td><strong>9. <code>t = 136.000 s</code></strong><br/>Preclose Inflight Cutoff &amp; <code>3401</code> Sample Prompt<br/>(<em>Ch. 1, 4, 15</em>)</td>
       <td>Gross hits <code>1,735.0 kg</code> (<code>NET_WT = 485.0 kg = 500.0 - 15.0 kg</code> preclose lead). <code>CM_FEED_XV</code> drives <code>CLOSE</code> while <code>15.0 kg</code> of in-flight pipe liquid drains into tank, settling at <code>1,750.2 kg</code> (<code>500.2 kg</code> net).</td>
-      <td><code>CND3</code> fires <code>T10_PRECLOSE</code> into <code>S20_TRIM_CLOSE</code> (clearing any Stored <code>[S]</code> action via <code>'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;</code>) and holds for <code>S20/TIME.CV &gt;= 5.0 s</code> settle timer while proving physical <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>.</td>
+      <td><code>CND3</code> satisfies <code>T20_PRECLOSE</code> for
+        <a href="#trim-close"><code>S20_TRIM_CLOSE</code></a> (clearing any Stored <code>[S]</code> action via <code>'S10_CHARGE_OPEN/A2/ACTIVE.CV' := FALSE;</code>) and holds for <code>'S20_TRIM_CLOSE/TIME.CV' &gt;= 5</code> while proving physical <code>'//CM_FEED_XV/PV.CV' = 'vlvnc-pv:CLOSED'</code>.</td>
       <td>Phase posts <code>'^/REQUEST.CV' := 3401;</code> (&ldquo;Confirm sight-glass level OK?&rdquo;) and waits on <strong><code>('^/REQUEST.CV' = 0) AND ('^/PROMPT_BOOL.CV' = 1)</code></strong> so Scan-1 stale RAM can never skip the operator popup!</td>
     </tr>
     <tr>
@@ -24557,7 +24698,10 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
     <div class="sg-nav-grp" data-navch="ch13" data-search="ch. 13 multistate edc1 (cmd_d=+10, failure_state 0-18), dcc1 & at1 priority ws 13a-13c (12 labs)"><a class="sg-nav-ch" href="#ch13">Ch. 13 · Multistate EDC1 (CMD_D=+10, FAILURE_STATE 0-18), DCC1 & AT1 Priority</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch13-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-15a1">🎓 WS 13A-13C</a><a class="sg-nav-chip ve" href="index.html?dd=13" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch14" data-search="ch. 14 totalizer em, int1 calculus (time_unit1 & pct_incl), rto1 & ll1 ff_val ws 14a-14c (12 labs)"><a class="sg-nav-ch" href="#ch14">Ch. 14 · TOTALIZER EM, INT1 Calculus (TIME_UNIT1 & PCT_INCL), RTO1 & LL1 FF_VAL</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch14-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-16a1">🎓 WS 14A-14C</a><a class="sg-nav-chip ve" href="index.html?dd=14" target="_blank">⚡ Sim</a></div></div>
     <div class="sg-nav-grp" data-navch="ch15" data-search="ch. 15 multi-unit 40nn/42nn arbitration, 52nn/55nn sync, 34nn prompts & logevent ws 15a-15c (12 labs)"><a class="sg-nav-ch" href="#ch15">Ch. 15 · Multi-Unit 40nn/42nn Arbitration, 52nn/55nn Sync, 34nn Prompts & LOGEVENT</a><div class="sg-nav-subrow"><a class="sg-nav-chip dd" href="#study-ch15-deep">🔬 Deep-Dive</a><a class="sg-nav-chip ws" href="#lab-17a1">🎓 WS 15A-15C</a><a class="sg-nav-chip ve" href="index.html?dd=15" target="_blank">⚡ Sim</a></div></div>
-    <div class="sg-nav-grp" data-navch="ch-field-guide" data-search="field guide function block pinout deep-dive — all active plant blocks &amp; syntax matrix"><a class="sg-nav-ch" href="#ch-field-guide">Field Guide · Function Block Pinout Deep-Dive — All Active Plant Blocks &amp; Syntax Matrix</a></div>
+    <div class="sg-nav-grp" data-navch="ch-field-guide"
+         data-search="field guide function block pinout examples and syntax matrix">
+      <a class="sg-nav-ch" href="#ch-field-guide">Field Guide · Function Block Examples and Syntax Matrix</a>
+    </div>
     <div class="sg-nav-grp" data-navch="app-a" data-search="appendix a complete plain-english native deltav master dictionary"><a class="sg-nav-ch" href="#app-a">Appendix A · Complete Plain-English Native DeltaV Master Dictionary</a></div>
     <div class="sg-nav-grp" data-navch="app-b" data-search="appendix b control studio 16-chapter mastery check &amp; worked answers"><a class="sg-nav-ch" href="#app-b">Appendix B · Control Studio 16-Chapter Mastery Check &amp; Worked Answers</a></div>
     <div class="sg-nav-grp" data-navch="app-c" data-search="appendix c downward boundary reference — how cms connect to modern deltav field i/o"><a class="sg-nav-ch" href="#app-c">Appendix C · Downward Boundary Reference — How CMs Connect to Modern DeltaV Field I/O</a></div>
