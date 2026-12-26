@@ -2113,6 +2113,7 @@
 /* END_V77_MATH_COACH_CSS */
 </style>
 <link rel="stylesheet" href="src/assets/css/workshop.css">
+<link rel="stylesheet" href="src/assets/css/waste-practice.css">
 </head>
 <body>
 
@@ -3822,6 +3823,12 @@ function computeCascadeDerived() {
 }
 
 function computePwNeutDerived() {
+  return evaluatePwNeut(state);
+}
+
+// The live simulator remembers the last command. Practice evaluates disposable
+// copies here so a comparison cannot change the running unit or lab checks.
+function evaluatePwNeut(state) {
   // Real plant tuning parameters from IMG_1122 & IMG_1123 (3WT-0001-NEUT):
   // TP001=50% (EQ start min), TP002=80% (Neut target), TP003=8.0 pH (SP),
   // TP004=20% (Neut min disch), TP005=0.7 (Stable pH ROC), TP006=15% (EQ stop min)
@@ -22047,5 +22054,7 @@ window.addEventListener("keydown", function(e) {
 
 </script>
 <script src="src/assets/js/waste-tour.js"></script>
+<script src="src/assets/js/waste-cases.js"></script>
+<script src="src/assets/js/waste-practice.js"></script>
 </body>
 </html>

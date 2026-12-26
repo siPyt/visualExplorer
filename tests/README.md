@@ -14,6 +14,11 @@ at 390 and 1366 pixels including wrong choices, retry, switching stages and isol
 from workshop scores. Use `node --test --test-concurrency=1 tests/*.test.cjs` to
 avoid competing headless browsers on a busy PC.
 
+`waste-practice.test.cjs` checks all 27 cases and 81 alternative snapshots
+against the simulator, including exact boundary values. It exercises the
+Chapter 11 link, phone and desktop layouts, hints, retry, worked answers,
+resume, disabled storage, spaced review and isolation from lab credit.
+
 If an action changes, update its observation in `src/assets/js/lab-lessons.js`.
 The question is first, followed by one observation per action in order. Run
 `.\build-pdf.ps1 -GuideOnly` with Node 24 and Chrome or Edge. Check the first and last

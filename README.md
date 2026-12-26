@@ -11,6 +11,24 @@ Explain which test failed in each case and why the valve went back to recirculat
 **Reset stage** repeats a comparison. **Review gaps** revisits unanswered or missed
 questions. The walkthrough remembers results in this browser separately from lab checks.
 
+### Can you explain the result without the walkthrough?
+
+Open [Find the cause](index.html?tour=waste&practice=1) from the walkthrough or
+Chapter 11. Each round has three cases. Read the original values, predict which
+single change will meet the goal and pick that change. Compare the two columns.
+Say why the equipment responded that way before choosing an explanation.
+If you get stuck, **Show me where to look** points to the relevant readings.
+
+At the end, try the prompts aloud with the table out of sight. Open **Compare
+your explanation** to check your reasoning. **Retry with new readings** revisits
+topics you missed or needed help with. Each topic has three versions. Independent
+answers schedule review after 1, 3, 7, 14 and 30 days. Early repeats keep the
+same due date. Return here to resume the round or start the next review.
+
+The practice diagram uses copies of the simulator inputs. The highlighted lines
+show the commanded routes. The snapshots are training examples and cannot
+establish actual flow, permissions or restart conditions at a site.
+
 Use the [Chapter 11 map](DeltaV_Study_Guide.html#waste-map) and the
 [13 guided labs](DeltaV_Study_Guide.html#lab-12a1) to trace the controls inside the unit.
 Open the [Study Guide PDF](DeltaV_Study_Guide.pdf) and expand its bookmarks to jump to a

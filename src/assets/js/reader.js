@@ -68,7 +68,8 @@
     check.type = "checkbox";
     check.dataset.sgread = i;
     read.append(check, " Mark chapter read");
-    if (i === 11) actions.append(link(waste, "Walk through a waste batch"));
+    if (i === 11) actions.append(link(waste, "Walk through a waste batch"),
+      link(waste + "&practice=1", "Find the cause · 3 practice cases"));
     actions.append(next, link("predict.html?ch=" + i, "Predict a result"), read);
     chapter.after(actions);
   }

@@ -122,6 +122,7 @@
       <button id="tour-close" aria-label="Close walkthrough">✕</button>
     </div>
     <select id="tour-stage" aria-label="Waste treatment stage"></select>
+    <button id="tour-practice" aria-haspopup="dialog">Find the cause · 3 practice cases</button>
     <div id="tour-content"></div>
     <div class="tour-nav">
       <button id="tour-prev">Previous</button>
@@ -131,6 +132,7 @@
     <p id="tour-storage" role="status"></p>
     <details id="tour-more">
       <summary>All 13 waste labs and further practice</summary>
+      <button id="tour-challenge" aria-haspopup="dialog">Find the cause with fresh readings</button>
       <div id="tour-labs"></div>
       <a href="predict.html?ch=11">Predict changes to this batch</a>
       <a href="ph-control.html?lesson=2">Compare mixing delays</a>
@@ -259,6 +261,7 @@
   }
 
   label("stage").onchange = event => load(Number(event.target.value));
+  label("challenge").onclick = () => label("practice").click();
   label("again").onclick = () => load(index);
   label("prev").onclick = () => load(index - 1);
   label("next").onclick = () => {

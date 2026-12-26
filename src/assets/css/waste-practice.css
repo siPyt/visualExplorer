@@ -1,0 +1,84 @@
+#wasteTour #tour-practice {
+  width: 100%;
+  margin: 7px 0 3px;
+  color: #99f6e4;
+  background: #0e4146;
+  border-color: #258987;
+}
+html:has(#waste-practice:modal), body:has(#waste-practice:modal) { overflow: hidden; }
+#waste-practice {
+  background: #102035;
+  color: #f1f5f9;
+  margin: auto;
+  width: min(980px, 96vw);
+  max-width: 100vw;
+  max-height: 94dvh;
+  border-radius: 16px;
+  border: 1px solid #446079;
+  padding: 20px 26px;
+  font: 15px/1.45 "Segoe UI", sans-serif;
+  overscroll-behavior: contain;
+  scrollbar-color: #526782 #102035;
+}
+#waste-practice::backdrop { background: #040c18db; }
+#waste-practice :is(a, button):focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px; }
+#waste-practice :is(h2, .wp-task):focus { outline: none; }
+#waste-practice h2 { font-size: 24px; font-weight: 650; }
+#waste-practice h3 { font-size: 21px; line-height: 1.25; margin-top: 6px; }
+#waste-practice p { margin: 14px 0; color: #d7e2f0; }
+#waste-practice a { color: #93dbff; font-size: 14px; text-underline-offset: 3px; }
+#waste-practice button {
+  color: #fafcff;
+  font: 600 15px/1.35 "Segoe UI", sans-serif;
+  background: #213852;
+  border: 1px solid #516d89;
+  border-radius: 8px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+#waste-practice .wp-primary { background: #99f6e4; color: #062e30; border-color: transparent; }
+#waste-practice button.wp-link { border-color: transparent; background: none; color: #8cd9ff; padding-left: 0; }
+#waste-practice button:hover { color: white; background: #175b76; border-color: #7dd3fc; }
+#waste-practice footer { margin-top: 14px; font-size: 12px; color: #b2c4d9; }
+.wp-head, .wp-grid { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.wp-head { border-bottom: 1px solid #3d5269; margin-bottom: 17px; padding-bottom: 14px; }
+.wp-step { color: #75f0d5; font-size: 13px; font-weight: bold; }
+.wp-grid { display: grid; grid-template-columns: 1.06fr 1fr; gap: 28px; align-items: start; }
+.wp-board { background: #071628; border-radius: 10px; padding: 12px 14px; }
+#waste-practice .wp-board h3 { font-size: 14px; margin: 0; color: #adddff; }
+.wp-map { width: 100%; margin: 5px 0; display: block; fill: #f3f8ff; }
+.wp-map text { text-anchor: middle; font-size: 12px; font-weight: 600; }
+.wp-board table { width: 100%; font-size: 13px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wp-board :is(th, td) { padding: 6px 2px; text-align: right; border-top: 1px solid #294157; }
+.wp-board th { color: #c1d4e9; font-weight: 500; }
+.wp-board th:first-child { text-align: left; }
+.wp-board td { font-weight: 600; }
+.wp-board .wp-change td:last-child, .wp-board small { color: #fcd683; }
+.wp-board small { display: block; text-align: right; font-size: 12px; margin-top: 4px; }
+.wp-task { scroll-margin-block: 14px; padding: 8px 0; }
+.wp-task button { display: block; width: 100%; margin: 10px 0; text-align: left; }
+.wp-tip, .wp-miss, .wp-tested { padding: 10px 12px; background: #0a3342; border-radius: 6px; }
+#waste-practice .wp-tested { margin-top: 0; }
+.wp-miss { background: #562c24; }
+.wp-review { max-width: 660px; margin: 0 auto; }
+.wp-review div { border-top: 1px solid #395069; padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; }
+.wp-review span { grid-column: 1 / -1; font-size: 14px; color: #c4d7ec; }
+.wp-review details { grid-column: 1 / -1; }
+.wp-review summary { color: #99f6e4; cursor: pointer; font-weight: 600; font-size: 14px; }
+.wp-review summary:focus-visible { outline: 2px solid #7dd3fc; }
+.wp-review button { margin-right: 12px; margin-bottom: 10px; }
+@media (max-width: 840px) {
+  #waste-practice { padding: 12px; width: min(100%, 600px); max-height: 100dvh; border-radius: 0; }
+  .wp-head { margin-bottom: 10px; padding-bottom: 8px; gap: 8px; }
+  .wp-head button { font-size: 13px; }
+  #waste-practice h2, #waste-practice h3 { font-size: 18px; }
+  .wp-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wp-step { font-size: 12px; }
+  .wp-board { padding: 9px; }
+  .wp-map { max-width: 320px; margin: 0 auto; }
+  .wp-board :is(th, td) { padding: 3px 1px; font-size: 12px; }
+  .wp-task { padding: 0; }
+  .wp-task button { margin: 7px 0; }
+  #waste-practice p { margin: 8px 0; font-size: 14px; }
+  .wp-review > a { display: block; }
+}

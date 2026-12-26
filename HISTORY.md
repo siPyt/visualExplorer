@@ -1,5 +1,18 @@
 # Change history
 
+## 2026.12.26-00002 · December 26, 2026
+
+Added Find the cause to Chapter 11 and the process waste walkthrough.
+Three-case rounds cover nine topics with three versions each. Learners
+test one input, compare readings from the simulator and explain the result.
+Review includes spoken prompts, example answers, links to the relevant labs
+and another version of a missed case. Results and review dates stay in this
+browser. Comparisons run on copies of the simulator state.
+
+Parent revision `2fdb96a`. Applied the Universal Project Coding & Management Guide,
+the JavaScript, HTML and CSS instructions and the Expert Prompt Engineer,
+UI/UX Designer and JavaScript Developer personas.
+
 ## 2026.12.26-00001 · December 26, 2026
 
 Added a question to each of the 197 labs and one observation to each of the

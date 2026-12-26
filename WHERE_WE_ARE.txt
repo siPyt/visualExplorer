@@ -1,3 +1,11 @@
+2026-12-26 — Independent practice after the process waste walkthrough
+Select Find the cause in Chapter 11 or the walkthrough. The direct route is
+index.html?tour=waste&practice=1. Try three changes, explain each result and
+compare the spoken answers on the review screen. Nine topics have three versions
+each. A missed choice or a hint brings the topic back with different readings.
+The browser saves this round and its review dates in ve_waste_cases_v1.
+The printed guide and the nine guided stages retain their previous content.
+
 2026-12-26 — Process waste walkthrough and guided labs
 Select Process waste walkthrough at the top of Visual Explorer or the Study Guide.
 The nine experiments compare actual simulated readings before and after a change.
