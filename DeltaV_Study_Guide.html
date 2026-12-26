@@ -1040,12 +1040,20 @@
 }
 /* END_V77_SG_COACH_CSS */
 </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="src/assets/css/reader.css">
 </head>
 <body>
 
 <!-- =====================================================================
      COVER & HOW TO USE THIS MANUAL
      ===================================================================== -->
+<nav class="reading-start no-print" aria-label="Study shortcuts">
+  <a href="#ch0">Start chapter 0</a>
+  <a href="index.html?tour=waste">Process waste walkthrough</a>
+  <a href="#master-toc">Study index</a>
+  <a id="resumeReading" hidden></a>
+</nav>
 <div class="doc-header" style="padding:16px 20px 14px; margin-bottom:10px;">
   <div class="eyebrow">Emerson DeltaV Control Studio • Complete Textbook &amp; Lab Manual</div>
   <h1 style="font-size:21pt; margin-bottom:5px;">Reading &amp; Troubleshooting DeltaV Control Studio</h1>
@@ -1061,7 +1069,7 @@
 <h3 style="margin-top:6px; margin-bottom:4px;">Mission &amp; Study System</h3>
 <p style="margin-bottom:5px; font-size:9.6pt; line-height:1.42;"><strong>Your Goal:</strong> Walk up to <em>any</em> Emerson DeltaV Control Studio workstation in <em>any</em> plant, open any Equipment Module (<code>EM</code>), Control Module (<code>CM</code>), or Unit Phase / Phase Logic (which ISA-88 calls an <code>EPH</code>) in Off-Line or On-Line mode, and read what every block, wire, mode, status, and interlock is doing within seconds.</p>
 <ul style="margin:3px 0 8px; font-size:9.3pt; line-height:1.38;">
-  <li style="margin-bottom:3px;"><strong>0. Start on Chapter 0 (5-Minute Zero-Jargon Warm-Up):</strong> Never skip <strong>Chapter 0</strong> on Page 2! It shows you the 4 Control Studio screen panes and decodes the 6 DeltaV building blocks (<code>//</code>, <code>^/</code>, <code>.CV</code>, <code>.ST</code>, Named Sets, <code>=</code> vs. <code>:=</code>, and <code>FBD</code> vs. <code>SFC</code>) <em>before</em> Chapter 1 shows you a single full expression.</li>
+  <li style="margin-bottom:3px;"><strong>0. Start on Chapter 0 (5-Minute Zero-Jargon Warm-Up):</strong> Start with <a href="#ch0"><strong>Chapter 0</strong></a> on page 3. It shows you the 4 Control Studio screen panes and decodes the 6 DeltaV building blocks (<code>//</code>, <code>^/</code>, <code>.CV</code>, <code>.ST</code>, Named Sets, <code>=</code> vs. <code>:=</code>, and <code>FBD</code> vs. <code>SFC</code>) <em>before</em> Chapter 1 shows you a single full expression.</li>
   <li style="margin-bottom:3px;"><strong>1. Slow, Plain-English Teaching Before Any Syntax:</strong> Every chapter teaches with concrete numerical walkthroughs, Wrong-vs.-Right clinics, multi-problem mastery drills, and five color-coded study boxes:
     <span class="box-tag tag-why">Why It Exists</span> plant intuition,
     <span class="box-tag tag-story">Scan-by-Scan Story</span> slow-motion walkthroughs,
@@ -1638,7 +1646,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Right-click Equipment Module or Control Module in DeltaV Explorer &gt; <code>Open &gt; Open with Control Studio</code> | Menu <code>View &gt; ☑ Parameter View</code> | Toolbar <code>On-Line</code> (or <code>Debug</code>) vs. <code>Off-Line</code>.
     </div>
     <ol>
@@ -2033,7 +2041,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open discrete valve Control Module (<code>CAS_SP</code> wired to <code>DC1/CAS_IN_D</code>; <code>DC1/PV_D</code> wired to <code>PV</code>) | Open analog loop Control Module (<code>AI1</code> <code>IO_IN</code>, <code>PID1</code> <code>IN</code>, <code>AO1</code> <code>CAS_IN</code> &amp; gray dashed <code>BKCAL_OUT</code>).
     </div>
     <ol>
@@ -2340,7 +2348,7 @@ AI1 scales back:   0 kg + 0.070 × 5000 kg = 350.0 kg, giving '//CM_TANK_WT/AI1/
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Expression Forge (<code>run ex</code>):</strong> Complete paired Chapter 0 foundation drills <strong><code>d21</code></strong> (<code>.ST = 200</code> <code>&gt;= GOOD</code>), <strong><code>b23</code></strong> (guarded <code>.ST &gt;= GOOD AND .CV &gt;= 600.0</code>), and <strong><code>x19</code></strong> (3-bug <code>CAS_SP := 'vlvnc-sp:CLOSE';</code> fix)!
     </div>
     <ol>
@@ -2993,7 +3001,7 @@ AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>EM_TANK_CHARGE</code> &gt; click <code>On-Line</code> &gt; menu <code>View &gt; ☑ Parameter View</code> (<code>EM/CM Level Only</code>) &gt; inspect <code>A_COMMAND</code> (<code>255 = Idle</code>), <code>A_TARGET</code>, <code>A_PV</code>, <code>A_ABT_ON_NEW_CMD</code>, and <code>A_CMD_CHANGED</code> (<em>Course 7009</em> pp. 462–465).
     </div>
     <ol>
@@ -3227,7 +3235,7 @@ AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Menu <code>Main &gt; Module &gt; Properties</code> (verify <strong>Scan Rate</strong>: <code>500 msec</code>, <code>1 sec</code>, or <code>2 sec</code>) | Menu <code>Edit &gt; Execution Order</code> (click blocks in ascending signal flow so forward wires stay solid, <em>CONFIG</em> p. 368).
     </div>
     <ol>
@@ -3361,7 +3369,7 @@ AND (&#x27;^/TARGET_WT.CV&#x27; &gt; 10.0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Expression Forge (<code>run ex</code>):</strong> Complete paired Chapter 1 drills <strong><code>d22</code></strong> (<code>A_ABT_ON_NEW_CMD = FALSE</code> + <code>A_CMD_CHANGED</code>), <strong><code>b24</code></strong> (<code>'//EM_TANK_CHARGE/A_PV.CV' = 'em_charge:CHARGE'</code>), and <strong><code>x20</code></strong> (3-tier <code>A_COMMAND</code> action fix)!
     </div>
     <ol>
@@ -4307,7 +4315,7 @@ AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</c
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> In left <code>Hierarchy View</code>, inspect <code>COMMAND_00001</code> SFC (Pattern 1) alongside the Main FBD Sheet (<code>#1..#9</code>: Patterns 2, 3, and 4 solving every scan while Pattern 1 sits parked in an active step).
     </div>
     <ol>
@@ -4948,7 +4956,7 @@ AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</c
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Compare <code>Items × States</code> grids on <code>EM_XFER_HDR</code> and <code>EM_2STAGE_VLV</code> (<em>Course 7016</em> p. 140), zero-wire PCSD <code>_EM_CMD32_140</code> on <code>3WT-0001-NEUT</code>, and <code>XFR</code>/<code>ACT</code> behavior (<em>FBR</em> pp. 400, 454).
     </div>
     <ol>
@@ -5551,7 +5559,7 @@ AND (&#x27;//EM_TANK_CHARGE/A_STATE.CV&#x27; = &#x27;em_state:Complete&#x27;)</c
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Enable menu <code>View &gt; ☑ Parameter View</code>, click any unwired box on <code>Diagram View</code>, check its <code>□</code> pin side (Right = Input Cause, Left = Output Symptom), and read <code>Linked</code>, <code>Connection type</code>, and <code>Parameter type</code>.
     </div>
     <ol>
@@ -7306,7 +7314,7 @@ END_IF;</div>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Double-click <code>CND1</code> On-Line (Watch Table), right-click <code>CALC1</code> and select <code>Edit Expression</code>, inspect <code>DC1</code> <code>MODE</code> &amp; <code>FAIL_ACTIVE</code> in bottom <code>Parameter View</code>, and verify Cross-CM <code>External Reference</code> Pulls on the left margin.
     </div>
     <ol style="margin:0 0 6px; padding-left:18px;">
@@ -7459,7 +7467,7 @@ END_IF;</div>
   </div>
   <div class="workshop-body" style="padding:7px 11px; line-height:1.33;">
     <div class="workshop-setup" style="padding:5px 9px; margin-bottom:5px;">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>CM_PMP_101</code> (<code>MTR-11_ILOCK</code> sheet), click <code>DC1</code> in Diagram View, double-click <code>DEVICE_OPTS</code> and <code>STATE_MASKS</code> in bottom <code>Parameter View</code>, inspect <code>CRACK_TIME</code> / <code>CFM_ACT1_TIME</code> / <code>FAIL_ACTIVE</code>, and inspect <code>BFI1</code> (<code>OUT_INT</code>, binary-weighted <code>FIRST_OUT</code>, <code>NOT1</code>, and <code>OR1</code> <code>BYPASSED</code>).
     </div>
     <ol style="margin:0 0 6px; padding-left:18px;">
@@ -7618,7 +7626,7 @@ END_IF;</div>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Drag <code>Special Items &gt; Input Parameter</code> with <code>Parameter type = External Reference</code> for FBD Pulls (<em>CONFIG</em> p. 291), check receiving-node <code>.CST &gt;= GOOD</code> across controllers (<em>CONFIG</em> p. 206), and trace hidden writes via <code>DeltaV Explorer &gt; Right-click &gt; References</code> (<em>CONFIG</em> p. 362).
     </div>
     <ol>
@@ -8507,7 +8515,7 @@ END_IF;</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_TANK_CHARGE</code> in left-hand <code>Hierarchy View</code>, click <code>COMMAND_00001</code>, select each Step to inspect right-hand <code>Action View</code> (right-click an action and select <code>Properties &gt; Confirm</code>), and double-click Transitions and the bottom Termination symbol (<code>═╧═</code>).
     </div>
     <ol>
@@ -8858,7 +8866,7 @@ END_IF;</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>EM_TANK_CHARGE</code> Main FBD Sheet, turn on <code>View &gt; ☑ Parameter View</code>, and inspect blocks <code>#1 CND1</code>, <code>#2 CND2</code>, <code>#3 ACT1</code>, and <code>#9 CND5</code> (<code>TIMER</code>, <code>PRE_OUT_D</code>, <code>DISABLE</code>, <code>OUT_D</code>).
     </div>
     <ol>
@@ -9276,7 +9284,7 @@ END_IF;</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>EM_TANK_CHARGE</code> Main FBD Sheet (<code>#4 XFR1</code>, <code>#5 CALC1</code> <code>Edit Expression</code>, right-click <code>Execution Order...</code>, <code>#8 CND4</code>, <code>#9 CND5</code>), open child <code>CM_FEED_XV/DC1</code>, and compare PCSD <code>3WT-0001-NEUT</code> <code>MONITOR/OAR</code>.
     </div>
     <ol>
@@ -10060,7 +10068,7 @@ NET_DELIVERED <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <sp
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>DeltaV Explorer &gt; Library &gt; Phase Classes</code>, open the Unit Phase in Control Studio, and inspect <code>FAIL_MONITOR</code> (<code>CND1..CND5</code>, <code>BFI1</code>, <code>MESSAGE</code>, <code>BLOCK1</code>) and <code>RESTART_LOGIC</code>.
     </div>
     <ol>
@@ -10378,7 +10386,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Inspect Unit Phase <code>RESTART_LOGIC</code> (<code>'/+/RESTART_TYPE.CV' := '$phase_restart_types:Continue';</code>), Equipment Module <code>S10_CHARGE_OPEN</code> (<code>TARE_CAPTURED</code> latch), and State-Driven <code>EM_2STAGE_VLV</code>.
     </div>
     <ol>
@@ -10497,7 +10505,7 @@ NET_WT      <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Audit Unit Phase <code>STOP_LOGIC</code>, <code>ABORT_LOGIC</code>, and <code>HOLD_LOGIC</code> (<code>'/+/REQUEST.CV'</code> <code>40nn</code> Acquire vs. <code>42nn</code> Release), Unit Module <code>Aliases</code> (<code>'/alias.IGN'</code>), and PCSD <code>3WT-0001-NEUT</code> <code>COMMAND_00000 (HOLD)</code> + <code>MONITOR/TMR1</code>.
     </div>
     <ol>
@@ -11222,7 +11230,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio 4-Click Discipline:</strong> [1] Active SFC waiting gate (<code>T10_START_OK</code> / <code>T30_SHUT_OK</code>); [2] Main FBD <code>CND</code>/<code>ACT</code> blocks (including <code>PRE_OUT_D</code> vs. <code>DISABLE</code>); [3] Outbound <code>CAS_SP.CV</code> vs. inbound <code>PV.CV</code>; [4] Child <code>DC1</code> <code>Parameter View</code> (<code>MODE.ACTUAL</code>, <code>FAIL_ACTIVE</code>, <code>STATE_MASKS</code>, <code>DC_STATE</code>).
     </div>
     <ol>
@@ -11364,7 +11372,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Panes:</strong> State-Driven <code>State Table</code> (active column vs. live On-Line Readback rows), Subordinate <code>'^/'</code> vs. <code>'//'</code> FBD expressions, <code>Edit &gt; Execution Order</code> dashed feedback wires, SFC <code>═╧═</code> Termination bar, and Online Disabled SFC Step large Red <code>X</code> (<em>CONFIG</em> p. 372).
     </div>
     <ol>
@@ -11509,7 +11517,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Triage Anchors:</strong> <em>Course 7017</em> p. 27 <code>PID1</code> <code>IMan</code> (output side) vs. <code>MAN</code> (input side), <em>CONFIG</em> p. 368 &amp; <em>Course 7017</em> pp. 28–34 Yellow <code>?</code> (<code>BLOCK_ERR = Simulate Active</code> under default <code>BAD_MASK</code>), Ch. 12 DeltaV Live GEM status-icon priority stack, and Ch. 11 PCSD <code>MONITOR</code> + <code>AIC002</code> <code>50%</code> purple <code>LO</code> deadband.
     </div>
     <ol>
@@ -12310,7 +12318,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Expand <code>EM_XFER_HDR</code> in left <code>Hierarchy View</code> and toggle between <code>State Table</code> (left <code>Items</code> area + right <code>State Values</code> grid — zero SFCs!) and <code>Diagram View</code> (continuous FBD blocks <code>#1 CND_PATH_OK</code> through <code>#6 CND_ALIGN_ALM</code>).
     </div>
     <ol>
@@ -12525,7 +12533,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Commissioning Scope:</strong> Child Control Module 4-piece preparation (<em>Course 7017</em> p. 244 Steps 13–17), unchecked <code>(not written)</code> vs. checked <code>= CLOSE</code> cells in <code>Auto Mode</code> (<em>Course 7016</em> pp. 140, 166), post-confirmation <code>A_PV</code> behavior across Command-Driven vs. State-Driven Equipment Modules, and PCSD <code>DEVxx</code> crosswalk.
     </div>
     <ol>
@@ -12854,7 +12862,7 @@ END_IF;
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>EM_2STAGE_VLV</code> and inspect its <code>State Table</code> (unchecked <code>(not written)</code> cells in <code>Auto Mode</code> &amp; <code>Idle</code>) alongside continuous FBD blocks <code>#1 CND_VLV_HEALTH</code>, <code>#2 CND_TANK_TRIP</code>, <code>#3 ACT_FORCE_CLOSE</code> and Subordinate Control Modules <code>CM_BULK_XV</code> &amp; <code>CM_DRIB_XV</code> (<em>Course 7016</em> pp. 137–140, 164–166; <em>Course 7017</em> p. 237).
     </div>
     <ol>
@@ -14195,7 +14203,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open Control Module <code>FIC_101</code> On-Line, check <code>View &gt; Parameter View</code>, and click <code>AI1 (#1)</code> to inspect <code>FIELD_VAL</code>, <code>PV</code>, <code>OUT</code>, <code>MODE</code>, <code>L_TYPE</code>, and <code>IO_OPTS: Low Cutoff</code> (editable in <code>MAN</code> or <code>OOS</code>, <em>FBR</em> PDF pp. 95, 104).
     </div>
     <ol>
@@ -14406,7 +14414,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Mode Gates:</strong> Place <code>PID1</code> in <strong><code>OOS</code></strong> before editing <code>CONTROL_OPTS</code>, <code>STATUS_OPTS</code>, or <code>STRUCTURE</code> (<em>FBR</em> PDF pp. 236–241); place <code>AO1</code> in <strong><code>MAN</code> or <code>OOS</code></strong> before editing <code>IO_OPTS</code> (<em>FBR</em> PDF p. 108).
     </div>
     <ol>
@@ -14776,7 +14784,7 @@ wire    = 4.0 mA + (25.0 / 100) x 16.0 mA            = 8.0 mA</div>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Scope:</strong> Reverse gray dashed <code>AO1/BKCAL_OUT (#3)</code> wired backward to <code>PID1/BKCAL_IN (#2)</code> (<em>CONFIG</em> PDF p. 368; <em>FBR</em> PDF pp. 229, 264–267), plus real-plant <code>3WT-0001-AIC002</code> supervisory <code>RCAS</code> clamping and nonlinear <code>KNL</code> titration taming.
     </div>
     <ol>
@@ -15669,7 +15677,7 @@ AND (&#x27;//FIC_101/PID1/BKCAL_IN.ST&#x27; &gt;= GOOD)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open Control Module <code>CASCADE_201</code> On-Line, check <code>View &gt; Parameter View</code>, and inspect Master <code>PID_TIC (#2)</code> (<code>OUT_SCALE = 0..120 gpm</code>, <code>FRSIPID_OPTS: Dynamic Reset Limiting</code>) and Slave <code>PID_FIC (#3)</code> (<code>CONTROL_OPTS: Obey SP lim if Cas or RCas</code> &amp; <code>Use PV for BKCAL_OUT</code>, editable in <code>OOS</code> only).
     </div>
     <ol>
@@ -15980,7 +15988,7 @@ AND (&#x27;//FIC_101/PID1/BKCAL_IN.ST&#x27; &gt;= GOOD)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Rules:</strong> Per <em>Course 7017</em> p. 27, <code>IMan</code> always originates downstream on reverse <code>BKCAL_IN</code>; per <em>FBR</em> PDF p. 243, Bad <code>CAS_IN.ST</code> sheds Slave <code>PID_FIC</code> from <code>CAS</code> to <code>AUTO</code>, whereas Master Bad <code>IN.ST</code> sheds Master <code>PID_TIC</code> to <code>MAN</code> while keeping Slave in <code>CAS</code>.
     </div>
     <ol>
@@ -16163,7 +16171,7 @@ AND (&#x27;//FIC_101/PID1/BKCAL_IN.ST&#x27; &gt;= GOOD)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>CASCADE_201</code> Tab 2 &gt; <code>View &gt; Parameter View</code> &gt; click <code>CTLSL1 (#3)</code> &gt; verify <code>MODE = Auto</code> (4 modes <code>OOS, IMan, Man, Auto</code> only—never <code>Cas</code>!), <code>SEL_1..3</code> (underscores), <code>BKCAL_SEL1..3</code> (no underscore before digit), and zero <code>SELECTED</code> parameter (<em>FBR</em> PDF pp. 186–190).
     </div>
     <ol>
@@ -16921,7 +16929,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Place <code>PID1</code> in <code>OOS</code> &gt; <code>View &gt; Parameter View</code> &gt; open <code>CONTROL_OPTS</code> (check <code>Track Enable</code> + <code>Track in Manual</code>), set <code>TRK_VAL</code> (<code>0.0%</code> single-valve vs. <code>50.0%</code> split-range!), and set <code>TRACK_OPT = Track if Bad</code> (<em>FBR</em> PDF pp. 244, 250).
     </div>
     <ol>
@@ -17146,7 +17154,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>FIC_101</code> Tab 4 &gt; click <code>ISEL1 (#1)</code> &gt; <code>Parameter View</code> &gt; verify <code>IN_1..IN_4</code> (underscores, unlike <code>SGSL</code> <code>IN1..IN16</code>!), <code>SELECT_TYPE = Middle</code>, <code>OP_SELECT = 0</code>, <code>DISABLE_1..4</code>, and <code>MIN_GOOD = 2</code> (<em>FBR</em> PDF pp. 200–206).
     </div>
     <ol>
@@ -17514,7 +17522,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Check <code>Hierarchy View</code> (<code>Linked</code> Library vs. <code>Embedded</code> Composite) | Off-Line <code>Right-Click &gt; Convert &gt; To Embedded</code> (<em>CONFIG</em> PDF p. 383) | On-Line <code>Right-Click &gt; Drill Down</code> (<code>Push Up</code> toolbar button to return) | <code>BFI1</code> <code>FIRST_OUT</code>, <code>ARM_TRAP</code>, and <code>RESET_IN</code> (<em>FBR</em> PDF p. 408).
     </div>
     <ol>
@@ -17849,6 +17857,96 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
      CHAPTER 11: REAL-PLANT PCSD CASE STUDY (3WT-0001-NEUT)
      ===================================================================== -->
 <h2 id="ch11" class="page-break">Chapter 11: Real-Plant Case Study — Decoding a PCSD 32-Device EM (<code>3WT-0001-NEUT</code>)</h2>
+<section id="waste-map" class="waste-map">
+  <h3>Follow one batch of process waste</h3>
+  <p><strong>AI Mental Model · Training example.</strong> Draw two tanks. Waste collects in the
+    first. The second can receive it, recirculate it for pH correction, or discharge it.
+    For each change, name the pump, the valve position and the reading that explains it.</p>
+  <div class="waste-flow">
+    <svg viewBox="0 0 740 160" width="100%" role="img" aria-labelledby="waste-flow-title"
+         xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="13"
+         fill="#123651" text-anchor="middle">
+      <title id="waste-flow-title">P01 and XV01 transfer waste from equalization to treatment.
+        P02 and XV05 recirculate the treatment tank or discharge past AI001.
+        The diagram shows alternative paths.</title>
+      <defs>
+        <marker id="waste-tip" viewBox="0 0 8 8" refX="7" refY="4" orient="auto"
+                markerWidth="5" markerHeight="5">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#1b425a"/>
+        </marker>
+      </defs>
+      <rect x="1" y="1" width="738" height="158" rx="9" fill="#f5f9fc" stroke="#bccfdd"/>
+      <g stroke="#1b425a" stroke-width="2" fill="white">
+        <rect x="18" y="41" width="126" height="77" rx="13"/>
+        <rect x="292" y="41" width="144" height="77" rx="13"/>
+        <circle cx="176" cy="82" r="15"/>
+        <circle cx="473" cy="82" r="15"/>
+        <path d="M220 72 L244 92 V72 L220 92 Z M518 72 L542 92 V72 L518 92 Z"/>
+      </g>
+      <path d="M20 84 H142 V105 Q142 116 130 116 H32 Q20 116 20 105 Z" fill="#bae6fd"/>
+      <path d="M294 73 H434 V105 Q434 116 422 116 H306 Q294 116 294 105 Z" fill="#99e6d9"/>
+      <g fill="none" stroke-width="2.6">
+        <path stroke="#0369a1" d="M144 82 H161 M191 82 H220 M244 82 H290" marker-end="url(#waste-tip)"/>
+        <path stroke="#0f766e" d="M436 82 H458 M488 82 H518 M530 80 V28 H401 V40"
+              marker-end="url(#waste-tip)"/>
+        <path stroke="#a65b09" d="M542 82 H718" stroke-dasharray="7 4" marker-end="url(#waste-tip)"/>
+      </g>
+      <g font-weight="700">
+        <text x="81" y="64">Equalization</text><text x="364" y="64">Treatment</text>
+        <text x="81" y="105">LI001</text><text x="364" y="105">LI002</text>
+        <text x="176" y="86" font-size="11">P01</text><text x="473" y="86" font-size="11">P02</text>
+        <text x="232" y="111">XV01</text><text x="530" y="111">XV05</text>
+        <text x="217" y="60" fill="#0369a1">Transfer</text>
+        <text x="466" y="20" fill="#0f766e">Recirculate</text>
+        <text x="632" y="67" fill="#934807">Discharge</text>
+      </g>
+      <text x="364" y="140">Tank pH · AI02AVG</text><text x="632" y="105">Outlet pH · AI001</text>
+      <text x="93" y="24" fill="#526578">Alternative flow paths</text>
+    </svg>
+  </div>
+  <p><strong>In Visual Explorer</strong>, open
+    <a href="index.html?tour=waste">Process waste walkthrough</a>. Predict each change before
+    selecting an answer. Compare the crossed-out reading with the new one, then check the diagram.
+    Use <strong>Reset stage</strong> to repeat the comparison.</p>
+  <table>
+    <thead><tr><th>What to explain</th><th>Evidence in the simulator</th><th>Practice</th></tr></thead>
+    <tbody>
+      <tr><td>Why are we waiting?</td><td>In IDLE, the source level LI001 must reach 50% and
+        the receiving level LI002 must be below 80%. A ready route can still have a stopped
+        pump. Look for the TRANSFER command.</td><td><a href="#lab-12b2">11B2</a></td></tr>
+      <tr><td>Where is liquid moving?</td><td>P01 moves waste through XV01 to treatment.
+        At 15% or less in the source, or 80% or more in treatment, transfer stops.
+        Compare the flow alarm enable with the pump state.</td><td><a href="#lab-12a2">11A2</a></td></tr>
+      <tr><td>What is correcting pH?</td><td>P02 circulates through XV05. AI02AVG supplies the
+        measured pH. AI02RMP supplies a moving target. AIC002 compares them. At a target of 8,
+        a high pH calls for acid and a low pH calls for base.</td><td><a href="#lab-13c1">11C1</a><br>
+        <a href="#lab-13c4">11C4</a></td></tr>
+      <tr><td>Why are both demands zero?</td><td>The splitter maps a controller output of 49–51%
+        to zero demand on both sides. At 0% output it requests full acid. Read both downstream
+        demands before interpreting the percentage.</td><td><a href="#lab-13c2">11C2</a></td></tr>
+      <tr><td>Did treatment finish?</td><td>Check the treatment average against 7.3–8.7 pH
+        and check whether the target ramp finished. The 90-minute timer is a separate timeout.
+        Its expiry in S0100 selects H3000. In recovery S0100R it selects H3000R.</td>
+        <td><a href="#lab-12a3">11A3</a><br><a href="#lab-12b4">11B4</a></td></tr>
+      <tr><td>Why did discharge stop?</td><td>During DISCHARGE, P02 runs with XV05 on DRAIN.
+        The separate outlet probe AI001 trips CND3 below 6.0, above 10.0 or on Bad status.
+        H4000 stops P02 and returns XV05 to RECIRC. A normal stop leaves a 20% heel
+        with the guard clear.</td><td><a href="#lab-12a5">11A5</a></td></tr>
+    </tbody>
+  </table>
+  <h4>Explain a hold without guessing the cause</h4>
+  <p>In <strong>3. MONITOR &amp; TMR1 Drill-Down</strong>, compare
+    <strong>SENTINEL_MONITOR</strong> for device faults with <strong>HOLD_MONITOR</strong>
+    for process conditions. The branch tells you which job was interrupted. Identify the
+    active input before naming the cause. Try <a href="#lab-12b3">Lab 11B3</a>.</p>
+  <p><strong>Try it aloud.</strong> P02 is stopped. XV05 is on RECIRC. The outlet reads
+    7.9 pH. Give two explanations and one reading that would separate them.</p>
+  <div class="worked-ans">Compare a normal stop at 20% with a discharge hold at a higher
+    level. Inspect the quality of the outlet reading at <code>'//3WT-0001-AI001/AI1/OUT.ST'</code>.
+    Bad status alone can trip CND3. The displayed 7.9 cannot settle the question.</div>
+  <p class="scope">These thresholds and responses belong to the simulator. They do not authorize
+    any discharge or equipment action. Follow approved procedures at your site.</p>
+</section>
 <!-- BEGIN_HARDCORE_DEEPDIVE_v72 -->
 <div class="anatomy-box">
   <div class="box-head"><span class="box-tag tag-anatomy">First-Principles Controller Walkthrough</span> How to X-Ray Any Real-Plant PCSD 32-Device Equipment Module (<code>3WT-0001-NEUT</code>) Without Getting Lost</div>
@@ -18589,7 +18687,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>N1EAST/BUFFER_PREP/PW_NEUT/3WT-0001-NEUT</code> (<code>_EM_CMD32_140</code> on <code>3N1-CTR-03</code>) &gt; <code>Hierarchy View</code> (<code>COMMAND_00000..00005</code>) &gt; <code>View &gt; ☑ Parameter View</code> (<code>A_COMMAND</code>, <code>A_PV</code>, <code>A_TIME</code>, <code>OPR_CMD_MASK = 47</code>, <code>HOLD_REQ</code>).
     </div>
     <ol>
@@ -18819,7 +18917,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>3WT-0001-NEUT</code> Main FBD (<code>ACQ_REL #1</code>, <code>DEV1–32 #2–33</code>, <code>TP001–8</code>, <code>CND1–3 #42–44</code>) | On-Line right-click <code>MONITOR</code> &gt; <code>Drill Down</code> (<code>SM_AT1/2</code>, <code>SENTINEL_MONITOR</code>, <code>HOLD_MONITOR</code>, <code>OAR</code>, <code>TMR1</code>).
     </div>
     <ol>
@@ -19118,7 +19216,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>3WT-0001-AIC002</code> (<code>PID1</code> <code>TRK_VAL = 50</code>, <code>KNL</code>, <code>_SP_HI_LIM = 10</code>; <code>SPLTR1</code> <code>IN_ARRAY</code>, <code>OUT_ARRAY</code>, <code>BAL_TIME</code>), <code>3WT-0001-AI02AVG</code> (<code>_ENABLE_AVG</code>), and <code>3WT-0001-AI02RMP</code> (<code>RAMP_COMPLETE</code>) • <strong>Expression Forge:</strong> Drills <code>d32</code>, <code>b34</code>, <code>x30</code>.
     </div>
     <ol>
@@ -20249,7 +20347,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio &amp; DeltaV Live Click Path:</strong> Check <code>MSTATUS</code> (<code>Out of Service</code> / <code>Breakpoint Set</code>), <code>BLOCK_ERR</code> (<code>Bad IO</code> / <code>Readback Failed</code>), block <code>SIMULATE</code>, and GEM bindings <code>DLSYS[Gem.ModName + "/MODE.ACTUAL"]</code> (<em>LIVE</em> pp. 16, 22, 46, 51).
     </div>
     <ol>
@@ -20343,7 +20441,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Watch <code>'//MOD/ALARMS[1].CUALM'</code>, <code>'.LAALM'</code>, <code>'.NALM'</code>, <code>'.OPSUP'</code> in <code>Parameter View</code> | Acknowledge via <code>'//MOD/ALARMS.F_MACK' := 1;</code> (<em>Course 7009</em> pp. 279, 285).
     </div>
     <ol>
@@ -20437,7 +20535,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Menu <code>Main &gt; Module &gt; Properties</code> (<code>Partial Download Behavior</code> &amp; <code>Restore parameter values after restart</code>) | Parameter <code>Properties</code> | Menu <code>File &gt; Download</code> Upload dialog (<code>Select None</code> default!) • <strong>Expression Forge:</strong> Drills <code>d33</code>, <code>b35</code>, <code>x31</code>.
     </div>
     <ol>
@@ -21404,7 +21502,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>CM_AGIT_403</code> in <code>Diagram View</code> | Click <code>EDC1 (#2)</code> | Inspect <code>STATE_MASKS</code>, <code>CMD_D</code>, <code>PV_STATE</code>, <code>OPERATION_STATE</code>, <code>FAILURE_STATE</code>, and <code>SENTINEL</code> in <code>Parameter View</code> (<em>Course 7017</em> pp. 253–273).
     </div>
     <ol>
@@ -21499,7 +21597,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Double-click <code>DCC1 (#1)</code> in <code>Diagram View</code> (<code>Interlock</code>, <code>Permissive</code>, and <code>Force Setpoint</code> tabs, <em>Course 7017</em> pp. 268, 272–273, 282–292).
     </div>
     <ol>
@@ -21592,7 +21690,7 @@ AND (&#x27;//CASCADE_201/CTLSL1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>FIC_506</code> (Tab <code>2. AT1 (16-Cond Priority) &amp; PID1</code>) | Double-click <code>AT1 (#1)</code> (<em>Course 7017</em> pp. 301–309) • <strong>Expression Forge:</strong> Drills <code>d34</code>, <code>b36</code>, <code>x32</code>.
     </div>
     <ol>
@@ -22331,7 +22429,7 @@ AND (&#x27;//CM_AGIT_403/DCC1/FIRST_OUT.CV&#x27; = 0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>EM_TOTAL_100</code> (<code>11. EM_FLOW_TOT</code> Tab <code>1. TOTALIZER EM &amp; INT1 Totalizer</code>) | Inspect <code>COMMAND_00001..99</code> &amp; <code>INT1 (#2)</code> (<em>Batch Tutorial</em> pp. 32–37; <em>FBR</em> PDF pp. 331–340).
     </div>
     <ol>
@@ -22424,7 +22522,7 @@ AND (&#x27;//CM_AGIT_403/DCC1/FIRST_OUT.CV&#x27; = 0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> <code>INT1</code> <code>PCT_INCL</code> / <code>RTOTAL</code> (Tab 1, <em>FBR</em> PDF p. 337) | <code>RTO1</code> &amp; <code>PID_ADD</code> (Tab <code>2. RTO1 Ratio, BG1 &amp; LL1 to FF_VAL</code>, <em>FBR</em> PDF pp. 277–284).
     </div>
     <ol>
@@ -22516,7 +22614,7 @@ AND (&#x27;//CM_AGIT_403/DCC1/FIRST_OUT.CV&#x27; = 0)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> <code>BG1</code>, <code>LL1</code>, <code>DT1</code> &amp; <code>PID_TEMP/FF_VAL</code> on Tab <code>2</code> (<em>Course 7017</em> pp. 95–102, 150–158; <em>FBR</em> PDF pp. 213–219, 234, 245) • <strong>Expression Forge:</strong> Drills <code>d35</code>, <code>b37</code>, <code>x33</code>.
     </div>
     <ol>
@@ -23171,7 +23269,7 @@ AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Module <code>Properties &gt; Arbitration</code> tab (<code>Participate in equipment arbitration</code>, <code>Equipment ID = 15</code>, <code>Equipment Needed</code>) | Dual Phase SFCs <code>DUMP</code> &amp; <code>CHG_COLOR</code> (<em>Batch Tutorial</em> pp. 98–108).
     </div>
     <ol>
@@ -23267,7 +23365,7 @@ AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio Click Path:</strong> Open <code>DRAIN</code> Phase <code>RUN_LOGIC</code> (Tab <code>2. 34nn Prompts, LOGEVENT &amp; Classes</code>, <em>Batch Tutorial</em> pp. 147–152).
     </div>
     <ol>
@@ -23355,7 +23453,7 @@ AND (&#x27;//CM_RATIO/RTO1/MODE.ACTUAL&#x27; = AUTO)</code></pre>
   </div>
   <div class="workshop-body">
     <div class="workshop-setup">
-      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>In <strong>Lab Runner</strong>, choose the workshop and lab from the two menus. Follow the orange outline. Use <strong>Find control</strong> for the toolbar or <strong>Zoom to target</strong> for the diagram. Work only in the simulator.<br/>
+      <strong>Practice in Visual Explorer.</strong> <span class="lab-link-hint">The <strong>Open lab</strong> links start each exercise directly. </span>Choose the workshop and lab in <strong>Lab Runner</strong>. Read the question first. Use <strong>Do this step</strong> or the outlined control. Compare what changed with the note under each step. Use <strong>Back one step</strong> to try again.<br/>
       • <strong>Official Control Studio / Explorer Click Path:</strong> Instance Parameter <code>Properties</code> (<code>Use default value from library object</code>, <em>Batch Tutorial</em> p. 16) | Unit Module <code>Properties</code> (<code>UMC_fp</code> / <code>UMC_dt</code>) &amp; <code>Alarm Priorities</code> (<code>Alarm Banner shows: Unit Name</code>, <em>Course 7017</em> pp. 312–326) • <strong>Expression Forge:</strong> Drills <code>d36</code>, <code>b38</code>, <code>x34</code>.
     </div>
     <ol>
@@ -24421,7 +24519,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 </div>
 
 
-<button type="button" class="sg-nav-fab" id="sgNavFab" title="Open Sticky Chapter, Deep-Dive &amp; Workshop Navigator">📑 Chapters &amp; Search</button>
+<button type="button" class="sg-nav-fab" id="sgNavFab" title="Open Sticky Chapter, Deep-Dive &amp; Workshop Navigator">Chapters &amp; search</button>
 <aside class="sg-nav-rail" id="sgNavRail" aria-label="Study Guide Chapter Navigator">
   <div class="sg-rail-head">
     <div class="sg-rail-top">
@@ -24434,9 +24532,11 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
       <a class="sg-rail-app ex" href="ex.html" target="_blank">🛠 Expr Forge</a>
       <a class="sg-rail-app rf" href="reference.html" target="_blank">📋 Ref Sheet</a>
     </div>
-    <input type="search" class="sg-rail-search" id="sgNavSearch" placeholder="Filter chapters, blocks, labs (e.g. BKCAL, EDC)..." aria-label="Filter chapters and sections" />
+    <input type="search" class="sg-rail-search" id="sgNavSearch" placeholder="Search text, labs or paths  /" aria-label="Search guide text, labs and paths" />
+    <div id="sgResultsCount" role="status"></div>
   </div>
   <div class="sg-rail-prog"><div class="sg-rail-prog-bar" id="sgRailProgBar"></div></div>
+  <div class="sg-rail-list" id="sgMatches" hidden></div>
   <div class="sg-rail-list" id="sgRailList">
     <div class="sg-nav-grp" data-navch="master-toc" data-search="toc index table of contents top cover">
       <a class="sg-nav-ch" href="#master-toc">⬆ Cover &amp; Master Table of Contents</a>
@@ -24464,46 +24564,6 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
     <div class="sg-nav-grp" data-navch="career-capstone" data-search="senior career job advancement promotion capstone interview practical competencies"><a class="sg-nav-ch" href="#career-capstone" style="color:#c4b5fd;">🏆 Career Capstone · 6 Senior DeltaV Engineer Competencies</a></div>
   </div>
 </aside>
-<script>
-(() => {
-  const fab = document.getElementById("sgNavFab");
-  const closeBtn = document.getElementById("sgNavClose");
-  const searchIn = document.getElementById("sgNavSearch");
-  const progBar = document.getElementById("sgRailProgBar");
-  const ddLink = document.getElementById("sgLaunchActiveDd");
-  const groups = [...document.querySelectorAll("#sgRailList .sg-nav-grp")];
-  if (window.innerWidth >= 1320) document.body.classList.add("sg-rail-open");
-  if (fab) fab.addEventListener("click", () => document.body.classList.add("sg-rail-open"));
-  if (closeBtn) closeBtn.addEventListener("click", () => document.body.classList.remove("sg-rail-open"));
-  if (searchIn) {
-    searchIn.addEventListener("input", () => {
-      const q = searchIn.value.trim().toLowerCase();
-      groups.forEach(g => {
-        const hay = g.getAttribute("data-search") || "";
-        g.style.display = (!q || hay.includes(q)) ? "" : "none";
-      });
-    });
-  }
-  const headings = [...document.querySelectorAll("h2[id]")];
-  function onScroll() {
-    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    if (progBar) progBar.style.width = Math.min(100, Math.max(0, (window.scrollY / docH) * 100)).toFixed(1) + "%";
-    let activeId = "master-toc";
-    for (const h of headings) {
-      if (h.getBoundingClientRect().top <= 140) activeId = h.id;
-    }
-    groups.forEach(g => g.classList.toggle("active", g.getAttribute("data-navch") === activeId));
-    const m = activeId.match(/^ch(\d+)$/);
-    if (m && ddLink) {
-      ddLink.href = "index.html?dd=" + m[1];
-      ddLink.textContent = "🔬 Ch. " + m[1] + " Sim";
-    }
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-})();
-</script>
-
 <!-- BEGIN_V76_SG_POLISH_JS -->
 <script>
 (function() {
@@ -24626,5 +24686,7 @@ NET_DELIV <span class="kw">:=</span> <span class="str">'IN2.CV'</span> - <span c
 })();
 </script>
 <!-- END_V77_SG_COACH_JS -->
+<script src="src/assets/js/lab-lessons.js"></script>
+<script src="src/assets/js/reader.js"></script>
 </body>
 </html>

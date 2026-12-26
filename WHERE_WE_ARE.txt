@@ -1,3 +1,19 @@
+2026-12-26 — Process waste walkthrough and guided labs
+Select Process waste walkthrough at the top of Visual Explorer or the Study Guide.
+The nine experiments compare actual simulated readings before and after a change.
+Missed answers can be tried again. Results use ve_waste_tour_v1 in the browser.
+Try stages 7 and 8 together, then open the 13 labs under further practice.
+
+All 197 labs ask a question. Each of the 830 instructions now has its own
+observation. In Lab Runner use Do this step or the highlighted control, compare
+What to notice with the diagram, then use Back one step to try it yourself.
+In the guide, press / to search a device tag, lab number or phrase.
+
+Current PDF has 390 pages with bookmarks. Chapter 11 and the batch map start
+on page 269. Lab 11A2 starts on 280, the handover on 294, section 11.8 on 297
+and section 11.9 on 300. Page numbers in earlier handoff entries refer to older PDFs.
+Use .\build-pdf.ps1 -GuideOnly to retain bookmarks after guide changes.
+
 2026-12-25 — Pharmaceutical automation lessons
 Open pharma-study.html or choose Pharma automation in Math & Coach. Seven
 worked examples lead to a shared Line 3 investigation. The 21 checks store

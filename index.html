@@ -2112,6 +2112,7 @@
 }
 /* END_V77_MATH_COACH_CSS */
 </style>
+<link rel="stylesheet" href="src/assets/css/workshop.css">
 </head>
 <body>
 
@@ -2137,6 +2138,7 @@
     </div>
   </div>
 
+  <a class="waste-link" href="index.html?tour=waste">Process waste walkthrough</a>
   <div class="tabs" id="patternTabs"></div>
 
   <div class="header-right">
@@ -2624,6 +2626,7 @@
 </div>
 
 <main>
+  <aside id="wasteTour" aria-label="Process waste walkthrough" hidden></aside>
   <aside class="lab-runner-pane" id="labRunnerPane">
     <div class="lr-header">
       <div class="lr-top-row">
@@ -2693,7 +2696,6 @@
     </div>
     <div class="lr-body" id="labRunnerBody"></div>
   </aside>
-
   <div class="pane-divider" id="labRunnerDivider" role="separator" tabindex="0"
        aria-label="Resize Lab Runner" aria-controls="labRunnerPane" aria-orientation="vertical"
        title="Drag to resize the Lab Runner"></div>
@@ -2886,6 +2888,8 @@
 </div>
 
 <script src="src/assets/js/study-progress.js"></script>
+<script src="src/assets/js/lab-lessons.js"></script>
+<script src="src/assets/js/workshop.js"></script>
 <script>
 // =========================================================================
 // 1. MODULE TABS & STATE ENGINES (MODULE 1: CHARGE, MODULE 2: HEADER)
@@ -16422,7 +16426,7 @@ function startLab(lab) {
     index: 0,
     module: state.module,
     tab: state.tab,
-    latest: "",
+    history: [],
     target: null
   };
 }
@@ -16534,18 +16538,18 @@ function outlineLabTarget(node) {
   vp.appendChild(group);
 }
 
-function locateLabTarget() {
+function locateLabTarget(focus = true) {
   const node = labRun?.target;
   if (!node) return;
   if (!(node instanceof SVGElement)) {
     node.scrollIntoView({ block: "nearest", inline: "nearest" });
-    node.focus({ preventScroll: true });
+    if (focus) node.focus({ preventScroll: true });
     return;
   }
   const canvas = document.getElementById("canvasWrap").getBoundingClientRect();
   const box = labBounds(node, "getBoundingClientRect");
   const h = Math.max(80, canvas.height - 85);
-  const scale = Math.min(1.6, (canvas.width - 56) * state.zoom / box.width,
+  const scale = Math.min(focus ? 1.6 : 1.05, (canvas.width - 56) * state.zoom / box.width,
     (h - 40) * state.zoom / box.height);
   const ratio = scale / state.zoom;
   state.panX = canvas.width / 2 - (box.left + box.width / 2 - canvas.left - state.panX) * ratio;
@@ -16559,6 +16563,14 @@ function onLabAction(event) {
   if (!state.showLabRunner || !labRun?.target) return;
   const node = labRun.target;
   const source = event.target.closest("[data-id],button,input,select");
+  // Inspecting a second block is useful. Changing another input can invalidate the
+  // worked example, so offer to restore its state without making the learner start over.
+  if (source && source !== node && source.closest(".sim-bar, .mode-switch") &&
+      ((source.tagName === "BUTTON" && event.type === "click") ||
+       (source.tagName === "SELECT" && event.type === "change") ||
+       (source.type === "range" && event.type === "input"))) {
+    labRun.diverged = true;
+  }
   if (node !== source) {
     // Selecting a duplicate entry in the hierarchy is equivalent to its block on the sheet.
     if (!node.dataset.id || node.dataset.id !== source?.dataset.id ||
@@ -16569,6 +16581,7 @@ function onLabAction(event) {
   const value = labRun.actions[labRun.index].split("=")[1];
   if (type === "change" && node.value !== value) return;
   if (type === "input" && Number(node.value) !== Number(value)) return;
+  labRun.history.push(labInstruction(labRun.actions[labRun.index], node).text);
   labRun.index++;
   labRun.advanced = true;
   labRun.target = null;
@@ -16603,7 +16616,6 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
     if (c.ok && !state.wsDoneChecks[ckKey]) {
       state.wsDoneChecks[ckKey] = true;
       newlyLatched = true;
-      labRun.latest = c.label;
     }
   });
   if (newlyLatched) {
@@ -16646,8 +16658,7 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
   const next = ws.labs[activeIndex + 1];
   const nextWs = WS_ORDER[WS_ORDER.indexOf(wsKey) + 1];
   const isDone = i => !!state.wsDoneChecks[`${wsKey}:${loadedLab.id}:${i}`];
-  const remaining = loadedLab.checks.findIndex((_, i) => !isDone(i));
-  const complete = remaining === -1;
+  const complete = loadedLab.checks.every((_, i) => isDone(i));
   const checksHtml = loadedLab.checks.map((c, i) => `
     <div class="lr-check ${isDone(i) ? "done" : "todo"}">
       <span>${isDone(i) ? "✓" : "○"} ${escHtml(c.label)}</span>
@@ -16671,25 +16682,31 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
   const action = actions[index];
   const target = inView && action ? labTarget(action) : null;
   labRun.target = target;
+  const lesson = labLessons[loadedLab.id];
   let guidance;
   if (!action) {
     guidance = complete ? `<strong>✓ All ${loadedLab.checks.length} checks passed</strong>`
-      : "One or more checks are missing. Review the checks below or reload to try again.";
+      : "A result differed from the example. Review the checks below or reload this lab.";
   } else if (!inView) {
     guidance = `<button class="lr-load-btn" data-loadlab="return">Return to lab view</button>
       <p>Resume on ${escHtml(moduleName)} · ${escHtml(intended.label)}.</p>`;
   } else if (target) {
     const cue = labInstruction(action, target);
     outlineLabTarget(target);
-    guidance = `<div class="lr-lab-head">
-        <strong>Step ${index + 1} of ${actions.length}</strong>
+    guidance = `<div class="lr-location">Step ${index + 1} of ${actions.length} · ${escHtml(cue.where)}</div>
+      <div class="lr-action">${escHtml(cue.text)}</div>
+      <div class="lr-tools">
+        <button class="lr-load-btn" data-loadlab="run">Do this step</button>
         <button class="lr-load-btn" data-loadlab="find">${target instanceof SVGElement
           ? "Zoom to target" : "Find control"}</button>
       </div>
-      <div class="lr-location">${escHtml(cue.where)}</div>
-      <div class="lr-action">${escHtml(cue.text)}</div>`;
+      ${!index ? "<small>Use either the orange outline on the simulator or the button here.</small>" : ""}`;
   } else {
-    guidance = "The control is hidden in this state. Reload the lab to restore its starting view.";
+    guidance = "The control is hidden in this state.";
+  }
+  if (labRun.diverged || (action && !target && inView)) {
+    guidance = `<p>Other settings changed. Restore the example to match the explanation.</p>
+      <button class="lr-load-btn" data-loadlab="restore">Restore this step</button>` + guidance;
   }
   const open = name => body.querySelector(`details[data-panel="${name}"]`)?.open && !advanced
     ? "open" : "";
@@ -16700,22 +16717,34 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
   const prevScroll = body.scrollTop;
   const base = "DeltaV_Study_Guide.html";
   body.innerHTML = `
-    <select class="lr-select" title="Select a lab to load its starting view" id="selLab" aria-label="Load another lab">${labChoices}</select>
+    <div class="lr-tools">
+      <select class="lr-select" title="Select a lab to load its starting view" id="selLab" aria-label="Load another lab">${labChoices}</select>
+      <button class="lr-nav-btn" data-loadlab="${loadedLab.id}">Reload Lab</button>
+    </div>
     <div class="lr-lab-card active-lab">
-      <div class="lr-lab-head">
-        <span class="lr-lab-title">${escHtml(loadedLab.title)}</span>
-        <button class="lr-load-btn" data-loadlab="${loadedLab.id}">Reload Lab</button>
-      </div>
-      <div class="lr-location">${escHtml(moduleName)} · ${escHtml(intended.label)}</div>
+      <div class="lr-location">${escHtml(loadedLab.title.split(":")[0])} · ${escHtml(moduleName)} · Tab ${escHtml(intended.label.split(".")[0])}</div>
+      <h2 class="lr-question">${escHtml(lesson[0])}</h2>
+      ${index ? `<div class="lr-observation" role="status">
+        <div class="lr-lab-head"><strong>Step ${index} · What to notice</strong>
+          <button class="lr-nav-btn" data-loadlab="back">Back one step</button></div>
+        ${escHtml(lesson[index])}</div>` : ""}
       <div class="lr-guide" aria-live="polite">${guidance}</div>
-      ${labRun.latest ? `<div class="lr-result">✓ ${escHtml(labRun.latest)}</div>` : ""}
-      ${action && !complete ? `<div class="lr-expected"><strong>Next checkpoint</strong>
-        ${escHtml(loadedLab.checks[remaining].label)}</div>` : ""}
-      <div class="lr-meaning">
+      <details class="lr-meaning" data-panel="answer" ${!action || open("answer") ? "open" : ""}>
+        <summary>Explain the result in your own words</summary>
         <strong>Why it matters</strong> ·
         <a href="${base}#study-${loadedLab.section}" target="_blank">§${loadedLab.section}</a>
         <p>${escHtml(loadedLab.meaning)}</p>
-      </div>
+      </details>
+      ${next ? `<button class="lr-nav-btn lr-continue" data-loadlab="${next.id}">Next · ${escHtml(next.title.split(":")[0])} ▶</button>`
+        : nextWs ? '<button class="lr-nav-btn lr-continue" data-loadlab="nextws">Next workshop ▶</button>' : ""}
+      ${index ? `<details data-panel="recap" ${open("recap")}><summary>Review my steps</summary>
+        <ol>${labRun.history.map((step, i) =>
+          `<li><b>${escHtml(step)}</b><p>${escHtml(lesson[i + 1] || "")}</p></li>`
+        ).join("")}</ol></details>` : ""}
+      <details data-panel="checks" ${open("checks") || (!action && !complete ? "open" : "")}>
+        <summary>Simulator checks · ${loadedLab.checks.filter((_, i) => isDone(i)).length} of ${loadedLab.checks.length}</summary>
+        ${checksHtml}
+      </details>
       <a href="${base}#lab-${loadedLab.id}" target="_blank">Read this lab in the Study Guide</a>
       · <a href="predict.html?ch=${wsKeyToChapter(wsKey)}&lab=${loadedLab.id}"
            target="_blank">Practice predictions</a>
@@ -16725,12 +16754,6 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
         <p>${escHtml(loadedLab.watch)}</p>
         <p>${escHtml(loadedLab.steps)}</p>
       </details>
-      <details data-panel="checks" ${open("checks") || (!action && !complete ? "open" : "")}>
-        <summary>All checks · ${loadedLab.checks.filter((_, i) => isDone(i)).length} of ${loadedLab.checks.length}</summary>
-        ${checksHtml}
-      </details>
-      ${next ? `<button class="lr-nav-btn lr-continue" data-loadlab="${next.id}">Next · ${escHtml(next.title.split(":")[0])} ▶</button>`
-        : nextWs ? '<button class="lr-nav-btn lr-continue" data-loadlab="nextws">Next workshop ▶</button>' : ""}
     </div>
     ${wsDone === wsTotal ? `<div class="lr-mastered-banner">✓ Workshop complete · ${wsTotal} checks verified</div>` : ""}
     <details class="lr-cs-path" data-panel="workstation" ${open("workstation")}>
@@ -16744,6 +16767,10 @@ function renderLabRunner(d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeEdcDer
     </div>
   `;
   body.scrollTop = advanced ? 0 : prevScroll;
+  if (advanced) {
+    document.getElementById("inspector").scrollTop = 0;
+    Workshop.showTarget();
+  }
 }
 
 // =========================================================================
@@ -17377,6 +17404,7 @@ function render() {
   renderInspectorDeepDive(d, h, ts, pid, cas, pw, sp, dc, ls, edc, ft, as);
   renderBlockPipelineInspector(info);
   renderSheetTeacherDock();
+  window.refreshWasteTour?.(pw);
   /* BEGIN_V75_RENDER_HOOK */ renderExamDock(d, h, ts, pid, cas, pw, sp, dc, ls, edc, ft, as); renderPvDecoderAutoSync(); /* END_V75_RENDER_HOOK */
 }
 
@@ -17398,7 +17426,7 @@ function fitToView() {
   const bottomBarH = Math.max(58, ((legEl && legEl.offsetHeight) ? legEl.offsetHeight + 18 : 66));
   const availH = Math.max(220, h - bottomBarH);
   const scale = Math.min((w - 20) / contentW, availH / contentH, 1.15);
-  state.zoom = Math.max(0.32, +scale.toFixed(2));
+  state.zoom = Math.max(0.08, +scale.toFixed(2));
   state.panX = Math.max(8, Math.round((w - contentW * state.zoom) / 2));
   state.panY = Math.max(6, Math.round((availH - contentH * state.zoom) / 2));
   applyTransform();
@@ -19058,6 +19086,7 @@ document.getElementById("btnCloseParamView").addEventListener("click", () => {
 
 function activateWorkshop(wsKey, specificLabId) {
   if (!WS_ORDER.includes(wsKey)) return;
+  document.getElementById("wasteTour").hidden = true;
   state.showLabRunner = true;
   state.activeWs = wsKey;
   state.wsShowFix = false;
@@ -19075,6 +19104,7 @@ function activateWorkshop(wsKey, specificLabId) {
   render();
   fitToView();
   document.getElementById("labRunnerBody").scrollTop = 0;
+  Workshop.showTarget();
 }
 
 
@@ -19141,6 +19171,7 @@ document.getElementById("labRunnerBody").addEventListener("click", (e) => {
     return;
   }
   if (key === "find") return locateLabTarget();
+  if (["run", "back", "restore"].includes(key)) return Workshop.move(key);
   if (key === "return") {
     state.module = labRun.module;
     state.tab = labRun.tab;
@@ -22015,5 +22046,6 @@ window.addEventListener("keydown", function(e) {
 // END_V77_MATH_COACH_ENGINE
 
 </script>
+<script src="src/assets/js/waste-tour.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { test } = require("node:test");
 
 const root = path.resolve(__dirname, "..");
@@ -121,7 +122,9 @@ test("all actions are reachable and earn the 536 checks in reverse lab order", (
     const file = path.join(temp, "test.html");
     const data = JSON.stringify(routes).replaceAll("<", "\\u003c");
     const script = "<script>(" + exerciseLabs.toString() + ")(" + data + ")</script>";
-    fs.writeFileSync(file, explorer.replace("</body>", () => script + "</body>"));
+    const base = pathToFileURL(root + path.sep).href;
+    fs.writeFileSync(file, explorer.replace("<head>", '<head><base href="' + base + '">')
+      .replace("</body>", () => script + "</body>"));
     const result = spawnSync(browser, [
       "--headless=new", "--disable-background-networking", "--no-first-run",
       "--disable-gpu", "--window-size=1280,820", "--user-data-dir=" + path.join(temp, "profile"),

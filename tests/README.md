@@ -8,6 +8,17 @@ prediction suite exercises both layouts, review, the AI001 guard, the shared
 coach and calculator input. It also checks the lesson text, loads all 96 scan
 presets and checks worked readings from Chapters 0 and 11.
 
+`lessons.test.cjs` checks all 830 action explanations in the guide and runs each lab
+through the shortcut, undo and replay. It checks the nine process waste experiments
+at 390 and 1366 pixels including wrong choices, retry, switching stages and isolation
+from workshop scores. Use `node --test --test-concurrency=1 tests/*.test.cjs` to
+avoid competing headless browsers on a busy PC.
+
+If an action changes, update its observation in `src/assets/js/lab-lessons.js`.
+The question is first, followed by one observation per action in order. Run
+`.\build-pdf.ps1 -GuideOnly` with Node 24 and Chrome or Edge. Check the first and last
+lab bookmarks, the Chapter 11 map, the numbered steps and nearby page references.
+
 The pH suite compares the model with the three printed traces for the first
 61 samples of the mixing-delay exercise. It checks delay, the integral limit
 pause, derivative response and slider extremes. The browser suite also changes

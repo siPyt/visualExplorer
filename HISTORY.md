@@ -1,5 +1,22 @@
 # Change history
 
+## 2026.12.26-00001 · December 26, 2026
+
+Added a question to each of the 197 labs and one observation to each of the
+830 actions. Lab Runner can now operate the highlighted control, replay a step
+or restore the exercise after a detour. The guide includes text search, reading
+position, worked answer toggles and chapter shortcuts. The bookmarked PDF has
+390 pages. Chapter 11 starts with a process map on page 269.
+
+Added nine process waste comparisons with before and after readings from
+the simulator. The walkthrough keeps its results separate from workshop checks.
+Tests compare guide and simulator text, repeat lab actions, exercise the new
+comparisons and check the phone and desktop layouts.
+
+Parent revision `acaf8b0`. Applied the Universal Project Coding & Management Guide,
+the JavaScript, HTML and CSS instructions and the Expert Prompt Engineer,
+UI/UX Designer and JavaScript Developer personas.
+
 ## 2026.12.25-00008 · December 25, 2026
 
 Added seven self-paced pharmaceutical automation lessons, a Line 3 record

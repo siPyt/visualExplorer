@@ -1,12 +1,13 @@
 # Regenerates DeltaV_Study_Guide.pdf and reference.pdf using headless Chrome/Edge
+param([switch]$GuideOnly)
 $ErrorActionPreference = "Stop"
 
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $browser = @(
   "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
-  "$env:ProgramFiles (x86)\Google\Chrome\Application\chrome.exe",
-  "$env:ProgramFiles (x86)\Microsoft\Edge\Application\msedge.exe",
+  "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+  "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
   "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
@@ -14,8 +15,13 @@ if (-not $browser) {
   throw "Neither Chrome nor Edge was found to render the PDF."
 }
 
+$guide = Join-Path $dir "DeltaV_Study_Guide.pdf"
+node (Join-Path $dir "scripts/print-guide.cjs") $browser (Join-Path $dir "DeltaV_Study_Guide.html") $guide
+if ($LASTEXITCODE -ne 0) { throw "Could not build the study guide with bookmarks." }
+Write-Output "Generated $guide"
+if ($GuideOnly) { return }
+
 $targets = @(
-  @{ Html = Join-Path $dir "DeltaV_Study_Guide.html"; Pdf = Join-Path $dir "DeltaV_Study_Guide.pdf" },
   @{ Html = Join-Path $dir "reference.html";          Pdf = Join-Path $dir "reference.pdf" }
 )
 

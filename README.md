@@ -2,6 +2,21 @@
 
 Interactive offline Control Studio trainer and running handbook for mastering **Emerson DeltaV Control Studio** using strictly native DeltaV terminology and plain-English mental models. Every file follows the **`pd` Prime Directive**: native DeltaV only, "Official DeltaV" vs. "AI Mental Model" always labeled, plain English before syntax, exact click paths, full parameter paths, and no arrow-chain shorthand.
 
+## Start with process waste neutralization
+
+Open the [nine-stage walkthrough](index.html?tour=waste). Read the two tank levels,
+predict one change, then compare the original and new readings with the diagram.
+Try **7. DISCHARGE** and **8. H4000** together. Both can show a discharge hold.
+Explain which test failed in each case and why the valve went back to recirculation.
+**Reset stage** repeats a comparison. **Review gaps** revisits unanswered or missed
+questions. The walkthrough remembers results in this browser separately from lab checks.
+
+Use the [Chapter 11 map](DeltaV_Study_Guide.html#waste-map) and the
+[13 guided labs](DeltaV_Study_Guide.html#lab-12a1) to trace the controls inside the unit.
+Open the [Study Guide PDF](DeltaV_Study_Guide.pdf) and expand its bookmarks to jump to a
+chapter, workshop or lab. In the HTML guide, press **/** to search text, tag names and
+lab questions. **Resume** at the top returns to the last section you were reading.
+
 ## Set up Codex on a new PC
 
 1. Open the cloned visualExplorer folder in VS Code. If an assistant is already available, ask it to "Set up Codex for this project and help me resume work."
@@ -71,7 +86,7 @@ The print button creates a worksheet for the current round.
 
 ## Advanced PID and pH control
 
-[Chapter 11.8](ph-control.html) follows the process waste exercises on pages 283–285
+[Chapter 11.8](ph-control.html) follows the process waste exercises on pages 297–299
 of the study guide. Open **§11.8 Advanced pH** from the neutralization or AIC002
 toolbar. The seven A/B experiments cover proportional and integral action, mixing
 delay, reset time, windup, setpoint ramps, gain reduction and derivative noise.
@@ -89,7 +104,7 @@ band are for practice only. It has no controller connection or effect on lab sco
 ### Chapter 11.9 · From pH chemistry to PID tuning
 
 Open [the engineering exercises](ph-mastery.html) or select **§11.9 PID tuning**
-on either process waste toolbar. Follow pages **286–295** in the study guide.
+on either process waste toolbar. Follow pages **300–309** in the study guide.
 
 1. [Buffer capacity](ph-mastery.html#balance) compares equal pH readings with different
    buffer concentrations. Check the exact equilibrium against a tangent estimate.
@@ -100,7 +115,7 @@ on either process waste toolbar. Follow pages **286–295** in the study guide.
    Compare phase margin, absolute error and commanded output travel.
 4. [Diagnose a fault](ph-mastery.html#faults) asks which evidence would distinguish
    competing explanations in five shift reports. Finish with the worked oral exam
-   on page 295.
+   on page 309.
 
 These are separate idealized models. The trim experiment assumes one active branch.
 Its output points and time scales are specific to that model. The guide explains
@@ -119,7 +134,7 @@ change **AI001 status** to **Bad** and inspect the three conditions in the right
 Compare the highlighted HOLD branch with **Lab 11A5**, where pH itself changes. This
 exercise models the training example. It cannot establish a site's configuration or limits.
 
-Practice the [shift handover](DeltaV_Study_Guide.html#study-11-predict) on page 280 of
+Practice the [shift handover](DeltaV_Study_Guide.html#study-11-predict) on page 294 of
 the PDF. Then try the [live split-range plot](index.html?math=split). Compare 0% and
 50% at the splitter input, then select **27.6%** to reproduce the Chapter 11 scan.
 In the adjacent flow exercise, change the time unit and explain how INT1 can count
@@ -141,11 +156,15 @@ Open [Lab 0A3](index.html?ws=ws0a&lab=0a3) to practice converting weight to loop
 You can also open the [Study Guide](DeltaV_Study_Guide.html#lab-0a3) and select **Open lab**.
 In the simulator, **Lab Runner** has separate workshop and lab menus. Selecting a lab loads it.
 
-1. Follow the orange outline. **Find control** focuses a toolbar control. **Zoom to target**
-   centers a diagram item. Click the item itself to inspect it. **Fit** restores the full view.
-2. Compare the next checkpoint with the diagram or Inspector. In 0A3, set **CM_TANK_WT**
+1. Read the question at the top. Use **Do this step** to operate the simulator from
+   Lab Runner, or click the outlined control yourself. **Find control** focuses a toolbar
+   control. **Zoom to target** centers a diagram item. **Fit** restores the full view.
+2. Compare **What to notice** with the diagram or Inspector. In 0A3, set **CM_TANK_WT**
    to **350 kg** and check for **5.12 mA** on WT-101. Then try **600 kg**.
-3. Read **Why it matters** and open the section link for the underlying calculation.
+   **Back one step** rebuilds the earlier example so you can compare the two readings.
+   **Restore this step** recovers from changing another control.
+3. Answer the question out loud. **Review my steps** pairs each action with an observation.
+   Read **Why it matters** and open the section link for the underlying calculation.
    Use **Next** for the next lab or **Reload Lab** to repeat this one. **Reset Checks**
    clears the selected workshop.
 
