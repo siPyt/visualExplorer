@@ -7,6 +7,23 @@ const os = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
+// Chromium expands the guide's sibling links to the author's file:/// path.
+// Keep each URI relative to the PDF. PDF whitespace before the opening
+// parenthesis preserves all byte offsets in Chromium's cross-reference table.
+function makeLinksRelative(pdf, input) {
+  const root = pathToFileURL(path.dirname(input) + path.sep).href.replace(/[()\\]/g, "\\$&");
+  const absolute = Buffer.from("/URI (" + root);
+  const relative = Buffer.from("/URI " + " ".repeat(root.length) + "(");
+  const bytes = fs.readFileSync(pdf);
+  let offset = bytes.indexOf(absolute);
+  if (offset === -1) return;
+  while (offset !== -1) {
+    relative.copy(bytes, offset);
+    offset = bytes.indexOf(absolute, offset + absolute.length);
+  }
+  fs.writeFileSync(pdf, bytes);
+}
+
 async function printGuide(browser, input, output) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "ve-guide-"));
   const staged = output + "." + process.pid + ".tmp";
@@ -68,6 +85,7 @@ async function printGuide(browser, input, output) {
       fs.appendFileSync(staged, Buffer.from(chunk.data, chunk.base64Encoded ? "base64" : "utf8"));
     } while (!chunk.eof);
     await send("IO.close", { handle: stream });
+    makeLinksRelative(staged, input);
     fs.renameSync(staged, output);
   } finally {
     sessionId = undefined;

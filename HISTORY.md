@@ -1,5 +1,23 @@
 # Change history
 
+## 2026.12.26-00003 · December 26, 2026
+
+Reviewed the 390-page edition and rebuilt the Study Guide with running chapter
+questions, page numbers and a linked index. Fixed the state table that reduced
+the print scale, kept each lab with its observations and moved the longer
+duplicate directions to the expandable HTML notes. The new PDF has 414 pages.
+
+Added eight short checks, aligned the nine waste examples with the walkthrough,
+separated the second batch calculation, expanded the handover exercise and
+paired 30 Appendix B questions with individual explanations and review links.
+Added a PDF review script and browser checks for navigation, search and answers.
+Updated the embedded Visual Explorer lessons to match the guide. The PDF now
+uses relative links to exercises so moving the folder preserves the destinations.
+
+Parent revision `8044fb0`. Applied the Universal Project Coding & Management Guide,
+the HTML, CSS, JavaScript and Python instructions and the Expert Prompt Engineer,
+Technical Writer, UI/UX Designer and JavaScript Developer personas.
+
 ## 2026.12.26-00002 · December 26, 2026
 
 Added Find the cause to Chapter 11 and the process waste walkthrough.

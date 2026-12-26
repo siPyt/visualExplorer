@@ -4,6 +4,22 @@ Interactive offline Control Studio trainer and running handbook for mastering **
 
 ## Start with process waste neutralization
 
+The [Study Guide](DeltaV_Study_Guide.html#master-toc) and [414-page PDF](DeltaV_Study_Guide.pdf)
+share a question-based index on page 2 of the PDF. Each chapter offers a link to
+its printed page. For a first pass through Chapter 11, use the following pages.
+
+| PDF page | What to practice |
+| --- | --- |
+| [287](DeltaV_Study_Guide.pdf#page=287) | Trace both tanks, pumps and return routes on the process map. |
+| [298](DeltaV_Study_Guide.pdf#page=298) | Cover the last column and predict the result at each of nine snapshots. |
+| [299](DeltaV_Study_Guide.pdf#page=299) | Try Workshop 11A in Lab Runner and check each action against its observation. |
+| [313](DeltaV_Study_Guide.pdf#page=313) | Use the four outlet readings to write a handover, then compare it with the example. |
+| [402](DeltaV_Study_Guide.pdf#page=402) | Test yourself in Appendix B. Questions 17, 18 and 24 revisit process waste. The printed key starts on page 404. |
+
+Keep the PDF beside the HTML files. If your PDF reader blocks local links, open
+the [HTML guide](DeltaV_Study_Guide.html#ch11) and use **Open lab** beside the
+question to launch the matching exercise.
+
 Open the [nine-stage walkthrough](index.html?tour=waste). Read the two tank levels,
 predict one change, then compare the original and new readings with the diagram.
 Try **7. DISCHARGE** and **8. H4000** together. Both can show a discharge hold.
@@ -104,7 +120,7 @@ The print button creates a worksheet for the current round.
 
 ## Advanced PID and pH control
 
-[Chapter 11.8](ph-control.html) follows the process waste exercises on pages 297–299
+[Chapter 11.8](ph-control.html) follows the process waste exercises on pages 317–319
 of the study guide. Open **§11.8 Advanced pH** from the neutralization or AIC002
 toolbar. The seven A/B experiments cover proportional and integral action, mixing
 delay, reset time, windup, setpoint ramps, gain reduction and derivative noise.
@@ -122,7 +138,7 @@ band are for practice only. It has no controller connection or effect on lab sco
 ### Chapter 11.9 · From pH chemistry to PID tuning
 
 Open [the engineering exercises](ph-mastery.html) or select **§11.9 PID tuning**
-on either process waste toolbar. Follow pages **300–309** in the study guide.
+on either process waste toolbar. Follow pages **320–329** in the study guide.
 
 1. [Buffer capacity](ph-mastery.html#balance) compares equal pH readings with different
    buffer concentrations. Check the exact equilibrium against a tangent estimate.
@@ -133,7 +149,7 @@ on either process waste toolbar. Follow pages **300–309** in the study guide.
    Compare phase margin, absolute error and commanded output travel.
 4. [Diagnose a fault](ph-mastery.html#faults) asks which evidence would distinguish
    competing explanations in five shift reports. Finish with the worked oral exam
-   on page 309.
+   on page 329.
 
 These are separate idealized models. The trim experiment assumes one active branch.
 Its output points and time scales are specific to that model. The guide explains
@@ -152,7 +168,7 @@ change **AI001 status** to **Bad** and inspect the three conditions in the right
 Compare the highlighted HOLD branch with **Lab 11A5**, where pH itself changes. This
 exercise models the training example. It cannot establish a site's configuration or limits.
 
-Practice the [shift handover](DeltaV_Study_Guide.html#study-11-predict) on page 294 of
+Practice the [shift handover](DeltaV_Study_Guide.html#study-11-predict) on page 313 of
 the PDF. Then try the [live split-range plot](index.html?math=split). Compare 0% and
 50% at the splitter input, then select **27.6%** to reproduce the Chapter 11 scan.
 In the adjacent flow exercise, change the time unit and explain how INT1 can count

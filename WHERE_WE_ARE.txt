@@ -1,3 +1,11 @@
+2026-12-26 — Page-by-page Study Guide review
+The new PDF has 414 pages and 687 bookmarks. Page 2 gives each chapter's
+question, worked example and first lab. Chapter 11 starts on 287. The nine
+snapshots are on 298, Workshop 11A on 299 and the handover on 313. The pH
+trends are on 317–319 and tuning on 320–329. Appendix B has questions on
+402–403 and a separate answer key on 404–405. Earlier page numbers are historical.
+Use tests/README.md to check the page references after rebuilding the guide.
+
 2026-12-26 — Independent practice after the process waste walkthrough
 Select Find the cause in Chapter 11 or the walkthrough. The direct route is
 index.html?tour=waste&practice=1. Try three changes, explain each result and
@@ -17,7 +25,7 @@ observation. In Lab Runner use Do this step or the highlighted control, compare
 What to notice with the diagram, then use Back one step to try it yourself.
 In the guide, press / to search a device tag, lab number or phrase.
 
-Current PDF has 390 pages with bookmarks. Chapter 11 and the batch map start
+The previous PDF had 390 pages with bookmarks. Chapter 11 and the batch map start
 on page 269. Lab 11A2 starts on 280, the handover on 294, section 11.8 on 297
 and section 11.9 on 300. Page numbers in earlier handoff entries refer to older PDFs.
 Use .\build-pdf.ps1 -GuideOnly to retain bookmarks after guide changes.

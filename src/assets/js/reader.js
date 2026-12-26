@@ -11,6 +11,23 @@
   const groups = [...list.querySelectorAll(".sg-nav-grp")];
   const clean = text => text.trim().replace(/\s+/g, " ");
 
+  // The index supplies the same learning question on screen and on every
+  // printed sheet. A named page runs up to the next chapter or appendix.
+  const routes = [...document.querySelectorAll("#master-toc [data-running]")];
+  const runningHeads = document.createElement("style");
+  runningHeads.media = "print";
+  runningHeads.textContent = routes.map((row, i) => {
+    const id = row.querySelector("a").hash;
+    const title = JSON.stringify(row.dataset.running);
+    const question = JSON.stringify(row.cells[1].textContent);
+    return `body > ${id}, body > ${id} ~ * { page: lesson${i}; }
+      @page lesson${i} {
+        @top-left { content: ${title}; }
+        @bottom-left { content: ${question}; }
+      }`;
+  }).join("\n");
+  document.head.append(runningHeads);
+
   function link(href, title) {
     const node = document.createElement("a");
     node.href = href;
@@ -71,9 +88,30 @@
     if (i === 11) actions.append(link(waste, "Walk through a waste batch"),
       link(waste + "&practice=1", "Find the cause · 3 practice cases"));
     actions.append(next, link("predict.html?ch=" + i, "Predict a result"), read);
+    const goal = document.createElement("p");
+    goal.className = "chapter-goal no-print";
+    const page = routes[i].querySelector("[data-page]").dataset.page;
+    goal.append(routes[i].cells[1].textContent, link("#master-toc", "Study index"),
+      link("DeltaV_Study_Guide.pdf#page=" + page, "PDF p. " + page));
+    actions.prepend(goal);
     chapter.after(actions);
   }
   const progressLinks = [...document.querySelectorAll("[data-next-lab]")];
+  // Use the same answer below the question on screen and in a separate key on paper.
+  for (const [i, question] of document.querySelectorAll(".self-test li").entries()) {
+    const answer = byId("key-" + (i + 1));
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Check answer " + (i + 1);
+    const explanation = document.createElement("div");
+    for (const child of [...answer.childNodes].slice(1)) {
+      explanation.append(child.cloneNode(true));
+    }
+    details.className = "no-print";
+    details.append(summary, explanation);
+    question.append(details);
+  }
+  document.querySelector(".self-key").classList.add("key-on-paper");
   function sync() {
     const progress = StudyProgress.snapshot();
     progressLinks.forEach((next, i) => {
@@ -96,8 +134,10 @@
   let section = "Start";
   function add(node, heading, extra = "") {
     const title = clean(heading.textContent);
-    if (!node.id) node.id = "reading-" + entries.length;
-    entries.push({ node, title, section, text: extra + " " + clean(node.textContent) });
+    // Prefer the existing section anchor when a heading lives inside a wrapper.
+    const target = node.id || !heading.id ? node : heading;
+    if (!target.id) target.id = "reading-" + entries.length;
+    entries.push({ node: target, title, section, text: extra + " " + clean(node.textContent) });
   }
   for (const node of document.body.children) {
     if (node === launcher) break;
@@ -115,8 +155,16 @@
       for (const lab of node.querySelectorAll("li[id^='lab-']")) {
         add(lab, lab.querySelector(".lab-question"), lab.id);
       }
-    } else if (node.matches("h3,h4,h5,.ph-lesson,.v75-oral-dissect-card,.check-box,.doc-header,.waste-map")) {
-      add(node, node.querySelector("h1,h2,h3,.box-head,strong") || node);
+    } else if (node.matches(".self-test")) {
+      for (const question of node.children) {
+        add(question, question, "Appendix B question " + question.id.slice(6));
+        entries.at(-1).title = "Question " + question.id.slice(6) + " · " +
+          clean(question.textContent.split("Check answer ")[0]).slice(0, 95);
+      }
+    } else if (node.matches("h3,h4,h5,.ph-lesson,.v75-oral-dissect-card,.check-box,.doc-header,.waste-map,.batch-trace,.first-check,.last-check")) {
+      add(node, node.querySelector("h1,h2,h3,h4,.box-head,strong") || node);
+    } else if (node.matches(".self-key")) {
+      continue;
     } else if (entries.length) {
       entries.at(-1).text += " " + clean(node.textContent);
     }

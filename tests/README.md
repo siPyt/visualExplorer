@@ -24,6 +24,19 @@ The question is first, followed by one observation per action in order. Run
 `.\build-pdf.ps1 -GuideOnly` with Node 24 and Chrome or Edge. Check the first and last
 lab bookmarks, the Chapter 11 map, the numbered steps and nearby page references.
 
+For a page-by-page PDF check, use a local Python environment with PyMuPDF.
+The reader and simulator still run offline without Python. From the project root run
+`python -X utf8 scripts/review-guide.py`. Add `--report pages.csv` for one row per
+sheet. The check compares the printed references with actual PDF destinations,
+checks each sheet's page number, margins, internal links and local exercise files,
+and looks for each lab question and observation on the page of its bookmark.
+It also checks that the 13 advanced pH lessons each fit on one sheet.
+
+If pagination changed, run `python -X utf8 scripts/review-guide.py --refresh-pages`
+to update the HTML page references from the PDF you just built. Rebuild the PDF
+and rerun the check. Update the page references in README.md and WHERE_WE_ARE.txt.
+Inspect the diagrams and the new page breaks visually.
+
 The pH suite compares the model with the three printed traces for the first
 61 samples of the mixing-delay exercise. It checks delay, the integral limit
 pause, derivative response and slider extremes. The browser suite also changes

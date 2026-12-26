@@ -1,11 +1,45 @@
 const { test } = require("node:test");
 const browserTest = require("./browser.cjs");
 
+test("the nine printed examples match both tank levels in the walkthrough", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const assert = require("node:assert/strict");
+  const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+  const source = read("index.html").split("const PW_CYCLE_STAGES = [")[1].split("];")[0];
+  const stages = [...source.matchAll(/eq: ([\d.]+), trt: ([\d.]+),/g)];
+  const table = read("DeltaV_Study_Guide.html").split('<section class="batch-trace">')[1].split("</table>")[0];
+  const rows = [...table.matchAll(/<td>([\d.]+)% \/ ([\d.]+)%<\/td>/g)];
+  assert.equal(stages.length, 9);
+  const values = matches => matches.map(match => match.slice(1, 3).map(Number));
+  assert.deepEqual(values(rows), values(stages));
+});
+
 for (const width of [390, 1366]) {
   test("the guide pairs every instruction with a learning point at " + width, () => {
     browserTest("DeltaV_Study_Guide.html", check => {
       const get = id => document.getElementById(id);
       check(document.documentElement.scrollWidth <= innerWidth, "Page overflow");
+      const links = [...document.querySelectorAll("a[href^='#']")];
+      check(links.filter(link => link.hash && !get(link.hash.slice(1))).length === 0, "Guide links");
+      const routes = [...get("master-toc").querySelectorAll("[data-running]")];
+      check(routes.length === 22 && get("sgRailList").querySelector("[href='#app-d']"), "Complete index");
+      for (const [chapter, row] of routes.slice(0, 16).entries()) {
+        const goal = get("ch" + chapter).nextElementSibling.querySelector(".chapter-goal");
+        const page = row.querySelector("[data-page]").dataset.page;
+        check(Number(page) > 0 && goal.textContent.includes(row.cells[1].textContent) &&
+          goal.querySelector("a[href$='#page=" + page + "']"), "Chapter question and PDF " + chapter);
+      }
+      const answers = document.querySelectorAll(".self-test details");
+      check(answers.length === 30, "Appendix B");
+      for (const [i, answer] of answers.entries()) {
+        const key = get("key-" + (i + 1));
+        check(!answer.open && !key.offsetHeight, "Hide solution " + i);
+        answer.querySelector("summary").click();
+        check(answer.open && answer.lastElementChild.offsetHeight &&
+          answer.lastElementChild.textContent.trim() === key.textContent.replace(/^\d+\.\s*/, ""), "Answer " + i);
+        answer.open = false;
+      }
       const labs = document.querySelectorAll("li[id^=lab-]");
       check(labs.length === 197 && document.querySelectorAll(".lab-learn").length === 830,
         "Lab count");
@@ -31,6 +65,8 @@ for (const width of [390, 1366]) {
       check(find("lab 11a2").hash === "#lab-12a2", "Display ID");
       check(find("no-flow transfer pump").hash === "#lab-12a2", "Goal text");
       check(find("H3000R"), "Branch search");
+      check(find("11.4.2 follow the nine").hash === "#study-11.4.2", "Batch search");
+      check(find("Question 24").hash === "#check-24", "Question search");
       check(!find("<img src=x>") && !get("sgMatches").querySelector("img"), "Literal search");
       find("");
       check(!get("sgRailList").hidden, "Clear search");

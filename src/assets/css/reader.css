@@ -1,19 +1,106 @@
 .lab-question { display: block; color: #123b5d; }
 .lab-original { display: block; margin: 4px 0; }
+.first-example, .waste-shortcuts {
+  border-left: 4px solid #0f766e;
+  background: #effaf9;
+  padding: 10px 13px;
+  margin: 12px 0;
+}
+.first-tip { color: #475569; }
+.first-check { margin-top: 18px; border-top: 2px solid #3371a4; padding-top: 6px; }
+.first-check h4 { font-size: 12pt; margin-top: 3px; }
+.first-check .worked-ans { font-size: inherit; }
+.first-session li { margin-block: 6px; }
+.master-toc-head { font-size: 15pt; }
+.master-toc td:nth-child(2) a { color: #123b5d; font-weight: 500; }
+.master-toc [data-running^="Ch. 11"] td { background: #e5f8f3; }
+.master-toc a[data-page] { font-variant-numeric: tabular-nums; }
+.master-toc .waste-shortcuts p { margin: 4px 0 0; }
+.chapter-goal { flex-basis: 100%; font-size: 17px; font-weight: 650; color: #15446a; margin: 0; }
+.chapter-goal a { margin-left: 10px; }
+.self-test details { margin: 5px 0 13px; }
+.self-test summary { color: #075985; font-weight: 650; cursor: pointer; }
+.self-test details div { margin-top: 6px; background: #f0fdfa; border-left: 3px solid #0f766e; padding: 9px; }
+.self-key p { margin: 7px 0; }
+.batch-trace th:first-child { width: 15%; }
+.batch-trace th:nth-child(2) { width: 15%; }
+.batch-trace th:nth-child(3) { width: 29%; }
+.batch-trace td:first-child { font-weight: 700; color: #0b6463; }
+.handover { padding: 9px 12px; border-left: 3px solid #0f766e; background: #effaf9; }
 .lab-learn { display: block; color: #115e59; }
 .lab-route li { break-inside: avoid; }
 .waste-map th:first-child { width: 21%; }
 .waste-map td { vertical-align: top; }
 .waste-map .scope { color: #475569; margin-top: 9px; }
 @media print {
+  @page {
+    @top-left { content: "Study guide"; color: #123b5d; font: bold 9pt "Segoe UI", sans-serif; }
+    @top-right { content: "DeltaV Control Studio"; color: #475569; font: 8.5pt "Segoe UI", sans-serif; }
+    @bottom-left { content: "Use the page numbers or the PDF bookmarks to find a lesson."; color: #0f655f; font: 9pt "Segoe UI", sans-serif; }
+    @bottom-right { content: counter(page) "  /  " counter(pages); font: bold 9pt "Segoe UI", sans-serif; color: #123b5d; }
+  }
+  /* A nonwrapping path in one state table can shrink the entire PDF. */
+  table.state-tbl code, table.state-tbl th { white-space: normal; overflow-wrap: anywhere; }
+  table.state-tbl th, table.state-tbl td { padding: 4px 3px; }
+  table.state-tbl th:nth-child(2), table.state-tbl th:nth-child(3) { width: 19%; }
+  .first-session { font-size: 10.5pt; line-height: 1.42; }
+  .first-session :is(td, th) { padding: 6px; }
+  .first-session li { margin-block: 5px; }
+  .first-session .worked-ans { font-size: 9.75pt; }
+  [data-page]::after { content: "  p. " attr(data-page); color: #475569; font-weight: 500; }
+  .master-toc { break-before: page; padding: 10px; margin: 0; }
+  .master-toc :is(th, td) { padding: 5px 6px; font-size: 9.1pt; }
+  .master-toc [data-page] { white-space: nowrap; }
+  .master-toc th { white-space: nowrap; }
+  .master-toc p { font-size: 9.5pt; line-height: 1.35; }
+  .workshop-body > ol { list-style: none; padding-left: 0; }
+  .workshop-body .lab-route { margin: 5px 0 9px; padding: 6px 9px; }
+  .lab-route .lab-start { color: #174863; font-weight: 600; }
+  .workshop .lab-question { font-size: 10.5pt; }
+  .lab-route ol li { font-size: 9.5pt; font-weight: 600; margin-block: 4px; }
+  .lab-route .where { font-weight: 400; }
+  .lab-route .lab-learn { font-size: 9.25pt; font-weight: normal; }
+  .lab-route .finding { font-size: 9.25pt; }
+  .workshop-setup { break-after: avoid; }
+  body { font-size: 9.75pt; line-height: 1.43; }
+  body > p { margin-bottom: 6px; }
+  body > :is(.callout, .click-box, .story-box, .why-box, .anatomy-box, .check-box) {
+    padding: 7px 10px;
+    margin: 8px 0;
+    line-height: 1.4;
+  }
+  body > ol > li, body > ul > li { margin-bottom: 3px; }
+  td, th { padding: 5px 6px; }
+  table.data-table code, table.data-table th { white-space: normal; overflow-wrap: anywhere; }
+  .ph-lesson, [id^="ph-"].ph-lesson { font-size: 10.25pt; line-height: 1.4; }
+  .ph-lesson :is(h2,h3) { margin-top: 6px; }
+  .ph-lesson td, .ph-lesson th { padding: 5px 7px; }
+  [id^="ph-"].ph-lesson td, [id^="ph-"].ph-lesson th { font-size: 9.5pt; }
+  .ph-lesson .ph-note { break-before: avoid; }
+  .batch-trace, #study-11-predict, .self-key { break-before: page; }
+  .batch-trace td { padding: 7px 5px; font-size: 9pt; }
+  #study-11-predict { font-size: 10.5pt; }
+  #study-11-predict :is(td,th) { padding: 8px; font-size: 10pt; }
+  #study-11-predict .worked-ans { margin-top: 25px; font-size: 10pt; }
+  .handover p { padding: 0 0 26px; border-bottom: 1px solid #94a3b8; }
+  .self-test li, .self-key p, .last-check { break-inside: avoid; }
+  .first-check, .follow-signal { break-inside: avoid; }
+  .self-test li:nth-child(16) { break-before: page; }
+  .self-key p { line-height: 1.32; margin: 4px 0; font-size: 9.5pt; }
+  .footer-note { break-before: avoid; }
+  p, li { orphans: 2; widows: 2; }
   .waste-map { break-after: page; font-size: 10pt; line-height: 1.4; }
   .waste-map td { font-size: 9.3pt; padding: 6px 8px; }
   .no-print { display: none !important; }
   .lab-question { break-after: avoid; }
-  .lab-learn { font-size: 8.6pt; }
   .lab-original { display: none; }
 }
 @media screen {
+  .key-on-paper:not(:target):not(:has(:target)) { display: none; }
+  [data-page]::after { content: "  ·  PDF p. " attr(data-page); color: #475569; font-size: 12px; }
+  .batch-trace, .first-check { margin-block: 24px; }
+  .batch-trace h4 { font-size: 17px; }
+  .self-test summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 1px; }
   .reading-start {
     display: flex;
     align-items: center;
