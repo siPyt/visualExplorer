@@ -1,3 +1,10 @@
+2026-12-26 — Build and test equipment module logic
+Start at build.html#waste or use Build and test the logic in Study Guide
+Chapters 1, 4, 7 and 11. Use Try a faulty build, explain the first difference,
+repair the check and design a test that catches a fault. Compare #charge and
+#header, then open Lab 1C2. Browser progress is separate from lab checks.
+The PDF remains at 414 pages. HOLD interrupts the run and disables its exit.
+
 2026-12-26 — Page-by-page Study Guide review
 The new PDF has 414 pages and 687 bookmarks. Page 2 gives each chapter's
 question, worked example and first lab. Chapter 11 starts on 287. The nine

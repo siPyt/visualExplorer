@@ -2433,6 +2433,7 @@
     <button class="sim-btn" id="btnPwReset">Reset EM</button>
     <a class="sim-btn" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced pH</a>
     <a class="sim-btn" href="ph-mastery.html" target="_blank" rel="noopener">§11.9 PID tuning</a>
+    <a class="sim-btn" href="build.html#waste" target="_blank" rel="noopener">Build the discharge check</a>
   </div>
 </div>
 
@@ -3883,7 +3884,9 @@ function evaluatePwNeut(state) {
           : `CND3 · Discharge pH out of range (${state.pwPh.toFixed(1)} pH)`)
         : "3WT-0001-NEUT FAILURE : (None)";
 
-  const t9900Ok = activeCmd === "OFF" ? true
+  // HOLD branches park the interrupted command. Its run transition is inactive.
+  const t9900Ok = activeCmd === "HOLD" ? false
+    : activeCmd === "OFF" ? true
     : activeCmd === "TRANSFER" ? (state.pwTrtLvl >= 80.0 || cnd1EqLow)
     : activeCmd === "TREAT" ? (cnd2Stable && !anyFailure)
     : activeCmd === "DISCHARGE" ? (state.pwTrtLvl <= 20.0 && phInRange)
@@ -12991,6 +12994,8 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeE
     // --- MODULE 6: 3WT-0001-NEUT (REAL PLANT PCSD EM — CH. 11) ---
     PW_SFC_ACTIVE: (() => {
       const st = state.pwSelStep;
+      const exitGate = ["T9900 Exit Gate", pw.activeCmd === "HOLD" ? "Inactive during HOLD" :
+        pw.t9900Ok ? "True ✓" : "Waiting", pw.t9900Ok ? "v-good" : "v-warn"];
       const stepDocs = {
         S0000: ["INITIAL BOILERPLATE STEP (1.005 s in OFF)", "Double-bordered initial entry step of every PCSD Run SFC (C_EY_R_32CMD130). Clears transient flags and steps across T0010 into S0010.", "[P] '^/A_ERROR.CV' := FALSE;  (* T0010 advances on next scan *)"],
         S0010: ["PRE-ACQUIRE CHECK STEP (1.996 s in OFF)", "Evaluates whether Shared Devices are already owned (T0020A bypasses S0020 if already owned) or whether S0020 must run ACQ_REL acquisition.", "(* T0020A = ('^/OWNED.CV' = TRUE) AND SentinelMasksMatch; else T0020 enters S0020 *)"],
@@ -13040,7 +13045,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeE
           role: rl,
           paths: [["Clicked SFC Element", st], ["Parent Command", pw.activeCmd]],
           expr: ex,
-          live: [["Element", st, "v-info"], ["T9900 Exit Gate", pw.t9900Ok ? "True ✓" : "Waiting", pw.t9900Ok ? "v-good" : "v-warn"]]
+          live: [["Element", st, "v-info"], exitGate]
         };
       }
       return {
@@ -13053,7 +13058,7 @@ function getInspectorInfo(id, d, h, ts, pid, cas, pw, sp, dc, ls, edc = computeE
           ["A_COMMAND / A_PV", "A_COMMAND clears to Undefined on Complete; A_PV stays OFF (IMG_1114)"]
         ],
         expr: `Active Command: ${pw.activeCmd} | T9900 = ${pw.t9900Ok ? "True" : "False"}\nOFF Step Post-Mortem: 1.005 + 1.996 + 5.999 + 1.000 + 13.001 = 23.001 s (A_TIME)\nHOLD Branches: H1000..H10000 (1 per CMD) + H3000R (TREAT Recovery)`,
-        live: [["Active Command", pw.activeCmd, pw.activeCmd === "HOLD" ? "v-bad" : "v-good"], ["OFF Post-Mortem Sum", "23.001 s (= A_TIME)", "v-info"], ["T9900 Exit Gate", pw.t9900Ok ? "True ✓" : "Waiting", pw.t9900Ok ? "v-good" : "v-warn"]]
+        live: [["Active Command", pw.activeCmd, pw.activeCmd === "HOLD" ? "v-bad" : "v-good"], ["OFF Post-Mortem Sum", "23.001 s (= A_TIME)", "v-info"], exitGate]
       };
     })(),
     PW_EQ_TANK: {
@@ -19734,6 +19739,7 @@ function renderDeepDiveModal(ch) {
         🎓 Launch Ch. ${idx} Guided Workshop (${meta.ws.toUpperCase()})
       </button>
       <a class="dd-act-btn sg" href="predict.html?ch=${idx}" target="_blank">Predict the outcome</a>
+      ${[1, 4, 7, 11].includes(Number(idx)) ? '<a class="dd-act-btn sg" href="build.html#' + ({1:"charge",4:"charge",7:"header",11:"waste"})[idx] + '" target="_blank" rel="noopener">Build and test the logic</a>' : ""}
       ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="ph-control.html" target="_blank" rel="noopener">§11.8 Advanced PID &amp; pH control</a>' : ""}
       ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="ph-mastery.html" target="_blank" rel="noopener">§11.9 PID tuning &amp; fault diagnosis</a>' : ""}
       ${Number(idx) === 11 ? '<a class="dd-act-btn sg" href="practice.html" target="_blank" rel="noopener">PID shift practice</a>' : ""}

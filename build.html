@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build and test · Visual Explorer</title>
+  <link rel="stylesheet" href="src/assets/css/em-build.css">
+  <script defer src="src/assets/js/study-progress.js"></script>
+  <script defer src="src/assets/js/em-builds.js"></script>
+  <script defer src="src/assets/js/em-build.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Study tools">
+      <a href="index.html">Visual Explorer</a>
+      <span>Build and test</span>
+      <a id="chapter" href="DeltaV_Study_Guide.html">Study Guide</a>
+    </nav>
+  </header>
+  <main>
+    <nav id="modules" aria-label="Choose an equipment module"></nav>
+    <p id="storage" role="status" hidden>Browser storage is unavailable. Keep this page open to retain your work.</p>
+    <p class="label" id="identity"></p>
+    <h1 id="title"></h1>
+    <p id="goal"></p>
+    <section aria-label="Equipment module signal map">
+      <div id="map"></div>
+      <button type="button" class="link" id="paths" aria-expanded="false" aria-controls="map">Show full paths</button>
+    </section>
+    <div class="workspace">
+      <section class="card" id="editor">
+        <h2>1. Build the checks</h2>
+        <p id="instruction">Choose one answer in each row. Predict which scan will catch a mistake, then test all the runs together.</p>
+        <form id="build">
+          <div id="fields"></div>
+          <button class="primary" id="test">Test my build</button>
+          <button type="button" id="broken">Try a faulty build</button>
+          <button type="button" class="link" id="reset">Clear choices</button>
+        </form>
+        <details id="code">
+          <summary>Read the logic behind my choices</summary>
+          <div id="syntax"></div>
+        </details>
+      </section>
+      <section class="card" id="diagnosis" tabindex="-1" aria-label="Compare the scans">
+        <h2>2. Compare the scans</h2>
+        <p role="status" id="verdict"></p>
+        <div id="runs" aria-label="Training records"></div>
+        <div class="timeline">
+          <button id="back" aria-label="Previous scan">−</button>
+          <div id="scrub">
+            <label for="scan" id="counter"></label>
+            <input id="scan" type="range" min="1" value="1">
+          </div>
+          <button id="forward" aria-label="Next scan">+</button>
+        </div>
+        <div id="readings" aria-live="polite">
+          <strong id="input"></strong>
+          <div id="extra"></div>
+          <table>
+            <thead><tr><th>Check</th><th>Your build</th><th>Expected</th></tr></thead>
+            <tbody id="outputs"></tbody>
+          </table>
+          <p id="note"></p>
+          <div id="repair"></div>
+        </div>
+        <button id="first" hidden>Find first difference</button>
+        <button class="primary" id="explain" hidden>Try a fresh example</button>
+      </section>
+    </div>
+    <section class="card" id="transfer" tabindex="-1" hidden>
+      <h2>3. Explain a fresh example</h2>
+      <p id="question"></p>
+      <div id="answers"></div>
+      <p id="feedback" role="status"></p>
+      <form id="experiment" hidden>
+        <h2>4. Design a test that exposes a fault</h2>
+        <p id="task"></p>
+        <div id="experiment-fields"></div>
+        <button class="primary">Compare both builds</button>
+        <p id="comparison-result" role="status"></p>
+      </form>
+      <a id="next" hidden></a>
+    </section>
+    <section class="practice">
+      <div>
+        <h2>Find it in Visual Explorer</h2>
+        <p id="navigation"></p>
+      </div>
+      <div id="resources"></div>
+    </section>
+    <details>
+      <summary>Compare the three equipment modules</summary>
+      <p><strong>Official DeltaV</strong> · Command-Driven and State-Driven describe equipment module algorithms. The PCSD example here uses command sequences.</p>
+      <table id="comparison">
+        <thead><tr><th>Module</th><th>Where to look</th><th>Evidence to explain</th></tr></thead>
+        <tbody>
+          <tr><th>Discharge</th><td>Condition and active discharge sequence</td><td>Quality and level separate a hold from a normal finish. The hold branch identifies which command was interrupted.</td></tr>
+          <tr><th>Charge</th><td>Close step and phase transition</td><td>Closing a valve is one step. The completion result follows agitation.</td></tr>
+          <tr><th>Tank A</th><td>Items × States and the separate pump condition</td><td>Readbacks must keep matching. One mode change can remove confirmation with no change in valve position.</td></tr>
+        </tbody>
+      </table>
+    </details>
+    <footer>
+      <p><strong>AI Mental Model</strong> · Offline exercise with selected scans. Each run starts fresh. Intermediate scans are omitted. Both columns read the same recorded inputs. A wrong choice changes the computed checks only. This exercise neither compiles logic nor operates equipment.</p>
+      <p id="basis"></p>
+    </footer>
+  </main>
+</body>
+</html>

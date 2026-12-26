@@ -87,6 +87,8 @@
     read.append(check, " Mark chapter read");
     if (i === 11) actions.append(link(waste, "Walk through a waste batch"),
       link(waste + "&practice=1", "Find the cause · 3 practice cases"));
+    const build = { 1: "charge", 4: "charge", 7: "header", 11: "waste" }[i];
+    if (build) actions.append(link("build.html#" + build, "Build and test the logic"));
     actions.append(next, link("predict.html?ch=" + i, "Predict a result"), read);
     const goal = document.createElement("p");
     goal.className = "chapter-goal no-print";

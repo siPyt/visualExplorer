@@ -3,6 +3,12 @@
 Use `node --test tests/*.test.cjs` with Node 24 and Chrome or Edge. Set `CHROME_PATH`
 if needed. Tests use temporary browser profiles and leave learner data alone.
 
+`em-build.test.cjs` evaluates all 81 combinations across three equipment modules,
+checks the reference expressions, and compares the 23 selected scans against
+the corresponding simulator calculations. The extra Bad valve feedback sample
+uses the written quality test. It exercises repair, fresh examples, learner-designed
+tests, navigation, storage failure and independent progress at 390 and 1366 pixels.
+
 The workshop suite checks each guide route and replays the simulator actions. The
 prediction suite exercises both layouts, review, the AI001 guard, the shared
 coach and calculator input. It also checks the lesson text, loads all 96 scan

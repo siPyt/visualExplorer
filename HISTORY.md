@@ -1,5 +1,18 @@
 # Change history
 
+## 2026.12.26-00004 · December 26, 2026
+
+Added three equipment module builds to practice the prime directive. The learner
+chooses discharge checks, charge transitions and state table readbacks, compares
+normal and faulty scans, then selects inputs that expose a second defect. The
+HTML guide and simulator open the matching exercise. The Inspector labels the
+interrupted run exit inactive during HOLD. Added checks for every combination,
+reference logic, workshop links, desktop and phone use and isolated progress.
+
+Parent revision `1d492a6`. Applied the Universal Project Coding & Management Guide,
+the HTML, CSS and JavaScript instructions and the Expert Prompt Engineer,
+Technical Writer, UI/UX Designer and JavaScript Developer personas.
+
 ## 2026.12.26-00003 · December 26, 2026
 
 Reviewed the 390-page edition and rebuilt the Study Guide with running chapter

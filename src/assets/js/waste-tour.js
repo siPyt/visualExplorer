@@ -139,6 +139,7 @@
       <a href="ph-mastery.html">Work through pH and PID tuning</a>
       <a href="DeltaV_Study_Guide.html#study-11-predict">Explain the shift handover</a>
     </details>
+    <a href="build.html#waste" target="_blank" rel="noopener">Build and test the discharge check</a>
     <a href="DeltaV_Study_Guide.html#study-11.4.2" target="_blank">Study Guide · Batch trace §11.4.2</a>
     <small>AI Mental Model · Offline training snapshots. Use your site’s approved procedures for real equipment.</small>`;
 
@@ -182,6 +183,8 @@
     if (index >= 6) {
       values["Discharge pH"] = state.pwPh + (state.pwProbeBad ? " · Bad" : " · Good");
       values["Guard · CND3"] = pw.cnd3PhOut ? "Trip" : "Clear";
+      values["Discharge exit"] = pw.activeCmd !== "DISCHARGE" ? "Inactive" :
+        pw.t9900Ok ? "Ready" : "Waiting";
     }
     return values;
   }

@@ -27,6 +27,33 @@ Explain which test failed in each case and why the valve went back to recirculat
 **Reset stage** repeats a comparison. **Review gaps** revisits unanswered or missed
 questions. The walkthrough remembers results in this browser separately from lab checks.
 
+### Build a check and prove it works
+
+Open [Build and test](build.html#waste) from the Chapter 11 tools or process
+waste walkthrough. Select **Try a faulty build** first. Compare **Your build**
+with **Expected** at the first difference. Both columns may show the same pump
+and valve requests even though one calls the stop a finish and the other a hold.
+
+1. Select **Revisit choice** to return to the decision responsible for the first
+   difference. Predict the effect of your change, then select **Test my build**.
+2. Select a run and use the scan slider to compare the inputs and checks.
+   **Show full paths** explains the handoffs. **Read the logic behind my choices**
+   shows the expressions or table paths your choices produced.
+3. After all the scans match, select **Try a fresh example**. Explain it, then
+   choose readings that make a deliberately faulty version disagree with yours.
+   **Compare both builds** checks whether your test exposed the fault.
+
+| Exercise | What to prove | Follow it in Visual Explorer |
+| --- | --- | --- |
+| [Discharge](build.html#waste) | Can a bad reading block the normal finish even at the heel? | [Lab 11A5](index.html?ws=ws12&lab=12a5) |
+| [Tank charge](build.html#charge) | When can the close step exit, and when can the phase move on? | [Lab 1A2](index.html?ws=ws1&lab=1a2) |
+| [Tank A route](build.html#header) | Can a mode change remove confirmation with all three valves in position? | [Lab 7E](index.html?ws=ws7&lab=7e) |
+
+These AI Mental Model exercises evaluate fixed training records offline. Each
+module keeps its build choices and completed challenge in this browser. The
+exercises do not compile or download logic, change the simulator or award lab
+credit. The printed guide remains usable alongside the exercises.
+
 ### Can you explain the result without the walkthrough?
 
 Open [Find the cause](index.html?tour=waste&practice=1) from the walkthrough or

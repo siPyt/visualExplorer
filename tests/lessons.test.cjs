@@ -26,6 +26,8 @@ for (const width of [390, 1366]) {
       check(routes.length === 22 && get("sgRailList").querySelector("[href='#app-d']"), "Complete index");
       for (const [chapter, row] of routes.slice(0, 16).entries()) {
         const goal = get("ch" + chapter).nextElementSibling.querySelector(".chapter-goal");
+        const build = { 1: "charge", 4: "charge", 7: "header", 11: "waste" }[chapter];
+        if (build) check(goal.parentNode.querySelector('a[href="build.html#' + build + '"]'), "Build link " + chapter);
         const page = row.querySelector("[data-page]").dataset.page;
         check(Number(page) > 0 && goal.textContent.includes(row.cells[1].textContent) &&
           goal.querySelector("a[href$='#page=" + page + "']"), "Chapter question and PDF " + chapter);
@@ -80,6 +82,7 @@ for (const width of [390, 1366]) {
       check(!document.getElementById("wasteTour").hidden, "Walkthrough visible");
       check(document.documentElement.scrollWidth <= innerWidth, "Page overflow");
       check(get("labs").children.length === 13, "Practice links");
+      check(document.querySelector('#wasteTour a[href="build.html#waste"]'), "Build from the tour");
       const correct = [1, 0, 1, 0, 2, 1, 0, 1, 0];
       const verify = [
         pw => !pw.p01Run && !pw.p02Run && state.pwEqLvl === 65,
@@ -88,7 +91,7 @@ for (const width of [390, 1366]) {
         pw => pw.baseDose > 0 && pw.acidDose === 0,
         pw => pw.holdBranch === "H3000R" && pw.activeCmd === "HOLD",
         pw => !pw.cnd2Stable && pw.phInRange,
-        pw => state.pwProbeBad && pw.holdBranch === "H4000" && !pw.p02Run,
+        pw => state.pwProbeBad && pw.holdBranch === "H4000" && !pw.p02Run && !pw.t9900Ok,
         pw => state.pwPh === 10 && !pw.cnd3PhOut && pw.p02Run,
         pw => state.pwTrtLvl === 20 && !pw.p02Run && pw.t9900Ok,
       ];
